@@ -220,3 +220,6 @@ __marimo__/
 
 # service specs
 src/services/*
+
+# Logs and reports
+logs/*

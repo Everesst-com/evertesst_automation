@@ -1,11 +1,28 @@
+from email.parser import Parser
 import logging
+import shutil
 import pytest
 import pytest_asyncio
+import pytest_html
 from datetime import datetime
 from pathlib import Path
 from src.api.client import AsyncClient
 from src.api.mock_client import MockAsyncClient
 from src.config.loader import config_loader
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    extras = getattr(report, "extras", [])
+    if report.when == "call":
+        # always add url to report
+        extras.append(pytest_html.extras.url("http://www.example.com/"))
+        xfail = hasattr(report, "wasxfail")
+        if (report.skipped and xfail) or (report.failed and not xfail):
+            # only add additional html on failure
+            extras.append(pytest_html.extras.html("<div>Additional HTML</div>"))
+        report.extras = extras
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config):
@@ -15,6 +32,7 @@ def pytest_configure(config):
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     log_file = logs_dir / f"debug_{timestamp}.log"
+    file_name = logs_dir / f"report_{timestamp}.html"
 
     logging.basicConfig(
         level=logging.DEBUG,
@@ -34,6 +52,7 @@ def pytest_configure(config):
     logging.getLogger().addHandler(console_handler)
 
     config.option.log_file = str(log_file)
+    config.option.htmlpath = str(file_name)
 
 
 def pytest_addoption(parser):
@@ -46,7 +65,6 @@ def pytest_addoption(parser):
         default=False,
         help="Use MockAsyncClient instead of real AsyncClient",
     )
-
 
 @pytest.fixture(scope="function")
 def use_mock(request):
