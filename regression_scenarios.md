@@ -1,0 +1,94 @@
+# Regressie scenarios
+===
+
+- Signaling
+	- [x] white collar
+	- [x] white collar student
+	- [x] blue collar
+	- [x] blue collar student
+	- [x] management director
+	- [ ] white collar flexi
+	- [ ] blue collar flexi
+	- [ ] wage
+		- [x] basic
+		- [x] scale PC200
+	- [ ] imposed wage elements
+		- [x] periodic renumeration
+		- [x] meal vouchers
+	- [ ] calendar
+		- [x] illness
+	- [x] working times
+	- [x] company car
+	- [x] involuntary part time
+	- [x] progressive work resumption
+	- [x] career break
+	- [ ] bicycle allowances
+	- [ ] commutes
+	- [ ] fictitious seniority
+	- [ ] european vacation
+	- [ ] termination reasons
+	- [ ] joint committees
+- Wage Calculation
+	- [x] initial calculation
+	- [x] new trigger performances
+	- [x] new trigger working times
+	- [x] cancel validation
+	- [x] individual finalization
+	- [x] finalization of group
+	- [x] finalization of group with exclusions
+- ASR
+	- [ ] ZIMA
+		- [ ] ZIMA001 - Illness/Private Accident/Professional Illness/Professional Accident
+		- [ ] ZIMA002 - Illness + Progressive Work Resumption (permission + work schedule)
+	- [ ] WECH
+		- [ ] WECH002/005 - Calendar 0471/0371
+			- [x] Automatic
+			- [ ] Manual
+			- [ ] Modifying
+			- [ ] Cancelling
+		- [ ] WECH003/006 - Involuntary Part time
+			- [x] Automatic
+			- [ ] Manual
+			- [ ] Modifying
+			- [ ] Cancelling
+		- [ ] WECH008 - Activation Allowance
+			- [ ] Automatic
+			- [ ] Manual
+			- [ ] Modifying
+			- [ ] Cancelling
+		- [ ] WECH009/010 - Youth(<=25) or Senior(>=50) + Calendar 0462
+			- [x] Automatic
+			- [ ] Manual
+			- [ ] Modifying
+			- [ ] Cancelling
+- WDOC
+	- [ ] payment file
+	- [ ] payslip (employees)
+	- [ ] renumeration slip (managing directors)
+	- [ ] individual account
+	- [ ] fiscal slip
+	- [ ] vacation cert current year
+	- [ ] vacation cert previous year
+	- [ ] employment cert
+- DMFA
+	- [ ] dmfa declaration
+	- [ ] groupinsurance
+- Finprof
+	- [ ] finprof declaration
+	- [ ] belcotax
+- BC
+	- [ ] legalchanges
+	- [ ] mealvouchers
+	- [ ] ecovouchers
+	- [ ] other vouchers (sport en cultuur, consumptie)
+	- [ ] vakantiegeld (indienst, uitdienst, daling)
+	- [ ] transportvergoeding(prive,fiets, openbaar Vervoer)
+	- [ ] eindejaarspremie (reden uit dienst, ancienniteit)
+	- [ ] sectorale premie (reden uit dienst)
+	- [ ] onkosten (reiskosten indexatie)
+- Events
+	- [x] wage calculation
+	- [x] invalid wage calculation
+	- [x] wage calculation finalized
+- Employer Social Security
+	- [ ] Mu Global
