@@ -36,6 +36,17 @@ The test automation framework for Everesst.
 - Poetry
 
 ## Setup
+
+### Config Virtual env
+For windows users:
+Go to the folder: ```%APPDATA%\pypoetry```
+create a new file called: config.toml
+And add these following lines (and save the file):
+```
+[virtualenvs]
+in-project = true
+```
+
 ### Install dependencies
 
 ```sh
