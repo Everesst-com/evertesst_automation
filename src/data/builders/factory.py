@@ -112,6 +112,11 @@ class BuilderFactory:
         **kwargs,
     ) -> AgreementBuilder:
         """Create an AgreementBuilder with global configuration."""
+        # Validate that flexi agreements have an end_date
+        end_date = kwargs.get("end_date", self.global_end_date)
+        if is_flexi and not end_date:
+            raise ValueError("Flexi agreements require an end_date to be specified")
+        
         return AgreementBuilder(
             self.client,
             self.service,
@@ -232,6 +237,11 @@ class BuilderFactory:
         """Create and build an agreement, tracking the result."""
         if not company_ess_reference:
             raise ValueError("company_ess_reference must be provided")
+
+        # Validate that flexi agreements have an end_date
+        end_date = kwargs.get("end_date", self.global_end_date)
+        if is_flexi and not end_date:
+            raise ValueError("Flexi agreements require an end_date to be specified")
 
         agreement = self.create_agreement(
             person_ess_reference=person_ess_reference,
@@ -483,6 +493,8 @@ class BuilderFactory:
         wage_validation_end_date: Optional[str] = None,
         company_start_date: Optional[str] = None,
         company_end_date: Optional[str] = None,
+        agreement_start_date: Optional[str] = None,
+        agreement_end_date: Optional[str] = None,
         transferred_employer_target_group_deductions: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Create a complete setup with company, person, agreement, and optionally a company car.
@@ -505,9 +517,16 @@ class BuilderFactory:
             wage_validation_end_date: Optional[str] - End date for wage validation (default: 2 months from now)
             company_start_date: Optional[str] - Override start date for company (default: uses global_start_date)
             company_end_date: Optional[str] - Override end date for company (default: uses global_end_date)
+            agreement_start_date: Optional[str] - Override start date for agreement (default: uses global_start_date)
+            agreement_end_date: Optional[str] - Override end date for agreement (default: uses global_end_date)
             transferred_employer_target_group_deductions: Optional[Dict[str, Any]] - Target group deductions configuration to include during company creation
         """
         _skip_if_exists = skip_if_exists if skip_if_exists is not None else self.skip_if_exists
+
+        # Validate that flexi agreements have an end_date
+        _agreement_end_date = agreement_end_date if agreement_end_date is not None else self.global_end_date
+        if is_flexi and not _agreement_end_date:
+            raise ValueError("Flexi agreements require an end_date. Set global_end_date in BuilderFactory or provide agreement_end_date parameter")
 
         company_kwargs = {"skip_if_exists": _skip_if_exists}
         if company_start_date is not None:
@@ -531,6 +550,12 @@ class BuilderFactory:
         person_result = await person.build()
         self._created_resources["persons"].append(person_result)
 
+        agreement_kwargs = {"skip_if_exists": _skip_if_exists}
+        if agreement_start_date is not None:
+            agreement_kwargs["start_date"] = agreement_start_date
+        if agreement_end_date is not None:
+            agreement_kwargs["end_date"] = agreement_end_date
+
         agreement = self.create_agreement(
             person_ess_reference=person_ess_reference,
             company_ess_reference=company_ess_reference,
@@ -540,7 +565,7 @@ class BuilderFactory:
             wage_category_name=wage_category_name,
             nature_of_work=nature_of_work,
             is_student=is_student,
-            skip_if_exists=_skip_if_exists,
+            **agreement_kwargs,
         )
         agreement_result = await agreement.build()
         self._created_resources["agreements"].append(agreement_result)

@@ -230,6 +230,8 @@ class AgreementBuilder:
                 self.nsso_worker_code = nsso_worker_code
             elif is_student:
                 self.nsso_worker_code = "840" if self.nature_of_work == "WHITE_COLLAR" else "841"
+            elif is_flexi:
+                self.nsso_worker_code = "450" if self.nature_of_work == "WHITE_COLLAR" else "050"
             else:
                 self.nsso_worker_code = "495" if self.nature_of_work == "WHITE_COLLAR" else "015"
 
