@@ -219,7 +219,9 @@ __marimo__/
 *.vsix
 
 # service specs
-src/services/*
+resources/services/*
+!resources/services/__init__.py
 
 # Logs and reports
 logs/*
+results/*

@@ -35,8 +35,9 @@ The test automation framework for Everesst.
 - Python (version specified in `.python-version`)
 - Poetry
 
-## Setup
+Can be installed by using: ```pip install poetry```
 
+## Setup
 ### Configure Virtual env
 For windows users:
 Go to the folder: ```%APPDATA%\pypoetry```
@@ -182,13 +183,14 @@ TOKEN_URL=https://auth.example.com/openid-connect/token
 
 ## Development Workflow
 
-1. **Install dependencies**: `pip install -r requirements.txt`
+1. **Install dependencies**: [Install instructions](#setup)
 2. **Sync API specifications**: `invoke sync`
 3. **Check test collection**: `invoke collect`
 4. **Run tests**: `invoke test`
 5. **Develop new tests**: Create tests in `tests/work_in_progress/`
 6. **Promote completed tests**: Move from `work_in_progress/` to appropriate test modules
 
+ 
 ## Notes
 
 - Tests in `tests/work_in_progress/` are automatically excluded from the main test suite
@@ -205,5 +207,3 @@ When adding new tests:
 3. Follow async/await patterns consistently
 4. Add appropriate test documentation
 5. Move to main test suite when complete and stable
-
-## License

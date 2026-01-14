@@ -3,7 +3,7 @@ PROJECT_ROOT=$(shell pwd)
 
 .PHONY: install
 install:
-	pip install -r requirements.txt
+	poetry install
 
 .PHONY: test
 test:

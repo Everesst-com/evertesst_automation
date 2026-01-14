@@ -7,7 +7,7 @@ authors = [
     {name = "Hans Colman, Joren Molenaers"}
 ]
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.13,<4.0"
 dependencies = [
     "httpx (>=0.24.0)",
     "python-dotenv (>=1.2.1,<2.0.0)",
@@ -16,9 +16,10 @@ dependencies = [
     "beautifulsoup4 (>=4.14.3,<5.0.0)",
     "pandas (>=2.3.3,<3.0.0)",
     "invoke (>=2.2.1,<3.0.0)",
-    "pytest (>=9.0.2,<10.0.0)",
-    "pytest-asyncio (>=1.3.0,<2.0.0)",
+    "robotframework (>=7.4.1,<8.0.0)",
+    "pytest-robotframework (>=4.6.2,<5.0.0)",
     "pytest-html (>=4.1.1,<5.0.0)",
+    "pytest-asyncio (>=1.3.0,<2.0.0)",
 ]
 
 
