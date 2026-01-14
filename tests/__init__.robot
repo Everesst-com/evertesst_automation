@@ -1,6 +1,6 @@
 *** Settings ***
 Suite Setup   Setup Client
-Library    robot_client.py
+Library    resources/robot_client.py
 
 *** Variables ***
 ${base_url}

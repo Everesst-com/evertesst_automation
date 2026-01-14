@@ -204,7 +204,7 @@ class WageProcessWorkflow:
 
         return filtered_results
 
-    def _is_created_after(self, wage_result: Dict[str, Any], threshold: datetime) -> bool:
+    def _is_created_after(self, wage_result: Dict, threshold: datetime) -> bool:
         """Check if a wage result was created after a given threshold time."""
         creation_time_str = wage_result.get("creationTime")
 
@@ -231,7 +231,7 @@ class WageProcessWorkflow:
         poll_interval_seconds: int = 2,
         stabilization_checks: int = 2,
         stabilization_interval_seconds: int = 3,
-    ) -> Optional[List[Dict[str, Any]]]:
+    ) -> Optional[List[Dict]]:
         """Wait for new wage calculations to appear after triggering a calculation.
         
         Args:
@@ -292,8 +292,8 @@ class WageProcessWorkflow:
 
     def _results_are_stable(
         self, 
-        previous: Optional[List[Dict[str, Any]]], 
-        current: List[Dict[str, Any]]
+        previous: Optional[List[Dict]], 
+        current: List[Dict]
     ) -> bool:
         """Check if wage calculation results are stable (unchanged between checks).
         
@@ -324,7 +324,7 @@ class WageProcessWorkflow:
 
     async def get_wage_calculation_details(
         self, wage_calculation_id: str
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Get detailed wage calculation results."""
         logger.info(f"Fetching detailed wage calculation: {wage_calculation_id}")
         response = await self.wf_service.v1.wageresults.by_wage_calculation_id.get(
@@ -334,7 +334,7 @@ class WageProcessWorkflow:
     
     async def get_wage_calculation_element_details(
         self, wage_calculation_id: str, wage_result_element_id: str
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Get wage calculation result element details."""
         logger.info(f"Fetching wage element details: {wage_calculation_id}, {wage_result_element_id}")
         response = await self.wf_service.v1.wageresults.by_wage_calculation_id.by_wage_result_element_id.get(
@@ -423,7 +423,7 @@ class WageProcessWorkflow:
 
         finalization_status = results[0].get("completeWageFinalizationStatus") if results else None
 
-        validation = {
+        validation: Dict = {
             "results": results,
             "period_end_date": wage_period_end_date,
             "total_calculations": len(results),
@@ -439,12 +439,15 @@ class WageProcessWorkflow:
         for result in results:
             calc_id = result.get("wageCalculationId")
             is_invalid = result.get("invalid", True)
-
+            cal_details = await self.get_wage_calculation_details(calc_id)
+            validation["details"].append(cal_details)
+            
             if is_invalid is False:
                 validation["valid"] = True
                 validation["details"].append(f"Calculation {calc_id} is valid")
             else:
                 validation["details"].append(f"Calculation {calc_id} is invalid")
+            
 
         logger.info(
             f"Validation complete: valid={validation['valid']}, "
@@ -460,7 +463,7 @@ class WageProcessWorkflow:
         finalization_type: Literal["CURRENT_WAGE_PERIOD_AND_CORRECTIONS", "CORRECTIONS_ONLY"],
         excluded_ess_agreements: Optional[List[str]] = None,
         use_individual_agreement: bool = True,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Get finalization proposal for a period.
         
         Args:
@@ -557,7 +560,7 @@ class WageProcessWorkflow:
         finalization_type: Literal["CURRENT_WAGE_PERIOD_AND_CORRECTIONS", "CORRECTIONS_ONLY"] = "CURRENT_WAGE_PERIOD_AND_CORRECTIONS",
         start_date: Optional[str] = None,
         cancel: bool = False,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Finalize employee wages or process corrections month by month up to the specified end date."""
         if finalization_type is None:
             finalization_type = "CURRENT_WAGE_PERIOD_AND_CORRECTIONS"
@@ -586,7 +589,7 @@ class WageProcessWorkflow:
         start_date: Optional[str] = None,
         excluded_ess_agreements: Optional[List[str]] = None,
         cancel: bool = False,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Finalize group wages or process corrections month by month up to the specified end date."""
         if finalization_type is None:
             finalization_type = "CURRENT_WAGE_PERIOD_AND_CORRECTIONS"
@@ -613,7 +616,7 @@ class WageProcessWorkflow:
         wage_period_end_date: str,
         finalization_type: Literal["CURRENT_WAGE_PERIOD_AND_CORRECTIONS", "CORRECTIONS_ONLY"] = "CURRENT_WAGE_PERIOD_AND_CORRECTIONS",
         start_date: Optional[str] = None,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Finalize managing director wages or process corrections using automatic finalization."""
         periods, skip_reason = await self._determine_periods_to_process(
             wage_period_end_date, finalization_type, start_date
@@ -822,7 +825,7 @@ class WageProcessWorkflow:
         excluded_ess_agreements: Optional[List[str]] = None,
         cancel: bool = False,
         use_individual_agreement: bool = True,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Process finalization for multiple periods.
         
         Args:
@@ -881,7 +884,7 @@ class WageProcessWorkflow:
     # Legacy method aliases for backward compatibility
     async def process_employee_corrections(
         self, wage_period_end_date: str
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Process wage corrections for employee. (Legacy method - use finalize_employee_wages with finalization_type='CORRECTIONS_ONLY')"""
         return await self.finalize_employee_wages(
             wage_period_end_date=wage_period_end_date,
@@ -892,7 +895,7 @@ class WageProcessWorkflow:
         self,
         wage_period_end_date: str,
         excluded_ess_agreements: Optional[List[str]] = None,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Process wage corrections for a finalization group. (Legacy method - use finalize_group_wages with finalization_type='CORRECTIONS_ONLY')"""
         return await self.finalize_group_wages(
             wage_period_end_date=wage_period_end_date,
@@ -902,7 +905,7 @@ class WageProcessWorkflow:
 
     async def process_managing_director_corrections(
         self, wage_period_end_date: str
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Process wage corrections for managing director. (Legacy method - use finalize_managing_director_wages with finalization_type='CORRECTIONS_ONLY')"""
         return await self.finalize_managing_director_wages(
             wage_period_end_date=wage_period_end_date,

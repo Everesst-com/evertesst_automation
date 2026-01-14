@@ -2,7 +2,6 @@
 Documentation     Basic tests for wage calculation for different employee types.
 Library    resources/utils/date_helpers.py
 Library    resources/test_helpers.py
-Library    robot_client.py
 Library    Collections
 
 
@@ -100,6 +99,8 @@ I have created a company, a white collar employee with a wage scale
     ${c}=    Create Base Setup  client=${client}  prefix=tst   wage_category_name=D
     Set Suite Variable    ${company}   ${c}[1]
     Log Dictionary  ${company}[company]
+    Should Not Be Empty   ${company}[company][contract_ess_reference]
+    Should Not Be Empty   ${company}[company][contract_id]
 
 I have created a company, a flexi contract employee
     Skip    Feature flag flexi worker not enabled
@@ -112,5 +113,5 @@ The calculation is done
     Log Dictionary  ${company}[person]
 
 The calculation results should contain values
-    Log Dictionary  ${company}[wage_validation]
+    Log Dictionary  ${company}[wage_validation][details][0]
     Should Not Be Empty   ${company}[wage_validation][results]

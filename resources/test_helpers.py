@@ -18,6 +18,8 @@ DEFAULT_FINALIZATION_GROUP = "FG_1"
 DEFAULT_WAIT_TIMEOUT = 60
 DEFAULT_SLEEP_TIME = 2
 
+def random_car_reference() -> str:
+    return f"wtst{secrets.token_hex(2)}-car1"
 
 async def create_base_setup(
     client,

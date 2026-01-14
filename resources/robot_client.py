@@ -22,7 +22,3 @@ async def init_client(env:str, use_mock:bool) -> AsyncClient | MockAsyncClient:
 
         c.client.headers.update({"Accept-Language": "EN"})
         return c
-    
-async def random_car_reference() -> str:
-    import secrets
-    return f"wtst{secrets.token_hex(2)}-car1"
