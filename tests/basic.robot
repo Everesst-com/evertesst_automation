@@ -1,4 +1,5 @@
 *** Settings ***
+Documentation     Basic tests for wage calculation for different employee types.
 Library    resources/utils/date_helpers.py
 Library    resources/test_helpers.py
 Library    robot_client.py
@@ -18,10 +19,46 @@ Ferify that the wages calculation for Basic White Collar Employee with Company C
     When The calculation is done
     Then The calculation results should contain values
 
-Ferify that the wages calculation for Basic White Collar Employee without Company Car is happening
-    [Documentation]    Verify that the calculation for a basic white collar employee without a company car is happening.
-    [Tags]    WhiteCollar
-    Given I have created a company, a white collar employee without a company car
+Ferify that the wages calculation for Basic blue Collar Employee without Company Car is happening
+    [Documentation]    Verify that the calculation for a basic blue collar employee without a company car is happening.
+    [Tags]    BlueCollar
+    Given I have created a company, a blue collar employee without a company car
+    When The calculation is done
+    Then The calculation results should contain values
+
+Ferify that the wages calculation for a student white collar is happening
+    [Documentation]    Verify that the calculation for a student white collar employee is happening.
+    [Tags]    Student  WhiteCollar
+    Given I have created a company, a white collar student employee
+    When The calculation is done
+    Then The calculation results should contain values
+
+Ferify that the wages calculation for a student blue collar is happening
+    [Documentation]    Verify that the calculation for a student blue collar employee is happening.
+    [Tags]    Student   BlueCollar
+    Given I have created a company, a blue collar student employee
+    When The calculation is done
+    Then The calculation results should contain values
+
+Ferify that the wages calculation for a Managegign Director with Company Car is happening
+    [Documentation]    Verify that the calculation for a managing director with a company car is happening.
+    [Tags]    ManagingDirector
+    Given I have created a company, a managing director with a company car
+    When The calculation is done
+    Then The calculation results should contain values
+
+Ferify that the wages calculation for a white collar employee with wage scale is happening
+    [Documentation]    Verify that the calculation for a white collar employee with wage scale is happening.
+    [Tags]    WhiteCollar    WageScale
+    Given I have created a company, a white collar employee with a wage scale
+    When The calculation is done
+    Then The calculation results should contain values
+
+
+Ferify that the wages calculation for a Flexi contract employee is happening
+    [Documentation]    Verify that the calculation for a flexi contract employee is happening.
+    [Tags]    Flexi
+    Given I have created a company, a flexi contract employee
     When The calculation is done
     Then The calculation results should contain values
 
@@ -31,7 +68,44 @@ I have created a company, a white collar employee with a company car
     ${c}=    Create Base Setup  client=${client}  prefix=tst   with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=ELECTRIC
     Set Suite Variable    ${company}   ${c}[1]
     Log Dictionary  ${company}[company]
-    
+
+I have created a company, a blue collar employee without a company car
+    ${c}=    Create Base Setup  client=${client}  prefix=tst   nature_of_work=BLUE_COLLAR
+    Set Suite Variable    ${company}   ${c}[1]
+    Log Dictionary  ${company}[company]
+
+I have created a company, a white collar student employee
+    ${start_date}  date_helpers.Get Date  month=7  day=1
+    ${end_date}    date_helpers.Get Date  month=7  day=31
+    ${company_start_date}=    date_helpers.Get Date  month=1  day=1
+    ${c}=   Create Base Setup  client=${client}  prefix=wstst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}    company_start_date=${company_start_date}    company_end_date=${EMPTY}  is_student=True
+    Set Suite Variable    ${company}   ${c}[1]
+    Log Dictionary  ${company}[company]
+
+I have created a company, a blue collar student employee
+    ${start_date}  date_helpers.Get Date  month=7  day=1
+    ${end_date}    date_helpers.Get Date  month=7  day=31
+    ${company_start_date}=    date_helpers.Get Date  month=1  day=1
+    ${c}=   Create Base Setup  client=${client}  prefix=bstst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}    company_start_date=${company_start_date}    company_end_date=${EMPTY}   nature_of_work=BLUE_COLLAR   is_student=True
+    Set Suite Variable    ${company}   ${c}[1]
+    Log Dictionary  ${company}[company]
+
+I have created a company, a managing director with a company car
+    ${random_car_reference}=    Random Car Reference
+    ${c}=    Create Base Setup  client=${client}  prefix=mdtst   agreement_type=managing_director   with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=DIESEL
+    Set Suite Variable    ${company}   ${c}[1]
+    Log Dictionary  ${company}[company]
+
+I have created a company, a white collar employee with a wage scale
+    ${c}=    Create Base Setup  client=${client}  prefix=tst   wage_category_name=D
+    Set Suite Variable    ${company}   ${c}[1]
+    Log Dictionary  ${company}[company]
+
+I have created a company, a flexi contract employee
+    Skip    Feature flag flexi worker not enabled
+    ${start_date}  date_helpers.Get Date  month=7  day=1
+    ${end_date}    date_helpers.Get Date  month=7  day=11
+    ${c}=   Create Base Setup  client=${client}  prefix=flxtst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}   company_end_date=${EMPTY}  is_flexi=True
 
 The calculation is done
     Should Not Be Empty   ${company}[wage_validation]
@@ -40,8 +114,3 @@ The calculation is done
 The calculation results should contain values
     Log Dictionary  ${company}[wage_validation]
     Should Not Be Empty   ${company}[wage_validation][results]
-
-I have created a company, a white collar employee without a company car
-    ${c}=    Create Base Setup  client=${client}  prefix=tst   nature_of_work=BLUE_COLLAR
-    Set Suite Variable    ${company}   ${c}[1]
-    Log Dictionary  ${company}[company]
