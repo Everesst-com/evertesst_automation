@@ -8,7 +8,7 @@ Library    Collections
 *** Variables ***
 ${result}
 ${client}
-${company}
+${wage_result}
 
 *** test cases ***
 Ferify that the wages calculation for Basic White Collar Employee with Company Car is happening
@@ -17,6 +17,7 @@ Ferify that the wages calculation for Basic White Collar Employee with Company C
     Given I have created a company, a white collar employee with a company car
     When The calculation is done
     Then The calculation results should contain values
+    And The result should countain the correct elements
 
 Ferify that the wages calculation for Basic blue Collar Employee without Company Car is happening
     [Documentation]    Verify that the calculation for a basic blue collar employee without a company car is happening.
@@ -24,6 +25,7 @@ Ferify that the wages calculation for Basic blue Collar Employee without Company
     Given I have created a company, a blue collar employee without a company car
     When The calculation is done
     Then The calculation results should contain values
+    And The result should countain the correct elements
 
 Ferify that the wages calculation for a student white collar is happening
     [Documentation]    Verify that the calculation for a student white collar employee is happening.
@@ -31,6 +33,7 @@ Ferify that the wages calculation for a student white collar is happening
     Given I have created a company, a white collar student employee
     When The calculation is done
     Then The calculation results should contain values
+    And The result should countain the correct elements
 
 Ferify that the wages calculation for a student blue collar is happening
     [Documentation]    Verify that the calculation for a student blue collar employee is happening.
@@ -38,6 +41,7 @@ Ferify that the wages calculation for a student blue collar is happening
     Given I have created a company, a blue collar student employee
     When The calculation is done
     Then The calculation results should contain values
+    And The result should countain the correct elements
 
 Ferify that the wages calculation for a Managegign Director with Company Car is happening
     [Documentation]    Verify that the calculation for a managing director with a company car is happening.
@@ -45,6 +49,7 @@ Ferify that the wages calculation for a Managegign Director with Company Car is 
     Given I have created a company, a managing director with a company car
     When The calculation is done
     Then The calculation results should contain values
+    And The result should countain the correct elements
 
 Ferify that the wages calculation for a white collar employee with wage scale is happening
     [Documentation]    Verify that the calculation for a white collar employee with wage scale is happening.
@@ -52,6 +57,7 @@ Ferify that the wages calculation for a white collar employee with wage scale is
     Given I have created a company, a white collar employee with a wage scale
     When The calculation is done
     Then The calculation results should contain values
+    And The result should countain the correct elements
 
 
 Ferify that the wages calculation for a Flexi contract employee is happening
@@ -65,42 +71,42 @@ Ferify that the wages calculation for a Flexi contract employee is happening
 I have created a company, a white collar employee with a company car
     ${random_car_reference}=    Random Car Reference
     ${c}=    Create Base Setup  client=${client}  prefix=tst   with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=ELECTRIC
-    Set Suite Variable    ${company}   ${c}[1]
-    Log Dictionary  ${company}[company]
+    Set Suite Variable    ${result}   ${c}[1]
+    Log Dictionary  ${result}[company]
 
 I have created a company, a blue collar employee without a company car
     ${c}=    Create Base Setup  client=${client}  prefix=tst   nature_of_work=BLUE_COLLAR
-    Set Suite Variable    ${company}   ${c}[1]
-    Log Dictionary  ${company}[company]
+    Set Suite Variable    ${result}   ${c}[1]
+    Log Dictionary  ${result}[company]
 
 I have created a company, a white collar student employee
     ${start_date}  date_helpers.Get Date  month=7  day=1
     ${end_date}    date_helpers.Get Date  month=7  day=31
     ${company_start_date}=    date_helpers.Get Date  month=1  day=1
     ${c}=   Create Base Setup  client=${client}  prefix=wstst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}    company_start_date=${company_start_date}    company_end_date=${EMPTY}  is_student=True
-    Set Suite Variable    ${company}   ${c}[1]
-    Log Dictionary  ${company}[company]
+    Set Suite Variable    ${result}   ${c}[1]
+    Log Dictionary  ${result}[company]
 
 I have created a company, a blue collar student employee
     ${start_date}  date_helpers.Get Date  month=7  day=1
     ${end_date}    date_helpers.Get Date  month=7  day=31
     ${company_start_date}=    date_helpers.Get Date  month=1  day=1
     ${c}=   Create Base Setup  client=${client}  prefix=bstst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}    company_start_date=${company_start_date}    company_end_date=${EMPTY}   nature_of_work=BLUE_COLLAR   is_student=True
-    Set Suite Variable    ${company}   ${c}[1]
-    Log Dictionary  ${company}[company]
+    Set Suite Variable    ${result}   ${c}[1]
+    Log Dictionary  ${result}[company]
 
 I have created a company, a managing director with a company car
     ${random_car_reference}=    Random Car Reference
     ${c}=    Create Base Setup  client=${client}  prefix=mdtst   agreement_type=managing_director   with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=DIESEL
-    Set Suite Variable    ${company}   ${c}[1]
-    Log Dictionary  ${company}[company]
+    Set Suite Variable    ${result}   ${c}[1]
+    Log Dictionary  ${result}[company]
 
 I have created a company, a white collar employee with a wage scale
     ${c}=    Create Base Setup  client=${client}  prefix=tst   wage_category_name=D
-    Set Suite Variable    ${company}   ${c}[1]
-    Log Dictionary  ${company}[company]
-    Should Not Be Empty   ${company}[company][contract_ess_reference]
-    Should Not Be Empty   ${company}[company][contract_id]
+    Set Suite Variable    ${result}   ${c}[1]
+    Log Dictionary  ${result}[company]
+    Should Not Be Empty   ${result}[company][contract_ess_reference]
+    Should Not Be Empty   ${result}[company][contract_id]
 
 I have created a company, a flexi contract employee
     Skip    Feature flag flexi worker not enabled
@@ -109,9 +115,17 @@ I have created a company, a flexi contract employee
     ${c}=   Create Base Setup  client=${client}  prefix=flxtst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}   company_end_date=${EMPTY}  is_flexi=True
 
 The calculation is done
-    Should Not Be Empty   ${company}[wage_validation]
-    Log Dictionary  ${company}[person]
+    Should Not Be Empty   ${result}[wage_validation]
+    Log Dictionary  ${result}[person]
 
 The calculation results should contain values
-    Log Dictionary  ${company}[wage_validation][details][0]
-    Should Not Be Empty   ${company}[wage_validation][results]
+    Log Dictionary  ${result}[wage_validation][details][0]
+    Set Suite Variable   ${wage_result}   ${result}[wage_validation][details][0]
+    Should Not Be Empty   ${result}[wage_validation][results]
+
+The result should countain the correct elements
+    Should Not Be Empty  ${wage_result}[companyContributionsForPerson]
+    Should Not Be Empty  ${wage_result}[companySocialSecurityContributionsAndDeductionsForGovernment]
+    Should Not Be Empty  ${wage_result}[grossTotal]
+    Should Not Be Empty  ${wage_result}[netCalculatedAmount]
+    Should Not Be Empty  ${wage_result}[taxableAmount]

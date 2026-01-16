@@ -535,7 +535,7 @@ class AgreementBuilder:
                 else:
                     existing_idx = next(
                         (i for i, e in enumerate(body["imposedGrossWageElements"])
-                         if e.get("code") == element.get("code")),
+                            if e.get("code") == element.get("code")),
                         None,
                     )
                     if existing_idx is not None:
