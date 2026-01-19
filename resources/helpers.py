@@ -43,6 +43,7 @@ def fill(template: str, char: str, value: int, pad: str = "0") -> str:
 # --- Faker Provider ---
 
 
+class NumbersAtHand(BaseProvider):
     """
     Custom Faker provider for generating Belgian-style numbers (RRN, NSSO, IBAN, etc.)
     """

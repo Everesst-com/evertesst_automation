@@ -140,6 +140,56 @@ class CompanyBuilder:
         self.onboarding_id = response.body
         return self
 
+    async def create_onboarding_with_person(self, person_ess_reference: str) -> "CompanyBuilder":
+        """Create company onboarding with specific person."""
+        if self.skip_if_exists:
+            company_exists = await self._check_company_exists()
+
+            if company_exists:
+                self.skipped_steps.extend([
+                    "onboarding", "company", "social_security",
+                    "target_group_deductions", "finish", "approve",
+                ])
+                if company_exists:
+                    response = await self.service.test_support.companies.by_ess_reference.get(
+                        self.client, self.company_ess_reference
+                    )
+                    self.company_id = response.body.get("companyId") if response.body else None
+                return self
+
+        body = {
+            "companyEssReference": self.company_ess_reference,
+            "expectedOnboardedPersonEssReferences": [person_ess_reference],
+        }
+        body = self._merge_overrides(body, "onboarding")
+        response = await self.service.v1.company_onboardings.post(self.client, body)
+        if self.validate_responses and response.status != 201:
+            raise Exception(f"Failed to create onboarding. Status: {response.status}, Body: {response.body}")
+        self.onboarding_id = response.body
+        return self
+
+    async def create_person_onboarding(self, person_ess_reference: str) -> "CompanyBuilder":
+        """Create person onboarding."""        
+        body = {
+            "personEssReference": person_ess_reference,
+        }
+        response = await self.service.v1.company_onboardings.by_company_ess_reference.person_onboardings.post(self.client, self.company_ess_reference, body)
+        if self.validate_responses and response.status != 201:
+            raise Exception(f"Failed to create person onboarding. Status: {response.status}, Body: {response.body}")
+        self.onboarding_id = response.body
+        return self
+    
+    async def finish_person_onboarding(self, person_ess_reference: str) -> "CompanyBuilder":
+        """Finish person onboarding."""
+        body = {
+            "personEssReference": person_ess_reference,
+        }
+        response = await self.service.v1.company_onboardings.by_company_ess_reference.person_onboardings.by_person_ess_reference.finish.put(self.client, self.company_ess_reference, person_ess_reference,body)
+        if self.validate_responses and response.status != 204:
+            raise Exception(f"Failed to finish person onboarding. Status: {response.status}, Body: {response.body}")
+        self.onboarding_id = response.body
+        return self
+
     async def create_company(self) -> "CompanyBuilder":
         """Create company details."""
         if "company" in self.skipped_steps:

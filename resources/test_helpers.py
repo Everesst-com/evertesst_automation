@@ -1,16 +1,21 @@
 """Shared test helper functions to reduce duplication across test files."""
 import secrets
 import logging
+
 from typing import Optional, Dict, Any, List
 
+from resources.actions.events import EventsWorkflow
 from resources.actions.wages import WageProcessWorkflow
 from resources.utils.date_helpers import get_date, convert_to_datetime
-from libraries.factory import BuilderFactory
-
-logger = logging.getLogger(__name__)
+from resources.wage_codes import Reimbursements
 
 from services.todo_service import service as TodoService
 from services.employer_employee_service import service as EmployerEmployeeService
+
+from libraries.factory import BuilderFactory
+from libraries.reimbursements import RegisterReimbursementsBuilder
+
+logger = logging.getLogger(__name__)
 
 # Constants
 FULL_TIME_WAGE = 2500.0
@@ -203,3 +208,23 @@ def find_todo_event(todo_events: List[Dict[str, Any]], event_type: str, entity_i
     return next((e for e in todo_events 
                 if e["@type"] == event_type 
                 and e.get(id_field) == entity_id), None)
+
+async def create_reinbursemnt_for_stuctural_agreement(client,structural_employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
+    """Create a reimbursement for a structural employee agreement."""
+    builder = RegisterReimbursementsBuilder(client)
+    result = await builder.get_structural_employee_agreements_reimbursement(structural_employee_agreement)
+    logger.info(f"Existing reimbursements: {result}")
+    
+    result = await builder.set_structural_employee_agreements_reimbursement(
+        agreement_id=structural_employee_agreement,
+        start_date=start_date,
+        end_date=end_date,
+        amount=amount,
+        code=Reimbursements(reimbursement_code)
+    )
+
+    return result
+
+async def trigger_wage_calculation(client) -> EventsWorkflow:
+    """Placeholder for triggering wage calculation."""
+    return EventsWorkflow(client=client)
