@@ -19,8 +19,8 @@ class PerformancesBuilder:
         self.service = service
         self.agreement_ess_reference = agreement_ess_reference
         self.agreement_type = agreement_type
-        self.overrides: Dict[str, Dict[str, Any]] = {}
-        self.calendar_days: Dict[str, Dict[str, Any]] = {}
+        self.overrides: Dict = {}
+        self.calendar_days: Dict = {}
         self.validate_responses = validate_responses
 
     def add_performance(
@@ -57,7 +57,7 @@ class PerformancesBuilder:
 
     def add_performances(
         self,
-        performances: List[Dict[str, Any]],
+        performances: List[Dict],
         skip_weekends: bool = False,
     ) -> "PerformancesBuilder":
         """Add multiple performances at once."""
@@ -77,13 +77,13 @@ class PerformancesBuilder:
         return self
 
     def with_overrides(
-        self, step: str, overrides: Dict[str, Any]
+        self, step: str, overrides: Dict
     ) -> "PerformancesBuilder":
         """Set field overrides for a specific step."""
         self.overrides[step] = overrides
         return self
 
-    def _merge_overrides(self, body: Dict[str, Any], step: str) -> Dict[str, Any]:
+    def _merge_overrides(self, body: Dict, step: str) -> Dict:
         """Deep merge overrides into the body."""
         if step not in self.overrides:
             return body
@@ -103,7 +103,7 @@ class PerformancesBuilder:
 
         return deep_merge(body, self.overrides[step])
 
-    async def register_calendar(self) -> Dict[str, Any]:
+    async def register_calendar(self) -> Dict:
         """Register the calendar days with the API."""
         if not self.calendar_days:
             raise ValueError("No calendar days to register. Use add_performance() first.")
@@ -123,7 +123,7 @@ class PerformancesBuilder:
 
         return {"status": response.status, "body": response.body}
 
-    async def simulate_calendar(self) -> Dict[str, Any]:
+    async def simulate_calendar(self) -> Dict:
         """Simulate the calendar calculation without persisting."""
         if not self.calendar_days:
             raise ValueError("No calendar days to simulate. Use add_performance() first.")
@@ -139,7 +139,7 @@ class PerformancesBuilder:
         else:
             raise ValueError("Calendar simulation is only supported for employee agreements")
 
-    async def build(self) -> Dict[str, Any]:
+    async def build(self) -> Dict:
         """Execute all steps and return performance data."""
         await self.register_calendar()
 
@@ -153,7 +153,7 @@ class PerformancesBuilder:
             ),
         }
 
-    def get_calendar_summary(self) -> Dict[str, Any]:
+    def get_calendar_summary(self) -> Dict:
         """Get a summary of the calendar entries."""
         if not self.calendar_days:
             return {

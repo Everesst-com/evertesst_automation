@@ -7,7 +7,7 @@ from libraries.factory import BuilderFactory
 from srresources.services.employer_employee_service import service as EmployerEmployeeService
 
 
-async def create_basic_company(client) -> Dict[str, Any]:
+async def create_basic_company(client) -> Dict:
     """Create a basic company for TODO testing."""
     start_date = get_date(month=1, day=1)
     random_hash = secrets.token_hex(2)
@@ -28,7 +28,7 @@ async def create_basic_company(client) -> Dict[str, Any]:
     return company
 
 
-async def create_basic_person(client) -> Dict[str, Any]:
+async def create_basic_person(client) -> Dict:
     """Create a basic person for TODO testing."""
     start_date = get_date(month=1, day=1)
     random_hash = secrets.token_hex(2)
@@ -55,7 +55,7 @@ async def create_basic_person(client) -> Dict[str, Any]:
     return person
 
 
-async def create_basic_agreement_setup(client, agreement_type: str = "employee", is_flexi: bool = False) -> Dict[str, Any]:
+async def create_basic_agreement_setup(client, agreement_type: str = "employee", is_flexi: bool = False) -> Dict:
     """
     Create a basic agreement setup for TODO testing.
     
@@ -100,7 +100,7 @@ async def create_basic_agreement_setup(client, agreement_type: str = "employee",
     return setup
 
 
-async def get_agreement_endpoint(setup: Dict[str, Any], endpoint_path: str):
+async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     """
     Get the correct service endpoint based on agreement type.
     
@@ -130,7 +130,7 @@ async def get_agreement_endpoint(setup: Dict[str, Any], endpoint_path: str):
     return endpoint
 
 
-async def put_agreement_data(client, setup: Dict[str, Any], endpoint_path: str, data: Dict[str, Any]):
+async def put_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict):
     """
     Helper to PUT data to an agreement endpoint.
     

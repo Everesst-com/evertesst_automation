@@ -59,7 +59,7 @@ class BuilderFactory:
         self.validate_responses = validate_responses
 
         # Track created resources for easy reference
-        self._created_resources: Dict[str, Any] = {
+        self._created_resources: Dict = {
             "companies": [],
             "persons": [],
             "agreements": [],
@@ -209,7 +209,7 @@ class BuilderFactory:
 
     async def build_and_track_company(
         self, company_ess_reference: str, **kwargs
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Create and build a company, tracking the result."""
         company = self.create_company(company_ess_reference, **kwargs)
         result = await company.build()
@@ -218,7 +218,7 @@ class BuilderFactory:
 
     async def build_and_track_person(
         self, company_ess_reference: str, person_ess_reference: str, **kwargs
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Create and build a person, tracking the result."""
         person = self.create_person(company_ess_reference, person_ess_reference, **kwargs)
         result = await person.build()
@@ -232,7 +232,7 @@ class BuilderFactory:
         agreement_type: Literal["employee", "managing_director"] = "employee",
         is_flexi: bool = False,
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Create and build an agreement, tracking the result."""
         if not company_ess_reference:
             raise ValueError("company_ess_reference must be provided")
@@ -262,7 +262,7 @@ class BuilderFactory:
         agreement_ess_reference: Optional[str] = None,
         agreement_type: Literal["employee", "managing_director"] = "employee",
         **kwargs,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Create and build a company car, tracking the result."""
         car = self.create_company_car(
             company_ess_reference,
@@ -281,9 +281,9 @@ class BuilderFactory:
         self,
         agreement_ess_reference: Optional[str] = None,
         agreement_type: Literal["employee", "managing_director"] = "employee",
-        performances: Optional[List[Dict[str, Any]]] = None,
+        performances: Optional[List[Dict]] = None,
         skip_weekends: bool = False,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Create and build performances, tracking the result."""
         perf = self.create_performances(
             agreement_ess_reference=agreement_ess_reference,
@@ -300,10 +300,10 @@ class BuilderFactory:
     async def build_and_track_working_times(
         self,
         agreement_ess_reference: Optional[str] = None,
-        working_times: Optional[List[Dict[str, Any]]] = None,
-        hours_per_day: Optional[Dict[int, float]] = None,
+        working_times: Optional[List[Dict]] = None,
+        hours_per_day: Optional[Dict] = None,
         denominator: Optional[float] = None,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Create and build working times, tracking the result."""
         wt = self.create_working_times(agreement_ess_reference=agreement_ess_reference)
 
@@ -336,7 +336,7 @@ class BuilderFactory:
         self,
         agreement_ess_reference: Optional[str] = None,
         company_ess_reference: Optional[str] = None,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Extract parameters needed for WageProcessWorkflow from tracked resources."""
         # Get agreement reference
         if not agreement_ess_reference and self._created_resources["agreements"]:
@@ -494,7 +494,7 @@ class BuilderFactory:
         company_end_date: Optional[str] = None,
         agreement_start_date: Optional[str] = None,
         agreement_end_date: Optional[str] = None,
-        transferred_employer_target_group_deductions: Optional[Dict[str, Any]] = None,
+        transferred_employer_target_group_deductions: Optional[Dict] = None,
     ) -> Dict:
         """Create a complete setup with company, person, agreement, and optionally a company car.
         
@@ -518,7 +518,7 @@ class BuilderFactory:
             company_end_date: Optional[str] - Override end date for company (default: uses global_end_date)
             agreement_start_date: Optional[str] - Override start date for agreement (default: uses global_start_date)
             agreement_end_date: Optional[str] - Override end date for agreement (default: uses global_end_date)
-            transferred_employer_target_group_deductions: Optional[Dict[str, Any]] - Target group deductions configuration to include during company creation
+            transferred_employer_target_group_deductions: Optional[Dict] - Target group deductions configuration to include during company creation
         """
         _skip_if_exists = skip_if_exists if skip_if_exists is not None else self.skip_if_exists
 
@@ -602,7 +602,7 @@ class BuilderFactory:
 
         return result
 
-    def get_last_created(self, resource_type: str) -> Optional[Dict[str, Any]]:
+    def get_last_created(self, resource_type: str) -> Optional[Dict]:
         """Get the last created resource of a specific type."""
         resources = self._created_resources.get(resource_type, [])
         return resources[-1] if resources else None
@@ -611,7 +611,7 @@ class BuilderFactory:
         """Get all created resources of a specific type."""
         return self._created_resources.get(resource_type, [])
 
-    def _get_tracked_agreement(self, agreement_ess_reference: str) -> Dict[str, Any]:
+    def _get_tracked_agreement(self, agreement_ess_reference: str) -> Dict:
         """Get tracked agreement data by ESS reference."""
         agreement_data = next(
             (agr for agr in self._created_resources["agreements"]
@@ -627,7 +627,7 @@ class BuilderFactory:
         
         return agreement_data
     
-    def _get_tracked_person(self, person_ess_reference: str) -> Dict[str, Any]:
+    def _get_tracked_person(self, person_ess_reference: str) -> Dict:
         """Get tracked person data by ESS reference."""
         person_data = next(
             (pers for pers in self._created_resources["persons"]
@@ -651,7 +651,7 @@ class BuilderFactory:
         wage_category_name: Optional[str] = None,
         start_date: Optional[str] = None,
         end_date: Optional[str] = None,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Update basic wages for an existing agreement."""
         agreement_data = self._get_tracked_agreement(agreement_ess_reference)
 
@@ -687,11 +687,11 @@ class BuilderFactory:
     async def update_agreement_imposed_gross_wage_elements(
         self,
         agreement_ess_reference: str,
-        imposed_wage_elements: List[Dict[str, Any]],
+        imposed_wage_elements: List[Dict],
         overwrite: bool = False,
         start_date: Optional[str] = "",
         end_date: Optional[str] = "",
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Update imposed gross wage elements for an existing agreement."""
         agreement_data = self._get_tracked_agreement(agreement_ess_reference)
 
@@ -724,7 +724,7 @@ class BuilderFactory:
         agreement_ess_reference: str,
         start_date: str,
         type_code: Literal["ACTIVA_BRUSSELS", "ACTIVA_BRUSSELS_PLUS", "ACTIVA_BRUSSELS_REDUCED_WORK_ABILITY"],
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Update activation allowance for an existing structural employee agreement.
         
         Parameters:
@@ -771,8 +771,8 @@ class BuilderFactory:
     async def update_person_involuntary_part_times(
         self,
         person_ess_reference: str,
-        involuntary_part_times: List[Dict[str, Any]],
-    ) -> Dict[str, Any]:
+        involuntary_part_times: List[Dict],
+    ) -> Dict:
         """Update involuntary part-time status for a person."""
         person_data = self._get_tracked_person(person_ess_reference)
 
@@ -798,8 +798,8 @@ class BuilderFactory:
     async def update_person_progressive_work_resumption_permissions(
         self,
         person_ess_reference: str,
-        progressive_work_resumption_permissions: List[Dict[str, Any]],
-    ) -> Dict[str, Any]:
+        progressive_work_resumption_permissions: List[Dict],
+    ) -> Dict:
         """Update progressive work resumption permissions for a person."""
         person_data = self._get_tracked_person(person_ess_reference)
 

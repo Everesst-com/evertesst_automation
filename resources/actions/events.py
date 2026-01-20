@@ -31,7 +31,7 @@ class EventsWorkflow:
 
     async def get_wage_calculation_public_events(
         self, wage_calculation_id: str, event_type: Optional[str] = None, max_results: Optional[int] = None
-    ) -> List[Dict[str, Any]]:
+    ) -> List[Dict]:
         """Get wage calculation event data, optionally filtered by event type."""
         logger.info(f"Fetching wage calculation events for {wage_calculation_id}")
 
@@ -59,7 +59,7 @@ class EventsWorkflow:
     
     async def get_employer_social_security_public_events(
         self, event_type: Optional[str] = "ALL_EVENTS", max_results: Optional[int] = None
-    ) -> List[Dict[str, Any]]:
+    ) -> List[Dict]:
         """Get employer social security public event data, optionally filtered by event type."""
         logger.info(f"Fetching employer social security public events")
 
@@ -83,7 +83,7 @@ class EventsWorkflow:
     
     async def get_employer_social_security_integration_events(
         self, event_type: Optional[str] = "DEFAULT", max_results: Optional[int] = None
-    ) -> List[Dict[str, Any]]:
+    ) -> List[Dict]:
         """Get employer social security integration event data, optionally filtered by event type."""
         logger.info(f"Fetching employer social security integration events")
 

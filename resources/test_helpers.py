@@ -107,7 +107,7 @@ async def finalize_wages(
     start_date: str,
     finalization_type: Optional[str] = None,
     cancel: bool = False
-) -> Dict[str, Any]:
+) -> Dict:
     """Finalize wages and return result."""
     finalization_result = await wage_workflow.finalize_employee_wages(
         wage_period_end_date=wage_period_end_date,
@@ -118,7 +118,7 @@ async def finalize_wages(
     return finalization_result
 
 
-async def verify_events(events_workflow, **kwargs) -> List[Dict[str, Any]]:
+async def verify_events(events_workflow, **kwargs) -> List[Dict]:
     """Get events - caller should verify them."""
     if 'wage_calculation_id' in kwargs:
         events = await events_workflow.get_wage_calculation_public_events(**kwargs)
@@ -128,12 +128,12 @@ async def verify_events(events_workflow, **kwargs) -> List[Dict[str, Any]]:
     return events
 
 
-def get_triggered_at(setup: Dict[str, Any]):
+def get_triggered_at(setup: Dict):
     """Extract triggered_at timestamp from setup."""
     return convert_to_datetime(setup["wage_validation"]["results"][0]["creationTime"])
 
 
-async def verify_todo_event(client, event_type: str, entity_id: str, expected_field: str) -> Dict[str, Any]:
+async def verify_todo_event(client, event_type: str, entity_id: str, expected_field: str) -> Dict:
     """
     Find and verify a TODO validation event.
     
@@ -174,13 +174,13 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
     return test_event
 
 
-async def get_todo_events(client) -> List[Dict[str, Any]]:
+async def get_todo_events(client) -> List[Dict]:
     """Get all TODO events from the service."""
     response = await EmployerEmployeeService.test_support.public_events.payload.get(client)
     return response.body
 
 
-def find_todo_event(todo_events: List[Dict[str, Any]], event_type: str, entity_id: str, id_field: Optional[str] = None) -> Dict[str, Any]:
+def find_todo_event(todo_events: List[Dict], event_type: str, entity_id: str, id_field: Optional[str] = None) -> Dict:
     """
     Find a specific TODO event in a list of events.
     
@@ -209,7 +209,7 @@ def find_todo_event(todo_events: List[Dict[str, Any]], event_type: str, entity_i
                 if e["@type"] == event_type 
                 and e.get(id_field) == entity_id), None)
 
-async def create_reinbursemnt_for_stuctural_agreement(client,structural_employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
+async def create_structural_agreement_reimbursement(client,structural_employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
     """Create a reimbursement for a structural employee agreement."""
     builder = RegisterReimbursementsBuilder(client)
     result = await builder.get_structural_employee_agreements_reimbursement(structural_employee_agreement)
@@ -225,6 +225,25 @@ async def create_reinbursemnt_for_stuctural_agreement(client,structural_employee
 
     return result
 
-async def trigger_wage_calculation(client) -> EventsWorkflow:
+async def create_managing_director_reimbursement(client,managing_director_employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
+    """Create a reimbursement for a managing director agreement."""
+    builder = RegisterReimbursementsBuilder(client)
+    result = await builder.get_managing_director_employee_agreement_reimbursement(managing_director_employee_agreement)
+    logger.info(f"Existing reimbursements: {result}")
+
+    result = await builder.set_managing_director_employee_agreement_reimbursement(
+        agreement_id=managing_director_employee_agreement,
+        start_date=start_date,
+        end_date=end_date,
+        amount=amount,
+        code=Reimbursements(reimbursement_code)
+    )
+
+    return result
+
+async def trigger_wage_calculation(client, wage_calculation_id:str) -> EventsWorkflow:
     """Placeholder for triggering wage calculation."""
-    return EventsWorkflow(client=client)
+    workflow =  EventsWorkflow(client=client)
+    events =  workflow.get_wage_calculation_public_events(wage_calculation_id=wage_calculation_id)
+    test_event = next((e for e in events if e["topic"] == "wage-calculation-v3"), {})
+    return test_event

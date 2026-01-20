@@ -57,7 +57,7 @@ class CompanyCarBuilder:
         self.service = service
         self.faker = fake
         self.company_car_id: Optional[str] = None
-        self.overrides: Dict[str, Dict[str, Any]] = {}
+        self.overrides: Dict= {}
         self.skip_if_exists = skip_if_exists
         self.was_skipped: bool = False
 
@@ -136,13 +136,13 @@ class CompanyCarBuilder:
         return self
 
     def with_overrides(
-        self, step: str, overrides: Dict[str, Any]
+        self, step: str, overrides: Dict
     ) -> "CompanyCarBuilder":
         """Set field overrides for a specific step."""
         self.overrides[step] = overrides
         return self
 
-    def _merge_overrides(self, body: Dict[str, Any], step: str) -> Dict[str, Any]:
+    def _merge_overrides(self, body: Dict, step: str) -> Dict:
         """Deep merge overrides into the body."""
         if step not in self.overrides:
             return body
@@ -226,7 +226,7 @@ class CompanyCarBuilder:
         type_of_wage_calculation: str = "FULL_BENEFIT_IN_KIND",
         monthly_personal_contribution_amount: float = 0,
         usage: str = "MIXED",
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Assign the company car to an agreement."""
         if self.was_skipped:
             return {"status": None, "body": None}

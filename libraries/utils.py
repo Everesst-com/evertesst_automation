@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Dict, List
 
 
-def calculate_global_period(items: List[Dict[str, Any]]) -> Dict[str, str]:
+def calculate_global_period(items: List[Dict]) -> Dict:
     """Calculate the global period from a list of items with period fields.
     
     Args:

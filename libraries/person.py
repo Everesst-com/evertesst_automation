@@ -102,12 +102,12 @@ class PersonBuilder:
         self.with_partner = with_partner
         self.faker = fake
         self.person_id: Optional[str] = None
-        self.overrides: Dict[str, Any] = {}
+        self.overrides: Dict = {}
         self.age_category = age_category
         self.skip_if_exists = skip_if_exists
         self.was_skipped: bool = False
-        self.involuntary_part_times: Optional[List[Dict[str, Any]]] = None
-        self.progressive_work_resumption_permissions: Optional[List[Dict[str, Any]]] = None
+        self.involuntary_part_times: Optional[List[Dict]] = None
+        self.progressive_work_resumption_permissions: Optional[List[Dict]] = None
         self.validate_responses = validate_responses
 
         self.company_ess_reference = company_ess_reference
@@ -199,12 +199,12 @@ class PersonBuilder:
             self.body["ssin"] = ssin
         return self
 
-    def with_overrides(self, overrides: Dict[str, Any]) -> "PersonBuilder":
+    def with_overrides(self, overrides: Dict) -> "PersonBuilder":
         """Set field overrides for the person body."""
         self.overrides = overrides
         return self
 
-    def _merge_overrides(self, body: Dict[str, Any]) -> Dict[str, Any]:
+    def _merge_overrides(self, body: Dict) -> Dict:
         """Deep merge overrides into the body."""
         if not self.overrides:
             return body
@@ -236,8 +236,8 @@ class PersonBuilder:
 
     async def add_involuntary_part_times(
         self,
-        involuntary_part_times: Optional[List[Dict[str, Any]]] = None,
-    ) -> Dict[str, Any]:
+        involuntary_part_times: Optional[List[Dict]] = None,
+    ) -> Dict:
         """Add involuntary part times to the created person."""
         if not involuntary_part_times and not self.involuntary_part_times:
             return {"status": None, "body": None}
@@ -261,8 +261,8 @@ class PersonBuilder:
 
     async def add_progressive_work_resumption_permissions(
         self,
-        progressive_work_resumption_permissions: Optional[List[Dict[str, Any]]] = None,
-    ) -> Dict[str, Any]:
+        progressive_work_resumption_permissions: Optional[List[Dict]] = None,
+    ) -> Dict:
         """Add progressive work resumption permissions to the created person."""
         if not progressive_work_resumption_permissions and not self.progressive_work_resumption_permissions:
             return {"status": None, "body": None}
@@ -324,6 +324,6 @@ class PersonBuilder:
             "skipped": False,
         }
 
-    def get_body(self) -> Dict[str, Any]:
+    def get_body(self) -> Dict:
         """Get the current body without creating the person."""
         return self._merge_overrides(self.body)

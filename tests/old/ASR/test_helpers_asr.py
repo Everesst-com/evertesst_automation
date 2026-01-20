@@ -14,7 +14,7 @@ async def create_asr_setup(
     start_date: str,
     wage_period_end_date: str,
     **kwargs
-) -> tuple[BuilderFactory, Dict[str, Any], str]:
+) -> tuple[BuilderFactory, Dict, str]:
     """
     Create setup for ASR testing.
     
@@ -64,7 +64,7 @@ async def finalize_and_verify_declarations(
     person_ssin: str,
     company_ess_ref: str,
     scenario_subrisks: List[str],
-    expected_scenarios: Dict[str, str]
+    expected_scenarios: Dict
 ):
     """
     Finalize wages and verify social risk declarations.

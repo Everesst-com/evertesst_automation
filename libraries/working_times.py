@@ -18,8 +18,8 @@ class WorkingTimesBuilder:
         self.client = client
         self.service = service
         self.agreement_ess_reference = agreement_ess_reference
-        self.overrides: Dict[str, Dict[str, Any]] = {}
-        self.working_times: List[Dict[str, Any]] = []
+        self.overrides: Dict = {}
+        self.working_times: List[Dict] = []
         self.global_denominator: Optional[float] = None
         self.global_reference_date: Optional[str] = "1990-01-01"
         self.validate_responses = validate_responses
@@ -38,7 +38,7 @@ class WorkingTimesBuilder:
         self,
         start_date: str,
         end_date: str,
-        days: List[Dict[str, Any]],
+        days: List[Dict],
         denominator: Optional[float] = None,
         reference_date: Optional[str] = None,
     ) -> "WorkingTimesBuilder":
@@ -57,7 +57,7 @@ class WorkingTimesBuilder:
         return self
 
     def add_working_times(
-        self, working_times: List[Dict[str, Any]]
+        self, working_times: List[Dict]
     ) -> "WorkingTimesBuilder":
         """Add multiple working time periods at once."""
         for wt in working_times:
@@ -74,7 +74,7 @@ class WorkingTimesBuilder:
         self,
         start_date: str,
         end_date: str,
-        hours_per_day: Dict[int, float],
+        hours_per_day: Dict,
         denominator: Optional[float] = None,
         reference_date: Optional[str] = None,
     ) -> "WorkingTimesBuilder":
@@ -98,13 +98,13 @@ class WorkingTimesBuilder:
         return self
 
     def with_overrides(
-        self, step: str, overrides: Dict[str, Any]
+        self, step: str, overrides: Dict
     ) -> "WorkingTimesBuilder":
         """Set field overrides for a specific step."""
         self.overrides[step] = overrides
         return self
 
-    def _merge_overrides(self, body: Dict[str, Any], step: str) -> Dict[str, Any]:
+    def _merge_overrides(self, body: Dict, step: str) -> Dict:
         """Deep merge overrides into the body."""
         if step not in self.overrides:
             return body
@@ -124,7 +124,7 @@ class WorkingTimesBuilder:
 
         return deep_merge(body, self.overrides[step])
 
-    async def register(self) -> Dict[str, Any]:
+    async def register(self) -> Dict:
         """Register the working times with the API."""
         if not self.working_times:
             raise ValueError("No working times to register. Use add_working_time() first.")
@@ -145,7 +145,7 @@ class WorkingTimesBuilder:
 
         return {"status": response.status, "body": response.body}
 
-    async def build(self) -> Dict[str, Any]:
+    async def build(self) -> Dict:
         """Execute registration and return working times data."""
         await self.register()
 
@@ -156,7 +156,7 @@ class WorkingTimesBuilder:
             "total_periods": len(self.working_times),
         }
 
-    def get_summary(self) -> Dict[str, Any]:
+    def get_summary(self) -> Dict:
         """Get a summary of the working times configuration."""
         if not self.working_times:
             return {

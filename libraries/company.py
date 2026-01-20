@@ -17,7 +17,7 @@ class CompanyBuilder:
         generate_end_date: bool = True,
         skip_if_exists: bool = False,
         validate_responses: bool = True,
-        transferred_employer_target_group_deductions: Optional[Dict[str, Any]] = None,
+        transferred_employer_target_group_deductions: Optional[Dict] = None,
     ):
         self.client = client
         self.service = service
@@ -25,7 +25,7 @@ class CompanyBuilder:
         self.onboarding_id: Optional[str] = None
         self.company_id: Optional[str] = None
         self.contract_id: Optional[str] = None
-        self.overrides: Dict[str, Dict[str, Any]] = {}
+        self.overrides: Dict = {}
         self.skip_if_exists = skip_if_exists
         self.skipped_steps: list[str] = []
 
@@ -66,12 +66,12 @@ class CompanyBuilder:
             self.end_year = int(end_date[:4]) if end_date else None
         return self
 
-    def with_overrides(self, step: str, overrides: Dict[str, Any]) -> "CompanyBuilder":
+    def with_overrides(self, step: str, overrides: Dict) -> "CompanyBuilder":
         """Set field overrides for a specific step."""
         self.overrides[step] = overrides
         return self
 
-    def _merge_overrides(self, body: Dict[str, Any], step: str) -> Dict[str, Any]:
+    def _merge_overrides(self, body: Dict, step: str) -> Dict:
         """Deep merge overrides into the body."""
         if step not in self.overrides:
             return body

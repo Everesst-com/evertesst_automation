@@ -174,7 +174,7 @@ class AgreementBuilder:
         full_time_basic_wage: Optional[float] = None,
         wage_type: Optional[str] = None,
         wage_category_name: Optional[str] = None,
-        imposed_wage_elements: Optional[List[Dict[str, Any]]] = None,
+        imposed_wage_elements: Optional[List[Dict]] = None,
         overwrite_imposed: bool = False,
         skip_if_exists: bool = False,
         validate_responses: bool = True,
@@ -185,7 +185,7 @@ class AgreementBuilder:
         self.agreement_type = agreement_type
         self.is_flexi = is_flexi
         self.agreement_id: Optional[str] = None
-        self.overrides: Dict[str, Dict[str, Any]] = {}
+        self.overrides: Dict = {}
         self.skip_if_exists = skip_if_exists
         self.was_skipped: bool = False
         self.imposed_wage_elements = imposed_wage_elements
@@ -270,7 +270,7 @@ class AgreementBuilder:
                 self.faker.random_int(min=3000, max=8000)
             )
 
-    def _build_structural_employment_period(self) -> Dict[str, Any]:
+    def _build_structural_employment_period(self) -> Dict:
         if not self.end_date:
             return {
                 "@type": "undefinedStructuralEmploymentPeriod",
@@ -303,7 +303,7 @@ class AgreementBuilder:
             "termination": {"@type": "contractualPeriodTermination"},
         }
 
-    def _build_occasional_employment_period(self) -> List[Dict[str, Any]]:
+    def _build_occasional_employment_period(self) -> List[Dict]:
         if not self.end_date:
             raise ValueError("End date must be provided for occasional employment periods")
         
@@ -337,11 +337,11 @@ class AgreementBuilder:
             self.finalization_group = finalization_group
         return self
 
-    def with_overrides(self, step: str, overrides: Dict[str, Any]) -> "AgreementBuilder":
+    def with_overrides(self, step: str, overrides: Dict) -> "AgreementBuilder":
         self.overrides[step] = overrides
         return self
 
-    def _merge_overrides(self, body: Dict[str, Any], step: str) -> Dict[str, Any]:
+    def _merge_overrides(self, body: Dict, step: str) -> Dict:
         if step not in self.overrides:
             return body
 
@@ -479,7 +479,7 @@ class AgreementBuilder:
         wage_category_name: Optional[str] = None,
         start_date: Optional[str] = "",
         end_date: Optional[str] = "",
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         if self.agreement_type != "employee":
             raise ValueError("Basic wages can only be added to employee agreements")
 
@@ -505,7 +505,7 @@ class AgreementBuilder:
         
         return {"status": response.status, "body": response.body}
 
-    def _build_imposed_elements_body(self) -> Dict[str, Any]:
+    def _build_imposed_elements_body(self) -> Dict:
         if self.overwrite_imposed and self.imposed_wage_elements:
             body = {
                 "period": calculate_global_period(self.imposed_wage_elements),
@@ -547,9 +547,9 @@ class AgreementBuilder:
 
     async def add_imposed_gross_wage_elements(
         self,
-        imposed_wage_elements: Optional[List[Dict[str, Any]]] = None,
+        imposed_wage_elements: Optional[List[Dict]] = None,
         overwrite_imposed: bool = False,
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         if imposed_wage_elements and overwrite_imposed:
             self.imposed_wage_elements = imposed_wage_elements
             self.overwrite_imposed = overwrite_imposed
@@ -580,7 +580,7 @@ class AgreementBuilder:
         self,
         start_date: str,
         type_code: Literal["ACTIVA_BRUSSELS", "ACTIVA_BRUSSELS_PLUS", "ACTIVA_BRUSSELS_REDUCED_WORK_ABILITY"],
-    ) -> Dict[str, Any]:
+    ) -> Dict:
         """Add activation allowance to an employee agreement.
         
         Parameters:
