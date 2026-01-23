@@ -1,9 +1,11 @@
+import json
 from typing import Any, Dict, Optional, Literal, List
 import copy
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from libraries.utils import calculate_global_period
-
+import logging
+logger = logging.getLogger(__name__)
 
 class AgreementBuilder:
     """Builder for creating employee and managing director agreements."""
@@ -557,6 +559,7 @@ class AgreementBuilder:
         body = self._build_imposed_elements_body()
         body = self._merge_overrides(body, "imposed_gross_wage_elements")
 
+        logger.info(f"Adding imposed gross wage elements with body: {json.dumps(body)}")
         if self.agreement_type == "employee":
             if self.is_flexi:
                 response = await self.service.v1.occasional_employee_agreements.by_ess_reference.imposed_gross_wage_elements.put(

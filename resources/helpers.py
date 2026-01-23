@@ -6,15 +6,11 @@ from .bankcodes import list_of_bankcodes
 from .bics import list_of_bics
 
 # --- Helpers ---
-
-
 def random_int_from_interval(min_val, max_val):
     return random.randint(min_val, max_val)
 
-
 def modulo(dividend: int, divisor: int) -> int:
     return dividend % divisor
-
 
 def punctuate(s: str, punctuation: bool = False) -> str:
     """
@@ -24,7 +20,6 @@ def punctuate(s: str, punctuation: bool = False) -> str:
     if punctuation:
         return re.sub(r"[^a-zA-Z\-. ]", "", s)
     return re.sub(r"[^a-zA-Z]", "", s)
-
 
 def fill(template: str, char: str, value: int, pad: str = "0") -> str:
     count = template.count(char)
@@ -39,10 +34,7 @@ def fill(template: str, char: str, value: int, pad: str = "0") -> str:
             result.append(c)
     return "".join(result)
 
-
 # --- Faker Provider ---
-
-
 class NumbersAtHand(BaseProvider):
     """
     Custom Faker provider for generating Belgian-style numbers (RRN, NSSO, IBAN, etc.)

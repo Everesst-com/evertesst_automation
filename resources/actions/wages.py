@@ -287,7 +287,7 @@ class WageProcessWorkflow:
             else:
                 await asyncio.sleep(poll_interval_seconds)
 
-        logger.warning(f"Timeout reached waiting for new stable calculations after {timeout_seconds}s")
+        logger.error(f"Timeout reached waiting for new stable calculations after {timeout_seconds}s")
         return None
 
     def _results_are_stable(
@@ -419,7 +419,7 @@ class WageProcessWorkflow:
             if results:
                 logger.info(f"Results stabilized after {wait_time:.1f}s")
             else:
-                logger.warning(f"Timeout reached after {wait_time:.1f}s")
+                logger.error(f"Timeout reached after {wait_time:.1f}s")
 
         finalization_status = results[0].get("completeWageFinalizationStatus") if results else None
 

@@ -1,0 +1,104 @@
+*** Settings ***
+Documentation     Tests for Wage Calculation Events.
+Library    resources/test_helpers.py
+Library    Collections
+
+*** Variables ***
+${client}
+${result}
+${factory}
+${agreement}
+${company}
+${event_result}
+${start_date}
+${end_date}
+
+*** test cases ***
+Verify that the wage calculation event is generated with company car data
+    [Documentation]    Verify that the wage calculation event is generated with company car data is present.
+    [Tags]    CalculationEvents   CompanyCar   WhiteCollar
+    Given I have created a company, an employee and a agreement with company car
+    When I check the wage calculation events
+    Then The wage calculation event should contain company car data
+
+Verify that the WageCalculationFinalizedPublicEvent is generated after finalization.
+    [Documentation]   Verify that the WageCalculationFinalizedPublicEvent is generated after finalization.
+    [Tags]    CalculationEvents   Finalization   WhiteCollar
+    Given I have created a company, an employee and a agreement with an end date
+    When I finalize the wage calculation
+    Then The wage calculation event should contain finalization data
+
+Verify that the invalid wage calculation is triggered when there is an invalid wage element
+    [Documentation]   Verify that the invalid wage calculation is triggered when there is an invalid wage element.
+    [Tags]    CalculationEvents   InvalidWageCalculation   WhiteCollar
+    Given I will created a company, an employee and an agreement with an invalid wage element
+    When I check the wage calculation results
+    Then The wage calculation results should contain an invalid wage calculation entry
+
+
+*** Keywords ***
+I have created a company, an employee and a agreement with company car
+    ${random_car_reference}=    Random Car Reference
+    ${c}=  Create Base Setup   client=${client}   prefix=evt   with_company_car=True   company_car_ess_reference=${random_car_reference}    fuel_type=ELECTRIC
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+
+I check the wage calculation events
+    Should Not Be Empty   ${result}[wage_validation]
+    Log Dictionary   ${result}[wage_validation][results][0]
+    ${r}=   Get Wage Calculation Event   client=${client}   wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]   event_type=WageCalculationCalculatedPublicEvent  event_name=wage-calculation-v3
+    Set Suite Variable   ${event_result}   ${r}
+
+The wage calculation event should contain company car data
+    Log Dictionary   ${event_result}
+    Should Not Be Empty   ${event_result}[payload][wageCalculationProfile][agreements][0][agreementCompanyCars][0][agreementCompanyCars][0][essReference]
+
+
+I have created a company, an employee and a agreement with an end date
+    ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
+    ${c}=  Create Base Setup   client=${client}   prefix=evt   wage_validation_end_date=${wage_period_end_date}   
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Suite Variable    ${end_date}   ${wage_period_end_date}
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+
+I finalize the wage calculation
+    ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${end_date}   start_date=${start_date}
+    Should Not Be Empty   ${r}
+    Log Dictionary   ${r}
+    Set Suite Variable   ${event_result}   ${r}
+
+The wage calculation event should contain finalization data
+    Log Dictionary   ${event_result}
+    Should Not Be Empty   ${event_result}[periods_processed]
+    Should Contain Any  ${event_result}[periods_processed][0][finalized_status]    FINALIZED
+    ${r}=   Get Wage Calculation Event   client=${client}   wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]   event_type=WageCalculationFinalizedPublicEvent   event_name=finalized-wage-calculation-v3
+    Log Dictionary   ${r}
+    Should Not Be Empty   ${r}
+
+I will created a company, an employee and an agreement with an invalid wage element
+    ${start_date}=  test_helpers.Get Date   month=1   day=1
+    ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
+    ${random_company_reference}=    Random Reference    prefix=evt
+    ${random_person_reference}=    Random Reference    prefix=wevt
+    ${c}=  Create Invalid Setup   client=${client}   start_date=${start_date}   company_ess_ref=${random_company_reference}   person_ess_ref=${random_person_reference}
+    Log Dictionary  ${c}[1]
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Suite Variable    ${end_date}   ${wage_period_end_date}
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    
+I check the wage calculation results
+    ${calculation_result}=   Validate Wage Results  factory=${factory}   agreement_ess_reference=${result}[agreement][agreement_ess_reference]   company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${end_date}
+    Should Not Be Empty   ${calculation_result}
+    Log Dictionary   ${calculation_result}
+    Set Suite Variable  ${event_result}   ${calculation_result}
+    
+The wage calculation results should contain an invalid wage calculation entry
+    ${r}=   Get Wage Calculation Event   client=${client}   wage_calculation_id=${event_result}[results][0][wageCalculationId]   event_type=InvalidWageCalculationCalculatedPublicEvent   event_name=${None}

@@ -11,61 +11,62 @@ ${client}
 ${wage_result}
 
 *** test cases ***
-Ferify that the wages calculation for Basic White Collar Employee with Company Car is happening
+Verify that the wages calculation for Basic White Collar Employee with Company Car is happening
     [Documentation]    Verify that the calculation for a basic white collar employee with a company car is happening.
     [Tags]    WhiteCollar
     Given I have created a company, a white collar employee with a company car
     When The calculation is done
     Then The calculation results should contain values
-    And The result should countain the correct elements
+    And The result should contains the correct elements
 
-Ferify that the wages calculation for Basic blue Collar Employee without Company Car is happening
+Verify that the wages calculation for Basic blue Collar Employee without Company Car is happening
     [Documentation]    Verify that the calculation for a basic blue collar employee without a company car is happening.
     [Tags]    BlueCollar
     Given I have created a company, a blue collar employee without a company car
     When The calculation is done
     Then The calculation results should contain values
-    And The result should countain the correct elements
+    And The result should contains the correct elements
 
-Ferify that the wages calculation for a student white collar is happening
+Verify that the wages calculation for a student white collar is happening
     [Documentation]    Verify that the calculation for a student white collar employee is happening.
     [Tags]    Student  WhiteCollar
     Given I have created a company, a white collar student employee
     When The calculation is done
     Then The calculation results should contain values
-    And The result should countain the correct elements
+    And The result should contains the correct elements
 
-Ferify that the wages calculation for a student blue collar is happening
+Verify that the wages calculation for a student blue collar is happening
     [Documentation]    Verify that the calculation for a student blue collar employee is happening.
     [Tags]    Student   BlueCollar
     Given I have created a company, a blue collar student employee
     When The calculation is done
     Then The calculation results should contain values
-    And The result should countain the correct elements
+    And The result should contains the correct elements
 
-Ferify that the wages calculation for a Managegign Director with Company Car is happening
+Verify that the wages calculation for a Managing Director with Company Car is happening
     [Documentation]    Verify that the calculation for a managing director with a company car is happening.
     [Tags]    ManagingDirector
     Given I have created a company, a managing director with a company car
     When The calculation is done
     Then The calculation results should contain values
-    And The result should countain the correct elements
+    And The result should contains the correct elements
 
-Ferify that the wages calculation for a white collar employee with wage scale is happening
+Verify that the wages calculation for a white collar employee with wage scale is happening
     [Documentation]    Verify that the calculation for a white collar employee with wage scale is happening.
     [Tags]    WhiteCollar    WageScale
     Given I have created a company, a white collar employee with a wage scale
     When The calculation is done
     Then The calculation results should contain values
-    And The result should countain the correct elements
+    And The result should contains the correct elements
 
 
-Ferify that the wages calculation for a Flexi contract employee is happening
+Verify that the wages calculation for a Flexi contract employee is happening
     [Documentation]    Verify that the calculation for a flexi contract employee is happening.
     [Tags]    Flexi
-    Given I have created a company, a flexi contract employee
+    Given I have created a company, an employee with a flexi contract
     When The calculation is done
     Then The calculation results should contain values
+    And The result should contains the correct elements
 
 *** Keywords ***
 I have created a company, a white collar employee with a company car
@@ -108,11 +109,17 @@ I have created a company, a white collar employee with a wage scale
     Should Not Be Empty   ${result}[company][contract_ess_reference]
     Should Not Be Empty   ${result}[company][contract_id]
 
-I have created a company, a flexi contract employee
-    Skip    Feature flag flexi worker not enabled
+I have created a company, an employee with a flexi contract
+    #Skip    Feature flag flexi worker not enabled
     ${start_date}  date_helpers.Get Date  month=7  day=1
     ${end_date}    date_helpers.Get Date  month=7  day=11
     ${c}=   Create Base Setup  client=${client}  prefix=flxtst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}   company_end_date=${EMPTY}  is_flexi=True
+    Set Suite Variable    ${result}   ${c}[1]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Should Not Be Empty   ${result}[company][contract_ess_reference]
+    Should Not Be Empty   ${result}[company][contract_id]
+    Should Not Be Empty   ${result}[wage_validation][results]
 
 The calculation is done
     Should Not Be Empty   ${result}[wage_validation]
@@ -123,7 +130,7 @@ The calculation results should contain values
     Set Suite Variable   ${wage_result}   ${result}[wage_validation][details][0]
     Should Not Be Empty   ${result}[wage_validation][results]
 
-The result should countain the correct elements
+The result should contains the correct elements
     Should Not Be Empty  ${wage_result}[companyContributionsForPerson]
     Should Not Be Empty  ${wage_result}[companySocialSecurityContributionsAndDeductionsForGovernment]
     Should Not Be Empty  ${wage_result}[grossTotal]

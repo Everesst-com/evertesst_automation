@@ -1,6 +1,7 @@
 """Shared test helper functions to reduce duplication across test files."""
 import secrets
 import logging
+import asyncio
 
 from typing import Optional, Dict, Any, List
 
@@ -24,7 +25,10 @@ DEFAULT_WAIT_TIMEOUT = 60
 DEFAULT_SLEEP_TIME = 2
 
 def random_car_reference() -> str:
-    return f"wtst{secrets.token_hex(2)}-car1"
+    return f"ev{secrets.token_hex(2)}-car1"
+
+def random_reference(prefix: str) -> str:
+    return f"{prefix}{secrets.token_hex(2)}"
 
 async def create_base_setup(
     client,
@@ -74,7 +78,6 @@ async def create_base_setup(
     
     return factory, setup, start_date
 
-
 async def wait_for_calculation_and_validate(
     wage_workflow: WageProcessWorkflow,
     wage_period_end_date: str,
@@ -100,7 +103,6 @@ async def wait_for_calculation_and_validate(
     
     return new_results, validation
 
-
 async def finalize_wages(
     wage_workflow: WageProcessWorkflow,
     wage_period_end_date: str,
@@ -117,7 +119,6 @@ async def finalize_wages(
     )
     return finalization_result
 
-
 async def verify_events(events_workflow, **kwargs) -> List[Dict]:
     """Get events - caller should verify them."""
     if 'wage_calculation_id' in kwargs:
@@ -127,11 +128,10 @@ async def verify_events(events_workflow, **kwargs) -> List[Dict]:
     
     return events
 
-
 def get_triggered_at(setup: Dict):
+    logger.info(f'Setup is: {setup}')
     """Extract triggered_at timestamp from setup."""
     return convert_to_datetime(setup["wage_validation"]["results"][0]["creationTime"])
-
 
 async def verify_todo_event(client, event_type: str, entity_id: str, expected_field: str) -> Dict:
     """
@@ -173,12 +173,10 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
 
     return test_event
 
-
 async def get_todo_events(client) -> List[Dict]:
     """Get all TODO events from the service."""
     response = await EmployerEmployeeService.test_support.public_events.payload.get(client)
     return response.body
-
 
 def find_todo_event(todo_events: List[Dict], event_type: str, entity_id: str, id_field: Optional[str] = None) -> Dict:
     """
@@ -210,9 +208,25 @@ def find_todo_event(todo_events: List[Dict], event_type: str, entity_id: str, id
                 and e.get(id_field) == entity_id), None)
 
 async def create_structural_agreement_reimbursement(client,structural_employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
-    """Create a reimbursement for a structural employee agreement."""
+    """
+    This will create a reimbursement for a structural employee agreement.
+    
+    :param client: The API Client
+    :param structural_employee_agreement: The structural employee agreement identifier
+    :type structural_employee_agreement: str
+    :param reimbursement_code: The reimbursement code.
+    :type reimbursement_code: int
+    :param amount: The amount to be reimbursed.
+    :type amount: int
+    :param start_date: The start date of the reimbursement period.
+    :type start_date: str
+    :param end_date: The end date of the reimbursement period.
+    :type end_date: str | None
+    :return: The response from the reimbursement service.
+    :rtype: Dict
+    """
     builder = RegisterReimbursementsBuilder(client)
-    result = await builder.get_structural_employee_agreements_reimbursement(structural_employee_agreement)
+    result = await builder.set_structural_employee_agreements_reimbursement(structural_employee_agreement)
     logger.info(f"Existing reimbursements: {result}")
     
     result = await builder.set_structural_employee_agreements_reimbursement(
@@ -225,14 +239,30 @@ async def create_structural_agreement_reimbursement(client,structural_employee_a
 
     return result
 
-async def create_managing_director_reimbursement(client,managing_director_employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
-    """Create a reimbursement for a managing director agreement."""
+async def create_managing_director_reimbursement(client, employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
+    """
+    This will create a reimbursement for a managing director agreement.
+    
+    :param client: The API Client
+    :param employee_agreement: The managing director agreement identifier
+    :type employee_agreement: str
+    :param reimbursement_code: The reimbursement code.
+    :type reimbursement_code: int
+    :param amount: The amount to be reimbursed.
+    :type amount: int
+    :param start_date: The start date of the reimbursement period.
+    :type start_date: str
+    :param end_date: The end date of the reimbursement period.
+    :type end_date: str | None
+    :return: The response from the reimbursement service.
+    :rtype: Dict
+    """
     builder = RegisterReimbursementsBuilder(client)
-    result = await builder.get_managing_director_employee_agreement_reimbursement(managing_director_employee_agreement)
+    result = await builder.get_managing_director_agreements_reimbursement(employee_agreement)
     logger.info(f"Existing reimbursements: {result}")
 
-    result = await builder.set_managing_director_employee_agreement_reimbursement(
-        agreement_id=managing_director_employee_agreement,
+    result = await builder.set_managing_director_agreements_reimbursement(
+        agreement_id=employee_agreement,
         start_date=start_date,
         end_date=end_date,
         amount=amount,
@@ -241,9 +271,205 @@ async def create_managing_director_reimbursement(client,managing_director_employ
 
     return result
 
-async def trigger_wage_calculation(client, wage_calculation_id:str) -> EventsWorkflow:
-    """Placeholder for triggering wage calculation."""
+async def get_wage_calculation_event(client, wage_calculation_id:str, event_type:str, event_name:str | None) -> Dict:
+    """This will check the events for a wage calculation and return the triggered event."""
     workflow =  EventsWorkflow(client=client)
-    events =  workflow.get_wage_calculation_public_events(wage_calculation_id=wage_calculation_id)
-    test_event = next((e for e in events if e["topic"] == "wage-calculation-v3"), {})
+    events =  await workflow.get_wage_calculation_public_events(wage_calculation_id=wage_calculation_id, event_type=event_type, max_results=500)
+    assert len(events) > 0, f"No events found for wage calculation id {wage_calculation_id} and event type {event_type}"
+    logger.debug(f"Events for wage calculation id {wage_calculation_id}: {events}")
+    if event_name is None:
+        return events[0]
+    test_event = next((e for e in events if e["topic"] == event_name), {})
+    logger.info(f"Triggered wage calculation event: {test_event}")
     return test_event
+
+async def complete_wage_calculation(factory:BuilderFactory, end_date:str, start_date:str) -> Dict:
+    """Finalize wage calculation using the factory's wage workflow."""
+    wage_workflow = factory.get_wage_workflow()
+    finalization_result = await finalize_wages(wage_workflow,wage_period_end_date=end_date,start_date=start_date)
+    await asyncio.sleep(5)
+    return finalization_result
+
+async def wait_for_wage_calculation(factory:BuilderFactory, setup:Dict, wage_period_end_date:str) -> tuple[List[Dict], Dict]:
+    """Wait for wage finalization using the factory's wage workflow."""
+    triggered_at = get_triggered_at(setup)
+    wage_workflow = factory.get_wage_workflow()
+    return await wait_for_calculation_and_validate(
+        wage_workflow, wage_period_end_date, triggered_at
+    )
+
+async def create_invalid_setup(client, start_date:str, company_ess_ref: str, person_ess_ref: str) -> tuple[BuilderFactory, Dict, str]:
+    """
+    This will create a base setup with an invalid imposed wage element.
+    
+    :param client: The API client
+    :param start_date: The start date for the setup
+    :type start_date: str
+    :param company_ess_ref: The company ESS reference
+    :type company_ess_ref: str
+    :param person_ess_ref: The person ESS reference
+    :type person_ess_ref: str
+    :return: The factory, setup dict, and start date
+    :rtype: tuple[BuilderFactory, Dict, str]
+    """
+    factory = BuilderFactory(
+        client=client,
+        finalization_group="FG_1",
+        global_start_date=start_date,
+        global_end_date="",
+        skip_if_exists=True,
+    )
+
+    # Build setup with invalid imposed wage element
+    company = await factory.build_and_track_company(
+        company_ess_reference=company_ess_ref,
+        skip_if_exists=True,
+    )
+    person = await factory.build_and_track_person(
+        company_ess_reference=company["company_ess_reference"],
+        person_ess_reference=person_ess_ref,
+        skip_if_exists=True,
+    )
+    agreement = await factory.build_and_track_agreement(
+        person_ess_reference=person["person_ess_reference"],
+        company_ess_reference=company["company_ess_reference"],
+        agreement_type="employee",
+        nature_of_work="WHITE_COLLAR",
+        imposed_wage_elements=[
+            {
+                "code": "0591",
+                "period": {"startDate": start_date, "endDate": ""},
+                "baseAmount": 1.09,
+            }
+        ],
+        overwrite_imposed=True,
+        skip_if_exists=True,
+    )
+    result = {
+        "company": company,
+        "person": person,
+        "agreement": agreement,
+    }
+    return factory, result, start_date
+
+async def validate_wage_results(factory:BuilderFactory, agreement_ess_reference:str, company_ess_reference:str, wage_validation_end_date:str) -> Dict:
+    """
+    This will validate wage results using the factory's validation method.
+    
+    :param factory: The BuilderFactory instance
+    :type factory: BuilderFactory
+    :param agreement_ess_reference: The agreement ESS reference
+    :type agreement_ess_reference: str
+    :param company_ess_reference: The company ESS reference
+    :type company_ess_reference: str
+    :param wage_validation_end_date: The wage validation end date
+    :type wage_validation_end_date: str
+    :return: The validation result
+    :rtype: Dict
+    """
+    initial_validation = await factory.validate_wage_results(
+        agreement_ess_reference=agreement_ess_reference,
+        company_ess_reference=company_ess_reference,
+        wage_validation_end_date=wage_validation_end_date
+    )
+    return initial_validation
+
+async def add_career_break(factory:BuilderFactory, agreement_ess_ref:str) -> Dict:
+    wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
+    wt_builder.add_working_time(
+        start_date=get_date(month=3, day=1),
+        end_date=get_date(month=3, day=31),
+        days=[
+            {"dayNumber": i, "employmentHours": 8, 
+             **({"careerBreaks": [{"type": "PART_TIME_PARENTAL_LEAVE", "hours": 8}]} if i == 3 else {})}
+            if i < 6 else {"dayNumber": i}
+            for i in range(1, 8)
+        ],
+        denominator=40.0,
+    )
+    result = await wt_builder.build()
+    return result
+
+async def add_involuntary_part_times(factory:BuilderFactory, person_ess_reference:str, agreement_ess_ref:str) -> Dict:
+    await factory.update_person_involuntary_part_times(
+        person_ess_reference=person_ess_reference,
+        involuntary_part_times=[
+            {
+                "code": "WITH_GUARANTEED_INCOME_BENEFIT",
+                "period": {
+                    "startDate": f"{get_date(month=7, day=1)}",
+                    "endDate": f"{get_date(month=7, day=31)}"
+                }
+            },
+            {
+                "code": "NO_GUARANTEED_INCOME_BENEFIT",
+                "period": {
+                    "startDate": f"{get_date(month=8, day=1)}",
+                    "endDate": f"{get_date(month=8, day=31)}"
+                }
+            }
+        ],
+    )
+    # Add working time schedules
+    wt_builder = factory.create_working_times(agreement_ess_ref)
+    wt_builder.add_simple_weekly_schedule(
+        start_date=get_date(month=1, day=1),
+        end_date=get_date(month=6, day=30),
+        hours_per_day={1: 8.0, 2: 8.0, 3: 8.0, 4: 8.0, 5: 8.0, 6: None, 7: None},
+        denominator=40.0,
+    )
+    wt_builder.add_simple_weekly_schedule(
+        start_date=get_date(month=7, day=1),
+        end_date=get_date(month=8, day=31),
+        hours_per_day={1: 4.0, 2: 4.0, 3: None, 4: 4.0, 5: 4.0, 6: None, 7: None},
+        denominator=40.0,
+    )
+    result = await wt_builder.build()
+    return result
+
+async def add_progressive_work_resumption(factory:BuilderFactory, agreement_ess_ref:str, person_ess_ref:str) -> Dict:
+    # Add illness performance
+    perf_builder = factory.create_performances(
+        agreement_ess_reference=agreement_ess_ref,
+        agreement_type="employee",
+    )
+    perf_builder.add_performance(
+        start_date=get_date(month=2, day=15),
+        end_date=get_date(month=2, day=28),
+        code="0050",
+    )
+    await perf_builder.build()
+        
+    # Add progressive work resumption permissions
+    await factory.update_person_progressive_work_resumption_permissions(
+        person_ess_reference=person_ess_ref,
+        progressive_work_resumption_permissions=[
+            {
+                "period": {
+                    "startDate": f"{get_date(month=3, day=1)}",
+                    "endDate": f"{get_date(month=3, day=31)}"
+                }
+            }
+        ],
+    )
+        
+    # Add working time with progressive illness
+    wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
+    wt_builder.add_working_time(
+        start_date=get_date(month=3, day=1),
+        end_date=get_date(month=3, day=31),
+        days=[
+            {
+                "dayNumber": i,
+                "employmentHours": 8,
+                **({"medicalAbsenceOfProgressiveWorkResumption": {
+                    "type": "PROGRESSIVE_PRIVATE_ILLNESS",
+                    "hours": 4
+                }} if i in [1, 3, 5] else {})
+            } if i < 6 else {"dayNumber": i}
+            for i in range(1, 8)
+        ],
+        denominator=40.0,
+    )
+    result = await wt_builder.build()
+    return result
