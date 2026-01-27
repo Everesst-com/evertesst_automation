@@ -330,6 +330,8 @@ class WageProcessWorkflow:
         response = await self.wf_service.v1.wageresults.by_wage_calculation_id.get(
             self.client, wage_calculation_id
         )
+        if response.status != 200:
+            raise Exception(f"Failed to get wage calculation details. Status: {response.status}, Body: {response.body}")
         return response.body
     
     async def get_wage_calculation_element_details(
@@ -340,6 +342,9 @@ class WageProcessWorkflow:
         response = await self.wf_service.v1.wageresults.by_wage_calculation_id.by_wage_result_element_id.get(
             self.client, wage_calculation_id, wage_result_element_id
         )
+        if response.status != 200:
+            raise Exception(f"Failed to get wage element details. Status: {response.status}, Body: {response.body}")
+        
         return response.body
 
     async def get_finalization_status(self, wage_period_end_date: str) -> Optional[str]:
@@ -498,7 +503,8 @@ class WageProcessWorkflow:
         response = await self.wf_service.v1.completewagefinalizations.proposals.get(
             self.client, **params
         )
-
+        if response.status != 200:
+            raise Exception(f"Failed to get finalization proposal. Status: {response.status}, Body: {response.body}. The request was: {params}")
         return response.body
 
     async def _get_existing_finalization_id(

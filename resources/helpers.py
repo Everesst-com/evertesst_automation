@@ -2,8 +2,8 @@ import random
 import re
 from faker import Faker
 from faker.providers import BaseProvider
-from .bankcodes import list_of_bankcodes
-from .bics import list_of_bics
+from resources.bankcodes import list_of_bankcodes
+from resources.bics import list_of_bics
 
 # --- Helpers ---
 def random_int_from_interval(min_val, max_val):

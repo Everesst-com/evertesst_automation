@@ -59,7 +59,6 @@ Verify that the wages calculation for a white collar employee with wage scale is
     Then The calculation results should contain values
     And The result should contains the correct elements
 
-
 Verify that the wages calculation for a Flexi contract employee is happening
     [Documentation]    Verify that the calculation for a flexi contract employee is happening.
     [Tags]    Flexi
@@ -110,7 +109,7 @@ I have created a company, a white collar employee with a wage scale
     Should Not Be Empty   ${result}[company][contract_id]
 
 I have created a company, an employee with a flexi contract
-    #Skip    Feature flag flexi worker not enabled
+    Skip    Feature flag flexi worker not enabled
     ${start_date}  date_helpers.Get Date  month=7  day=1
     ${end_date}    date_helpers.Get Date  month=7  day=11
     ${c}=   Create Base Setup  client=${client}  prefix=flxtst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}   company_end_date=${EMPTY}  is_flexi=True

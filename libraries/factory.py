@@ -103,6 +103,7 @@ class BuilderFactory:
         company_ess_reference: str,
         agreement_type: Literal["employee", "managing_director"] = "employee",
         is_flexi: bool = False,
+        is_student: bool = False,
         full_time_basic_wage: Optional[float] = None,
         ess_agreement: Optional[str] = None,
         agreement_sequence: Optional[int] = None,
@@ -123,6 +124,7 @@ class BuilderFactory:
             service_group=f"SG-{company_ess_reference}",
             agreement_type=agreement_type,
             is_flexi=is_flexi,
+            is_student=is_student,
             full_time_basic_wage=full_time_basic_wage,
             ess_agreement=ess_agreement,
             agreement_sequence=agreement_sequence,
@@ -231,6 +233,7 @@ class BuilderFactory:
         company_ess_reference: str,
         agreement_type: Literal["employee", "managing_director"] = "employee",
         is_flexi: bool = False,
+        is_student: bool = False,
         **kwargs,
     ) -> Dict:
         """Create and build an agreement, tracking the result."""
@@ -247,6 +250,7 @@ class BuilderFactory:
             company_ess_reference=company_ess_reference,
             agreement_type=agreement_type,
             is_flexi=is_flexi,
+            is_student=is_student,
             **kwargs,
         )
 
@@ -461,7 +465,7 @@ class BuilderFactory:
         Returns:
             Dict containing validation results
         """
-        if wage_validation_end_date is None:
+        if wage_validation_end_date is None or wage_validation_end_date == "":
             wage_validation_end_date = get_date(months=2, day=31)
         
         wage_workflow = self.get_wage_workflow(agreement_ess_reference, company_ess_reference)
@@ -630,8 +634,8 @@ class BuilderFactory:
     def _get_tracked_person(self, person_ess_reference: str) -> Dict:
         """Get tracked person data by ESS reference."""
         person_data = next(
-            (pers for pers in self._created_resources["persons"]
-                if pers["person_ess_reference"] == person_ess_reference),
+            (person for person in self._created_resources["persons"]
+                if person["person_ess_reference"] == person_ess_reference),
             None,
         )
         
@@ -704,6 +708,7 @@ class BuilderFactory:
             service_group=agreement_data["service_group"],
             agreement_type=agreement_data["agreement_type"],
             is_flexi=agreement_data["is_flexi"],
+            is_student=agreement_data["is_student"],
             agreement_ess_reference=agreement_ess_reference,
             imposed_wage_elements=imposed_wage_elements,
             overwrite_imposed=overwrite,
@@ -749,6 +754,7 @@ class BuilderFactory:
             service_group=agreement_data["service_group"],
             agreement_type=agreement_data["agreement_type"],
             is_flexi=agreement_data["is_flexi"],
+            is_student=agreement_data["is_student"],
             agreement_ess_reference=agreement_ess_reference,
             validate_responses=self.validate_responses,
         )

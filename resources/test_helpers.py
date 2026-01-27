@@ -30,6 +30,13 @@ def random_car_reference() -> str:
 def random_reference(prefix: str) -> str:
     return f"{prefix}{secrets.token_hex(2)}"
 
+def is_wage_code_present(wage_results: list[Dict], wage_code: str) -> bool:
+    """Check if a wage code is present in the wage results."""
+    for element in wage_results:
+        if element.get("wageCode") == wage_code:
+            return True
+    return False
+
 async def create_base_setup(
     client,
     prefix: str,
@@ -77,6 +84,20 @@ async def create_base_setup(
     setup = await factory.create_full_setup(**setup_kwargs)
     
     return factory, setup, start_date
+
+async def create_secondary_person_and_agreement(factory: BuilderFactory, company_ess_reference: str, wage_validation_end_date: str,
+        person_ess_reference: str | None, 
+        agreement_type: str = "employee",
+        nature_of_work: str = "WHITE_COLLAR") -> Dict:
+    """Create a secondary person and agreement under the given company."""
+    setup = await factory.create_full_setup(
+        company_ess_reference=company_ess_reference,
+        person_ess_reference=f"{person_ess_reference}b",
+        agreement_type=agreement_type,
+        nature_of_work=nature_of_work,
+        wage_validation_end_date=wage_validation_end_date,
+    )
+    return setup
 
 async def wait_for_calculation_and_validate(
     wage_workflow: WageProcessWorkflow,
@@ -129,7 +150,6 @@ async def verify_events(events_workflow, **kwargs) -> List[Dict]:
     return events
 
 def get_triggered_at(setup: Dict):
-    logger.info(f'Setup is: {setup}')
     """Extract triggered_at timestamp from setup."""
     return convert_to_datetime(setup["wage_validation"]["results"][0]["creationTime"])
 
@@ -226,7 +246,7 @@ async def create_structural_agreement_reimbursement(client,structural_employee_a
     :rtype: Dict
     """
     builder = RegisterReimbursementsBuilder(client)
-    result = await builder.set_structural_employee_agreements_reimbursement(structural_employee_agreement)
+    result = await builder.get_structural_employee_agreements_reimbursement(structural_employee_agreement)
     logger.info(f"Existing reimbursements: {result}")
     
     result = await builder.set_structural_employee_agreements_reimbursement(
@@ -283,10 +303,10 @@ async def get_wage_calculation_event(client, wage_calculation_id:str, event_type
     logger.info(f"Triggered wage calculation event: {test_event}")
     return test_event
 
-async def complete_wage_calculation(factory:BuilderFactory, end_date:str, start_date:str) -> Dict:
+async def complete_wage_calculation(factory:BuilderFactory, end_date:str, start_date:str, cancel:bool = False) -> Dict:
     """Finalize wage calculation using the factory's wage workflow."""
     wage_workflow = factory.get_wage_workflow()
-    finalization_result = await finalize_wages(wage_workflow,wage_period_end_date=end_date,start_date=start_date)
+    finalization_result = await finalize_wages(wage_workflow,wage_period_end_date=end_date,start_date=start_date, cancel=cancel)
     await asyncio.sleep(5)
     return finalization_result
 
@@ -352,7 +372,7 @@ async def create_invalid_setup(client, start_date:str, company_ess_ref: str, per
     }
     return factory, result, start_date
 
-async def validate_wage_results(factory:BuilderFactory, agreement_ess_reference:str, company_ess_reference:str, wage_validation_end_date:str) -> Dict:
+async def validate_wage_results(factory:BuilderFactory, agreement_ess_reference:str | None, company_ess_reference:str | None, wage_validation_end_date:str) -> Dict:
     """
     This will validate wage results using the factory's validation method.
     
@@ -473,3 +493,61 @@ async def add_progressive_work_resumption(factory:BuilderFactory, agreement_ess_
     )
     result = await wt_builder.build()
     return result
+
+async def add_performance(factory:BuilderFactory, agreement_ess_ref:str) -> Dict:
+    perf_builder = factory.create_performances(
+        agreement_ess_reference=agreement_ess_ref,
+        agreement_type="employee",
+    )
+    perf_builder.add_performance(
+        start_date=get_date(month=4, day=1),
+        end_date=get_date(month=4, day=30),
+        code="0050",
+    )
+    result = await perf_builder.build()
+    await asyncio.sleep(1)
+    return result
+
+async def add_working_times(factory:BuilderFactory, agreement_ess_ref:str) -> Dict:
+    # Add working time schedules
+    wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
+    wt_builder.add_simple_weekly_schedule(
+        start_date=get_date(month=1, day=1),
+        end_date=get_date(month=6, day=30),
+        hours_per_day={1: 8.0, 2: 8.0, 3: 8.0, 4: 8.0, 5: 8.0, 6: None, 7: None},
+        denominator=40.0,
+    )
+    wt_builder.add_simple_weekly_schedule(
+        start_date=get_date(month=7, day=1),
+        end_date=get_date(month=8, day=31),
+        hours_per_day={1: 4.0, 2: 4.0, 3: None, 4: 4.0, 5: 4.0, 6: None, 7: None},
+        denominator=40.0,
+    )
+    result = await wt_builder.build()
+    return result
+
+async def get_wage_calculation_details(factory:BuilderFactory, wage_calculation_id:str) -> Dict:
+    wage_workflow = factory.get_wage_workflow()
+    wage_details = await wage_workflow.get_wage_calculation_details(wage_calculation_id)
+    return wage_details
+
+async def get_wage_calculation_element_details(factory:BuilderFactory, wage_calculation_id:str, wage_element_id:str) -> Dict:
+    wage_workflow = factory.get_wage_workflow()
+    element_detail = await wage_workflow.get_wage_calculation_element_details(wage_calculation_id,wage_element_id)
+    return element_detail
+
+async def finalize_wage_calculation_group(factory: BuilderFactory, company_ess_reference: str, wage_period_end_date: str, start_date: str, excluded_ess_contract:str|None) -> Dict:
+    """Finalize wage calculation for a company using the factory's wage workflow."""
+    wage_workflow = factory.get_wage_workflow(company_ess_reference=company_ess_reference)
+    if excluded_ess_contract:
+        finalization_result = await wage_workflow.finalize_group_wages(
+            wage_period_end_date=wage_period_end_date,
+            start_date=start_date,
+            excluded_ess_agreements=[excluded_ess_contract]
+        )
+    else:
+        finalization_result = await wage_workflow.finalize_group_wages(
+            wage_period_end_date=wage_period_end_date,
+            start_date=start_date,
+        )
+    return finalization_result

@@ -3,12 +3,14 @@ Documentation     Tests for reimbursement calculations for different employee ty
 Library    resources/utils/date_helpers.py
 Library    resources/test_helpers.py
 Library    Collections
+Library    String
 
 *** Variables ***
 ${client}
 ${result}
 ${company}
 ${agreement}
+${factory}
 ${reimbursement_result}
 ${wage_result}
 ${event_result}
@@ -35,9 +37,11 @@ Verify that the reimbursement for a Managing Director with code 520 is happening
 *** Keywords ***
 I have created a company, an employee
     ${c}=    Create Base Setup  client=${client}  prefix=tst
+    Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}
     Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[wage_validation][results][0]
     Set Suite Variable    ${company}   ${result}[company]
     Set Suite Variable    ${agreement}   ${result}[agreement]
@@ -46,6 +50,7 @@ I have created a company, an employee
 I have created a company, an employee and a managing director agreement
     ${c}=    Create Base Setup  client=${client}  prefix=mdtst   agreement_type=managing_director
     Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -54,22 +59,34 @@ I have created a company, an employee and a managing director agreement
     Set Suite Variable    ${wage_result}   ${result}[wage_validation][results][0]
 
 I add the reimbursement with code ${code} and amount ${amount}
-    ${start_date}  date_helpers.Get Date  month=7  day=1
+    ${start_date}  date_helpers.Get Date  month=1  day=1
     ${reimbursement_result}=    Create Structural Agreement Reimbursement   client=${client}  structural_employee_agreement=${agreement}[agreement_ess_reference]  reimbursement_code=${code}    amount=${amount}  start_date=${start_date}   end_date=${None}
     Should Not Be Empty   ${reimbursement_result}
 
 I add the reimbursement for managing director with code ${code} and amount ${amount}
-    ${start_date}  date_helpers.Get Date  month=7  day=1
+    ${start_date}  date_helpers.Get Date  month=1  day=1
     ${reimbursement_result}=    Create Managing Director Reimbursement   client=${client}   employee_agreement=${agreement}[agreement_ess_reference]   reimbursement_code=${code}    amount=${amount}  start_date=${start_date}   end_date=${None}
     Should Not Be Empty   ${reimbursement_result}
 
 The wage calculation is done
     Should Not Be Empty   ${result}[wage_validation]
     Log Dictionary   ${result}[wage_validation][results][0]
-    ${r}=   Get Wage Calculation Event   client=${client}   wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]   event_type=WageCalculationCalculatedPublicEvent  event_name=wage-calculation-v3
+    ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
+    ${r}=   Wait For Wage Calculation   factory=${factory}   setup=${result}   wage_period_end_date=${wage_period_end_date}
     Set Suite Variable   ${event_result}   ${r}
+    Log List   ${event_result}
+    Log Dictionary   ${event_result}[1]
 
 The calculation results should contain value
     [Arguments]    ${code} 
-    Should Not Be Empty   ${event_result}
-    Should Contain Any   ${event_result}[payload]   ${code}
+    Should Not Be Empty   ${event_result}[1][details][0][remainingNet][wageElements]
+    Log List  ${event_result}[1][details][0][remainingNet][wageElements]
+    
+    ${length}=    Get Length   ${code}
+    IF   ${length} == 3
+        ${code}=    Set Variable    0${code}
+    END
+    
+    #is_wage_code_present
+    ${check}=  Is Wage Code Present   wage_results=${event_result}[1][details][0][remainingNet][wageElements]    wage_code=${code}
+    Should Be True   ${check}    Wage code ${code} not found in wage elements.

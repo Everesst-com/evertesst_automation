@@ -12,7 +12,16 @@
         "./keywords",
     ],
     "cSpell.words": [
+        "ACTIVA",
+        "bankcode",
+        "bankcodes",
+        "bban",
+        "bics",
         "Flexi",
-        "rtype"
+        "iban",
+        "nsso",
+        "rtype",
+        "ssin",
+        "testsupport"
     ],
 }
