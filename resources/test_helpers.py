@@ -310,7 +310,7 @@ async def create_student_reimbursement(client, employee_agreement:str, reimburse
     :rtype: Dict
     """
     builder = RegisterReimbursementsBuilder(client)
-    result = await builder.get_student_agreements_reimbursement(employee_agreement)
+    result = await builder.get_occasional_employee_agreements_reimbursement(employee_agreement)
     logger.info(f"Existing reimbursements: {result}")
 
     result = await builder.set_reimbursement_for_occasional_employee_agreements(

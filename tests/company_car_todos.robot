@@ -14,21 +14,21 @@ ${agreement_reference}
 *** test cases ***
 Verify that there will be a TODO when a company car has an invalid license plate
     [Documentation]    Verify that a TODO is created when a company car has an invalid license plate.
-    [Tags]    TODO
+    [Tags]    TODO   EmployerEmployeeService
     Given I have created a company and a agreement
     When I set an invalid license plate for the company car
     Then A TODO event is created  event_type=CompanyCarValidatedPublicEvent   entity_id=${car_id}  key_to_check=LICENSE_PLATE  id_field=${None}
 
 Verify that there will be a TODO when there is an incorrect car usage
     [Documentation]    Verify that a TODO is created when there is an incorrect car usage.
-    [Tags]    TODO
+    [Tags]    TODO   EmployerEmployeeService
     Given I have created a company and a agreement
     When I set an incorrect car usage for the company car
     Then A TODO event is created  event_type=AssignedCompanyCarsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=USAGE  id_field=agreementEssReference
 
 Verify that there will be a TODO when there is an incorrect car type for managing director
     [Documentation]    Verify that a TODO is created when there is an incorrect car type assigned for managing director.
-    [Tags]    TODO
+    [Tags]    TODO   EmployerEmployeeService
     Given I have created a company and a agreement for a managing director
     When I set an incorrect car usage for the company car as managing director
     Then A TODO event is created  event_type=AssignedCompanyCarsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=CAR_TYPE_MD  id_field=agreementEssReference
@@ -36,7 +36,7 @@ Verify that there will be a TODO when there is an incorrect car type for managin
 Verify that there will be a TODO when there is an company car assigned to a flexi worker
     Skip    Feature flag flexi worker not enabled
     [Documentation]    Verify that a TODO is created when there is an company car assigned to a flexi worker.
-    [Tags]    TODO
+    [Tags]    TODO   EmployerEmployeeService
     Given I have created a company and a agreement for a flexi worker
     When I assign a company car to a flexi worker
     Then A TODO event is created  event_type=AssignedCompanyCarsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=FLEXI_WORKER_CAR  id_field=agreementEssReference

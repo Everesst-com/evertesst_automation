@@ -237,7 +237,7 @@ class AgreementBuilder:
 
             self.nsso_employer_class_code = (
                 nsso_employer_class_code or 
-                ("010" if self.nature_of_work == "WHITE_COLLAR" else "100")
+                ("010" if self.nature_of_work == "WHITE_COLLAR" and not self.is_flexi else "100")
             )
             self.joint_committee = joint_committee or "200"
             self.retired = retired
@@ -260,7 +260,7 @@ class AgreementBuilder:
                     "MONTHLY_WAGE" if self.nature_of_work == "WHITE_COLLAR" else "HOURLY_WAGE"
                 )
             else:
-                if self.nature_of_work == "WHITE_COLLAR":
+                if self.nature_of_work == "WHITE_COLLAR" and is_flexi is False:
                     self.full_time_basic_wage = float(self.faker.random_int(min=2000, max=5000))
                     self.wage_type = wage_type or "MONTHLY_WAGE"
                 else:
@@ -429,6 +429,7 @@ class AgreementBuilder:
                 body["workingTimes"][0]["days"][i]["employmentHours"] = self.employment_hours
 
             body = self._merge_overrides(body, "agreement")
+            logger.info(f'The agreement body to be created: {json.dumps(body)}')
             if self.is_flexi:
                 response = await self.service.v1.occasional_employee_agreements.post(self.client, body)
                 if self.validate_responses and response.status != 201:
@@ -493,6 +494,7 @@ class AgreementBuilder:
         body["basicWages"][0]["wageCategoryName"] = wage_category_name or self.wage_category_name
 
         body = self._merge_overrides(body, "basic_wages")
+        logger.info(f"Adding basic wages with body: {json.dumps(body)}")
         if self.is_flexi:
             response = await self.service.v1.occasional_employee_agreements.by_ess_reference.basic_wages.put(
                 self.client, self.agreement_ess_reference, body
@@ -558,26 +560,26 @@ class AgreementBuilder:
 
         body = self._build_imposed_elements_body()
         body = self._merge_overrides(body, "imposed_gross_wage_elements")
-
-        logger.info(f"Adding imposed gross wage elements with body: {json.dumps(body)}")
-        if self.agreement_type == "employee":
-            if self.is_flexi:
-                response = await self.service.v1.occasional_employee_agreements.by_ess_reference.imposed_gross_wage_elements.put(
-                    self.client, self.agreement_ess_reference, body
-                )
+        
+        if not self.is_flexi: # Only structural employee agreements and managing director agreements support imposed gross wage elements
+            if self.agreement_type == "employee":
+                if self.is_flexi:
+                    response = await self.service.v1.occasional_employee_agreements.by_ess_reference.imposed_gross_wage_elements.put(
+                        self.client, self.agreement_ess_reference, body
+                    )
+                else:
+                    response = await self.service.v1.structural_employee_agreements.by_ess_reference.imposed_gross_wage_elements.put(
+                        self.client, self.agreement_ess_reference, body
+                    )
             else:
-                response = await self.service.v1.structural_employee_agreements.by_ess_reference.imposed_gross_wage_elements.put(
+                response = await self.service.v1.managing_director_agreements.by_ess_reference.imposed_gross_wage_elements.put(
                     self.client, self.agreement_ess_reference, body
                 )
-        else:
-            response = await self.service.v1.managing_director_agreements.by_ess_reference.imposed_gross_wage_elements.put(
-                self.client, self.agreement_ess_reference, body
-            )
 
-        if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to add imposed gross wage elements. Status: {response.status}, Body: {response.body}")
+            if self.validate_responses and response.status not in [200, 204]:
+                raise Exception(f"Failed to add imposed gross wage elements. Status: {response.status}, Body: {response.body}")
 
-        return {"status": response.status, "body": response.body}
+            return {"status": response.status, "body": response.body}
 
     async def add_activation_allowance(
         self,

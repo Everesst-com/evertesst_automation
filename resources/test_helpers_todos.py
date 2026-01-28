@@ -231,6 +231,31 @@ async def assign_company_car_to_flexi_worker(client, setup:Dict, car_reference:s
     })
     return response
 
+async def set_incorrect_company_number(client, company_ess_ref:str):
+    response = await EmployerEmployeeService.v1.companies.by_ess_reference.company_number.put(
+        client, company_ess_ref, data={"companyNumber": ""}
+    )
+    return response
+
+async def set_incorrect_country_code_for_company(client, company_ess_ref:str):
+    response = await EmployerEmployeeService.v1.companies.by_ess_reference.address.put(
+        client, company_ess_ref,
+        data={"street": "Dorpsstraat", "houseNumber": "487C", "city": "Leuven", "postalCode": "3000", "countryCode": "AA"}
+    )
+    return response
+
+async def set_incorrect_company_name(client, company_ess_ref:str):
+    response = await EmployerEmployeeService.v1.companies.by_ess_reference.name.put(
+        client, company_ess_ref, data={"name": ""}
+    )
+    return response
+
+async def set_incorrect_language_for_company(client, company_ess_ref:str):
+    response = await EmployerEmployeeService.v1.companies.by_ess_reference.official_language.put(
+        client, company_ess_ref, data={"officialLanguage": ""}
+    )
+    return response
+
 async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     """
     Get the correct service endpoint based on agreement type.

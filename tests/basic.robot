@@ -65,7 +65,7 @@ Verify that the wages calculation for a Flexi contract employee is happening
     Given I have created a company, an employee with a flexi contract
     When The calculation is done
     Then The calculation results should contain values
-    And The result should contains the correct elements
+    And The result should contains the correct elements for flexi contract
 
 *** Keywords ***
 I have created a company, a white collar employee with a company car
@@ -115,13 +115,14 @@ I have created a company, a white collar employee with a wage scale
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, an employee with a flexi contract
-    Skip    Feature flag flexi worker not enabled
+    #Skip    Feature flag flexi worker not enabled
     ${start_date}  date_helpers.Get Date  month=7  day=1
-    ${end_date}    date_helpers.Get Date  month=7  day=11
-    ${c}=   Create Base Setup  client=${client}  prefix=flxtst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}   company_end_date=${EMPTY}  is_flexi=True
+    ${end_date}    date_helpers.Get Date  month=7  day=31
+    ${c}=   Create Base Setup  client=${client}  prefix=flxtst  start_date=${start_date}  end_date=${end_date}  wage_validation_end_date=${end_date}  company_end_date=${EMPTY}  is_flexi=True
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
     Should Not Be Empty   ${result}[company][contract_ess_reference]
     Should Not Be Empty   ${result}[company][contract_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
@@ -137,6 +138,12 @@ The calculation results should contain values
 
 The result should contains the correct elements
     Should Not Be Empty  ${wage_result}[companyContributionsForPerson]
+    Should Not Be Empty  ${wage_result}[companySocialSecurityContributionsAndDeductionsForGovernment]
+    Should Not Be Empty  ${wage_result}[grossTotal]
+    Should Not Be Empty  ${wage_result}[netCalculatedAmount]
+    Should Not Be Empty  ${wage_result}[taxableAmount]
+
+The result should contains the correct elements for flexi contract
     Should Not Be Empty  ${wage_result}[companySocialSecurityContributionsAndDeductionsForGovernment]
     Should Not Be Empty  ${wage_result}[grossTotal]
     Should Not Be Empty  ${wage_result}[netCalculatedAmount]
