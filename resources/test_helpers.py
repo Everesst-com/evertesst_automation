@@ -291,6 +291,38 @@ async def create_managing_director_reimbursement(client, employee_agreement:str,
 
     return result
 
+async def create_student_reimbursement(client, employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
+    """
+    This will create a reimbursement for a student agreement.
+    
+    :param client: The API Client
+    :param employee_agreement: The student agreement identifier
+    :type employee_agreement: str
+    :param reimbursement_code: The reimbursement code.
+    :type reimbursement_code: int
+    :param amount: The amount to be reimbursed.
+    :type amount: int
+    :param start_date: The start date of the reimbursement period.
+    :type start_date: str
+    :param end_date: The end date of the reimbursement period.
+    :type end_date: str | None
+    :return: The response from the reimbursement service.
+    :rtype: Dict
+    """
+    builder = RegisterReimbursementsBuilder(client)
+    result = await builder.get_student_agreements_reimbursement(employee_agreement)
+    logger.info(f"Existing reimbursements: {result}")
+
+    result = await builder.set_reimbursement_for_occasional_employee_agreements(
+        agreement_id=employee_agreement,
+        start_date=start_date,
+        end_date=end_date,
+        amount=amount,
+        code=Reimbursements(reimbursement_code)
+    )
+
+    return result
+
 async def get_wage_calculation_event(client, wage_calculation_id:str, event_type:str, event_name:str | None) -> Dict:
     """This will check the events for a wage calculation and return the triggered event."""
     workflow =  EventsWorkflow(client=client)

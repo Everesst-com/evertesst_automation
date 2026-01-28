@@ -2,8 +2,12 @@ import secrets
 from typing import Dict, Any
 
 from libraries.factory import BuilderFactory
+from resources.test_helpers_events import find_event_in_payloads
 from resources.utils.date_helpers import get_date
 from services.employer_employee_service import service as EmployerEmployeeService
+
+import logging
+logger = logging.getLogger(__name__)
 
 async def create_basic_company(client) -> Dict:
     """Create a basic company for TODO testing."""
@@ -24,7 +28,6 @@ async def create_basic_company(client) -> Dict:
     )
     
     return factory, company
-
 
 async def create_basic_person(client) -> Dict:
     """Create a basic person for TODO testing."""
@@ -51,7 +54,6 @@ async def create_basic_person(client) -> Dict:
     )
     
     return factory, person
-
 
 async def create_basic_agreement_setup(client, agreement_type: str = "employee", is_flexi: bool = False) -> Dict:
     """
@@ -97,6 +99,137 @@ async def create_basic_agreement_setup(client, agreement_type: str = "employee",
     
     return factory, setup
 
+async def set_incorrect_address_for_employee(client, person_ess_ref:str):
+    response = await EmployerEmployeeService.v1.persons.by_ess_reference.address.put(
+        client, person_ess_ref,
+        data={"street": "Dorpsstraat", "houseNumber": "487C", "city": "Leuven", "postalCode": "3000", "countryCode": ""}
+    )
+    if response.status != 204:
+        raise Exception(f"Failed to change address for person {person_ess_ref}: {response.status} - {response.text}")
+    return response
+
+async def set_incorrect_civil_state_for_employee(client, person_ess_ref:str):
+    response = await EmployerEmployeeService.v1.persons.by_ess_reference.fiscal_situations.put(
+        client, person_ess_ref,
+        data={
+            "fiscalSituations": [{
+                "period": {"startDate": get_date(month=1, day=1), "endDate": get_date(month=1, day=1)},
+                "currentCivilState": "",
+                "disabled": False,
+                "partner": {"incomeCode": "PROFESSIONAL_INCOME", "disabled": False},
+                "dependents": {
+                    "dependentChildren": 1, "disabledDependentChildren": 0, "elderlyDependents": 0,
+                    "elderlyDisabledDependents": 0, "elderlyDependentsInNeedOfCare": 0,
+                    "otherDependents": 0, "otherDisabledDependents": 0
+                },
+                "youngEmployee": False
+            }]
+        }
+    )
+    if response.status != 204:
+        raise Exception(f"Failed to change address for person {person_ess_ref}: {response.status} - {response.text}")
+    return response
+
+async def set_incorrect_involuntary_part_time_for_employee(client, person_ess_ref:str):
+    response = await EmployerEmployeeService.v1.persons.by_ess_reference.involuntary_part_times.put(
+        client, person_ess_ref,
+        data={
+            "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "involuntaryPartTimes": [{
+                "code": "",
+                "period": {"startDate": get_date(month=1, day=1), "endDate": ""}
+            }]
+        }
+    )
+    if response.status != 204:
+        raise Exception(f"Failed to change involuntary part time for person {person_ess_ref}: {response.status} - {response.text}")
+    return response
+
+async def set_incorrect_fiscal_volunteerism_amount_for_employee(client, person_ess_ref:str):
+    response = await EmployerEmployeeService.v1.persons.by_ess_reference.fiscal_volunteerisms.put(
+        client, person_ess_ref,
+        data={
+            "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "fiscalVolunteerisms": [{
+                "amount": None,
+                "period": {"startDate": get_date(month=1, day=1), "endDate": ""}
+            }]
+        }
+    )
+    if response.status != 204:
+        raise Exception(f"Failed to change fiscal volunteerism amount for person {person_ess_ref}: {response.status} - {response.text}")
+    return response
+
+async def set_incorrect_region_for_employee(client, person_ess_ref:str):
+    response = await EmployerEmployeeService.v1.persons.by_ess_reference.belgian_regions.put(
+        client, person_ess_ref,
+        data={
+            "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "belgianRegions": [{
+                "region": "",
+                "period": {"startDate": get_date(month=1, day=1), "endDate": ""}
+            }]
+        }
+    )
+    if response.status != 204:
+        raise Exception(f"Failed to change region for person {person_ess_ref}: {response.status} - {response.text}")
+    return response
+
+async def set_incorrect_company_car(client, company_car_ess_ref:str):
+    response = await EmployerEmployeeService.v1.companycars.by_ess_reference.put(
+        client, company_car_ess_ref,
+        data={
+            "licensePlate": "", "carbonDioxide": 125, "catalogValue": 25000, "fuelType": "DIESEL",
+            "firstRegistrationDate": get_date(month=1, day=1), "purchaseDate": get_date(month=1, day=1),
+            "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "poolCar": False, "lightCommercialVehicle": False
+        }
+    )
+    if response.status != 204:
+        raise Exception(f"Failed to change company car {company_car_ess_ref}: {response.status} - {response.text}")
+    return response
+
+async def set_incorrect_car_usage(client, setup:Dict, car_reference:str):
+    response = await put_agreement_data(client, setup, "company_cars", {
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "assignCompanyCars": {
+            f"{car_reference}": [{
+                "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+                "typeOfWageCalculation": "FULL_BENEFIT_IN_KIND",
+                "monthlyPersonalContributionAmount": 0,
+                "usage": ""
+            }]
+        }
+    })
+    return response
+
+async def set_incorrect_car_usage_for_managing_director(client, setup:Dict, car_reference:str):
+    response = await put_agreement_data(client, setup, "company_cars", {
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "assignCompanyCars": {
+            f"{car_reference}": [{
+                "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+                "typeOfWageCalculation": "",
+                "monthlyPersonalContributionAmount": 0,
+                "usage": "MIXED"
+            }]
+        }
+    })
+    return response
+
+async def assign_company_car_to_flexi_worker(client, setup:Dict, car_reference:str):
+    response = await put_agreement_data(client, setup, "company_cars", {
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "assignCompanyCars": {
+            f"{car_reference}": [{
+                "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+                "typeOfWageCalculation": "",
+                "monthlyPersonalContributionAmount": 0,
+                "usage": "MIXED"
+            }]
+        }
+    })
+    return response
 
 async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     """
@@ -127,6 +260,25 @@ async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     
     return endpoint
 
+async def set_multiple_errors_for_employee(client, person_ess_ref:str):
+    response = await EmployerEmployeeService.v1.persons.by_ess_reference.fiscal_situations.put(
+        client, person_ess_ref,
+        data={
+            "fiscalSituations": [{
+                "period": {"startDate": get_date(month=1, day=1), "endDate": get_date(month=1, day=1)},
+                "currentCivilState": "MARRIED",
+                "disabled": False,
+                "partner": {"incomeCode": "", "disabled": False},
+                "dependents": {
+                    "dependentChildren": 0, "disabledDependentChildren": 0, "elderlyDependents": 0,
+                    "elderlyDisabledDependents": 0, "elderlyDependentsInNeedOfCare": 0,
+                    "otherDependents": -1, "otherDisabledDependents": 0
+                },
+                "youngEmployee": False
+            }]
+        }
+    )
+    return response
 
 async def put_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict):
     """
@@ -145,7 +297,6 @@ async def put_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict
     endpoint = await get_agreement_endpoint(setup, endpoint_path)
     return await endpoint.put(client, agreement_reference, data=data)
 
-
 async def post_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict):
     """
     Helper to POST data to an agreement endpoint.
@@ -162,3 +313,10 @@ async def post_agreement_data(client, setup: Dict, endpoint_path: str, data: Dic
     agreement_reference = setup["agreement"]["agreement_ess_reference"]
     endpoint = await get_agreement_endpoint(setup, endpoint_path)
     return await endpoint.post(client, agreement_reference, data=data)
+
+async def get_todo_event(factory: BuilderFactory, event_type: str, entity_id: str, id_field: str | None) -> Dict:
+    events_workflow = factory.get_events_workflow()
+    todo_events = await events_workflow.get_input_validation_public_event_payloads()
+    logging.info(f'The todo events payloads are: {todo_events}')
+    event = find_event_in_payloads(todo_events, event_type, entity_id, id_field)
+    return event

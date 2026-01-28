@@ -17,11 +17,13 @@
         "bankcodes",
         "bban",
         "bics",
+        "Dorpsstraat",
         "Flexi",
         "iban",
         "nsso",
         "rtype",
         "ssin",
-        "testsupport"
+        "testsupport",
+        "Volunteerisms"
     ],
 }

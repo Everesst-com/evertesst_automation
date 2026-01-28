@@ -73,11 +73,13 @@ I have created a company, a white collar employee with a company car
     ${c}=    Create Base Setup  client=${client}  prefix=tst   with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=ELECTRIC
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, a blue collar employee without a company car
     ${c}=    Create Base Setup  client=${client}  prefix=tst   nature_of_work=BLUE_COLLAR
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, a white collar student employee
     ${start_date}  date_helpers.Get Date  month=7  day=1
@@ -86,7 +88,8 @@ I have created a company, a white collar student employee
     ${c}=   Create Base Setup  client=${client}  prefix=wstst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}    company_start_date=${company_start_date}    company_end_date=${EMPTY}  is_student=True
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
-
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    
 I have created a company, a blue collar student employee
     ${start_date}  date_helpers.Get Date  month=7  day=1
     ${end_date}    date_helpers.Get Date  month=7  day=31
@@ -94,12 +97,14 @@ I have created a company, a blue collar student employee
     ${c}=   Create Base Setup  client=${client}  prefix=bstst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}    company_start_date=${company_start_date}    company_end_date=${EMPTY}   nature_of_work=BLUE_COLLAR   is_student=True
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, a managing director with a company car
     ${random_car_reference}=    Random Car Reference
     ${c}=    Create Base Setup  client=${client}  prefix=mdtst   agreement_type=managing_director   with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=DIESEL
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, a white collar employee with a wage scale
     ${c}=    Create Base Setup  client=${client}  prefix=tst   wage_category_name=D
@@ -107,6 +112,7 @@ I have created a company, a white collar employee with a wage scale
     Log Dictionary  ${result}[company]
     Should Not Be Empty   ${result}[company][contract_ess_reference]
     Should Not Be Empty   ${result}[company][contract_id]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, an employee with a flexi contract
     Skip    Feature flag flexi worker not enabled
@@ -118,7 +124,7 @@ I have created a company, an employee with a flexi contract
     Log Dictionary  ${result}[company]
     Should Not Be Empty   ${result}[company][contract_ess_reference]
     Should Not Be Empty   ${result}[company][contract_id]
-    Should Not Be Empty   ${result}[wage_validation][results]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 The calculation is done
     Should Not Be Empty   ${result}[wage_validation]

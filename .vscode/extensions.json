@@ -5,6 +5,7 @@
         "GitHub.copilot",
         "ms-python.python",
         "ms-python.vscode-python-envs",
-        "shd101wyy.markdown-preview-enhanced"
+        "shd101wyy.markdown-preview-enhanced",       
+        "d-biehl.robotcode"
     ]
 }
