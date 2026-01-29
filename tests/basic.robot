@@ -13,7 +13,7 @@ ${wage_result}
 *** test cases ***
 Verify that the wages calculation for Basic White Collar Employee with Company Car is happening
     [Documentation]    Verify that the calculation for a basic white collar employee with a company car is happening.
-    [Tags]    WhiteCollar
+    [Tags]    WhiteCollar   Regression
     Given I have created a company, a white collar employee with a company car
     When The calculation is done
     Then The calculation results should contain values
@@ -21,7 +21,7 @@ Verify that the wages calculation for Basic White Collar Employee with Company C
 
 Verify that the wages calculation for Basic blue Collar Employee without Company Car is happening
     [Documentation]    Verify that the calculation for a basic blue collar employee without a company car is happening.
-    [Tags]    BlueCollar
+    [Tags]    BlueCollar   Regression
     Given I have created a company, a blue collar employee without a company car
     When The calculation is done
     Then The calculation results should contain values
@@ -29,7 +29,7 @@ Verify that the wages calculation for Basic blue Collar Employee without Company
 
 Verify that the wages calculation for a student white collar is happening
     [Documentation]    Verify that the calculation for a student white collar employee is happening.
-    [Tags]    Student  WhiteCollar
+    [Tags]    Student  WhiteCollar   Regression
     Given I have created a company, a white collar student employee
     When The calculation is done
     Then The calculation results should contain values
@@ -37,7 +37,7 @@ Verify that the wages calculation for a student white collar is happening
 
 Verify that the wages calculation for a student blue collar is happening
     [Documentation]    Verify that the calculation for a student blue collar employee is happening.
-    [Tags]    Student   BlueCollar
+    [Tags]    Student   BlueCollar   Regression
     Given I have created a company, a blue collar student employee
     When The calculation is done
     Then The calculation results should contain values
@@ -45,15 +45,15 @@ Verify that the wages calculation for a student blue collar is happening
 
 Verify that the wages calculation for a Managing Director with Company Car is happening
     [Documentation]    Verify that the calculation for a managing director with a company car is happening.
-    [Tags]    ManagingDirector
+    [Tags]    ManagingDirector   Regression
     Given I have created a company, a managing director with a company car
     When The calculation is done
     Then The calculation results should contain values
-    And The result should contains the correct elements
+    And The result should contains the correct elements for a managing director
 
 Verify that the wages calculation for a white collar employee with wage scale is happening
     [Documentation]    Verify that the calculation for a white collar employee with wage scale is happening.
-    [Tags]    WhiteCollar    WageScale
+    [Tags]    WhiteCollar    WageScale   Regression
     Given I have created a company, a white collar employee with a wage scale
     When The calculation is done
     Then The calculation results should contain values
@@ -61,7 +61,7 @@ Verify that the wages calculation for a white collar employee with wage scale is
 
 Verify that the wages calculation for a Flexi contract employee is happening
     [Documentation]    Verify that the calculation for a flexi contract employee is happening.
-    [Tags]    Flexi
+    [Tags]    Flexi   Regression
     Given I have created a company, an employee with a flexi contract
     When The calculation is done
     Then The calculation results should contain values
@@ -148,3 +148,9 @@ The result should contains the correct elements for flexi contract
     Should Not Be Empty  ${wage_result}[grossTotal]
     Should Not Be Empty  ${wage_result}[netCalculatedAmount]
     Should Not Be Empty  ${wage_result}[taxableAmount]
+
+The result should contains the correct elements for a managing director
+    Should Not Be Empty  ${wage_result}[companyContributionsForPerson]
+    Should Not Be Empty  ${wage_result}[companySocialSecurityContributionsAndDeductionsForGovernment]
+    Should Not Be Empty  ${wage_result}[netCalculatedAmount]
+    Should Not Be Empty  ${wage_result}[taxableAmount]    

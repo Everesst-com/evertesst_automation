@@ -1,4 +1,7 @@
+import logging
 from typing import Optional, Dict, Any, List
+
+logger = logging.getLogger(__name__)
 
 def find_event_in_payloads(event_payloads: List[Dict], event_type: str, entity_id: str, id_field: Optional[str] = None) -> Dict:
     """
@@ -13,6 +16,7 @@ def find_event_in_payloads(event_payloads: List[Dict], event_type: str, entity_i
     Returns:
         The found event or None
     """
+    logger.info(f'Searching for event_type: {event_type}, entity_id: {entity_id}, id_field: {id_field}')
     # Determine the ID field name based on event type
     if id_field is None:
         if "Person" in event_type:

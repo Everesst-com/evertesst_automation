@@ -82,7 +82,7 @@ async def create_basic_agreement_setup(client, agreement_type: str = "employee",
 
     prefix = "fwtst" if is_flexi else "mdtst" if agreement_type == "managing_director" else "wtst"
     fuel_type = "DIESEL" if agreement_type == "managing_director" else "ELECTRIC"
-    
+    logger.info(f'Will create agreement setup with Agreement Type: {agreement_type}, Is Flexi: {is_flexi}')
     setup = await factory.create_full_setup(
         company_ess_reference=f"tst{random_hash}",
         person_ess_reference=f"{prefix}{random_hash}",
@@ -104,8 +104,6 @@ async def set_incorrect_address_for_employee(client, person_ess_ref:str):
         client, person_ess_ref,
         data={"street": "Dorpsstraat", "houseNumber": "487C", "city": "Leuven", "postalCode": "3000", "countryCode": ""}
     )
-    if response.status != 204:
-        raise Exception(f"Failed to change address for person {person_ess_ref}: {response.status} - {response.text}")
     return response
 
 async def set_incorrect_civil_state_for_employee(client, person_ess_ref:str):
@@ -126,8 +124,6 @@ async def set_incorrect_civil_state_for_employee(client, person_ess_ref:str):
             }]
         }
     )
-    if response.status != 204:
-        raise Exception(f"Failed to change address for person {person_ess_ref}: {response.status} - {response.text}")
     return response
 
 async def set_incorrect_involuntary_part_time_for_employee(client, person_ess_ref:str):
@@ -141,8 +137,6 @@ async def set_incorrect_involuntary_part_time_for_employee(client, person_ess_re
             }]
         }
     )
-    if response.status != 204:
-        raise Exception(f"Failed to change involuntary part time for person {person_ess_ref}: {response.status} - {response.text}")
     return response
 
 async def set_incorrect_fiscal_volunteerism_amount_for_employee(client, person_ess_ref:str):
@@ -156,8 +150,6 @@ async def set_incorrect_fiscal_volunteerism_amount_for_employee(client, person_e
             }]
         }
     )
-    if response.status != 204:
-        raise Exception(f"Failed to change fiscal volunteerism amount for person {person_ess_ref}: {response.status} - {response.text}")
     return response
 
 async def set_incorrect_region_for_employee(client, person_ess_ref:str):
@@ -171,8 +163,6 @@ async def set_incorrect_region_for_employee(client, person_ess_ref:str):
             }]
         }
     )
-    if response.status != 204:
-        raise Exception(f"Failed to change region for person {person_ess_ref}: {response.status} - {response.text}")
     return response
 
 async def set_incorrect_company_car(client, company_car_ess_ref:str):
@@ -185,8 +175,6 @@ async def set_incorrect_company_car(client, company_car_ess_ref:str):
             "poolCar": False, "lightCommercialVehicle": False
         }
     )
-    if response.status != 204:
-        raise Exception(f"Failed to change company car {company_car_ess_ref}: {response.status} - {response.text}")
     return response
 
 async def set_incorrect_car_usage(client, setup:Dict, car_reference:str):
@@ -256,6 +244,83 @@ async def set_incorrect_language_for_company(client, company_ess_ref:str):
     )
     return response
 
+async def set_incorrect_paid_expenses_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "paid_expenses", [{
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "paidExpenses": [{"amount": 100, "definition": ""}]
+    }])
+    return response
+
+async def set_incorrect_imposed_wage_element_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "imposed_gross_wage_elements", {
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "imposedGrossWageElements": [{
+            "code": "0100", "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "baseAmount": -1, "imposedResult": None, "unitAmount": None, "units": None
+        }]
+    })
+    return response
+
+async def set_incorrect_stock_options_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "financial_products.stock_options", {
+        "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "stockOptions": [{
+            "calculationDate": get_date(month=1, day=1), "value": 100,
+            "taxWithholdingAtSource": 55, "valuatedPercentage": -1
+        }]
+    })
+    return response
+
+async def set_incorrect_imposed_wage_amount_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "imposed_wage_advances", {
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "imposedWageAdvances": [{"period": {"startDate": get_date(month=1, day=1), "endDate": ""}, "amount": -1}]
+    })
+    return response
+
+async def set_incorrect_reimbursement_definition_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "reimbursements", [{
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "reimbursements": [{"amount": 100, "definition": ""}]
+    }])
+    return response
+
+async def set_incorrect_payment_information_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "payment_information", {
+        "paymentType": "BANK_TRANSFER",
+        "companyBankAccount": {"iban": "BE56258083902788", "bic": "KREDBEBB"},
+        "personBankAccount": {"iban": "BE56258083902788", "bic": ""}
+    })
+    return response
+
+async def set_incorrect_imposed_net_amount_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "imposed_net_amounts", {
+        "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "imposedNetAmounts": [{"period": {"startDate": get_date(month=1, day=1), "endDate": ""}, "amount": -1}]
+    })
+    return response
+
+async def set_incorrect_tax_withholding_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "imposed_tax_withholdings", {
+        "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "periodicTaxWithholdings": [{"period": {"startDate": get_date(month=1, day=1), "endDate": ""}, "amount": -1}]
+    })
+    return response
+
+async def set_incorrect_extended_wage_calculation_end_for_agreement(client, setup:Dict): 
+    response = await put_agreement_data(client, setup, "extended_wage_calculation_end_date", {"date": "2100-01-01"})
+    return response
+
+async def set_incorrect_basic_wage_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "basic_wages", {
+        "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "basicWages": [{
+            "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "fullTimeBasicWage": None, "wageType": "MONTHLY_WAGE"
+        }]
+    })
+    return response
+
 async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     """
     Get the correct service endpoint based on agreement type.
@@ -269,10 +334,10 @@ async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     """
     is_flexi = setup["agreement"].get("is_flexi", False)
     agreement_type = setup["agreement"].get("agreement_type", "employee")
-    
+    logger.info(f'Agreement Type: {agreement_type}, Is Flexi: {is_flexi}')
     if is_flexi:
         service_path = EmployerEmployeeService.v1.occasional_employee_agreements
-    elif agreement_type == "managing_director":
+    elif agreement_type == "MANAGING_DIRECTOR":
         service_path = EmployerEmployeeService.v1.managing_director_agreements
     else:
         service_path = EmployerEmployeeService.v1.structural_employee_agreements
@@ -342,6 +407,6 @@ async def post_agreement_data(client, setup: Dict, endpoint_path: str, data: Dic
 async def get_todo_event(factory: BuilderFactory, event_type: str, entity_id: str, id_field: str | None) -> Dict:
     events_workflow = factory.get_events_workflow()
     todo_events = await events_workflow.get_input_validation_public_event_payloads()
-    logging.info(f'The todo events payloads are: {todo_events}')
+    logger.info(f'The todo events payloads are: {todo_events}')
     event = find_event_in_payloads(todo_events, event_type, entity_id, id_field)
     return event

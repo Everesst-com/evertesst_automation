@@ -35,7 +35,6 @@ Verify that there will be a TODO when the official language is missing
 Verify that there will be a TODO when the company will change address
     [Documentation]    Verify that a TODO is created when the company will have an invalid country code.
     [Tags]    TODO    EmployerEmployeeService
-    # This test case is to be implemented in the future when the functionality is available.
     Given I have created a company
     When I change the company address with an invalid country code
     Then A TODO event is created  event_type=CompanyValidatedPublicEvent   entity_id=${company_id}  key_to_check=ADDRESS_COUNTRY_CODE  id_field=${None}

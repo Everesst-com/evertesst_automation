@@ -14,7 +14,8 @@ from resources.actions.events import EventsWorkflow
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from resources.services.wage_finalization_component import service as WageFinalizationService
 from resources.services.wage_determination_testsupport_component import service as WageDeterminationService
-
+import logging
+logger = logging.getLogger(__name__)
 
 class BuilderFactory:
     """Factory for creating related builders with shared configuration."""
@@ -592,6 +593,7 @@ class BuilderFactory:
             car_result = await car.build(
                 agreement_ess_reference=agreement_result["agreement_ess_reference"],
                 agreement_type=agreement_type,
+                is_flexi=is_flexi,
             )
             self._created_resources["company_cars"].append(car_result)
             result["company_car"] = car_result

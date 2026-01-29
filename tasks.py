@@ -10,13 +10,22 @@ def install(c):
     """Install project dependencies from requirements.txt"""
     c.run("poetry install")
 
-@task
-def test(c):
+@task(
+    help={
+        "tag_name": "optional tag name to filter tests by"
+    }
+)
+def test(c, tag_name=None):
     """Run Robot Framework tests located in the tests/ directory."""
     project_root = Path.cwd()
     env = {"PYTHONPATH": str(project_root)}
+    if tag_name:
+        filtered=f' -i {tag_name}'
+    else:
+        filtered=''
+
     c.run(
-        f'robot -P ./libraries -P ./resources -P ./ -P ./tests  -d results -x junit-report.xml ./tests',
+        f'robot -P ./libraries -P ./resources -P ./ -P ./tests {filtered} -d results -x junit-report.xml -T  ./tests',
         env=env
     )
 

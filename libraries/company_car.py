@@ -3,7 +3,8 @@ import copy
 from datetime import datetime
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
-
+import logging
+logger = logging.getLogger(__name__)
 
 class CompanyCarBuilder:
     """Builder for creating company cars and assigning them to agreements."""
@@ -52,6 +53,7 @@ class CompanyCarBuilder:
         not_hybrid_co2: Optional[int] = None,
         skip_if_exists: bool = False,
         validate_responses: bool = True,
+        is_flexi: bool = False,
     ):
         self.client = client
         self.service = service
@@ -60,7 +62,7 @@ class CompanyCarBuilder:
         self.overrides: Dict= {}
         self.skip_if_exists = skip_if_exists
         self.was_skipped: bool = False
-
+        self.is_flexi = is_flexi
         self.company_ess_reference = company_ess_reference
         self.company_car_ess_reference = company_car_ess_reference
 
@@ -226,6 +228,7 @@ class CompanyCarBuilder:
         type_of_wage_calculation: str = "FULL_BENEFIT_IN_KIND",
         monthly_personal_contribution_amount: float = 0,
         usage: str = "MIXED",
+        is_flexi: bool = False,
     ) -> Dict:
         """Assign the company car to an agreement."""
         if self.was_skipped:
@@ -244,10 +247,13 @@ class CompanyCarBuilder:
                 "usage": usage,
             }
         ]
-
+        logger.info(f'Agreement Type: {agreement_type}, Flexi: {is_flexi} and ess reference: {agreement_ess_reference}')
         body = self._merge_overrides(body, "assign_company_car")
-
-        if agreement_type == "employee":
+        if is_flexi:
+            response = await self.service.v1.occasional_employee_agreements.by_ess_reference.company_cars.put(
+                self.client, agreement_ess_reference, body
+            )
+        elif agreement_type == "employee":
             response = await self.service.v1.structural_employee_agreements.by_ess_reference.company_cars.put(
                 self.client, agreement_ess_reference, body
             )
@@ -265,12 +271,12 @@ class CompanyCarBuilder:
         self,
         agreement_ess_reference: Optional[str] = None,
         agreement_type: Literal["employee", "managing_director"] = "employee",
+        is_flexi: bool = False,
     ) -> Dict:
         """Execute all steps and return company car data."""
         await self.create_company_car()
-
         if agreement_ess_reference:
-            await self.assign_to_agreement(agreement_ess_reference, agreement_type)
+            await self.assign_to_agreement(agreement_ess_reference, agreement_type, is_flexi=is_flexi)
             
         return {
             "company_car_id": self.company_car_id,

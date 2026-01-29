@@ -7,26 +7,19 @@ The test automation framework for Everesst.
 .
 ├── config/
 │   └── config.yaml          # Application configuration
-├── logs/                     # Application logs
-├── src/                      # Source code
-│   ├── actions/             # Workflow actions
-│   │   ├── events.py        # Event handling workflows
-│   │   └── wages.py         # Wage processing workflows
-│   ├── api/                 # API clients and interfaces
-│   ├── config/              # Configuration management
-│   ├── data/                # Data models and builders
-│   │   └── builders/        # Builder pattern implementations
-│   │       └── factory.py   # BuilderFactory for test data
-│   ├── services/            # External service integrations
-│   │   └── specs/           # OpenAPI specifications
-│   ├── sync/                # Service synchronization
-│   └── utils/               # Utility functions
+├── logs/                    # Application logs
+├── libraries                # The specif builder Class files
+├── resources/               # The folder with all resources in it
+│   └── actions/             # Workflow actions 
+│   └── api/                 # The API specific files
+│   └── config/              # To load the correct config
+│   └── sync/                # The files needed to sync the API config
+│   └── utils/               # Some useful utils
 ├── tests/                   # Test suite
+│   └── __init__.robot       # The test setup file in here you can set the environment to test on
 ├── .env                     # Environment variables (gitignored)
 ├── .python-version          # Python version specification
 ├── tasks.py                 # Task automation (PyInvoke)
-├── pytest.ini               # Pytest configuration
-├── requirements.txt         # Python dependencies
 └── Readme.md                # This file
 ```
 
@@ -67,7 +60,7 @@ invoke install
 
 ### `invoke test`
 Runs the full test suite with the following configuration:
-- **Environment**: `dev`
+- **Environment**: `test`
 - **Warnings**: Disabled
 - **Exclusions**: Ignores tests in `tests/work_in_progress/`
 - **Path**: Automatically sets `PYTHONPATH` to project root
@@ -82,18 +75,11 @@ Collects and lists all available tests without running them. Useful for:
 - Debugging test discovery issues
 - Understanding test organization
 
-```sh
-invoke collect
-```
-
-Options:
-- `--collect-only`: Lists tests without execution
-
 ### `invoke sync`
 Synchronizes OpenAPI specifications and generates service clients:
 - **Environment**: `test`
-- **Spec Directory**: `src/services/specs`
-- **Service Directory**: `src/services`
+- **Spec Directory**: `resources/services/specs`
+- **Service Directory**: `resources/services`
 
 ```sh
 invoke sync
@@ -109,15 +95,15 @@ invoke --list
 
 ## Testing
 
-The project uses `pytest` for testing. Tests are organized by functionality:
+The project uses `Robot` for testing. Tests are organized by functionality:
 
-- **`tests/basic.py`**: Basic functionality tests
-- **`tests/calculation_events.py`**: Calculation event tests
-- **`tests/career_break.py`**: Career break scenario tests
-- **`tests/involuntary_part_time.py`**: Part-time employment tests
-- **`tests/progressive_work_resumption.py`**: Work resumption tests
-- **`tests/wage_workflow.py`**: Wage calculation workflow tests
-- **`tests/work_in_progress/`**: Tests under development (excluded from main test runs)
+- **`tests/basic.robot`**: Basic functionality tests
+- **`tests/calculation_events.robot`**: Calculation event tests
+- **`tests/career_break.robot`**: Multiple Career break scenario tests
+- **`tests/wage_workflow.robot`**: Wage calculation workflow tests
+- **`tests/company_car_todos.robot`**: The test around TODO's for company car
+- **`tests/company_todos.robot`**: The test around TODO's for company car
+
 
 ### Test Configuration
 
@@ -127,19 +113,10 @@ Test configuration is managed through:
 - **`config/config.yaml`**: Application configuration
 
 ### Running Specific Tests
-
-```sh
-# Run with specific environment
-PYTHONPATH=$(pwd) pytest --env=test tests/
-
-# Run a specific test file
-PYTHONPATH=$(pwd) pytest --env=test tests/wage_workflow.py
-
-# Run a specific test function
-PYTHONPATH=$(pwd) pytest --env=test tests/wage_workflow.py -k test_complete_wage_workflow_with_performances
-
-# Run all tests except work_in_progress
-PYTHONPATH=$(pwd) pytest --env=test --ignore=tests/work_in_progress/
+You can use the --tag-name option in the invoke test command to include all test that matches a tag name.
+Example:
+```bash
+invoke test --tag-name=Regression
 ```
 
 ## Key Components
@@ -187,11 +164,8 @@ TOKEN_URL=https://auth.example.com/openid-connect/token
 2. **Sync API specifications**: `invoke sync`
 3. **Check test collection**: `invoke collect`
 4. **Run tests**: `invoke test`
-5. **Develop new tests**: Create tests in `tests/work_in_progress/`
-6. **Promote completed tests**: Move from `work_in_progress/` to appropriate test modules
 
- 
-## Notes
+ ## Notes
 
 - Tests in `tests/work_in_progress/` are automatically excluded from the main test suite
 - The project uses async/await patterns extensively with `pytest-asyncio`

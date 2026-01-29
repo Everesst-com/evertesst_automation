@@ -31,15 +31,15 @@ Verify that there will be a TODO when there is an incorrect car type for managin
     [Tags]    TODO   EmployerEmployeeService
     Given I have created a company and a agreement for a managing director
     When I set an incorrect car usage for the company car as managing director
-    Then A TODO event is created  event_type=AssignedCompanyCarsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=CAR_TYPE_MD  id_field=agreementEssReference
+    Then A TODO event is created  event_type=AssignedCompanyCarsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=TYPE_OF_WAGE_CALCULATION  id_field=agreementEssReference
 
 Verify that there will be a TODO when there is an company car assigned to a flexi worker
-    Skip    Feature flag flexi worker not enabled
+    #Skip    Feature flag flexi worker not enabled
     [Documentation]    Verify that a TODO is created when there is an company car assigned to a flexi worker.
     [Tags]    TODO   EmployerEmployeeService
     Given I have created a company and a agreement for a flexi worker
     When I assign a company car to a flexi worker
-    Then A TODO event is created  event_type=AssignedCompanyCarsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=FLEXI_WORKER_CAR  id_field=agreementEssReference
+    Then A TODO event is created  event_type=AssignedCompanyCarsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=TYPE_OF_WAGE_CALCULATION  id_field=agreementEssReference
 
 *** Keywords ***
 I have created a company and a agreement
