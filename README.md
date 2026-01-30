@@ -1,8 +1,7 @@
-# evertesst_automation
+# Everesst Test Automation
 The test automation framework for Everesst.
-
+This is build using the [Robot framework](https://robotframework.org/)
 ## Project Structure
-
 ```
 .
 ├── config/
@@ -22,14 +21,10 @@ The test automation framework for Everesst.
 ├── tasks.py                 # Task automation (PyInvoke)
 └── Readme.md                # This file
 ```
-
 ## Prerequisites
-
 - Python (version specified in `.python-version`)
 - Poetry
-
-Can be installed by using: ```pip install poetry```
-
+Poetry Can be installed by using: ```pip install poetry```
 ## Setup
 ### Configure Virtual env
 For windows users:
@@ -40,47 +35,42 @@ And add these following lines (and save the file):
 [virtualenvs]
 in-project = true
 ```
-
 ### Install dependencies
-
 ```sh
 poetry install
 ```
+### Activating the Virtual env
+In a powershell terminal execute: ``` .\.venv\Scripts\Activate.ps1```
+Or start a python Terminal
 
 ## Task Commands
-
 The project uses [PyInvoke](https://www.pyinvoke.org/) for task automation, ensuring cross-platform compatibility on Windows and Linux. Available commands are defined in `tasks.py`.
 
 ### `invoke install`
-Installs project dependencies from `requirements.txt`.
-
+Installs project dependencies.
 ```sh
 invoke install
 ```
-
 ### `invoke test`
 Runs the full test suite with the following configuration:
 - **Environment**: `test`
 - **Warnings**: Disabled
-- **Exclusions**: Ignores tests in `tests/work_in_progress/`
-- **Path**: Automatically sets `PYTHONPATH` to project root
-
 ```sh
 invoke test
 ```
-
 ### `invoke collect`
 Collects and lists all available tests without running them. Useful for:
 - Viewing test inventory
 - Debugging test discovery issues
 - Understanding test organization
-
+```sh
+invoke collect
+```
 ### `invoke sync`
 Synchronizes OpenAPI specifications and generates service clients:
 - **Environment**: `test`
 - **Spec Directory**: `resources/services/specs`
 - **Service Directory**: `resources/services`
-
 ```sh
 invoke sync
 ```
@@ -88,29 +78,23 @@ invoke sync
 This command fetches the latest API specifications and regenerates service client code.
 
 ### List All Available Tasks
-
 ```sh
 invoke --list
 ```
 
 ## Testing
-
 The project uses `Robot` for testing. Tests are organized by functionality:
 
 - **`tests/basic.robot`**: Basic functionality tests
 - **`tests/calculation_events.robot`**: Calculation event tests
 - **`tests/career_break.robot`**: Multiple Career break scenario tests
-- **`tests/wage_workflow.robot`**: Wage calculation workflow tests
 - **`tests/company_car_todos.robot`**: The test around TODO's for company car
 - **`tests/company_todos.robot`**: The test around TODO's for company car
-
-
-### Test Configuration
-
-Test configuration is managed through:
-- **`pytest.ini`**: Pytest settings
-- **`tests/conftest.py`**: Shared fixtures and configuration
-- **`config/config.yaml`**: Application configuration
+- **`tests/managing_director_todos.robot`**: The test around Managing directors TODO's
+- **`tests/occasional_employee_agreement_todos.robot`**: The test around occasional employee agreements TODOs
+- **`tests/person_todos.robot`**: The test around person TODOs
+- **`tests/reimbursements.robot`**: The test around reimbursements scenarios for different agreements
+- **`tests/wage_workflow.robot`**: Wage calculation workflow tests
 
 ### Running Specific Tests
 You can use the --tag-name option in the invoke test command to include all test that matches a tag name.
@@ -122,16 +106,16 @@ invoke test --tag-name=Regression
 ## Key Components
 
 ### Actions
-- **`src/actions/events.py`**: `EventsWorkflow` for handling integration and public events
-- **`src/actions/wages.py`**: Wage processing workflows
+- **`resources/actions/events.py`**: `EventsWorkflow` for handling integration and public events
+- **`resources/actions/wages.py`**: Wage processing workflows
 
 ### Services
-Located in `src/services/`, these provide integrations with external APIs:
+Located in `resources/services/`, these provide integrations with external APIs:
 - Service clients are auto-generated from OpenAPI specifications
-- Specifications are stored in `src/services/specs/`
+- Specifications are stored in `resources/services/specs/`
 
 ### Data Builders
-The `BuilderFactory` pattern (in `src/data/builders/factory.py`) is used throughout tests to create complex test scenarios with:
+The `BuilderFactory` pattern (in `libraries/factory.py`) is used throughout tests to create complex test scenarios with:
 - Company setup
 - Employee agreements
 - Working time schedules
@@ -165,19 +149,14 @@ TOKEN_URL=https://auth.example.com/openid-connect/token
 3. **Check test collection**: `invoke collect`
 4. **Run tests**: `invoke test`
 
- ## Notes
-
-- Tests in `tests/work_in_progress/` are automatically excluded from the main test suite
-- The project uses async/await patterns extensively with `pytest-asyncio`
-- All tests require a `client` fixture provided by `tests/conftest.py`
-- Cross-platform compatibility is ensured through PyInvoke task definitions
+## Notes
 - Service clients are automatically generated - do not manually edit generated service files
 
 ## Contributing
 
 When adding new tests:
-1. Start development in `tests/work_in_progress/`
-2. Use the `BuilderFactory` for creating test data
+1. Use the `BuilderFactory` for creating test data
+2. Create a file with the extension `.robot`
 3. Follow async/await patterns consistently
 4. Add appropriate test documentation
-5. Move to main test suite when complete and stable
+5. Make a merge request when test are stable

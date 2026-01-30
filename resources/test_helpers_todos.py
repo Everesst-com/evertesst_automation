@@ -321,6 +321,16 @@ async def set_incorrect_basic_wage_for_agreement(client, setup:Dict):
     })
     return response
 
+async def set_incorrect_working_times_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "working_times", {
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "workingTimes": [{
+            "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "referenceDate": "1990-01-01", "denominator": 40, "days": []
+        }]
+    })
+    return response
+
 async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     """
     Get the correct service endpoint based on agreement type.
