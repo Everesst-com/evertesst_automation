@@ -331,6 +331,82 @@ async def set_incorrect_working_times_for_agreement(client, setup:Dict):
     })
     return response
 
+async def set_incorrect_reimbursement_amount_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "reimbursements", [{
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "reimbursements": [{"amount": -1, "definition": "PENALTIES_REIMBURSEMENT"}]
+    }])
+    return response
+
+async def set_incorrect_paid_expenses_amount_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "paid_expenses", [{
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "paidExpenses": [{"amount": -1, "definition": "EXPENSES_WITH_RECEIPTS_PAID_OUT"}]
+    }])
+    return response
+
+async def set_incorrect_payment_type_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "payment_information", {
+        "paymentType": "",
+        "companyBankAccount": {"iban": "BE56258083902788", "bic": "KREDBEBB"},
+        "personBankAccount": {"iban": "BE56258083902788", "bic": "KREDBEBB"}
+    })
+    return response
+
+async def set_non_recurrent_definition_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "non_recurrent_result_related_bonuses", [{
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "nonRecurrentResultRelatedBonuses": [{"amount": 100, "definition": "", "referenceYear": 2025}]
+    }])
+    return response
+
+async def set_multiple_errors_for_employee(client, person_ess_ref:str):
+    response = await EmployerEmployeeService.v1.persons.by_ess_reference.fiscal_situations.put(
+        client, person_ess_ref,
+        data={
+            "fiscalSituations": [{
+                "period": {"startDate": get_date(month=1, day=1), "endDate": get_date(month=1, day=1)},
+                "currentCivilState": "MARRIED",
+                "disabled": False,
+                "partner": {"incomeCode": "", "disabled": False},
+                "dependents": {
+                    "dependentChildren": 0, "disabledDependentChildren": 0, "elderlyDependents": 0,
+                    "elderlyDisabledDependents": 0, "elderlyDependentsInNeedOfCare": 0,
+                    "otherDependents": -1, "otherDisabledDependents": 0
+                },
+                "youngEmployee": False
+            }]
+        }
+    )
+    return response
+
+async def set_incorrect_termination_reason_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "employment_periods", {
+        "structuralEmploymentPeriod": {
+            "@type": "undefinedStructuralEmploymentPeriod",
+            "contractualStartDate": get_date(month=1, day=1),
+            "termination": {"@type": "structuralEmploymentPeriodTermination", "date": get_date(month=1, day=31), "reason": ""}
+        }
+    })
+    return response
+
+async def set_incorrect_joint_committee_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "employment_information", {
+        "natureOfWork": "WHITE_COLLAR", "nssoWorkerCode": "495",
+        "nssoEmployerClassCode": "010", "jointCommittee": "", "retired": False
+    })
+    return response
+
+async def set_incorrect_imposed_gross_wage_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "imposed_gross_wage_elements", {
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "imposedGrossWageElements": [{
+            "code": "", "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "baseAmount": 350, "imposedResult": None, "unitAmount": None, "units": None
+        }]
+    })
+    return response
+
 async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     """
     Get the correct service endpoint based on agreement type.
@@ -359,26 +435,6 @@ async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
         endpoint = getattr(endpoint, part)
     
     return endpoint
-
-async def set_multiple_errors_for_employee(client, person_ess_ref:str):
-    response = await EmployerEmployeeService.v1.persons.by_ess_reference.fiscal_situations.put(
-        client, person_ess_ref,
-        data={
-            "fiscalSituations": [{
-                "period": {"startDate": get_date(month=1, day=1), "endDate": get_date(month=1, day=1)},
-                "currentCivilState": "MARRIED",
-                "disabled": False,
-                "partner": {"incomeCode": "", "disabled": False},
-                "dependents": {
-                    "dependentChildren": 0, "disabledDependentChildren": 0, "elderlyDependents": 0,
-                    "elderlyDisabledDependents": 0, "elderlyDependentsInNeedOfCare": 0,
-                    "otherDependents": -1, "otherDisabledDependents": 0
-                },
-                "youngEmployee": False
-            }]
-        }
-    )
-    return response
 
 async def put_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict):
     """

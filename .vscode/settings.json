@@ -22,11 +22,13 @@
         "Everesst",
         "Flexi",
         "iban",
+        "KREDBEBB",
         "nsso",
         "pypoetry",
         "rtype",
         "ssin",
         "testsupport",
+        "venv",
         "Volunteerisms"
     ],
 }

@@ -1,26 +1,6 @@
 # Everesst Test Automation
 The test automation framework for Everesst.
 This is build using the [Robot framework](https://robotframework.org/)
-## Project Structure
-```
-.
-├── config/
-│   └── config.yaml          # Application configuration
-├── logs/                    # Application logs
-├── libraries                # The specif builder Class files
-├── resources/               # The folder with all resources in it
-│   └── actions/             # Workflow actions 
-│   └── api/                 # The API specific files
-│   └── config/              # To load the correct config
-│   └── sync/                # The files needed to sync the API config
-│   └── utils/               # Some useful utils
-├── tests/                   # Test suite
-│   └── __init__.robot       # The test setup file in here you can set the environment to test on
-├── .env                     # Environment variables (gitignored)
-├── .python-version          # Python version specification
-├── tasks.py                 # Task automation (PyInvoke)
-└── Readme.md                # This file
-```
 ## Prerequisites
 - Python (version specified in `.python-version`)
 - Poetry
@@ -42,6 +22,26 @@ poetry install
 ### Activating the Virtual env
 In a powershell terminal execute: ``` .\.venv\Scripts\Activate.ps1```
 Or start a python Terminal
+## Project Structure
+```
+.
+├── config/
+│   └── config.yaml          # Application configuration
+├── logs/                    # Application logs
+├── libraries                # The specif builder Class files
+├── resources/               # The folder with all resources in it
+│   └── actions/             # Workflow actions 
+│   └── api/                 # The API specific files
+│   └── config/              # To load the correct config
+│   └── sync/                # The files needed to sync the API config
+│   └── utils/               # Some useful utils
+├── tests/                   # Test suite
+│   └── __init__.robot       # The test setup file in here you can set the environment to test on
+├── .env                     # Environment variables (gitignored)
+├── .python-version          # Python version specification
+├── tasks.py                 # Task automation (PyInvoke)
+└── Readme.md                # This file
+```
 
 ## Task Commands
 The project uses [PyInvoke](https://www.pyinvoke.org/) for task automation, ensuring cross-platform compatibility on Windows and Linux. Available commands are defined in `tasks.py`.
@@ -58,6 +58,7 @@ Runs the full test suite with the following configuration:
 ```sh
 invoke test
 ```
+See also [running specific tests](#running-specific-tests)
 ### `invoke collect`
 Collects and lists all available tests without running them. Useful for:
 - Viewing test inventory
@@ -104,7 +105,6 @@ invoke test --tag-name=Regression
 ```
 
 ## Key Components
-
 ### Actions
 - **`resources/actions/events.py`**: `EventsWorkflow` for handling integration and public events
 - **`resources/actions/wages.py`**: Wage processing workflows
@@ -140,6 +140,10 @@ DEV_URL=https://dev.example.com
 TEST_URL=https://test.example.com
 TEST2_URL=https://test2.example.com
 TOKEN_URL=https://auth.example.com/openid-connect/token
+
+# Jira user
+JIRA_USER=
+JIRA_TOKEN=
 ```
 
 ## Development Workflow
