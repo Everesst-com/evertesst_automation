@@ -39,7 +39,7 @@ class EventsWorkflow:
 
     async def get_wage_calculation_public_events(
         self, wage_calculation_id: Optional[str] = None, event_type: Optional[str] = None, max_results: Optional[int] = None
-    ) -> List[Dict[str, Any]]:
+    ) -> List[Dict]:
         """Get wage calculation event data, optionally filtered by event type."""
         logger.info(f"Fetching wage calculation events for {wage_calculation_id}")
 
@@ -68,7 +68,7 @@ class EventsWorkflow:
     
     async def get_employer_social_security_public_events(
         self, event_type: Optional[str] = "ALL_EVENTS", max_results: Optional[int] = None
-    ) -> List[Dict[str, Any]]:
+    ) -> List[Dict]:
         """Get employer social security public event data, optionally filtered by event type."""
         logger.info(f"Fetching employer social security public events")
 
@@ -92,7 +92,7 @@ class EventsWorkflow:
     
     async def get_employer_social_security_integration_events(
         self, event_type: Optional[str] = "DEFAULT", max_results: Optional[int] = None
-    ) -> List[Dict[str, Any]]:
+    ) -> List[Dict]:
         """Get employer social security integration event data, optionally filtered by event type."""
         logger.info(f"Fetching employer social security integration events")
 
@@ -116,7 +116,7 @@ class EventsWorkflow:
     
     async def get_wage_document_public_events(
         self, topic_name: Optional[str] = None, max_results: Optional[int] = None
-    ) -> List[Dict[str, Any]]:
+    ) -> List[Dict]:
         """Get wage document event data, optionally filtered by event type."""
         logger.info(f"Fetching wage document events for topic: {topic_name}")
 
@@ -140,7 +140,7 @@ class EventsWorkflow:
     
     async def get_todo_public_events(
         self, max_results: Optional[int] = None
-    ) -> List[Dict[str, Any]]:
+    ) -> List[Dict]:
         """Get TODO event data, optionally filtered by event type."""
         logger.info(f"Fetching TODO events")
         
@@ -162,9 +162,46 @@ class EventsWorkflow:
         logger.info(f"Found {len(events)} TODO events")
         return events
     
+    async def get_all_todo_events(self, company_id:str) -> List[Dict]:
+        """Get all TODO event data for a specific company."""
+        logger.info(f"Fetching all TODO events for company_id: {company_id}")
+        events:list[Dict] = []
+        wage_todo_events = await TodoService.v1.wage_todos.get(client=self.client, company_id=company_id)
+        for obj in wage_todo_events.body:
+            events.append({
+                "todoId": obj["todoId"],
+                "companyEssReference": obj["companyEssReference"],
+                "todoDefinitionEssReference": obj["todoDefinitionEssReference"],
+                "creationTime": obj["creationTime"],
+                "startDate": obj["startDate"],
+                "endDate": obj["endDate"],
+                "domainOfOrigin": obj["domainOfOrigin"],
+                "domainOfResolution": obj["domainOfResolution"],
+                "subDomainOfResolution": obj["subDomainOfResolution"],
+                "errorDescription": obj["errorDescription"],
+                "solutionDescription": obj["solutionDescription"],
+            })
+
+        fiscal_todo_events = await TodoService.v1.fiscal_todos.get(client=self.client, company_id=company_id)
+        for obj in fiscal_todo_events.body:
+            events.append({
+                "todoId": obj["todoId"],
+                "companyEssReference": obj["companyEssReference"],
+                "todoDefinitionEssReference": obj["todoDefinitionEssReference"],
+                "creationTime": obj["creationTime"],
+                "startDate": obj["startDate"],
+                "endDate": obj["endDate"],
+                "domainOfOrigin": obj["domainOfOrigin"],
+                "domainOfResolution": obj["domainOfResolution"],
+                "subDomainOfResolution": obj["subDomainOfResolution"],
+                "errorDescription": obj["errorDescription"],
+                "solutionDescription": obj["solutionDescription"],
+            })
+        return events
+
     async def get_fiscal_declaration_public_events(
         self
-    ) -> List[Dict[str, Any]]:
+    ) -> List[Dict]:
         """Get fiscal declaration event data, optionally filtered by event type."""
         logger.info(f"Fetching fiscal declaration events")
 
@@ -185,7 +222,7 @@ class EventsWorkflow:
     
     async def get_input_validation_public_events(
         self, topic: Optional[str] = None, max_results: Optional[int] = None
-    ) -> List[Dict[str, Any]]:
+    ) -> List[Dict]:
         """Get input validation event data, optionally filtered by event type."""
         logger.info(f"Fetching input validation events")
 
@@ -214,7 +251,7 @@ class EventsWorkflow:
     
     async def get_input_validation_public_event_payloads(
         self, topic: Optional[str] = None, max_results: Optional[int] = None
-    ) -> List[Dict[str, Any]]:
+    ) -> List[Dict]:
         """Get input validation event data, optionally filtered by event type."""
         logger.info(f"Fetching input validation events")
 
@@ -231,7 +268,7 @@ class EventsWorkflow:
     
     async def get_settlement_public_events(
         self, max_results: Optional[int] = None
-    ) -> List[Dict[str, Any]]:
+    ) -> List[Dict]:
         """Get settlement event data, optionally filtered by event type."""
         logger.info(f"Fetching settlement events")
 

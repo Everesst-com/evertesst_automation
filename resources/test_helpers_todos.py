@@ -476,3 +476,9 @@ async def get_todo_event(factory: BuilderFactory, event_type: str, entity_id: st
     logger.info(f'The todo events payloads are: {todo_events}')
     event = find_event_in_payloads(todo_events, event_type, entity_id, id_field)
     return event
+
+async def get_todo_for_company(factory: BuilderFactory, company_id: str) -> Dict:
+    events_workflow = factory.get_events_workflow()
+    todo_events = await events_workflow.get_all_todo_events(company_id)
+    logger.info(f'The todo events payloads are: {todo_events}')
+    return todo_events

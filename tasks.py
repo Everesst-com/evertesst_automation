@@ -38,7 +38,8 @@ def collect(c):
         f'robot -P ./libraries -P ./resources -P ./ -P ./tests -d results --dryrun ./tests',
         env=env
     )
-
+    
+@task
 def sync(c):
     """Fetch and generate service specifications"""
     project_root = Path.cwd()
