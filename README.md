@@ -20,6 +20,10 @@ in-project = true
 poetry install
 ```
 ### Activating the Virtual env
+Allow Scripts to be executed on your PC:
+```ps
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Undefined
+```
 In a powershell terminal execute: ``` .\.venv\Scripts\Activate.ps1```
 Or start a python Terminal
 ## Project Structure

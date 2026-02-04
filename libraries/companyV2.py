@@ -1,0 +1,379 @@
+from typing import Optional, Dict
+from resources.helpers import fake
+from resources.services.employer_employee_service import service as EmployerEmployeeService
+import logging
+logger = logging.getLogger(__name__)
+
+class CompanyV2:
+    def __init__(
+        self,
+        client,
+        company_ess_reference: str,
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+        skip_if_exists: bool = False,
+        generate_end_date: bool = True,
+        validate_responses: bool = True,
+        transferred_employer_target_group_deductions: Optional[Dict] = None,
+    ):
+        self.client = client
+        self.service = EmployerEmployeeService
+        self.faker = fake
+        self.company_ess_reference = company_ess_reference
+        self.skip_if_exists = skip_if_exists
+        self.validate_responses = validate_responses
+        self.transferred_employer_target_group_deductions = transferred_employer_target_group_deductions
+        self.overrides: Dict = {}
+        self.skipped_steps: list[str] = []
+        
+        self.start_date = (
+            start_date
+            or self.faker.date_between(start_date="-2y", end_date="today").isoformat()
+        )
+
+        if end_date is not None:
+            self.end_date = end_date
+        elif generate_end_date:
+            self.end_date = self.faker.date_between(
+                start_date="today", end_date="+5y"
+            ).isoformat()
+        else:
+            self.end_date = ""
+        
+        logger.info(f"Initialized CompanyV2 with start_date: {self.start_date} and end_date: {self.end_date}")
+        self.start_year = int(self.start_date[:4])
+        self.end_year = int(self.end_date[:4]) if self.end_date else None
+
+    def _merge_overrides(self, body: Dict, step: str) -> Dict:
+        """Deep merge overrides into the body."""
+        if step not in self.overrides:
+            return body
+        
+        def deep_merge(base: Dict, updates: Dict) -> Dict:
+                result = base.copy()
+                for key, value in updates.items():
+                    if (
+                        key in result
+                        and isinstance(result[key], dict)
+                        and isinstance(value, dict)
+                    ):
+                        result[key] = deep_merge(result[key], value)
+                    else:
+                        result[key] = value
+                return result
+
+        return deep_merge(body, self.overrides[step])
+    
+    async def _check_company_exists(self) -> bool:
+        """Check if company already exists."""
+        try:
+            response = await self.service.test_support.companies.by_ess_reference.get(
+                self.client, self.company_ess_reference
+            )
+            return response.body is not None and response.body != {}
+        except Exception:
+            return False
+
+    async def create_onboarding(self) -> "CompanyV2":
+        if self.skip_if_exists:
+            company_exists = await self._check_company_exists()
+
+            if company_exists:
+                self.skipped_steps.extend([
+                    "onboarding", "company", "social_security",
+                    "target_group_deductions", "finish", "approve",
+                ])
+                if company_exists:
+                    response = await self.service.test_support.companies.by_ess_reference.get(
+                        self.client, self.company_ess_reference
+                    )
+                    self.company_id = response.body.get("companyId") if response.body else None
+                return self
+
+        body = {
+            "companyEssReference": self.company_ess_reference,
+            "expectedOnboardedPersonEssReferences": [],
+        }
+        body = self._merge_overrides(body, "onboarding")
+        response = await self.service.v1.company_onboardings.post(self.client, body)
+        if self.validate_responses and response.status != 201:
+            raise Exception(f"Failed to create onboarding. Status: {response.status}, Body: {response.body}")
+        logger.info(f"Company onboarding creation response: {response.status} - {response.body}")
+        self.onboarding_id = response.body["id"]
+        return self
+    
+    async def create_company(self) -> "CompanyV2":
+        if self.skip_if_exists and await self._check_company_exists():
+            self.skipped_steps.append("company")
+            response = await self.service.test_support.companies.by_ess_reference.get(
+                self.client, self.company_ess_reference
+            )
+            self.company_id = response.body.get("companyId") if response.body else None
+            return self
+
+        body = {
+            "address": {
+                "city": self.faker.city(),
+                "countryCode": "BE",
+                "houseNumber": str(self.faker.random_int(min=1, max=200)),
+                "postalCode": self.faker.postcode(),
+                "street": self.faker.street_name(),
+            },
+            "essReference": self.company_ess_reference,
+            "paymentReference": f"PAY-{self.company_ess_reference}",
+            "name": self.company_ess_reference,
+            "companyNumber": self.faker.company_number(),
+            "officialLanguage": "DUTCH",
+            "fiscalInformation": {
+                "fiscalReference": self.company_ess_reference,
+                "fiscalPeriodicity": [
+                    {
+                        "startYear": self.start_year,
+                        "endYear": self.end_year,
+                        "fiscalDeclarationPeriodicity": "MONTH",
+                    }
+                ],
+            },
+            "everesstStartDate": self.start_date,
+        }
+        
+        body = self._merge_overrides(body, "company")
+        response = await self.service.v1.companies.post(self.client, body)
+        if self.validate_responses and response.status != 201:
+            raise Exception(f"Failed to create company. Status: {response.status}, Body: {response.body}")
+        logger.info(f"Company creation response: {response.status} - {response.body}")
+        if response.status == 201:
+            company_data = await self.service.test_support.companies.by_ess_reference.get(
+                self.client, self.company_ess_reference
+            )
+            self.company_id:str = company_data.body.get("companyId") if company_data.body else None
+        return self
+    
+    async def create_social_security_employer(self) -> "CompanyV2":
+        body = {
+            "nssoReference": self.company_ess_reference,
+            "nssoNumber": {"value": self.faker.nsso_number()},
+            "socialSecurityEmployerInformation": {
+                "socialSecurityEmployerClasses": [
+                    {
+                        "code": "010",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "100",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "135",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "235",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "530",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                ],
+                "importancyCodes": [
+                    {
+                        "period": {
+                            "startDate": self.start_date,
+                            "endDate": self.end_date,
+                        },
+                        "importancyCode": "4",
+                    }
+                ],
+            },
+        }
+        body = self._merge_overrides(body, "social_security")
+        response = await self.service.v2.companies.by_id.social_security_employer.post(
+            self.client, self.company_id, body
+        )
+        if self.validate_responses and response.status != 201:
+            raise Exception(f"Failed to create social security employer. Status: {response.status}, Body: {response.body}")
+        return self
+    
+    async def create_employer_target_group_deductions(self) -> "CompanyV2":
+        # Use custom body if provided, otherwise use default
+        if self.transferred_employer_target_group_deductions:
+            body = self.transferred_employer_target_group_deductions
+        else:
+            body = {
+                "rights": {
+                    "firstEmployeeTargetGroupDeductionRight": {
+                        "actionRight": "AWAITING_INFO_CUSTOMER"
+                    },
+                    "secondEmployeeTargetGroupDeductionRight": {
+                        "actionRight": "AWAITING_INFO_CUSTOMER"
+                    },
+                    "thirdEmployeeTargetGroupDeductionRight": {
+                        "actionRight": "AWAITING_INFO_CUSTOMER"
+                    },
+                    "fourthEmployeeTargetGroupDeductionRight": {
+                        "actionRight": "AWAITING_INFO_CUSTOMER"
+                    },
+                    "fifthEmployeeTargetGroupDeductionRight": {
+                        "actionRight": "AWAITING_INFO_CUSTOMER"
+                    },
+                    "sixthEmployeeTargetGroupDeductionRight": {
+                        "actionRight": "AWAITING_INFO_CUSTOMER"
+                    },
+                },
+                "numberOfEmployees": [
+                    {
+                        "period": {"startDate": "1900-01-01", "endDate": "2060-01-01"},
+                        "numberOfEmployees": 0,
+                    }
+                ],
+            }
+        
+        body = self._merge_overrides(body, "target_group_deductions")
+        response = await self.service.v2.companies.by_id.transferred_employer_target_group_deductions.post(
+            self.client, self.company_id, body
+        )
+        if self.validate_responses and response.status != 201:
+            raise Exception(f"Failed to create target group deductions. Status: {response.status}, Body: {response.body}")
+        return self
+
+    async def create_contract(self) -> "CompanyV2":
+        """Create a contract for the company."""
+        if self.skip_if_exists and await self._check_contract_exists():
+            self.skipped_steps.append("contract")
+            contract_ess_reference = f"CONT-{self.company_ess_reference}"
+            response = await self.service.test_support.contracts.by_ess_reference.get(
+                self.client, contract_ess_reference
+            )
+            self.contract_id = response.body.get("contractId") if response.body else None
+            return self
+
+        contract_ess_reference = f"CONT-{self.company_ess_reference}"
+        service_group = f"SG-{self.company_ess_reference}"
+
+        body = {
+            "companyEssReference": self.company_ess_reference,
+            "essReference": contract_ess_reference,
+            "contractPeriod": {"startDate": self.start_date, "endDate": self.end_date},
+            "serviceGroups": [
+                {
+                    "essReference": service_group,
+                    "wageCalculationServicePeriod": {"startDate": self.start_date},
+                    "orderMealVouchersService": {
+                        "period": {"startDate": self.start_date},
+                        "provider": "EDENRED",
+                        "orderAutomatically": False,
+                    },
+                    "orderEcoVouchersService": {
+                        "period": {"startDate": self.start_date},
+                        "provider": "EDENRED",
+                        "orderAutomatically": False,
+                    },
+                }
+            ],
+            "companyId": self.company_id,
+        }
+        body = self._merge_overrides(body, "contract")
+        response = await self.service.v2.contracts.post(self.client, body)
+        if self.validate_responses and response.status != 201:
+            raise Exception(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
+        self.contract_data = response.body
+        return self
+    
+    async def finish(self) -> "CompanyV2":
+        """Finish the company onboarding."""
+        if "finish" in self.skipped_steps or "company" in self.skipped_steps:
+            return self
+
+        response = await self.service.v2.company_onboardings.by_id.finish.put(
+            self.client, self.onboarding_id
+        )
+        if self.validate_responses and response.status not in [200, 204]:
+            raise Exception(f"Failed to finish onboarding. Status: {response.status}, Body: {response.body}")
+        
+        return self
+    
+    async def approve(self) -> "CompanyV2":
+        """Approve the company onboarding."""
+        if "approve" in self.skipped_steps or "company" in self.skipped_steps:
+            return self
+
+        response = await self.service.v2.company_onboardings.by_id.approve.put(
+            self.client, self.onboarding_id
+        )
+        if self.validate_responses and response.status not in [200, 204]:
+            raise Exception(f"Failed to approve onboarding. Status: {response.status}, Body: {response.body}")
+        return self
+    
+    async def update_name(self, company_id, ess_ref:str, new_name: str) -> Dict:
+        """Update the company name."""
+        body={
+            "name": new_name
+        }
+        response = await self.service.v2.companies.by_id.name.put(self.client, company_id, body)
+        if self.validate_responses and response.status not in [200, 204]:
+            raise Exception(f"Failed to update company name. Status: {response.status}, Body: {response.body}")
+        
+        response = await self.service.test_support.companies.by_ess_reference.get(self.client, ess_ref)
+        logger.info(f"Updated company data: {response.body}")
+        return response.body
+
+    async def build(self) -> Dict:
+        await self.create_onboarding()
+        await self.create_company()
+        await self.create_social_security_employer()
+        await self.create_employer_target_group_deductions()
+        await self.finish()
+        await self.approve()
+        await self.create_contract()
+
+        return {
+            "onboarding_id": self.onboarding_id,
+            "company_id": self.company_id,
+            "contract_data": self.contract_data,
+            "company_ess_reference": self.company_ess_reference,
+            "contract_ess_reference": f"CONT-{self.company_ess_reference}",
+            "start_date": self.start_date,
+            "end_date": self.end_date,
+            "skipped": self.skipped_steps if self.skip_if_exists else [],
+        }

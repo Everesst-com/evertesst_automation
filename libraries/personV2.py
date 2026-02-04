@@ -1,0 +1,248 @@
+from typing import Any, Dict, Optional, Literal, List
+from resources.helpers import fake
+from resources.services.employer_employee_service import service as EmployerEmployeeService
+import copy
+import logging
+logger = logging.getLogger(__name__)
+
+class PersonV2:
+    PERSON_ALONE_TEMPLATE = {
+        "address": {
+            "city": "",
+            "countryCode": "BE",
+            "houseNumber": "",
+            "postalCode": "",
+            "street": "",
+        },
+        "personName": {"firstName": "", "lastName": ""},
+        "birthDate": "",
+        "essReference": "",
+        "companyEssReference": "",
+        "ssin": "",
+        "languages": {"officialLanguage": "", "usedLanguage": ""},
+        "fiscalSituations": [
+            {
+                "period": {},
+                "currentCivilState": "",
+                "disabled": False,
+                "dependents": {
+                    "dependentChildren": 0,
+                    "disabledDependentChildren": 0,
+                    "elderlyDependents": 0,
+                    "elderlyDisabledDependents": 0,
+                    "elderlyDependentsInNeedOfCare": 0,
+                    "otherDependents": 0,
+                    "otherDisabledDependents": 0,
+                },
+                "youngEmployee": False,
+            }
+        ],
+        "settlementsBehaviour": {
+            "netAmountToRecoverEnabled": False,
+            "netDirectCompensationEnabled": False
+        },
+        "companyId":""
+    }
+
+    PERSON_PARTNER_TEMPLATE = {
+        "address": {
+            "city": "",
+            "countryCode": "BE",
+            "houseNumber": "",
+            "postalCode": "",
+            "street": "",
+        },
+        "personName": {"firstName": "", "lastName": ""},
+        "birthDate": "",
+        "essReference": "",
+        "companyEssReference": "",
+        "ssin": "",
+        "languages": {"officialLanguage": "", "usedLanguage": ""},
+        "fiscalSituations": [
+            {
+                "period": {},
+                "currentCivilState": "",
+                "disabled": False,
+                "partner": {"incomeCode": "PROFESSIONAL_INCOME", "disabled": False},
+                "dependents": {
+                    "dependentChildren": 0,
+                    "disabledDependentChildren": 0,
+                    "elderlyDependents": 0,
+                    "elderlyDisabledDependents": 0,
+                    "elderlyDependentsInNeedOfCare": 0,
+                    "otherDependents": 0,
+                    "otherDisabledDependents": 0,
+                },
+                "youngEmployee": False,
+            }
+        ],
+        "settlementsBehaviour": {
+            "netAmountToRecoverEnabled": False,
+            "netDirectCompensationEnabled": False
+        },
+        "companyId": ""
+    }
+
+    def __init__(
+        self,
+        client,
+        person_ess_reference: str,
+        company_id: str,
+        with_partner: bool = False,
+        date_of_birth: Optional[str] = None,
+        ssin: Optional[str] = None,
+        age_category: Optional[Literal["youth", "senior"]] = None,
+        skip_if_exists: bool = False,
+        validate_responses: bool = True
+    ):
+        self.client = client
+        self.service = EmployerEmployeeService
+        self.company_id = company_id
+        self.with_partner = with_partner
+        self.faker = fake
+        self.person_id: Optional[str] = None
+        self.overrides: Dict = {}
+        self.age_category = age_category
+        self.skip_if_exists = skip_if_exists
+        self.was_skipped: bool = False
+        self.involuntary_part_times: Optional[List[Dict]] = None
+        self.progressive_work_resumption_permissions: Optional[List[Dict]] = None
+        self.validate_responses = validate_responses
+
+        self.person_ess_reference = person_ess_reference
+
+        if date_of_birth:
+            self.date_of_birth = date_of_birth
+        else:
+            if age_category == "youth":
+                min_age, max_age = 19, 24
+            elif age_category == "senior":
+                min_age, max_age = 58, 64
+            else:
+                min_age, max_age = 25, 57
+
+            self.date_of_birth = self.faker.date_of_birth(
+                minimum_age=min_age, maximum_age=max_age
+            ).isoformat()
+
+        birth_year, birth_month, birth_day = self.date_of_birth.split("-")
+        self.ssin = ssin or self.faker.ssin(
+            year=int(birth_year), month=int(birth_month), day=int(birth_day)
+        )
+        self.body = copy.deepcopy(
+            self.PERSON_PARTNER_TEMPLATE if with_partner else self.PERSON_ALONE_TEMPLATE
+        )
+        self._apply_defaults()
+
+    def _apply_defaults(self):
+        """Apply default faker values to the template."""
+        self.body["address"]["city"] = self.faker.city()
+        self.body["address"]["houseNumber"] = str(
+            self.faker.random_int(min=1, max=200 if self.with_partner else 1000)
+        )
+        self.body["address"]["postalCode"] = self.faker.postcode()
+        self.body["address"]["street"] = self.faker.street_name()
+
+        self.body["personName"]["firstName"] = self.faker.first_name()
+        self.body["personName"]["lastName"] = self.faker.last_name()
+
+        self.body["birthDate"] = self.date_of_birth
+        self.body["essReference"] = self.person_ess_reference
+        self.body["ssin"] = self.ssin
+
+        self.body["languages"]["officialLanguage"] = self.faker.random_element(
+            elements=("DUTCH", "FRENCH", "GERMAN")
+        )
+        self.body["languages"]["usedLanguage"] = self.faker.random_element(
+            elements=("DUTCH", "FRENCH", "GERMAN", "ENGLISH")
+        )
+
+        if self.with_partner:
+            self.body["fiscalSituations"][0]["currentCivilState"] = (
+                self.faker.random_element(
+                    elements=("MARRIED", "LEGALLY_COHABITING", "DE_FACTO_SEPARATED")
+                )
+            )
+        else:
+            self.body["fiscalSituations"][0]["currentCivilState"] = (
+                self.faker.random_element(
+                    elements=("SINGLE", "WIDOW_OR_WIDOWER", "SEPARATED_FROM_BED_AND_BOARD", "DIVORCED")
+                )
+            )
+
+        self.body["fiscalSituations"][0]["dependents"]["dependentChildren"] = (
+            self.faker.random_int(min=0, max=2)
+        )
+        self.body["fiscalSituations"][0]["dependents"]["disabledDependentChildren"] = (
+            self.faker.random_int(min=0, max=1)
+        )
+        self.body["companyId"] = self.company_id
+
+    def _merge_overrides(self, body: Dict) -> Dict:
+        """Deep merge overrides into the body."""
+        if not self.overrides:
+            return body
+
+        def deep_merge(base: Dict, updates: Dict) -> Dict:
+            result = base.copy()
+            for key, value in updates.items():
+                if (
+                    key in result
+                    and isinstance(result[key], dict)
+                    and isinstance(value, dict)
+                ):
+                    result[key] = deep_merge(result[key], value)
+                else:
+                    result[key] = value
+            return result
+
+        return deep_merge(body, self.overrides)
+    
+    async def _check_person_exists(self) -> bool:
+        """Check if person already exists."""
+        try:
+            response = await self.service.test_support.persons.by_ess_reference.get(
+                self.client, self.person_ess_reference
+            )
+            return response.body is not None and response.body != {}
+        except Exception:
+            return False
+
+    async def build(self) -> Dict:
+        if self.skip_if_exists and await self._check_person_exists():
+            self.was_skipped = True
+            response = await self.service.test_support.persons.by_ess_reference.get(
+                self.client, self.person_ess_reference
+            )
+            self.person_id = response.body.get("personId") if response.body else None
+            self.ssin = response.body.get("ssin") if response.body else None
+            
+
+            return {
+                "person_id": self.person_id,
+                "ssin": self.ssin,
+                "person_ess_reference": self.person_ess_reference,
+                "company_ess_reference": self.company_ess_reference,
+                "skipped": True,
+            }
+
+        merged_body = self._merge_overrides(self.body)
+        response = await self.service.v2.persons.post(self.client, merged_body)
+        if self.validate_responses and response.status != 201:
+            raise Exception(f"Failed to create person. Status: {response.status}, Body: {response.body}")
+        if response.status == 201:
+            person_data = await self.service.test_support.persons.by_ess_reference.get(
+                self.client, self.person_ess_reference
+            )
+            self.person_id = person_data.body.get("personId") if person_data.body else None
+
+        # await self.add_involuntary_part_times()
+        # await self.add_progressive_work_resumption_permissions()
+
+        return {
+            "person_id": self.person_id,
+            "ssin": self.ssin,
+            "person_ess_reference": self.person_ess_reference,
+            "company_id": self.company_id,
+            "skipped": False,
+        }
