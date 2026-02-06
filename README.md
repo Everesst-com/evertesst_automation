@@ -22,7 +22,7 @@ poetry install
 ### Activating the Virtual env
 Allow Scripts to be executed on your PC:
 ```ps
-Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Undefined
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Unrestricted
 ```
 In a powershell terminal execute: ``` .\.venv\Scripts\Activate.ps1```
 Or start a python Terminal
@@ -145,9 +145,9 @@ TEST_URL=https://test.example.com
 TEST2_URL=https://test2.example.com
 TOKEN_URL=https://auth.example.com/openid-connect/token
 
-# Jira user
-JIRA_USER=
-JIRA_TOKEN=
+# TestRail user
+TestRail_USER=
+TestRail_API_TOKEN=
 ```
 
 ## Development Workflow

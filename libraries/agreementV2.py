@@ -10,39 +10,8 @@ logger = logging.getLogger(__name__)
 
 class AgreementV2:
     EMPLOYEE_AGREEMENT_TEMPLATE = {
-        "employmentInformation": {
-            "natureOfWork": "",
-            "nssoWorkerCode": "",
-            "nssoEmployerClassCode": "",
-            "jointCommittee": "",
-            "retired": False,
-        },
-        "paymentInformation": {
-            "paymentType": "BANK_TRANSFER",
-            "companyBankAccount": {"iban": "", "bic": ""},
-            "personBankAccount": {"iban": "", "bic": ""},
-        },
-        "skipGuaranteedWageConditions": False,
-        "workingTimes": [
-            {
-                "period": {"startDate": "", "endDate": ""},
-                "referenceDate": "1990-01-01",
-                "denominator": 0,
-                "days": [
-                    {"dayNumber": 1, "employmentHours": 0},
-                    {"dayNumber": 2, "employmentHours": 0},
-                    {"dayNumber": 3, "employmentHours": 0},
-                    {"dayNumber": 4, "employmentHours": 0},
-                    {"dayNumber": 5, "employmentHours": 0},
-                    {"dayNumber": 6},
-                    {"dayNumber": 7},
-                ],
-            }
-        ],
         "structuralEmployeeAgreementEssReference": "",
         "essAgreement": "",
-        "personEssReference": "",
-        "serviceGroupEssReference": "",
         "structuralEmploymentPeriod": {},
         "payFrequency": "MONTH",
         "establishmentUnits": [
@@ -52,10 +21,29 @@ class AgreementV2:
                 "region": "FLANDERS",
             }
         ],
+        "paymentInformation": {
+            "paymentType": "BANK_TRANSFER",
+            "companyBankAccount": {"iban": "", "bic": ""},
+            "personBankAccount": {"iban": "", "bic": ""},
+        },
         "finalizationGroup": "",
-    }
-    
-    FLEXI_AGREEMENT_TEMPLATE = {
+        "skipGuaranteedWageConditions": False,
+        "workingTimes": [
+            {
+                "period": {"startDate": "", "endDate": ""},
+                "referenceDate": "1990-01-01",
+                "denominator": 0,
+                "days": [
+                    {"dayNumber": 1, "employmentHours": 0},
+                    {"dayNumber": 2, "employmentHours": 0},
+                    {"dayNumber": 3, "employmentHours": 0},
+                    {"dayNumber": 4, "employmentHours": 0},
+                    {"dayNumber": 5, "employmentHours": 0},
+                    {"dayNumber": 6},
+                    {"dayNumber": 7},
+                ],
+            }
+        ],       
         "employmentInformation": {
             "natureOfWork": "",
             "nssoWorkerCode": "",
@@ -63,11 +51,27 @@ class AgreementV2:
             "jointCommittee": "",
             "retired": False,
         },
+        "forceMajeureLegalVacationTransferByCalendarYear": {}
+    }
+    
+    FLEXI_AGREEMENT_TEMPLATE = {
+        "occasionalEmployeeAgreementEssReference": "",
+        "essAgreement": "",
+        "employmentPeriods": [],
+        "payFrequency": "MONTH",
+        "establishmentUnits": [
+            {
+                "period": {},
+                "establishmentUnitNumber": "2194823651",
+                "region": "FLANDERS",
+            }
+        ],
         "paymentInformation": {
             "paymentType": "BANK_TRANSFER",
             "companyBankAccount": {"iban": "", "bic": ""},
             "personBankAccount": {"iban": "", "bic": ""},
         },
+        "finalizationGroup": "",
         "skipGuaranteedWageConditions": False,
         "workingTimes": [
             {
@@ -85,26 +89,17 @@ class AgreementV2:
                 ],
             }
         ],
-        "occasionalEmployeeAgreementEssReference": "",
-        "essAgreement": "",
-        "personEssReference": "",
-        "serviceGroupEssReference": "",
-        "employmentPeriods": [],
-        "payFrequency": "MONTH",
-        "establishmentUnits": [
-            {
-                "period": {},
-                "establishmentUnitNumber": "2194823651",
-                "region": "FLANDERS",
-            }
-        ],
-        "finalizationGroup": "",
+        "employmentInformation": {
+            "natureOfWork": "",
+            "nssoWorkerCode": "",
+            "nssoEmployerClassCode": "",
+            "jointCommittee": "",
+            "retired": False,
+        },
     }
 
     MANAGING_DIRECTOR_AGREEMENT_TEMPLATE = {
         "managingDirectorAgreementEssReference": "",
-        "personEssReference": "",
-        "serviceGroupEssReference": "",
         "essAgreement": "",
         "managingDirectorAgreementPeriod": {},
         "paymentInformation": {
@@ -332,7 +327,8 @@ class AgreementV2:
                 self.wage_category_name = ""
         else:
             self.full_time_basic_wage = full_time_basic_wage or float(
-                self.faker.random_int(min=3000, max=8000)
+                #self.faker.random_int(min=3000, max=8000)
+                2500
             )
 
     def _build_structural_employment_period(self) -> Dict:
@@ -378,6 +374,33 @@ class AgreementV2:
             "contractualEndDate": self.end_date,
             }
         ]
+
+    def with_global_attributes(
+        self,
+        ess_agreement: Optional[str] = None,
+        agreement_ess_reference: Optional[str] = None,
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+        termination_reason: Optional[str] = None,
+        finalization_group: Optional[str] = None,
+    ) -> "AgreementV2":
+        if ess_agreement:
+            self.ess_agreement = ess_agreement
+        if agreement_ess_reference:
+            self.agreement_ess_reference = agreement_ess_reference
+        if start_date:
+            self.start_date = start_date
+        if end_date is not None:
+            self.end_date = end_date
+        if termination_reason:
+            self.termination_reason = termination_reason
+        if finalization_group:
+            self.finalization_group = finalization_group
+        return self
+
+    def with_overrides(self, step: str, overrides: Dict) -> "AgreementV2":
+        self.overrides[step] = overrides
+        return self
 
     def _merge_overrides(self, body: Dict, step: str) -> Dict:
         if step not in self.overrides:
@@ -458,7 +481,11 @@ class AgreementV2:
             body["paymentInformation"]["personBankAccount"]["iban"] = self.faker.iban_number()
             body["paymentInformation"]["personBankAccount"]["bic"] = self.faker.bic_code()
 
-            body["workingTimes"][0]["period"]["startDate"] = self.start_date
+            if self.end_date:
+                body["workingTimes"][0]["period"]["startDate"] = self.start_date
+            else:
+                body["workingTimes"][0]["period"]["startDate"] = ""
+            
             body["workingTimes"][0]["period"]["endDate"] = self.end_date
             body["workingTimes"][0]["denominator"] = self.working_times_denominator
             for i in range(5):

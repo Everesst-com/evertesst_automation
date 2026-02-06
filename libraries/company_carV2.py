@@ -3,6 +3,8 @@ import copy
 from datetime import datetime
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
+import logging
+logger = logging.getLogger(__name__)
 
 class CompanyCarV2:
     COMPANY_CAR_TEMPLATE = {
@@ -20,6 +22,11 @@ class CompanyCarV2:
         "companyCarEssReference": "",
         "companyEssReference": "",
         "companyId": "",
+    }
+
+    ASSIGN_COMPANY_CAR_TEMPLATE = {
+        "period": {"startDate": "", "endDate": ""},
+        "assignCompanyCars": {},
     }
 
     def __init__(
@@ -147,7 +154,7 @@ class CompanyCarV2:
         except Exception:
             return False
 
-    async def create_company_car(self) -> "CompanyCarBuilder":
+    async def create_company_car(self) -> "CompanyCarV2":
         """Create the company car."""
         if self.skip_if_exists and await self._check_company_car_exists():
             self.was_skipped = True
@@ -175,7 +182,7 @@ class CompanyCarV2:
         body["fakeHybrid"] = self.fake_hybrid
         body["notHybridCo2"] = self.not_hybrid_co2
         body["companyId"] = self.company_id
-
+        logger.info(f'Creating company car with body: {body}')
         body = self._merge_overrides(body, "company_car")
         response = await self.service.v2.company_cars.post(self.client, body)
         if self.validate_responses and response.status != 201:
@@ -191,9 +198,71 @@ class CompanyCarV2:
                         break
         return self
     
-    async def build(self) -> Dict:
+    async def assign_to_agreement(
+        self,
+        agreement_id: str,
+        agreement_type: Literal["employee", "managing_director"] = "employee",
+        type_of_wage_calculation: str = "FULL_BENEFIT_IN_KIND",
+        monthly_personal_contribution_amount: float = 0,
+        usage: str = "MIXED",
+        is_flexi: bool = False,
+    ) -> Dict:
+        """Assign the company car to an agreement."""
+        if self.was_skipped:
+            return {"status": None, "body": None}
+
+        body = copy.deepcopy(self.ASSIGN_COMPANY_CAR_TEMPLATE)
+
+        body["period"]["startDate"] = self.start_date
+        body["period"]["endDate"] = self.end_date
+        body["assignCompanyCars"][self.company_car_ess_reference] = [
+            {
+                "period": {"startDate": self.start_date, "endDate": self.end_date},
+                "essReference": self.company_car_ess_reference,
+                "typeOfWageCalculation": type_of_wage_calculation,
+                "monthlyPersonalContributionAmount": monthly_personal_contribution_amount,
+                "usage": usage,
+            }
+        ]
+        logger.info(f'Agreement Type: {agreement_type}, Flexi: {is_flexi} and agreement ID: {agreement_id}')
+        body = self._merge_overrides(body, "assign_company_car")
+        if is_flexi:
+            response = await self.service.v2.occasional_employee_agreements.by_id.company_cars.put(
+                self.client, agreement_id, body
+            )
+        elif agreement_type == "employee":
+            response = await self.service.v2.structural_employee_agreements.by_id.company_cars.put(
+                self.client, agreement_id, body
+            )
+        elif agreement_type == "employee":
+            response = await self.service.v2.structural_employee_agreements.by_id.company_cars.put(
+                self.client, agreement_id, body
+            )
+        elif agreement_type == "employee":
+            response = await self.service.v2.structural_employee_agreements.by_id.company_cars.put(
+                self.client, agreement_id, body
+            )
+        else:
+            response = await self.service.v2.managing_director_agreements.by_id.company_cars.put(
+                self.client, agreement_id, body
+            )
+
+        if self.validate_responses and response.status not in [200, 204]:
+            raise Exception(f"Failed to assign company car. Status: {response.status}, Body: {response.body}")
+
+        return {"status": response.status, "body": response.body}
+    
+    async def build(self,
+            agreement_id: str,
+            agreement_type: Literal["employee", "managing_director"] = "employee",        
+        ) -> Dict:
         """Execute all steps and return company car data."""
         await self.create_company_car()
+        if agreement_id:
+            await self.assign_to_agreement(
+                agreement_id=agreement_id,
+                agreement_type=agreement_type
+            )
         return {
             "company_car_id": self.company_car_id,
             "company_car_ess_reference": self.company_car_ess_reference,

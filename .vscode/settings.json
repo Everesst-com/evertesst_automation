@@ -23,12 +23,14 @@
         "Flexi",
         "iban",
         "KREDBEBB",
+        "Majeure",
         "nsso",
         "pypoetry",
         "rtype",
         "ssin",
         "testsupport",
         "venv",
-        "Volunteerisms"
+        "Volunteerisms",
+        "wageresults"
     ],
 }

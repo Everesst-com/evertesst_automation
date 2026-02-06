@@ -1,6 +1,7 @@
 from typing import Any, Dict, Optional, Literal, List
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
+from libraries.utils import calculate_global_period
 import copy
 import logging
 logger = logging.getLogger(__name__)
@@ -208,6 +209,56 @@ class PersonV2:
         except Exception:
             return False
 
+    async def add_involuntary_part_times(
+        self,
+        involuntary_part_times: Optional[List[Dict]] = None,
+    ) -> Dict:
+        """Add involuntary part times to the created person."""
+        if not involuntary_part_times and not self.involuntary_part_times:
+            return {"status": None, "body": None}
+
+        if not involuntary_part_times:
+            involuntary_part_times = self.involuntary_part_times
+
+        body = {
+            "period": calculate_global_period(involuntary_part_times) if involuntary_part_times else {"startDate": "", "endDate": ""},
+            "involuntaryPartTimes": copy.deepcopy(involuntary_part_times),
+        }
+        logger.info(f"Adding involuntary part times with body: {body} for person ID: {self.person_id}")
+        response = await self.service.v2.persons.by_id.involuntary_part_times.put(
+            self.client, self.person_id, body
+        )
+        
+        if self.validate_responses and response.status not in [200, 204]:
+            raise Exception(f"Failed to add involuntary part times. Status: {response.status}, Body: {response.body}")
+        
+        return {"status": response.status, "body": response.body}
+
+    async def add_progressive_work_resumption_permissions(
+        self,
+        progressive_work_resumption_permissions: Optional[List[Dict]] = None,
+    ) -> Dict:
+        """Add progressive work resumption permissions to the created person."""
+        if not progressive_work_resumption_permissions and not self.progressive_work_resumption_permissions:
+            return {"status": None, "body": None}
+
+        if not progressive_work_resumption_permissions:
+            progressive_work_resumption_permissions = self.progressive_work_resumption_permissions
+
+        body = {
+            "impactedPeriod": calculate_global_period(progressive_work_resumption_permissions) if progressive_work_resumption_permissions else {"startDate": "", "endDate": ""},
+            "progressiveWorkResumptionPermissions": copy.deepcopy(progressive_work_resumption_permissions),
+        }
+        logger.info(f"Adding progressive work resumption permissions with body: {body} for person ID: {self.person_id}")
+        response = await self.service.v2.persons.by_id.progressive_work_resumption_permissions.put(
+            self.client, self.person_id, body
+        )
+        
+        if self.validate_responses and response.status not in [200, 204]:
+            raise Exception(f"Failed to add progressive work resumption permissions. Status: {response.status}, Body: {response.body}")
+        
+        return {"status": response.status, "body": response.body}
+
     async def build(self) -> Dict:
         if self.skip_if_exists and await self._check_person_exists():
             self.was_skipped = True
@@ -216,18 +267,19 @@ class PersonV2:
             )
             self.person_id = response.body.get("personId") if response.body else None
             self.ssin = response.body.get("ssin") if response.body else None
-            
-
+            logger.info(f"Person with ESS reference {self.person_ess_reference} already exists. Skipping creation.")
             return {
                 "person_id": self.person_id,
                 "ssin": self.ssin,
                 "person_ess_reference": self.person_ess_reference,
-                "company_ess_reference": self.company_ess_reference,
+                "company_id": self.company_id,
                 "skipped": True,
             }
 
         merged_body = self._merge_overrides(self.body)
+        logger.info(f"Creating person with body: {merged_body}")
         response = await self.service.v2.persons.post(self.client, merged_body)
+        logger.info(f"Create person response: Status {response.status}, Body: {response.body}")
         if self.validate_responses and response.status != 201:
             raise Exception(f"Failed to create person. Status: {response.status}, Body: {response.body}")
         if response.status == 201:
@@ -236,8 +288,8 @@ class PersonV2:
             )
             self.person_id = person_data.body.get("personId") if person_data.body else None
 
-        # await self.add_involuntary_part_times()
-        # await self.add_progressive_work_resumption_permissions()
+        await self.add_involuntary_part_times()
+        await self.add_progressive_work_resumption_permissions()
 
         return {
             "person_id": self.person_id,

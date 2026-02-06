@@ -5,11 +5,10 @@ from libraries.companyV2 import CompanyV2
 from libraries.company_carV2 import CompanyCarV2
 from libraries.personV2 import PersonV2
 from libraries.agreementV2 import AgreementV2
+from resources.actions.wagesV2 import WagesWorkflowV2
+
 import logging
 logger = logging.getLogger(__name__)
-
-
-
 
 async def create_company(client,prefix:str, generate_end_date: bool = True) -> Dict:
     random_hash = secrets.token_hex(2)
@@ -18,7 +17,12 @@ async def create_company(client,prefix:str, generate_end_date: bool = True) -> D
     logger.info(f"Created company with data: {company_data}")
     return company_data
 
-async def create_company_car_for_company(client, company_id:str, car_ref:str) -> Dict:
+async def create_company_car_for_company(client, 
+    company_id:str, 
+    car_ref:str, 
+    agreement_id: str|None = None, 
+    agreement_type: Literal["employee", "managing_director"] = "employee"
+) -> Dict:
     company_car_ref=f"{secrets.token_hex(2)}-{car_ref}"
     company_car_lib = CompanyCarV2(
         client,
@@ -26,8 +30,8 @@ async def create_company_car_for_company(client, company_id:str, car_ref:str) ->
         company_car_ess_reference=company_car_ref,
         skip_if_exists=True
     )
-    company_car_data = await company_car_lib.build()
-    logger.info(f"Created company car with data: {company_car_data}")
+    company_car_data = await company_car_lib.build(agreement_id=agreement_id, agreement_type=agreement_type)
+    logger.info(f"Assigned company car with data: {company_car_data}")
     return company_car_data
 
 async def update_company_name(client, company_id:str, ess_ref:str, new_name:str) -> Dict:
@@ -36,14 +40,22 @@ async def update_company_name(client, company_id:str, ess_ref:str, new_name:str)
     update_data = await company_lib.update_name(company_id=company_id, ess_ref=ess_ref, new_name=f"{new_name}{random_hash}")
     return update_data
 
-async def create_person_for_company(client, company_id:str, prefix:str) -> Dict:
+async def create_person_for_company(
+    client, 
+    company_id:str, 
+    prefix:str,
+    with_partner: bool = False,
+    age_category: Literal['youth', 'senior']|None = None,
+    ssin: str|None = None,
+) -> Dict:
     random_hash = secrets.token_hex(2)
-    person_ess_reference=f"{prefix}{random_hash}"
-    
     person_lib = PersonV2(
         client,
         company_id=company_id,
-        person_ess_reference=person_ess_reference,
+        person_ess_reference=f'w{prefix}{random_hash}',
+        with_partner=with_partner,
+        age_category=age_category,
+        ssin=ssin,
         skip_if_exists=True
     )
     person_data = await person_lib.build()
@@ -78,7 +90,7 @@ async def create_agreement_for_person(
         nature_of_work=nature_of_work,
         is_flexi=is_flexi,
         is_student=is_student,
-        agreement_ess_reference=f"{prefix}-AGR-{random_hash}",
+        agreement_ess_reference=f"{prefix}-{random_hash}",
         skip_if_exists=skip_if_exists,
         start_date=start_date,
         end_date=end_date,
@@ -91,6 +103,25 @@ async def create_agreement_for_person(
     logger.info(f"Created agreement with data: {agreement_data}")
     return agreement_data
 
+async def validate_wage_results(
+        client,
+        agreement_ess_reference: str|None = None,
+        company_ess_reference: str|None = None,
+        wage_validation_end_date: str|None = None,
+        timeout_seconds: int = 60,
+        poll_interval_seconds: int = 2,
+    ) -> Dict:
+    from resources.utils.date_helpers import get_date
+    if wage_validation_end_date is None or wage_validation_end_date == "":
+            wage_validation_end_date = get_date(months=2, day=31)
+    wagesV2 = WagesWorkflowV2(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
+    events = await wagesV2.validate_wage_results(
+        wage_period_end_date=wage_validation_end_date,
+        timeout_seconds=timeout_seconds,
+        poll_interval_seconds=poll_interval_seconds,)
+    logger.info(f"Retrieved wage calculation events: {events}")
+    return events
+
 async def create_test_data(
     client, 
     prefix:str,
@@ -100,16 +131,47 @@ async def create_test_data(
     agreement_type: Literal["employee", "managing_director"] = "employee",
     nature_of_work:str|None = None,
     is_flexi:bool = False,
+    is_student: bool = False,
     with_company_car: bool = False,
+    imposed_wage_elements: List[Dict] | None = None,
+    overwrite_imposed: bool = False,
 ) -> Dict:
+    """
+    This will create a company, person, (optionally company car) and agreement for testing purposes.
+    
+    :param client: The API client to use for making requests
+    :type client: Any
+    :param prefix: the prefix to use for generating unique references
+    :type prefix: str
+    :param start_date: an optional start date
+    :type start_date: str | None
+    :param end_date: an optional end date
+    :type end_date: str | None
+    :param generate_end_date: whether to generate an end date if not provided
+    :type generate_end_date: bool
+    :param agreement_type: the type of agreement to create
+    :type agreement_type: Literal["employee", "managing_director"]
+    :param nature_of_work: The nature of work for the agreement
+    :type nature_of_work: str | None
+    :param is_flexi: Whether the agreement is for a flexible worker
+    :type is_flexi: bool
+    :param is_student: Whether the agreement is for a student worker
+    :type is_student: bool
+    :param with_company_car: Whether to include a company car in the test data
+    :type with_company_car: bool
+    :param imposed_wage_elements: A list of wage elements to impose on the agreement
+    :type imposed_wage_elements: List[Dict] | None
+    :param overwrite_imposed: Whether to overwrite existing imposed wage elements
+    :type overwrite_imposed: bool
+    :return: A dictionary containing the created test data
+    :rtype: Dict
+    """
     company_data = await create_company(client, prefix, generate_end_date=generate_end_date)
     company_id = company_data["company_id"]
     service_group_id = company_data["contract_data"]["serviceGroupIds"][f"SG-{company_data["company_ess_reference"]}"]
     person_data = await create_person_for_company(client, company_id, prefix)
     person_id = person_data["person_id"]
-    if with_company_car:
-        company_car_data = await create_company_car_for_company(client, company_id, prefix)
-
+    
     if nature_of_work is None:
         nature_of_work = 'WHITE_COLLAR'
 
@@ -126,11 +188,26 @@ async def create_test_data(
         agreement_type=agreement_type,
         nature_of_work=nature_of_work,
         is_flexi=is_flexi,
+        is_student=is_student,
+        imposed_wage_elements=imposed_wage_elements,
+        overwrite_imposed=overwrite_imposed,
     )
+
+    if with_company_car:
+        company_car_data = await create_company_car_for_company(client, 
+            company_id, 
+            prefix, 
+            agreement_id=agreement_data["agreement_id"], 
+            agreement_type=agreement_type)
+
+    events = await validate_wage_results(client, agreement_ess_reference=agreement_data["ess_agreement"], company_ess_reference=company_data["company_ess_reference"])
+
+    
 
     return {
         "company": company_data,
         "person": person_data,
         "company_car": company_car_data if with_company_car else None,
         "agreement": agreement_data,
+        "wage_calculation_events": events
     }
