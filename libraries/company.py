@@ -2,7 +2,8 @@ import random
 from typing import Optional, Dict, Any
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
-
+import logging
+logger = logging.getLogger(__name__)
 
 class CompanyBuilder:
     """Builder for creating a company with all required steps."""
@@ -230,6 +231,7 @@ class CompanyBuilder:
         }
         
         body = self._merge_overrides(body, "company")
+        logger.info(f"Creating company with body: {body}")
         response = await self.service.v1.companies.post(self.client, body)
         if self.validate_responses and response.status != 201:
             raise Exception(f"Failed to create company. Status: {response.status}, Body: {response.body}")
@@ -323,6 +325,7 @@ class CompanyBuilder:
             },
         }
         body = self._merge_overrides(body, "social_security")
+        logger.info(f"Creating social security employer with body: {body}")
         response = await self.service.v1.companies.by_ess_reference.social_security_employer.post(
             self.client, self.company_ess_reference, body
         )

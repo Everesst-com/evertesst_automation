@@ -112,7 +112,7 @@ I create a company, an employee and an contract for that employee
     Set Suite Variable   ${company_data}   ${r}
 
 I create a company, an employee and an contract for that employee with a company car
-    ${r}=  Create Test Data   client=${client}   prefix=tst  generate_end_date=False   with_company_car=True
+    ${r}=  Create Test Data   client=${client}   prefix=tst  generate_end_date=False   with_company_car=True  fuel_type=ELECTRIC
     Should Not Be Empty   ${r}
     Set Suite Variable   ${company_data}   ${r}
 

@@ -138,6 +138,7 @@ class CompanyV2:
         }
         
         body = self._merge_overrides(body, "company")
+        logging.info(f"Creating company with body: {body}")
         response = await self.service.v1.companies.post(self.client, body)
         if self.validate_responses and response.status != 201:
             raise Exception(f"Failed to create company. Status: {response.status}, Body: {response.body}")
@@ -228,6 +229,7 @@ class CompanyV2:
             },
         }
         body = self._merge_overrides(body, "social_security")
+        logging.info(f"Creating social security employer with body: {body}")
         response = await self.service.v2.companies.by_id.social_security_employer.post(
             self.client, self.company_id, body
         )
