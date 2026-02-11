@@ -102,3 +102,6 @@ I check the wage calculation results
     
 The wage calculation results should contain an invalid wage calculation entry
     ${r}=   Get Wage Calculation Event   client=${client}   wage_calculation_id=${event_result}[results][0][wageCalculationId]   event_type=InvalidWageCalculationCalculatedPublicEvent   event_name=${None}
+    Should Not Be Empty   ${r}
+    Log Dictionary   ${r}
+    

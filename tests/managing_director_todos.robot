@@ -15,63 +15,63 @@ Verify that there will be a TODO when there is an invalid paid expense definitio
     [Tags]    TODO   EmployerEmployeeService    ManagingDirector
     Given I have created a company and a agreement for a managing director
     When I set an invalid paid expense definition for the company car
-    Then A TODO event is created  event_type=PaidExpensesValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=DEFINITION  id_field=agreementEssReference
+    Then A TODO event is created for PaidExpensesValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking DEFINITION
 
 Verify that there will be a TODO when there is an invalid imposed wage element base amount
     [Documentation]    Verify that a TODO is created when there is an invalid imposed wage element.
     [Tags]    TODO   EmployerEmployeeService    ManagingDirector
     Given I have created a company and a agreement for a managing director
     When I set an invalid imposed wage element for the managing director
-    Then A TODO event is created  event_type=ImposedGrossWageElementsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=BASE_AMOUNT  id_field=agreementEssReference
+    Then A TODO event is created for ImposedGrossWageElementsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking BASE_AMOUNT
 
 Verify that there will be a TODO when there is an invalid stock option definition
     [Documentation]    Verify that a TODO is created when there is an invalid stock option definition.
     [Tags]    TODO   EmployerEmployeeService    ManagingDirector
     Given I have created a company and a agreement for a managing director
     When I set an invalid stock option definition for the managing director
-    Then A TODO event is created  event_type=FinancialProductsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=STOCK_OPTION_VALUATED_PERCENTAGE  id_field=agreementEssReference
+    Then A TODO event is created for FinancialProductsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking STOCK_OPTION_VALUATED_PERCENTAGE
 
 Verify that there will be a TODO when there is an invalid wage advances amount
     [Documentation]    Verify that a TODO is created when there is an invalid stock option definition.
     [Tags]    TODO   EmployerEmployeeService    ManagingDirector
     Given I have created a company and a agreement for a managing director
     When I set an invalid wage advances amount for the managing director
-    Then A TODO event is created  event_type=ImposedWageAdvancesValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=AMOUNT  id_field=agreementEssReference
+    Then A TODO event is created for ImposedWageAdvancesValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking AMOUNT
 
 Verify that there will be a TODO when there is an invalid reimbursement definition
     [Documentation]    Verify that a TODO is created when there is an invalid reimbursement definition.
     [Tags]    TODO   EmployerEmployeeService    ManagingDirector
     Given I have created a company and a agreement for a managing director
     When I set an invalid reimbursement definition for the managing director
-    Then A TODO event is created  event_type=ReimbursementsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=DEFINITION  id_field=agreementEssReference
+    Then A TODO event is created for ReimbursementsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking DEFINITION
 
 Verify that there will be a TODO when there is an invalid payment information
     [Documentation]    Verify that a TODO is created when there is an invalid payment information.
     [Tags]    TODO   EmployerEmployeeService    ManagingDirector
     Given I have created a company and a agreement for a managing director
     When I set an invalid payment method for the managing director
-    Then A TODO event is created  event_type=ManagingDirectorAgreementValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=PERSON_BANK_ACCOUNT_BIC  id_field=agreementEssReference
+    Then A TODO event is created for ManagingDirectorAgreementValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking PERSON_BANK_ACCOUNT_BIC
 
 Verify that there will be a TODO when there is an invalid imposed net amount
     [Documentation]    Verify that a TODO is created when there is an invalid imposed net amount.
     [Tags]    TODO   EmployerEmployeeService    ManagingDirector
     Given I have created a company and a agreement for a managing director
     When I set an invalid imposed net amount for the managing director
-    Then A TODO event is created  event_type=ImposedNetAmountsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=AMOUNT  id_field=agreementEssReference
+    Then A TODO event is created for ImposedNetAmountsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking AMOUNT
 
 Verify that there will be a TODO when there is an invalid imposed tax withholdings amount
     [Documentation]    Verify that a TODO is created when there is an invalid imposed tax withholdings amount.
     [Tags]    TODO   EmployerEmployeeService    ManagingDirector
     Given I have created a company and a agreement for a managing director
     When I set an invalid imposed tax withholdings amount for the managing director
-    Then A TODO event is created  event_type=ImposedTaxWithholdingsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=AMOUNT  id_field=agreementEssReference
+    Then A TODO event is created for ImposedTaxWithholdingsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking AMOUNT
 
 Verify that there will be a TODO when there is an invalid extended wage calculation end date
     [Documentation]    Verify that a TODO is created when there is an invalid extended wage calculation end date.
     [Tags]    TODO   EmployerEmployeeService    ManagingDirector
     Given I have created a company and a agreement for a managing director
     When I set an invalid extended wage calculation end date for the managing director
-    Then A TODO event is created  event_type=ExtendedWageCalculationEndDateValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=EXTENDED_WAGE_CALCULATION_END_DATE  id_field=agreementEssReference
+    Then A TODO event is created for ExtendedWageCalculationEndDateValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking EXTENDED_WAGE_CALCULATION_END_DATE
 
 *** Keywords ***
 I have created a company and a agreement for a managing director
@@ -119,9 +119,11 @@ I set an invalid extended wage calculation end date for the managing director
     ${r}=  Set Incorrect Extended Wage Calculation End For Agreement   client=${client}   setup=${setup}
     Should Be Equal As Integers   ${r}[status]   204
 
-A TODO event is created
-    [Arguments]   ${event_type}   ${key_to_check}   ${entity_id}    ${id_field}
+A TODO event is created for ${event_type} and ${entity_id} and id field ${id_field} checking ${key_to_check}
+    Log  Verifying TODO event for event_type=${event_type} with entity_id=${entity_id} using id_field=${id_field} and checking if key ${key_to_check} exists
     ${event}=  Get Todo Event   factory=${factory}   event_type=${event_type}   entity_id=${entity_id}   id_field=${id_field}
     Should Not Be Empty   ${event}
     Log Dictionary   ${event}
+    ${length}=  Get Length   ${event}[validationErrors]
+    Should Be True   ${length} > 0
     Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}

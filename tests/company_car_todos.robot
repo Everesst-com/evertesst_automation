@@ -17,29 +17,28 @@ Verify that there will be a TODO when a company car has an invalid license plate
     [Tags]    TODO   EmployerEmployeeService
     Given I have created a company and a agreement
     When I set an invalid license plate for the company car
-    Then A TODO event is created  event_type=CompanyCarValidatedPublicEvent   entity_id=${car_id}  key_to_check=LICENSE_PLATE  id_field=${None}
+    Then A TODO event is created for CompanyCarValidatedPublicEvent and ${car_id} and id field ${None} checking LICENSE_PLATE
 
 Verify that there will be a TODO when there is an incorrect car usage
     [Documentation]    Verify that a TODO is created when there is an incorrect car usage.
     [Tags]    TODO   EmployerEmployeeService
     Given I have created a company and a agreement
     When I set an incorrect car usage for the company car
-    Then A TODO event is created  event_type=AssignedCompanyCarsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=USAGE  id_field=agreementEssReference
+    Then A TODO event is created for AssignedCompanyCarsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking USAGE
 
 Verify that there will be a TODO when there is an incorrect car type for managing director
     [Documentation]    Verify that a TODO is created when there is an incorrect car type assigned for managing director.
     [Tags]    TODO   EmployerEmployeeService
     Given I have created a company and a agreement for a managing director
     When I set an incorrect car usage for the company car as managing director
-    Then A TODO event is created  event_type=AssignedCompanyCarsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=TYPE_OF_WAGE_CALCULATION  id_field=agreementEssReference
+    Then A TODO event is created for AssignedCompanyCarsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking TYPE_OF_WAGE_CALCULATION
 
 Verify that there will be a TODO when there is an company car assigned to a flexi worker
-    #Skip    Feature flag flexi worker not enabled
     [Documentation]    Verify that a TODO is created when there is an company car assigned to a flexi worker.
     [Tags]    TODO   EmployerEmployeeService
     Given I have created a company and a agreement for a flexi worker
     When I assign a company car to a flexi worker
-    Then A TODO event is created  event_type=AssignedCompanyCarsValidatedPublicEvent   entity_id=${agreement_reference}  key_to_check=TYPE_OF_WAGE_CALCULATION  id_field=agreementEssReference
+    Then A TODO event is created for AssignedCompanyCarsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking TYPE_OF_WAGE_CALCULATION
 
 *** Keywords ***
 I have created a company and a agreement
@@ -61,13 +60,6 @@ I set an invalid license plate for the company car
 I set an incorrect car usage for the company car
     ${r}=  Set Incorrect Car Usage  client=${client}   setup=${setup}   car_reference=${car_reference}
     Should Be Equal As Integers  ${r.status}   204
-
-A TODO event is created
-    [Arguments]   ${event_type}   ${key_to_check}   ${entity_id}    ${id_field}
-    ${event}=  Get Todo Event   factory=${factory}   event_type=${event_type}   entity_id=${entity_id}   id_field=${id_field}
-    Should Not Be Empty   ${event}
-    Log Dictionary   ${event}
-    Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}
 
 
 I have created a company and a agreement for a managing director
@@ -98,3 +90,12 @@ I have created a company and a agreement for a flexi worker
 I assign a company car to a flexi worker
     ${r}=  Assign Company Car To Flexi Worker  client=${client}   setup=${setup}   car_reference=${car_reference}
     Should Be Equal As Integers  ${r.status}   204
+
+A TODO event is created for ${event_type} and ${entity_id} and id field ${id_field} checking ${key_to_check}
+    Log  Verifying TODO event for event_type=${event_type} with entity_id=${entity_id} using id_field=${id_field} and checking if key ${key_to_check} exists
+    ${event}=  Get Todo Event   factory=${factory}   event_type=${event_type}   entity_id=${entity_id}   id_field=${id_field}
+    Should Not Be Empty   ${event}
+    Log Dictionary   ${event}
+    ${length}=  Get Length   ${event}[validationErrors]
+    Should Be True   ${length} > 0
+    Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}

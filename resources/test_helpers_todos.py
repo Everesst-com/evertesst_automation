@@ -271,6 +271,16 @@ async def set_incorrect_stock_options_for_agreement(client, setup:Dict):
     })
     return response
 
+async def set_incorrect_stock_value_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "financial_products.stock_options", {
+        "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "stockOptions": [{
+            "calculationDate": get_date(month=1, day=1), "value": -1,
+            "taxWithholdingAtSource": 55, "valuatedPercentage": 99.01
+        }]
+    })
+    return response
+
 async def set_incorrect_imposed_wage_amount_for_agreement(client, setup:Dict):
     response = await put_agreement_data(client, setup, "imposed_wage_advances", {
         "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
@@ -311,12 +321,12 @@ async def set_incorrect_extended_wage_calculation_end_for_agreement(client, setu
     response = await put_agreement_data(client, setup, "extended_wage_calculation_end_date", {"date": "2100-01-01"})
     return response
 
-async def set_incorrect_basic_wage_for_agreement(client, setup:Dict):
+async def set_incorrect_basic_wage_for_agreement(client, setup:Dict, basic_wage:int = None):
     response = await put_agreement_data(client, setup, "basic_wages", {
         "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
         "basicWages": [{
             "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
-            "fullTimeBasicWage": None, "wageType": "MONTHLY_WAGE"
+            "fullTimeBasicWage": basic_wage, "wageType": "MONTHLY_WAGE"
         }]
     })
     return response
@@ -390,10 +400,10 @@ async def set_incorrect_termination_reason_for_agreement(client, setup:Dict):
     })
     return response
 
-async def set_incorrect_joint_committee_for_agreement(client, setup:Dict):
+async def set_incorrect_joint_committee_for_agreement(client, setup:Dict, jointCommittee:str|None = None):
     response = await put_agreement_data(client, setup, "employment_information", {
         "natureOfWork": "WHITE_COLLAR", "nssoWorkerCode": "495",
-        "nssoEmployerClassCode": "010", "jointCommittee": "", "retired": False
+        "nssoEmployerClassCode": "010", "jointCommittee": jointCommittee, "retired": False
     })
     return response
 
@@ -404,6 +414,98 @@ async def set_incorrect_imposed_gross_wage_for_agreement(client, setup:Dict):
             "code": "", "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
             "baseAmount": 350, "imposedResult": None, "unitAmount": None, "units": None
         }]
+    })
+    return response
+
+async def set_incorrect_distance_configuration_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "commutes", {
+        "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "commutes": [{
+            "distance": -1, "payoutRate": 100, "frequency": "WORKING_DAYS",
+            "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "rateType": "MONTH", "calculationMethod": "NO_CONVERSION", "transportType": "PRIVATE"
+        }]
+    })
+    return response
+
+async def set_incorrect_bicycle_allowance_configuration_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "bicycle_allowances", {
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "bicycleAllowances": [{"distance": -1, "period": {"startDate": get_date(month=1, day=1), "endDate": ""}}]
+    })
+    return response
+
+async def set_incorrect_fiscal_exemption_configuration_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "fiscal_exemptions_scientific_research", {
+        "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "fiscalExemptionsScientificResearch": [{
+            "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "exemptionDecimalFraction": 0.5001, "type": ""
+        }]
+    })
+    return response
+
+async def set_incorrect_work_time_element_configuration_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "calendar", {
+        get_date(month=1, day=1): {"entries": [{"workTimeElementCode": "", "numberOfHours": 8, "newPeriod": False}]}
+    })
+    return response
+
+async def set_incorrect_seniority_date_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "fictitious_seniority_dates", {
+        "period": {"startDate": "2025-01-01", "endDate": ""},
+        "fictitiousSeniorityDates": [{"period": {"startDate": "2025-01-01", "endDate": ""}, "date": ""}]
+    })
+    return response
+
+async def set_incorrect_target_group_deduction_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "target_group_deductions", {"noRecentSustainableWorkExperienceFlanders": {"startDate": ""}})
+    return response
+
+async def set_incorrect_termination_reason_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, "structural_employment_period", {
+        "structuralEmploymentPeriod": {
+            "@type": "undefinedStructuralEmploymentPeriod",
+            "contractualStartDate": get_date(month=1, day=1),
+            "termination": {
+                "@type": "structuralEmploymentPeriodTermination",
+                "date": get_date(month=1, day=31), "reason": ""
+            }
+        }
+    })
+    return response
+
+async def set_incorrect_allowance_type_for_agreement(client, setup:Dict):
+    response = await put_agreement_data(client, setup, 
+        "activation_allowance", {"allowance": {"startDate": get_date(month=1, day=1), "type": ""}})
+    return response
+
+async def set_incorrect_wage_and_performance_configuration_for_agreement(client, setup:Dict):
+    response = await post_agreement_data(client, setup, "transferred_wages_and_performances", {
+        "calculatedWageElementsByPeriod": [
+            {
+                "period": {
+                    "startDate": "2024-12-01",
+                    "endDate": "2024-12-31"
+                },
+                "calculatedWageElements": [
+                    {
+                        "code": "",
+                        "amount": 2100,
+                        "units": 20,
+                        "amountBasedOnEmploymentFraction": 9700
+                    }
+                ]
+            }
+        ],
+        "basicWagePartsByPeriod": [
+        ],
+        "calculatedPerformancesByDay": {
+        },
+        "baremicTaxableWagesByPeriods": [
+        ],
+        "workBonusesByPeriod": [
+        ]
     })
     return response
 
@@ -423,7 +525,7 @@ async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     logger.info(f'Agreement Type: {agreement_type}, Is Flexi: {is_flexi}')
     if is_flexi:
         service_path = EmployerEmployeeService.v1.occasional_employee_agreements
-    elif agreement_type == "MANAGING_DIRECTOR":
+    elif agreement_type.upper() == "MANAGING_DIRECTOR":
         service_path = EmployerEmployeeService.v1.managing_director_agreements
     else:
         service_path = EmployerEmployeeService.v1.structural_employee_agreements

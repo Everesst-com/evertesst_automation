@@ -15,6 +15,7 @@
         "ACTIVA",
         "bankcode",
         "bankcodes",
+        "baremic",
         "bban",
         "bics",
         "Dorpsstraat",
@@ -31,6 +32,7 @@
         "testsupport",
         "venv",
         "Volunteerisms",
-        "wageresults"
+        "wageresults",
+        "companycars"
     ],
 }

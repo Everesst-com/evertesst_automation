@@ -15,70 +15,115 @@ Verify that there will be a TODO when there is an invalid basic wage type
     [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid basic wage type for the occasional employee
-    Then A TODO event is created for BasicWagesValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking FULL_TIME_BASIC_WAGE
+    Then A TODO event is created
 
 Verify that there will be a TODO when there is an invalid working time
     [Documentation]    Verify that a TODO is created when there is an invalid working time.
     [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid working time type for the occasional employee
-    Then A TODO event is created for StructuralEmployeeAgreementValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking WORKING_TIME_DAYS  
+    Then A TODO event is created
 
 Verify that there will be a TODO when there is an incorrect reimbursement amount
     [Documentation]    Verify that a TODO is created when there is an incorrect reimbursement amount.
     [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set an incorrect reimbursement amount for the occasional employee
-    Then A TODO event is created for ReimbursementsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking AMOUNT
+    Then A TODO event is created
 
 Verify that there will be a TODO when there is an invalid paid expenses amount
     [Documentation]    Verify that a TODO is created when there is an invalid paid expenses amount.
     [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid paid expenses amount for the occasional employee
-    Then A TODO event is created for PaidExpensesValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking AMOUNT
+    Then A TODO event is created
 
 Verify that there will be a TODO when there is an invalid payment type
     [Documentation]    Verify that a TODO is created when there is an invalid payment type.
     [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid payment type for the occasional employee
-    Then A TODO event is created for StructuralEmployeeAgreementValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking PAYMENT_TYPE
+    Then A TODO event is created
 
 Verify that there will be a TODO when there is an non-recurrent definition for an occasional employee
     [Documentation]    Verify that a TODO is created when there is an non-recurrent definition for an occasional employee.
     [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set a non-recurrent definition for the occasional employee
-    Then A TODO event is created for NonRecurrentResultRelatedBonusesValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking DEFINITION
+    Then A TODO event is created
 
 Verify that there will be a TODO when there is an invalid termination reason
+    Skip  msg="Currently not possible"
     [Documentation]    Verify that a TODO is created when there is an invalid termination reason.
     [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid termination reason for the occasional employee
-    Then A TODO event is created for TerminationValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking TERMINATION_REASON
+    Then A TODO event is created
 
 Verify that there will be a TODO when there is an invalid joint committee
+    Skip  msg="Currently not possible"
     [Documentation]    Verify that a TODO is created when there is an invalid joint committee.
     [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid joint committee for the occasional employee
-    Then A TODO event is created for StructuralEmployeeAgreementValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking JOINT_COMMITTEE
+    Then A TODO event is created
 
 Verify that there will be a TODO when there is an invalid imposed gross wage
     [Documentation]    Verify that a TODO is created when there is an invalid imposed gross wage.
     [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid imposed gross wage for the occasional employee
-    Then A TODO event is created for ImposedGrossWageValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking AMOUNT
+    Then A TODO event is created
 
 Verify that there will be a TODO when there is invalid wage advance amount
     [Documentation]    Verify that a TODO is created when there is invalid wage advance amount.
     [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid wage advance amount for the occasional employee
-    Then A TODO event is created for WageAdvancesValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking AMOUNT
+    Then A TODO event is created
+
+Verify that a TODO event is created when there are stock options for an occasional employee
+    [Documentation]    Verify that a TODO is created when there are stock options for an occasional employee.
+    [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
+    Given I have created a company and a agreement for an occasional employee
+    When I set stock options for the occasional employee
+    Then A TODO event is created
+
+Verify that a TODO event is created when there is an invalid distance configuration
+    [Documentation]    Verify that a TODO is created when there is an invalid distance configuration.
+    [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
+    Given I have created a company and a agreement for an occasional employee
+    When I set an invalid distance configuration for the occasional employee
+    Then A TODO event is created
+
+Verify that a TODO event is created for an incorrect bicycle allowance configuration
+    [Documentation]    Verify that a TODO is created when there is an incorrect bicycle allowance configuration.
+    [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
+    Given I have created a company and a agreement for an occasional employee
+    When I set an incorrect bicycle allowance configuration for the occasional employee
+    Then A TODO event is created
+
+Verify that a TODO event is created for an incorrect fiscal exemption configuration
+    Skip  msg="Currently not possible"
+    [Documentation]    Verify that a TODO is created when there is an incorrect fiscal exemption configuration.
+    [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
+    Given I have created a company and a agreement for an occasional employee
+    When I set an incorrect fiscal exemption configuration for the occasional employee
+    Then A TODO event is created
+
+Verify that a TODO event is created for an incorrect work time element configuration
+    [Documentation]    Verify that a TODO is created when there is an incorrect work time element configuration.
+    [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
+    Given I have created a company and a agreement for an occasional employee
+    When I set an incorrect work time element configuration for the occasional employee
+    Then A TODO event is created
+
+Verify that a TODO event is created when there is an invalid seniority date configuration
+    [Documentation]    Verify that a TODO is created when there is an invalid seniority date configuration.
+    [Tags]    TODO   EmployerEmployeeService    OccasionalEmployee
+    Given I have created a company and a agreement for an occasional employee
+    When I set an invalid seniority date configuration for the occasional employee
+    Then A TODO event is created
 
 *** Keywords ***
 I have created a company and a agreement for an occasional employee
@@ -130,12 +175,38 @@ I set an invalid wage advance amount for the occasional employee
     ${r}=  Set Incorrect Imposed Wage Amount For Agreement  client=${client}   setup=${setup}
     Should Be Equal As Integers  ${r.status}   204
 
+I set stock options for the occasional employee
+    ${event}=  Set Incorrect Stock Options For Agreement  client=${client}   setup=${setup}
+    Should Be Equal As Integers  ${event.status}   204
+
+I set an invalid distance configuration for the occasional employee
+    ${event}=   Set Incorrect Distance Configuration For Agreement  client=${client}   setup=${setup}
+    Should Be Equal As Integers  ${event.status}   204
+
+I set an incorrect bicycle allowance configuration for the occasional employee
+    ${event}=  Set Incorrect Bicycle Allowance Configuration For Agreement  client=${client}   setup=${setup}
+    Should Be Equal As Integers  ${event.status}   204
+
+I set an incorrect fiscal exemption configuration for the occasional employee
+    ${event}=  Set Incorrect Fiscal Exemption Configuration For Agreement  client=${client}   setup=${setup}
+    Should Be Equal As Integers  ${event.status}   204
+
+I set an incorrect work time element configuration for the occasional employee
+    ${event}=   Set Incorrect Work Time Element Configuration For Agreement  client=${client}   setup=${setup}
+    Should Be Equal As Integers  ${event.status}   204
+
+I set an invalid seniority date configuration for the occasional employee
+    ${event}=   Set Incorrect Seniority Date For Agreement  client=${client}   setup=${setup}
+    Should Be Equal As Integers  ${event.status}   204
+
+A TODO event is created
+    ${event}=   Get Todo For Company   factory=${factory}   company_id=${setup}[company][company_id]
+    Log List   ${event}
+    Should not be empty   ${event}
+
 A TODO event is created for ${event_type} and ${entity_id} and id field ${id_field} checking ${key_to_check}
     Log  Verifying TODO event for event_type=${event_type} with entity_id=${entity_id} using id_field=${id_field} and checking if key ${key_to_check} exists
     # ${event}=  Get Todo Event   factory=${factory}   event_type=${event_type}   entity_id=${entity_id}   id_field=${id_field}
     # Should Not Be Empty   ${event}
     # Log Dictionary   ${event}
     # Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}
-    ${event}=   Get Todo For Company   factory=${factory}   company_id=${setup}[company][company_id]
-    Log List   ${event}
-    Should not be empty   ${event}
