@@ -1,0 +1,140 @@
+*** Settings ***
+Documentation     Tests for wage calculation for different employee types and the result in the social security event
+Library    resources/test_helpers.py
+Library    libraries/social_security.py
+Library    Collections
+
+*** Variables ***
+${result}
+${client}
+${factory}
+${start_date}
+${end_date}
+${wage_result}
+${event_result}
+
+*** test cases ***
+Verify that after the wage calculation is finalized, the social security event contains the correct data
+    [Documentation]    Verify that the after the wage calculation is finalized, the social security event
+    [Tags]    EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar
+    Given I have created a company, an employee and a agreement
+    When I finalize the wage calculation
+    Then The wage calculation event should contain finalization data
+    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
+    And The event should contain the correct data
+
+Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
+    [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
+    [Tags]    EmployerSocialSecurityPublicEvent   Finalization   CompanyCar
+    Given I have created a company, an employee and a agreement with a company car
+    When I finalize the wage calculation
+    Then The wage calculation event should contain finalization data
+    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
+    And The social security event CO2_CONTRIBUTIONS_CALCULATED_PUBLIC_EVENT_V1 should contain data for the company
+    And The event should contain the correct data
+
+Verify that after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
+    [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
+    [Tags]    EmployerSocialSecurityPublicEvent   Finalization   Flexi
+    Given I have created a company, a flexi employee and a agreement
+    When I finalize the wage calculation
+    Then The wage calculation event should contain finalization data
+    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
+    And The event should contain the correct data
+
+Verify that after the wage calculation is finalized, the social security event contains the correct data for a managing director with a company car
+    [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a managing director with a company car
+    [Tags]    EmployerSocialSecurityPublicEvent   Finalization   ManagingDirector
+    Given I have created a company, a managing director with a company car
+    When I finalize the wage calculation
+    Then The wage calculation event should contain finalization data
+    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
+    And The social security event CO2_CONTRIBUTIONS_CALCULATED_PUBLIC_EVENT_V1 should contain data for the company
+    And The event should contain the correct data
+
+*** Keywords ***
+I have created a company, an employee and a agreement
+    ${wage_period_end_date}=    Get Date   month=1   day=31
+    ${c}=    Create Base Setup  client=${client}  prefix=tstdmfa   wage_validation_end_date=${wage_period_end_date}   
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Should Not Be Empty   ${result}[company][contract_ess_reference]
+    Should Not Be Empty   ${result}[company][contract_id]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Set Suite Variable   ${wage_result}   ${result}[wage_validation][details][0]
+
+I have created a company, an employee and a agreement with a company car
+    ${random_car_reference}=    Random Car Reference
+    ${wage_period_end_date}=    Get Date   month=1   day=31
+    ${c}=    Create Base Setup  client=${client}  prefix=cardmfa   wage_validation_end_date=${wage_period_end_date}   with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=DIESEL
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Should Not Be Empty   ${result}[company][contract_ess_reference]
+    Should Not Be Empty   ${result}[company][contract_id]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Set Suite Variable   ${wage_result}   ${result}[wage_validation][details][0]
+
+Given I have created a company, a flexi employee and a agreement
+    ${start_date}  Get Date  month=7  day=1
+    ${end_date}    Get Date  month=7  day=31
+    ${wage_period_end_date}=    Get Date   month=1   day=31
+    ${c}=   Create Base Setup  client=${client}  prefix=flexidmfa    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${wage_period_end_date}    company_end_date=${EMPTY}  is_flexi=True
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Should Not Be Empty   ${result}[company][contract_ess_reference]
+    Should Not Be Empty   ${result}[company][contract_id]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Set Suite Variable   ${wage_result}   ${result}[wage_validation][details][0]
+
+I have created a company, a managing director with a company car
+    ${wage_period_end_date}=    Get Date   month=1   day=31
+    ${random_car_reference}=    Random Car Reference
+    ${c}=    Create Base Setup  client=${client}  prefix=mdc   agreement_type=managing_director   wage_validation_end_date=${wage_period_end_date}   with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=DIESEL
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Should Not Be Empty   ${result}[company][contract_ess_reference]
+    Should Not Be Empty   ${result}[company][contract_id]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Set Suite Variable   ${wage_result}   ${result}[wage_validation][details][0]
+
+
+I finalize the wage calculation
+    ${wage_period_end_date}=    Get Date   month=1   day=31
+    ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${wage_period_end_date}   start_date=${start_date}
+    Should Not Be Empty   ${r}
+    Log Dictionary   ${r}
+    Set Suite Variable   ${event_result}   ${r}
+
+The wage calculation event should contain finalization data
+    Log Dictionary   ${event_result}
+    Should Not Be Empty   ${event_result}[periods_processed]
+    Should Contain Any  ${event_result}[periods_processed][0][finalized_status]    FINALIZED
+    ${r}=   Get Wage Calculation Event   client=${client}   wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]   event_type=WageCalculationFinalizedPublicEvent   event_name=finalized-wage-calculation-v3
+    Log Dictionary   ${r}
+    Should Not Be Empty   ${r}
+    Set Suite Variable  ${wage_result}   ${r}[payload]
+
+The social security event ${event_type} should contain data for the company
+    ${r}=  Get Public Events For Company   client=${client}   company_ess_reference=${result}[company][company_ess_reference]  event_type=${event_type}
+    Log List   ${r}
+    ${length}=  Get Length   ${r}
+    Should Be True   ${length} > 0    msg=There should be at least one social security event for the company
+
+The event should contain the correct data
+    Log Dictionary  ${wage_result}

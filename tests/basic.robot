@@ -115,7 +115,6 @@ I have created a company, a white collar employee with a wage scale
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, an employee with a flexi contract
-    #Skip    Feature flag flexi worker not enabled
     ${start_date}  date_helpers.Get Date  month=7  day=1
     ${end_date}    date_helpers.Get Date  month=7  day=31
     ${c}=   Create Base Setup  client=${client}  prefix=flxtst  start_date=${start_date}  end_date=${end_date}  wage_validation_end_date=${end_date}  company_end_date=${EMPTY}  is_flexi=True
