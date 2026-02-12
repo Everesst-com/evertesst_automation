@@ -558,6 +558,12 @@ async def add_working_times(factory:BuilderFactory, agreement_ess_ref:str) -> Di
     result = await wt_builder.build()
     return result
 
+async def add_wage_elements(factory:BuilderFactory, agreement_ess_ref:str, wage_element_code:str, amount:float) -> Dict:
+    return await factory.update_agreement_imposed_gross_wage_elements(
+        agreement_ess_reference=agreement_ess_ref, 
+        wage_elements=[{"code": wage_element_code, "amount": amount}]
+        )
+
 async def get_wage_calculation_details(factory:BuilderFactory, wage_calculation_id:str) -> Dict:
     wage_workflow = factory.get_wage_workflow()
     wage_details = await wage_workflow.get_wage_calculation_details(wage_calculation_id)
