@@ -164,15 +164,15 @@ The social security event ${event_type} should contain data for the company
 The event should contain the correct data
     Log Dictionary  ${wage_result}
     Should Be Equal  ${wage_result}[finalizationId]   ${dmfa_result}[processId]  msg=The processId should be the same as the wage calculation finalizationId
-    IF    ${agreement_type} != MANAGING_DIRECTOR
+    IF  """${agreement_type}""" != "MANAGING_DIRECTOR"
         Log Dictionary   ${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
-    Log Dictionary   ${wage_result}[employeeSocialSecurity][workerRecords][0]
-    ${check}=   Check Employee Contribution  worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]   worker_event=${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
-    Should Be True   ${check}    msg=The employee social security contribution in the event should match the wage calculation result
-    ${check}=   Check Employee Deduction Match   worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]   worker_event=${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
-    Should Be True   ${check}    msg=The employee social security deduction in the event should match the wage calculation result
-    ${check}=   Check Redistributions Sum Matches   worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]   worker_event=${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
-    Should Be True   ${check}    msg=The sum of the redistributions in the event should match the redistribution amount in the wage calculation result
+        Log Dictionary   ${wage_result}[employeeSocialSecurity][workerRecords][0]
+        ${check}=   Check Employee Contribution  worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]   worker_event=${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
+        Should Be True   ${check}    msg=The employee social security contribution in the event should match the wage calculation result
+        ${check}=   Check Employee Deduction Match   worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]   worker_event=${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
+        Should Be True   ${check}    msg=The employee social security deduction in the event should match the wage calculation result
+        ${check}=   Check Redistributions Sum Matches   worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]   worker_event=${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
+        Should Be True   ${check}    msg=The sum of the redistributions in the event should match the redistribution amount in the wage calculation result
     END
     
     

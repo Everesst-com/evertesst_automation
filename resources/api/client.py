@@ -67,6 +67,9 @@ class AsyncClient:
         except Exception as ex:
             logger.warning("Failed to log request/response details: %s", ex)
 
+    def get_base_url(self) -> str:
+        return self.base_url
+    
     async def request(self, method, url, **kwargs):
         max_retries = 3
         backoff = 1

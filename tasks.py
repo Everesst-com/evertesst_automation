@@ -12,10 +12,11 @@ def install(c):
 
 @task(
     help={
-        "tag_name": "optional tag name to filter tests by"
+        "tag_name": "optional tag name to filter tests by",
+        "env_name": "optional environment to run tests against (default: test)"
     }
 )
-def test(c, tag_name=None):
+def test(c, tag_name=None, env_name="test"):
     """Run Robot Framework tests located in the tests/ directory."""
     project_root = Path.cwd()
     env = {"PYTHONPATH": str(project_root)}
@@ -25,7 +26,7 @@ def test(c, tag_name=None):
         filtered=''
 
     c.run(
-        f'robot -P ./libraries -P ./resources -P ./ -P ./tests {filtered} -d results -x junit-report.xml -T  ./tests',
+        f'robot -P ./libraries -P ./resources -P ./ -P ./tests {filtered} -d results -x junit-report.xml -T -v ENV:{env_name} ./tests',
         env=env
     )
 

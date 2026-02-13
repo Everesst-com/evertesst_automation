@@ -28,11 +28,11 @@ In a powershell terminal execute: ``` .\.venv\Scripts\Activate.ps1```
 Or start a python Terminal
 ## Project Structure
 ```
-.
 ├── config/
 │   └── config.yaml          # Application configuration
 ├── logs/                    # Application logs
-├── libraries                # The specif builder Class files
+├── results/                 # The location of the report
+├── libraries/               # The specific builder Class files
 ├── resources/               # The folder with all resources in it
 │   └── actions/             # Workflow actions 
 │   └── api/                 # The API specific files
@@ -40,9 +40,8 @@ Or start a python Terminal
 │   └── sync/                # The files needed to sync the API config
 │   └── utils/               # Some useful utils
 ├── tests/                   # Test suite
-│   └── __init__.robot       # The test setup file in here you can set the environment to test on
+│   └── __init__.robot       # Test setup file, you can set the environment to test on
 ├── .env                     # Environment variables (gitignored)
-├── .python-version          # Python version specification
 ├── tasks.py                 # Task automation (PyInvoke)
 └── Readme.md                # This file
 ```
@@ -107,6 +106,11 @@ Example:
 ```bash
 invoke test --tag-name=Regression
 ```
+#### Addressing other environment
+You can use the --env-name option in the invoke test command to specify against what environment the test will run.
+```bash
+invoke test --env-name=test2
+´´´
 
 ## Key Components
 ### Actions
