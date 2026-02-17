@@ -18,6 +18,8 @@
         "baremic",
         "bban",
         "bics",
+        "companycars",
+        "dmfa",
         "Dorpsstraat",
         "dryrun",
         "Everesst",
@@ -29,11 +31,10 @@
         "pypoetry",
         "rtype",
         "ssin",
+        "testrail",
         "testsupport",
         "venv",
         "Volunteerisms",
-        "wageresults",
-        "companycars",
-        "dmfa"
+        "wageresults"
     ],
 }

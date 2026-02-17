@@ -13,10 +13,11 @@ def install(c):
 @task(
     help={
         "tag_name": "optional tag name to filter tests by",
-        "env_name": "optional environment to run tests against (default: test)"
+        "env_name": "optional environment to run tests against (default: test)",
+        "publish_report": "whether to publish the report to TestRail (default: False)"
     }
 )
-def test(c, tag_name=None, env_name="test"):
+def test(c, tag_name=None, env_name="test", publish_report=False):
     """Run Robot Framework tests located in the tests/ directory."""
     project_root = Path.cwd()
     env = {"PYTHONPATH": str(project_root)}
@@ -26,7 +27,7 @@ def test(c, tag_name=None, env_name="test"):
         filtered=''
 
     c.run(
-        f'robot -P ./libraries -P ./resources -P ./ -P ./tests {filtered} -d results -x junit-report.xml -T -v ENV:{env_name} ./tests',
+        f'robot -P ./libraries -P ./resources -P ./ -P ./tests {filtered} -d results -x junit-report.xml -T -v ENV:{env_name} -v send_results:{publish_report} ./tests',
         env=env
     )
 

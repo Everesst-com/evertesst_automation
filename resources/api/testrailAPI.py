@@ -1,0 +1,125 @@
+import base64
+import json
+import httpx
+
+
+class TestRailAPI:
+    def __init__(self, base_url: str, username: str, api_key: str, timeout: float = 10.0):
+        self.username = username
+        self.api_key = api_key
+        if not base_url.endswith('/'):
+            base_url += '/'
+        self.__url = base_url + 'index.php?/api/v2/'
+        self.client = httpx.Client(base_url=self.__url, timeout=timeout)
+
+    def create_test_case(self, section_id: int, title: str,
+        template_id: int = 2,
+        priority_id: int = 2,
+        type_id: int = 1,
+        refs: str | None = None
+    ) -> dict:
+        """Create a new test case in TestRail.
+
+        Args:
+            section_id: The TestRail section id to add the case to.
+        """
+        uri = f"add_case/{section_id}"
+        payload = {
+            "title": title,
+            "template_id": template_id,
+            "type_id": type_id,
+            "priority_id": priority_id,
+        }
+        if refs:
+            payload["refs"] = refs
+        return self.send_post(uri, payload)
+
+    def create_test_run(self, project_id: int, name: str,
+                        description: str | None = None,
+                        suite_id: int | None = None,
+                        case_ids: list | None = None,
+                        include_all: bool = False) -> dict:
+        """Create a new Test Run in TestRail for a project.
+
+        Either set `include_all=True` (will include all cases in the suite/project)
+        or provide a list of `case_ids` to include in the run.
+        """
+        uri = f"add_run/{project_id}"
+        payload: dict = {"name": name, "include_all": include_all}
+        if description:
+            payload["description"] = description
+        if suite_id is not None:
+            payload["suite_id"] = suite_id
+        if case_ids:
+            payload["case_ids"] = case_ids
+
+        return self.send_post(uri, payload)
+    
+    def send_get(self, uri, filepath=None):
+        """Issue a GET request (read) against the API.
+
+        Args:
+            uri: The API method to call including parameters, e.g. get_case/1.
+            filepath: The path and file name for attachment download; used only
+                for 'get_attachment/:attachment_id'.
+
+        Returns:
+            A dict containing the result of the request.
+        """
+        return self.__send_request('GET', uri, filepath)
+
+    def send_post(self, uri, data):
+        """Issue a POST request (write) against the API.
+
+        Args:
+            uri: The API method to call, including parameters, e.g. add_case/1.
+            data: The data to submit as part of the request as a dict; strings
+                must be UTF-8 encoded. If adding an attachment, must be the
+                path to the file.
+
+        Returns:
+            A dict containing the result of the request.
+        """
+        return self.__send_request('POST', uri, data)
+
+    def __send_request(self, method, uri, data):
+        # Use the client's configured base_url by passing the relative URI
+        auth = base64.b64encode(bytes(f"{self.username}:{self.api_key}", 'utf-8')).decode('ascii').strip()
+        headers = {'Authorization': 'Basic ' + auth}
+
+        if method == 'POST':
+            if uri.startswith('add_attachment'):
+                files = {'attachment': open(data, 'rb')}
+                response = self.client.post(uri, headers=headers, files=files)
+                files['attachment'].close()
+            else:
+                headers['Content-Type'] = 'application/json'
+                payload = json.dumps(data)
+                response = self.client.post(uri, headers=headers, content=payload)
+        else:
+            headers['Content-Type'] = 'application/json'
+            response = self.client.get(uri, headers=headers)
+
+        if response.status_code > 201:
+            try:
+                error = response.json()
+            except Exception:
+                error = response.text
+            raise APIError(f'TestRail API returned HTTP {response.status_code} ({error})')
+
+        if uri.startswith('get_attachment/'):
+            try:
+                open(data, 'wb').write(response.content)
+                return data
+            except Exception:
+                return "Error saving attachment."
+
+        try:
+            return response.json()
+        except Exception:
+            return {}
+
+
+
+class APIError(Exception):
+    pass

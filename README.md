@@ -15,6 +15,8 @@ And add these following lines (and save the file):
 [virtualenvs]
 in-project = true
 ```
+or you can use this command:
+```poetry config virtualenvs.create true --local```
 ### Install dependencies
 ```sh
 poetry install
@@ -105,6 +107,10 @@ You can use the --tag-name option in the invoke test command to include all test
 Example:
 ```bash
 invoke test --tag-name=Regression
+```
+or you can use the short version:
+```bash
+inv test -t WhiteCollar
 ```
 #### Addressing other environment
 You can use the --env-name option in the invoke test command to specify against what environment the test will run.

@@ -8,6 +8,9 @@ environments:
     client_secret: "${OAUTH_CLIENT_SECRET}"
     username: "${OAUTH_USERNAME}"
     password: "${OAUTH_PASSWORD}"
+    testrail_url: "${TESTRAIL_URL}"
+    testrail_user: "${TESTRAIL_USER}"
+    testrail_api: "${TESTRAIL_API_TOKEN}"
   test2:
     base_url: "${TEST2_URL}"
     token_url: "${TOKEN_URL}"
@@ -15,6 +18,9 @@ environments:
     client_secret: "${OAUTH_CLIENT_SECRET}"
     username: "${OAUTH_USERNAME}"
     password: "${OAUTH_PASSWORD}"
+    testrail_url: "${TESTRAIL_URL}"
+    testrail_user: "${TESTRAIL_USER}"
+    testrail_api: "${TESTRAIL_API_TOKEN}"
   test3:
     base_url: "${TEST3_URL}"
     token_url: "${TOKEN_URL}"
@@ -22,6 +28,9 @@ environments:
     client_secret: "${OAUTH_CLIENT_SECRET}"
     username: "${OAUTH_USERNAME}"
     password: "${OAUTH_PASSWORD}"
+    testrail_url: "${TESTRAIL_URL}"
+    testrail_user: "${TESTRAIL_USER}"
+    testrail_api: "${TESTRAIL_API_TOKEN}"
   test4:
     base_url: "${TEST4_URL}"
     token_url: "${TOKEN_URL}"
@@ -29,3 +38,6 @@ environments:
     client_secret: "${OAUTH_CLIENT_SECRET}"
     username: "${OAUTH_USERNAME}"
     password: "${OAUTH_PASSWORD}"
+    testrail_url: "${TESTRAIL_URL}"
+    testrail_user: "${TESTRAIL_USER}"
+    testrail_api: "${TESTRAIL_API_TOKEN}"
