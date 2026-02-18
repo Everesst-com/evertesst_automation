@@ -740,7 +740,7 @@ class BuilderFactory:
             type_code: Type of activation allowance
         """
         agreement_data = self._get_tracked_agreement(agreement_ess_reference)
-
+        logger.info(f'found agreement data for {agreement_ess_reference}: {agreement_data}')
         if agreement_data["agreement_type"] != "employee":
             raise ValueError("Activation allowances can only be added to employee agreements")
         
@@ -748,6 +748,11 @@ class BuilderFactory:
             raise ValueError("Activation allowances cannot be added to flexi agreements")
 
         from .agreement import AgreementBuilder
+        # Fail save: Ensure is_student key exists
+        try:
+            agreement_data["is_student"]
+        except KeyError:
+            agreement_data["is_student"] = False
 
         builder = AgreementBuilder(
             client=self.client,

@@ -1,8 +1,8 @@
 import asyncio
 import secrets
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Literal
 
-from utils.date_helpers import get_date, convert_to_datetime, get_workdays
+from utils.date_helpers import get_date, convert_to_datetime, get_workdays, get_weekdays
 from libraries.factory import BuilderFactory
 from services.social_risk_declaration_service import service as SocialRiskDeclarationService
 
@@ -29,8 +29,40 @@ def get_workdays_in_period(start_date: str, end_date: str) -> dict:
         "worked_hours": worked_hours
     }
 
+def get_weekdays_in_period(start_date: str, end_date: str, excluded_days: list[str] = None) -> dict:
+    """
+    Calculate the number of work days and work hours in a period, excluding specified days.
+    
+    :param start_date: the start date of the period
+    :type start_date: str
+    :param end_date: The end date of the period
+    :type end_date: str
+    :param excluded_days: The list of days to exclude (e.g., ["Mon", "Fri"])
+    :rtype: dict
+    """
+    all_workdays = get_workdays(start_date=start_date, end_date=end_date)
+    workdays = all_workdays
+    for day in excluded_days:
+        excluded_day = get_weekdays(start_date=start_date, end_date=end_date, day=day)
+        logger.info(f"Excluding for {day}, number:{excluded_day} from total workdays")
+        workdays = workdays - excluded_day
+    logger.info(f"Total workdays between {start_date} and {end_date}: {workdays}")
+    #mondays = get_weekdays(start_date=start_date, end_date=end_date, day="Mon")
+    #fridays = get_weekdays(start_date=start_date, end_date=end_date, day="Fri")
+    #workdays = all_workdays - mondays - fridays
+    work_hours = workdays * 8
+    return {
+        "work_days": workdays,
+        "work_hours": work_hours
+    }
 
-async def create_asr_base_setup(client, start_date:str, end_date:str, initial_wage_period_end_date:str, nature_of_work:str="WHITE_COLLAR") -> tuple[BuilderFactory, Dict]:
+async def create_asr_base_setup(client, 
+        start_date:str, 
+        end_date:str, 
+        initial_wage_period_end_date:str, 
+        nature_of_work:str="WHITE_COLLAR",
+        age_category:Literal['youth', 'senior'] | None = None
+    ) -> tuple[BuilderFactory, Dict]:
     factory = BuilderFactory(
         client=client,
         global_start_date=start_date,
@@ -46,22 +78,63 @@ async def create_asr_base_setup(client, start_date:str, end_date:str, initial_wa
         agreement_type="employee",
         nature_of_work=nature_of_work,
         wage_validation_end_date=initial_wage_period_end_date,
+        age_category=age_category
     )
     return factory, setup
 
-async def add_performance_for_agreement(factory: BuilderFactory, agreement_ess_ref: str, code: str):
+async def add_performance_for_agreement(factory: BuilderFactory, agreement_ess_ref: str, code: str, start_date:str, end_date:str):
     perf_builder = factory.create_performances(
         agreement_ess_reference=agreement_ess_ref,
         agreement_type="employee",
     )
 
     perf_builder.add_performance(
-        start_date=get_date(months=-4, day=1),
-        end_date=get_date(months=-4, day=7),
+        start_date=start_date,
+        end_date=end_date,
         code=code,
     )
 
     return await perf_builder.build()
+
+async def update_working_time_add_guaranteed_income(factory: BuilderFactory, person_ess_ref: str, agreement_ess_ref: str) -> Dict:
+    await factory.update_person_involuntary_part_times(
+        person_ess_reference=person_ess_ref,
+        involuntary_part_times=[
+            {
+                "code": "WITH_GUARANTEED_INCOME_BENEFIT",
+                "period": {
+                    "startDate": f"{get_date(months=-5, day=1)}",
+                    "endDate": f"{get_date(months=-5, day=31)}"
+                }
+            }
+        ],
+    )
+    wt_builder = factory.create_working_times(agreement_ess_ref)
+
+    wt_builder.add_simple_weekly_schedule(
+        start_date=get_date(months=-6, day=1),
+        end_date=get_date(months=-6, day=31),
+        hours_per_day={1: 8.0, 2: 8.0, 3: 8.0, 4: 8.0, 5: 8.0, 6: None, 7: None},
+        denominator=40.0,
+    )
+
+    wt_builder.add_simple_weekly_schedule(
+        start_date=get_date(months=-5, day=1),
+        end_date=get_date(months=-5, day=31),
+        hours_per_day={1: None, 2: 8.0, 3: 8.0, 4: 8.0, 5: None, 6: None, 7: None},
+        denominator=40.0,
+    )
+    
+    wt_builder.add_simple_weekly_schedule(
+        start_date=get_date(months=-4, day=1),
+        end_date="",
+        hours_per_day={1: 8.0, 2: 8.0, 3: 8.0, 4: 8.0, 5: 8.0, 6: None, 7: None},
+        denominator=40.0,
+    )
+    
+    result = await wt_builder.build()
+    assert result["total_periods"] == 3, f"Expected 3 working time periods, got {result['total_periods']}"
+    return result
 
 async def recalculate_wage(factory: BuilderFactory, triggered_at:str, wage_period_end_date:str):
     wage_workflow = factory.get_wage_workflow()
@@ -127,6 +200,13 @@ async def finalize_employee_wages(factory: BuilderFactory, wage_period_end_date:
     )
     assert finalization_result["success"]
     return finalization_result
+
+async def update_agreement_activation_allowance(factory: BuilderFactory, type_code:str, agreement_ess_ref:str):
+    return await factory.update_agreement_activation_allowance(
+        agreement_ess_reference=agreement_ess_ref,
+        start_date=get_date(months=-5, day=1),
+        type_code=type_code,
+    )
 
 async def create_asr_setup(
     client,

@@ -67,7 +67,9 @@ I have an company, a contract and a agreement in place with a blue collar employ
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I add a performance with code ${code}
-    ${r}=  Add Performance For Agreement   factory=${factory}   agreement_ess_ref=${result}[agreement][agreement_ess_reference]  code=${code}
+    ${start_date}=  Get Date    months=-4   day=1
+    ${end_date}=  Get Date  months=-4  day=7
+    ${r}=  Add Performance For Agreement   factory=${factory}   agreement_ess_ref=${result}[agreement][agreement_ess_reference]  code=${code}  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
 

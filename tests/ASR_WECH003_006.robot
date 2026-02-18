@@ -1,0 +1,87 @@
+*** Settings ***
+Documentation    Testing for the WECH003 and WECH006 are triggered correctly in ASR.
+Library    resources/test_helpers_asr.py
+Library    utils/json_helpers.py
+Library    Collections
+
+*** Variables ***
+${client}
+${factory}
+${result}
+${wage_period_end_date}
+${wage_results}
+
+*** Test Cases ***
+Verify that the WECH003 and WECH006 are triggered correctly
+    [Tags]   ASR   WECH003   WECH006   WhiteCollar  ForceMajeure
+    Given I have an company, a contract and a agreement in place
+    And I gave the person a guaranteed income
+    When I recalculate the wage
+    And The wage calculation should have an change in working hours
+    Then I finalize the wages for the employee
+    And The Social risk declaration should contain both WECH003 and WECH006 with the sub risk SUB_RISK_001
+
+*** Keywords ***
+I have an company, a contract and a agreement in place
+    ${start_date}=  Get Date    months=-6   day=1
+    ${initial_wage_period_end_date}=  Get Date    months=2   day=31
+    ${wage_period_end_date}=  Get Date    months=-5   day=31
+    ${c}=  Create Asr Base Setup   client=${client}  start_date=${start_date}  end_date=${EMPTY}  initial_wage_period_end_date=${initial_wage_period_end_date}    age_category=youth
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[wage_validation][results][0]
+    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+
+I gave the person a guaranteed income
+    ${r}=  Update Working Time Add Guaranteed Income   factory=${factory}   person_ess_ref=${result}[person][person_ess_reference]   agreement_ess_ref=${result}[agreement][agreement_ess_reference]
+    Should Not Be Empty  ${r}
+    Log Dictionary  ${r}
+
+I recalculate the wage
+    Log Dictionary  ${result}[wage_validation][results][0]
+    ${r}=  Recalculate Wage   factory=${factory}   triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
+    Should Not Be Empty  ${r}[0]
+    Should Not Be Empty  ${r}[1]
+    Log List  ${r}[0]
+    Set Test Variable  ${wage_results}  ${r}[0]
+
+The wage calculation should have an change in working hours
+    ${start_date}=   Get Date    months=-5   day=1
+    ${end_date}=  Get Date  months=-4  day=1
+    ${excluded_days}=  Create List  Mon  Fri
+    ${work_info}=   Get Weekdays In Period  start_date=${start_date}  end_date=${end_date}  excluded_days=@{excluded_days}
+    Log Dictionary  ${work_info}
+    FOR  ${result}  IN  @{wage_results}
+        Log Dictionary  ${result}
+        ${wage_details}=  Get Wage Calculation Details  factory=${factory}    calculation_id=${result}[wageCalculationId]
+        ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
+        Log Dictionary  ${wage_element}
+        ${wage_element_details}=  Get Wage Element Details   factory=${factory}   calculation_id=${result}[wageCalculationId]   element_id=${wage_element}[wageResultElementId]
+        Log Dictionary  ${wage_element_details}
+        ${employmentFraction}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=employmentFraction
+        Log Dictionary  ${employmentFraction}
+        Should Contain  ${employmentFraction}[value]  24/40
+        ${worktimeFraction}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=worktimeFraction
+        Log Dictionary  ${worktimeFraction}
+        Should Contain  ${worktimeFraction}[value]  ${work_info}[work_hours]/${work_info}[work_hours]
+    END
+
+I finalize the wages for the employee
+    ${start_date}=  Get Date    months=-6   day=1
+    ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
+    Should Not Be Empty  ${r}   msg='Wage finalization failed'
+    Log Dictionary  ${r}
+
+The Social risk declaration should contain both WECH003 and WECH006 with the sub risk ${sub_risk}
+    ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
+    Should Not Be Empty  ${event}
+    Log Dictionary  ${event}
+    ${WECH003}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH003
+    Should Not Be Empty  ${WECH003}
+    Should Contain  ${WECH003}[subRisks][0]  ${sub_risk}
+    ${WECH006}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH006
+    Should Not Be Empty  ${WECH006}
+    Should Contain  ${WECH006}[subRisks][0]  ${sub_risk}
