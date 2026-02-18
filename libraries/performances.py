@@ -1,8 +1,11 @@
+import json
 from typing import Any, Dict, Optional, List, Literal
 import copy
 from datetime import datetime, timedelta
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 
+import logging
+logger = logging.getLogger(__name__)
 
 class PerformancesBuilder:
     """Builder for creating and managing performances (calendar days) for agreements."""
@@ -110,7 +113,7 @@ class PerformancesBuilder:
 
         body = copy.deepcopy(self.calendar_days)
         body = self._merge_overrides(body, "calendar")
-
+        logger.info(f"Registering calendar for agreement {self.agreement_ess_reference} with body: {json.dumps(body)}")
         if self.agreement_type == "employee":
             response = await self.service.v1.structural_employee_agreements.by_ess_reference.calendar.put(
                 self.client, self.agreement_ess_reference, body

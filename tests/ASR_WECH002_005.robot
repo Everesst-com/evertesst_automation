@@ -1,0 +1,148 @@
+*** Settings ***
+Documentation    Testing for the WECH002 and WECH005 are triggered correctly in ASR.
+Library    resources/test_helpers_asr.py
+Library    utils/json_helpers.py
+Library    Collections
+
+*** Variables ***
+${client}
+${factory}
+${result}
+${wage_period_end_date}
+${wage_results}
+
+*** Test Cases ***
+Verify that the WECH002 and WECH005 are triggered correctly for a force majeur
+    [Tags]   ASR   WECH002   WECH005   WhiteCollar  ForceMajeure
+    Given I have an company, a contract and a agreement in place
+    And I add a performance with code 0471
+    When I recalculate the wage
+    And The wage calculation should have an UNEMPLOYMENT_FORCE_MAJEURE entry
+    Then I finalize the wages for the employee
+    And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_004
+
+Verify that the WECH002 and WECH005 are triggered correctly for economic unemployment
+    [Tags]   ASR   WECH002   WECH005   WhiteCollar  EconomicUnemployment
+    Given I have an company, a contract and a agreement in place
+    And I add a performance with code 0371
+    When I recalculate the wage
+    And The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for WhiteCollar
+    Then I finalize the wages for the employee
+    And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_011
+    
+Verify that the WECH002 and WECH005 are triggered correctly for economic unemployment with a blue collar employee
+    [Tags]   ASR   WECH002   WECH005   BlueCollar  EconomicUnemployment
+    Given I have an company, a contract and a agreement in place with a blue collar employee
+    And I add a performance with code 0371
+    When I recalculate the wage
+    And The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for BlueCollar
+    Then I finalize the wages for the employee
+    And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_001
+
+*** Keywords ***
+I have an company, a contract and a agreement in place
+    ${start_date}=  Get Date    months=-6   day=1
+    ${initial_wage_period_end_date}=  Get Date    months=2   day=31
+    ${wage_period_end_date}=  Get Date    months=-4   day=31
+    ${c}=  Create Asr Base Setup   client=${client}  start_date=${start_date}  end_date=${EMPTY}  initial_wage_period_end_date=${initial_wage_period_end_date}
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[wage_validation][results][0]
+    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+
+I have an company, a contract and a agreement in place with a blue collar employee
+    ${start_date}=  Get Date    months=-6   day=1
+    ${initial_wage_period_end_date}=  Get Date    months=2   day=31
+    ${wage_period_end_date}=  Get Date    months=-4   day=31
+    ${c}=  Create Asr Base Setup   client=${client}  start_date=${start_date}  end_date=${EMPTY}  initial_wage_period_end_date=${initial_wage_period_end_date}  nature_of_work=BLUE_COLLAR
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[wage_validation][results][0]
+    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+
+I add a performance with code ${code}
+    ${r}=  Add Performance For Agreement   factory=${factory}   agreement_ess_ref=${result}[agreement][agreement_ess_reference]  code=${code}
+    Log Dictionary  ${r}
+    Should Not Be Empty  ${r}
+
+I recalculate the wage
+    Log Dictionary  ${result}[wage_validation][results][0]
+    ${r}=  Recalculate Wage   factory=${factory}   triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
+    Should Not Be Empty  ${r}[0]
+    Should Not Be Empty  ${r}[1]
+    Log List  ${r}[0]
+    Set Test Variable  ${wage_results}  ${r}[0]
+
+The wage calculation should have an UNEMPLOYMENT_FORCE_MAJEURE entry
+    ${start_date}=   Get Date    months=-4   day=1
+    ${end_date}=  Get Date  months=-3  day=1
+    ${work_info}=   Get Workdays In Period  start_date=${start_date}  end_date=${end_date}
+    Log Dictionary  ${work_info}
+    FOR  ${result}  IN  @{wage_results}
+        Log Dictionary  ${result}
+        ${wage_details}=  Get Wage Calculation Details  factory=${factory}    calculation_id=${result}[wageCalculationId]
+        ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
+        Log Dictionary  ${wage_element}
+        ${wage_element_details}=  Get Wage Element Details   factory=${factory}   calculation_id=${result}[wageCalculationId]   element_id=${wage_element}[wageResultElementId]
+        Log Dictionary  ${wage_element_details}
+        ${employment_fraction}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=worktimeFraction
+        Log Dictionary  ${employment_fraction}
+        Should Contain  ${employment_fraction}[value]  ${work_info}[worked_hours]/${work_info}[work_hours]
+        ${excluded_performances}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=UNEMPLOYMENT_FORCE_MAJEURE
+        Log Dictionary  ${excluded_performances}
+        Should Contain  ${excluded_performances}[value]    40/${work_info}[work_hours]
+    END
+
+The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for ${employee_type}
+    ${start_date}=   Get Date    months=-4   day=1
+    ${end_date}=  Get Date  months=-3  day=1
+    ${work_info}=   Get Workdays In Period  start_date=${start_date}  end_date=${end_date}
+    FOR  ${result}  IN  @{wage_results}
+        Log Dictionary  ${result}
+        ${wage_details}=  Get Wage Calculation Details  factory=${factory}    calculation_id=${result}[wageCalculationId]
+        ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
+        Log Dictionary  ${wage_element}
+        ${wage_element_details}=  Get Wage Element Details   factory=${factory}   calculation_id=${result}[wageCalculationId]   element_id=${wage_element}[wageResultElementId]
+        Log Dictionary  ${wage_element_details}
+        IF  """${employee_type}""" == "BlueCollar"
+            ${worked_hours}=   Convert To String  ${work_info}[worked_hours]
+            ${work_regime}=  Convert to String  40
+            ${employment_fraction}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=performanceUnits
+            Log Dictionary  ${employment_fraction}
+            Should Contain  ${employment_fraction}[value]  ${worked_hours}
+            ${excluded_performances}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=UNEMPLOYMENT_ECONOMIC_REASONS
+            Log Dictionary  ${excluded_performances}
+            Should Contain  ${excluded_performances}[value]    ${work_regime}
+        ELSE
+            ${employment_fraction}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=worktimeFraction
+            Log Dictionary  ${employment_fraction}
+            Should Contain  ${employment_fraction}[value]  ${work_info}[worked_hours]/${work_info}[work_hours]
+            ${excluded_performances}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=UNEMPLOYMENT_ECONOMIC_REASONS
+            Log Dictionary  ${excluded_performances}
+            Should Contain  ${excluded_performances}[value]    40/${work_info}[work_hours]
+        END
+    END
+
+I finalize the wages for the employee
+    ${start_date}=  Get Date    months=-6   day=1
+    ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
+    Should Not Be Empty  ${r}   msg='Wage finalization failed'
+    Log Dictionary  ${r}
+
+The Social risk declaration should contain both WECH002 and WECH005 with the risk ${sub_risk}
+    #${risks}=  Create List  WECH002/004  WECH005/004
+    ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
+    Should Not Be Empty  ${event}
+    Log Dictionary  ${event}
+    ${WECH002}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
+    Should Not Be Empty  ${WECH002}
+    Should Contain  ${WECH002}[subRisks][0]   ${sub_risk}
+    ${WECH005}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH005
+    Should Not Be Empty  ${WECH005}
+    Should Contain  ${WECH005}[subRisks][0]   ${sub_risk}

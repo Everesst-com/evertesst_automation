@@ -26,15 +26,19 @@
         "Flexi",
         "iban",
         "KREDBEBB",
+        "majeur",
         "Majeure",
         "nsso",
         "pypoetry",
         "rtype",
         "ssin",
+        "subrisks",
         "testrail",
         "testsupport",
         "venv",
         "Volunteerisms",
-        "wageresults"
+        "wageresults",
+        "WECH",
+        "worktime"
     ],
 }
