@@ -34,35 +34,35 @@ Check if I can update the company name
 
 Check if I can create an employee for the company
     [Documentation]    Check if I can create an employee for the company.
-    [Tags]  C_5815   EmployerEmployeeServiceV2    create-employee-v2
+    [Tags]  C_5815   EmployerEmployeeServiceV2    create-employee-v2  Regression
     Given I create a company with a unique ESS reference
     When I create an employee for the company
     Then The employee should be created successfully with valid data
 
 Check if I create a Full time employee for the company
     [Documentation]    Check if I can create a full time employee for the company.
-    [Tags]  C_5816   EmployerEmployeeServiceV2    create-full-time-employee-v2
+    [Tags]  C_5816   EmployerEmployeeServiceV2    create-full-time-employee-v2  Regression
     Given I create a company, an employee and an contract for that employee
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
 
 Check if I create a Full time employee for the company with an company car
     [Documentation]    Check if I can create a full time employee for the company with a company car.
-    [Tags]   C_5817  EmployerEmployeeServiceV2    create-full-time-employee-V2   CompanyCar
+    [Tags]   C_5817  EmployerEmployeeServiceV2    create-full-time-employee-V2   CompanyCar  Regression
     Given I create a company, an employee and an contract for that employee with a company car
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
 
 Check if I can create a FLEXI employee for the company
     [Documentation]    Check if I can create a flexi employee for the company.
-    [Tags]   C_5818  EmployerEmployeeServiceV2    create-flexi-employee-v2
+    [Tags]   C_5818  EmployerEmployeeServiceV2    create-flexi-employee-v2  Regression
     Given I create a company, an employee and an Flexi contract for that employee
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
 
 Check if I can create a company, employee and contract for a Managing Director
     [Documentation]    Check if I can create a company, employee and contract for a Managing Director.
-    [Tags]  C_5819   EmployerEmployeeServiceV2    create-managing-director-v2
+    [Tags]  C_5819   EmployerEmployeeServiceV2    create-managing-director-v2  Regression
     Given I create a company, an employee and an Managing Director contract for that employee    
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly

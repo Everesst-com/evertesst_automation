@@ -1,0 +1,94 @@
+*** Settings ***
+Documentation     Tests for financial allocation of wages.
+Library        resources/test_helpers.py
+Library        libraries/financial-allocation-service.py
+Library        Collections
+
+*** Variables ***
+${result}
+${client}
+${factory}
+${start_date}
+${end_date}
+${wage_result}
+${event_result}
+
+*** Test Cases ***
+Verify that the financial allocation is happening for a managing director with stock options and 1 cost center
+    [Documentation]  Checking that the financial allocation for a managing director
+    [Tags]  C_5871  FAS  StockOptions  ManagingDirector
+    Given I create a company, an employee and an Managing Director contract for that employee
+    And I add stock options to the contract
+    When I add an accounting division for the contract and 1 cost center
+    And I finalize the wages for the employee
+    Then The financial allocation event should contain the correct data
+
+Verify that the financial allocation is happening for a managing director with stock options and 2 cost centers
+    [Documentation]  Checking that the financial allocation for a managing director with 2 cost centers
+    [Tags]  C_5872  FAS  StockOptions  ManagingDirector
+    Given I create a company, an employee and an Managing Director contract for that employee
+    And I add stock options to the contract
+    When I add an accounting division for the contract and 2 cost centers
+    And I finalize the wages for the employee
+    Then The financial allocation event should contain the correct data
+
+Verify that the financial allocation is happening for a managing director with a reimbursement and 1 cost center
+    [Documentation]  Checking that the financial allocation for a managing director with a reimbursement and 1 cost center
+    [Tags]  C_5873  FAS  Reimbursement  ManagingDirector
+    Given I create a company, an employee and an Managing Director contract for that employee
+    And I add a reimbursement to the contract
+    When I add an accounting division for the contract and 1 cost center
+    And I finalize the wages for the employee
+    Then The financial allocation event should contain the correct data
+
+Verify that the financial allocation is happening for a managing director with a reimbursement and 2 cost centers
+    [Documentation]  Checking that the financial allocation for a managing director with a reimbursement and 2 cost centers
+    [Tags]  C_5874  FAS  Reimbursement  ManagingDirector
+    Given I create a company, an employee and an Managing Director contract for that employee
+    And I add a reimbursement to the contract
+    When I add an accounting division for the contract and 2 cost centers
+    And I finalize the wages for the employee
+    Then The financial allocation event should contain the correct data
+
+*** Keywords ***
+I create a company, an employee and an Managing Director contract for that employee
+    ${c}=    Create Base Setup  client=${client}  prefix=fso   agreement_type=managing_director
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Set Suite Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+
+I add stock options to the contract
+    ${stock_date}=  Get Date  month=1  day=1
+    ${r}=  Set Stock Options  client=${client}  setup=${result}   calculationDate=${stock_date}   value=1000  taxWithholdingAtSource=55  valuatedPercentage=100
+    Should Be Equal As Integers  ${r.status}   204
+
+I add a reimbursement to the contract
+    ${r}=  Create Student Reimbursement  client=${client}   employee_agreement=${result}[agreement][agreement_ess_reference]  reimbursement_code=510   amount=500  start_date=${start_date}
+    Should Be Equal As Integers  ${r.status}   204
+
+I add an accounting division for the contract and 1 cost center
+    ${cost_center}=  Create CostCenter  cost_center=CostCenterA  fraction=1
+    ${cost_centers}=  Create List  ${cost_center}
+    ${r}=   Set Accounting Division  client=${client}  setup=${result}   accountingOrganization=BlueColor   accountingProfile=A   cost_centers=${cost_centers}
+    Should Be Equal As Integers  ${r.status}   204
+
+I add an accounting division for the contract and 2 cost centers
+    ${cost_center1}=  Create CostCenter  cost_center=CostCenterA  fraction=0.5
+    ${cost_center2}=  Create CostCenter  cost_center=CostCenterB  fraction=0.5
+    ${cost_centers}=  Create List  ${cost_center1}  ${cost_center2}
+    ${r}=   Set Accounting Division  client=${client}  setup=${result}   accountingOrganization=BlueColor   accountingProfile=A   cost_centers=${cost_centers}
+    Should Be Equal As Integers  ${r.status}   204
+
+I finalize the wages for the employee
+    ${wage_period_end_date}=  Get Date  day=31   month=1
+    ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
+    Should Not Be Empty  ${r}   msg='Wage finalization failed'
+    Log Dictionary  ${r}
+
+The financial allocation event should contain the correct data
+    ${fas_event}=  Get Financial Allocation Event   client=${client}   filer=${result}[company][company_ess_reference]  topic_name=finalized-wage-calculation-allocation-delta-v2
+    Log List   ${fas_event}
+    Should Not Be Empty   ${fas_event}

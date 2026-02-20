@@ -30,6 +30,12 @@ def random_car_reference() -> str:
 def random_reference(prefix: str) -> str:
     return f"{prefix}{secrets.token_hex(2)}"
 
+def create_costCenter(cost_center:str, fraction:float) -> Dict:
+    return {
+        "value": cost_center,
+        "decimalFraction": fraction
+    }
+
 def is_wage_code_present(wage_results: list[Dict], wage_code: str) -> bool:
     """Check if a wage code is present in the wage results."""
     for element in wage_results:
@@ -589,3 +595,142 @@ async def finalize_wage_calculation_group(factory: BuilderFactory, company_ess_r
             start_date=start_date,
         )
     return finalization_result
+
+async def finalize_employee_wages(factory: BuilderFactory, wage_period_end_date: str, start_date: str):
+    """
+    Will finalize the wages for the employee agreement in the setup.
+    
+    :param factory: The BuilderFactory instance used to create the setup
+    :type factory: BuilderFactory
+    :param wage_period_end_date: The end date of the wage period to finalize
+    :type wage_period_end_date: str
+    :param start_date: The start date of the wage period to finalize
+    :type start_date: str
+    """
+    wage_workflow = factory.get_wage_workflow()
+    finalization_result = await wage_workflow.finalize_employee_wages(
+        wage_period_end_date=wage_period_end_date,
+        start_date=start_date,
+    )
+    assert finalization_result["success"]
+    return finalization_result
+
+async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
+    """
+    Get the correct service endpoint based on agreement type.
+    
+    Args:
+        setup: Agreement setup dict
+        endpoint_path: Path to endpoint (e.g., "basic_wages", "working_times")
+        
+    Returns:
+        Endpoint object
+    """
+    is_flexi = setup["agreement"].get("is_flexi", False)
+    agreement_type = setup["agreement"].get("agreement_type", "employee")
+    logger.info(f'Agreement Type: {agreement_type}, Is Flexi: {is_flexi}')
+    if is_flexi:
+        service_path = EmployerEmployeeService.v1.occasional_employee_agreements
+    elif agreement_type.upper() == "MANAGING_DIRECTOR":
+        service_path = EmployerEmployeeService.v1.managing_director_agreements
+    else:
+        service_path = EmployerEmployeeService.v1.structural_employee_agreements
+    logger.info(f"Using service path: {service_path}")
+    # Handle nested paths like "financial_products.stock_options"
+    endpoint_parts = endpoint_path.split('.')
+    endpoint = service_path.by_ess_reference
+    for part in endpoint_parts:
+        endpoint = getattr(endpoint, part)
+    
+    return endpoint
+
+async def put_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict):
+    """
+    Helper to PUT data to an agreement endpoint.
+    
+    Args:
+        client: Test client
+        setup: Agreement setup dict
+        endpoint_path: Path to endpoint (e.g., "basic_wages")
+        data: Data to send
+        
+    Returns:
+        Response object
+    """
+    agreement_reference = setup["agreement"]["agreement_ess_reference"]
+    endpoint = await get_agreement_endpoint(setup, endpoint_path)
+    logger.info(f"Putting data to endpoint {endpoint_path} with data: {data}")
+    return await endpoint.put(client, agreement_reference, data=data)
+
+async def post_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict):
+    """
+    Helper to POST data to an agreement endpoint.
+
+    Args:
+        client: Test client
+        setup: Agreement setup dict
+        endpoint_path: Path to endpoint (e.g., "basic_wages")
+        data: Data to send
+        
+    Returns:
+        Response object
+    """
+    agreement_reference = setup["agreement"]["agreement_ess_reference"]
+    endpoint = await get_agreement_endpoint(setup, endpoint_path)
+    return await endpoint.post(client, agreement_reference, data=data)
+
+async def set_stock_options(client, 
+    setup:Dict, 
+    calculationDate:str,
+    value:int, 
+    taxWithholdingAtSource:int, 
+    valuatedPercentage:int
+) -> Dict:
+    """
+    Helper to set stock options for an agreement.
+
+    :param client: Test client
+    :param setup: Agreement setup dict
+    :param calculationDate: The date for stock option calculation
+    :param value: The value of the stock options
+    :param taxWithholdingAtSource: The tax withholding at source percentage
+    :param valuatedPercentage: The valuated percentage of the stock options
+    :return: Response object from the PUT request
+    """
+    response = await put_agreement_data(client, setup, "financial_products.stock_options", {
+        "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "stockOptions": [{
+            "calculationDate": calculationDate, "value": value,
+            "taxWithholdingAtSource": taxWithholdingAtSource, "valuatedPercentage": valuatedPercentage
+        }]
+    })
+    return response 
+
+async def  set_accounting_division(client, 
+    setup:Dict, 
+    accountingOrganization:str,
+    accountingProfile:str,
+    cost_centers:List[Dict]
+):
+    """
+    Helper to set accounting division for an agreement.
+
+    :param client: Test client
+    :param setup: Agreement setup dict
+    :param accountingOrganization: The accounting organization identifier
+    :param accountingProfile: The accounting profile identifier
+    :param cost_centers: List of cost center identifiers
+    :return: Response object from the PUT request
+    """
+    response = await put_agreement_data(client, setup, "accounting_divisions", {
+        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "accountingDivisions": [
+            {
+                "accountingOrganization": accountingOrganization,
+                "accountingProfile": accountingProfile,
+                "costCenters": cost_centers,
+                "period": {"startDate": get_date(month=1, day=1), "endDate": ""}
+            }
+        ]
+    })
+    return response

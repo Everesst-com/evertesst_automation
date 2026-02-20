@@ -42,7 +42,7 @@ class AsyncClient:
             status=resp.status_code,
             headers=dict(resp.headers),
             body=body,
-            raw=resp.text,
+            raw=resp.text
         )
 
     async def _log_request_error(
