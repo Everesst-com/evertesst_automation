@@ -18,14 +18,14 @@ ${finalization_result}
 *** Test Cases ***
 Verify that the wage workflow with performance additions is handled correctly
     [Documentation]    Verify that the wage workflow with performance additions is handled correctly.
-    [Tags]    WageWorkflow   PerformanceAddition   WhiteCollar
+    [Tags]  C_5864  WageWorkflow   PerformanceAddition   WhiteCollar
     Given I have created a company, an employee and an agreement with performance additions
     When I add the performance additions to the agreement
     Then The calculation results should reflect the performance additions correctly
 
 Verify that the wage workflow with working times is handled correctly
     [Documentation]    Verify that the wage workflow with working times (full-time to part-time) is handled correctly.
-    [Tags]    WageWorkflow   WorkingTimes   WhiteCollar
+    [Tags]  C_5865  WageWorkflow   WorkingTimes   WhiteCollar
     Given I have created a company, an employee and an agreement with working times
     When I add working times to the agreement
     Then The calculation results should reflect the working times correctly
@@ -33,21 +33,21 @@ Verify that the wage workflow with working times is handled correctly
 
 Verify that when I cancel the wage calculation, the status is updated correctly
     [Documentation]    Verify that when I cancel the wage calculation, the status is updated correctly.
-    [Tags]    WageWorkflow   CancelWageCalculation   WhiteCollar
+    [Tags]  C_5866  WageWorkflow   CancelWageCalculation   WhiteCollar
     Given I have created a company, an employee and an agreement
     When Cancel the wage calculation
     Then The wage calculation status should be NOT_VALIDATED
 
 Verify that when I finalize multiple employees
     [Documentation]    Verify that when I finalize multiple employees, the status is updated correctly.
-    [Tags]    WageWorkflow   FinalizeMultipleEmployees   WhiteCollar
+    [Tags]    C_5867  WageWorkflow   FinalizeMultipleEmployees   WhiteCollar
     Given I have created a company, multiple employees and multiple agreements
     When I finalize the wage calculation
     Then Both employees wage calculation status should be FINALIZED
 
 Verify that when I finalize multiple employees with specific exclusions
     [Documentation]    Verify that when I finalize multiple employees with specific exclusions, the status is updated correctly.
-    [Tags]    WageWorkflow   FinalizeMultipleEmployeesWithExclusions   WhiteCollar
+    [Tags]    C_5868  WageWorkflow   FinalizeMultipleEmployeesWithExclusions   WhiteCollar
     Given I have created a company, multiple employees and multiple agreements
     When I finalize the wage calculation with exclusions
     Then The employee that is excluded from the wage calculation status should not be FINALIZED

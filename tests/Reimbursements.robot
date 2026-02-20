@@ -19,7 +19,7 @@ ${event_result}
 
 Verify that the reimbursement calculation for code 510 is happening
     [Documentation]    Verify that the calculation for reimbursement code 510 is happening.
-    [Tags]    Reimbursements   WhiteCollar
+    [Tags]   C_5842  Reimbursements   WhiteCollar
     Given I have created a company, an employee
     And I add the reimbursement with code 510 and amount 10
     When The wage calculation is done
@@ -27,15 +27,15 @@ Verify that the reimbursement calculation for code 510 is happening
 
 Verify that the reimbursement for a Managing Director with code 520 is happening
     [Documentation]    Verify that the calculation for a managing director with reimbursement code 520 is happening.
-    [Tags]    Reimbursements   ManagingDirector
+    [Tags]  C_5843   Reimbursements   ManagingDirector
     Given I have created a company, an employee and a managing director agreement
     And I add the reimbursement for managing director with code 520 and amount 15
     When The wage calculation is done
     Then The calculation results should contain value  520
 
-Verify that the reimbursement calculation for a student employee with code 530 is happening
-    [Documentation]    Verify that the calculation for a student employee with reimbursement code 530 is happening.
-    [Tags]    Reimbursements   Student
+Verify that the reimbursement calculation for a student employee with code 516 is happening
+    [Documentation]    Verify that the calculation for a student employee with reimbursement code 516 is happening.
+    [Tags]  C_5844   Reimbursements   Student
     Given I have created a company, an employee with a student agreement
     And I add the reimbursement for the student with code 516 and amount 20
     When The wage calculation is done

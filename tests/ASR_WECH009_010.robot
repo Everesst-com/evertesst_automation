@@ -14,7 +14,7 @@ ${wage_results}
 
 *** Test Cases ***
 Verify that the WECH009 and WECH010 are triggered correctly when a young person has vacation days left
-    [Tags]   ASR   WECH009   WECH010   WhiteCollar  Youth
+    [Tags]  C_5777  ASR   WECH009   WECH010   WhiteCollar  Youth
     Given I have an company, a contract and a agreement in place for a youth person
     And I add a performance with code 0462
     When I recalculate the wage
@@ -23,7 +23,7 @@ Verify that the WECH009 and WECH010 are triggered correctly when a young person 
     And The Social risk declaration should contain both WECH009 and WECH010 with the sub risk SUB_RISK_001
 
 Verify that the WECH009 and WECH010 are triggered correctly when a senior person has vacation days left
-    [Tags]   ASR   WECH009   WECH010   WhiteCollar  Youth
+    [Tags]  C_5778   ASR   WECH009   WECH010   WhiteCollar  Senior
     Given I have an company, a contract and a agreement in place for a senior person
     And I add a performance with code 0462
     When I recalculate the wage

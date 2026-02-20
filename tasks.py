@@ -13,11 +13,10 @@ def install(c):
 @task(
     help={
         "tag_name": "optional tag name to filter tests by",
-        "env_name": "optional environment to run tests against (default: test)",
-        "publish_report": "whether to publish the report to TestRail (default: False)"
+        "env_name": "optional environment to run tests against (default: test)"
     }
 )
-def test(c, tag_name=None, env_name="test", publish_report=False):
+def test(c, tag_name=None, env_name="test"):
     """Run Robot Framework tests located in the tests/ directory."""
     project_root = Path.cwd()
     env = {"PYTHONPATH": str(project_root)}
@@ -27,7 +26,7 @@ def test(c, tag_name=None, env_name="test", publish_report=False):
         filtered=''
 
     c.run(
-        f'robot -P ./libraries -P ./resources -P ./ -P ./tests {filtered} -d results -x junit-report.xml -T -v ENV:{env_name} -v send_results:{publish_report} ./tests',
+        f'robot -P ./libraries -P ./resources -P ./ -P ./tests {filtered} -d results -x junit-report.xml -T -v ENV:{env_name} ./tests',
         env=env
     )
 
@@ -53,3 +52,8 @@ def sync(c):
         f'python -m resources.sync.fetch_and_generate --env=test --spec-dir="{spec_dir}" --service-dir="{service_dir}"',
         env=env
     )
+
+@task
+def ReportToTestRail(c):
+    """Read Robot Framework output and report results to TestRail"""
+    c.run('python ReportToTestRail.py')

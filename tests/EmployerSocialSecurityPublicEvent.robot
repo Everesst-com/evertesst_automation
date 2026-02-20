@@ -19,7 +19,7 @@ ${agreement_type}
 *** test cases ***
 Verify that after the wage calculation is finalized, the social security event contains the correct data
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event
-    [Tags]    EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar
+    [Tags]   C_5798   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar
     Given I have created a company, an employee and a agreement
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
@@ -28,7 +28,7 @@ Verify that after the wage calculation is finalized, the social security event c
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
-    [Tags]    EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  CompanyCar
+    [Tags]    C_5799   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  CompanyCar
     Given I have created a company, an employee and a agreement with a company car
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
@@ -38,7 +38,7 @@ Verify that after the wage calculation is finalized, the social security event c
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a Wage Scale
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a employee with a Wage Scale
-    [Tags]    EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  WageScale
+    [Tags]  C_5800   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  WageScale
     Given I have created a company, an employee and a agreement with a wage scale
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
@@ -47,7 +47,7 @@ Verify that after the wage calculation is finalized, the social security event c
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
-    [Tags]    EmployerSocialSecurityPublicEvent   Finalization   Flexi
+    [Tags]  C_5801  EmployerSocialSecurityPublicEvent   Finalization   Flexi
     Given I have created a company, a flexi employee and a agreement
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
@@ -56,7 +56,7 @@ Verify that after the wage calculation is finalized, the social security event c
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a managing director with a company car
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a managing director with a company car
-    [Tags]    EmployerSocialSecurityPublicEvent   Finalization   ManagingDirector   CompanyCar
+    [Tags]  C_5802   EmployerSocialSecurityPublicEvent   Finalization   ManagingDirector   CompanyCar
     Given I have created a company, a managing director with a company car
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data

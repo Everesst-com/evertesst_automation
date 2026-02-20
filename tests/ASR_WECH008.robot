@@ -14,7 +14,7 @@ ${wage_results}
 
 *** Test Cases ***
 Verify that the WECH008 is triggered correctly when there is a activation allowance ACTIVA_BRUSSELS
-    [Tags]   ASR   WECH008   WhiteCollar  ACTIVA_Brussels
+    [Tags]  C_5774   ASR   WECH008   WhiteCollar  ACTIVA_Brussels
     Given I have an company, a contract and a agreement in place
     And I gave the person an activation allowance ACTIVA_BRUSSELS
     When I recalculate the wage
@@ -23,7 +23,7 @@ Verify that the WECH008 is triggered correctly when there is a activation allowa
     And The Social risk declaration should contain WECH008 with the sub risk SUB_RISK_020
 
 Verify that the WECH008 is triggered correctly when there is a activation allowance ACTIVA_BRUSSELS_PLUS
-    [Tags]   ASR   WECH008   WhiteCollar  ACTIVA_Brussels_Plus
+    [Tags]   C_5775  ASR   WECH008   WhiteCollar  ACTIVA_Brussels_Plus
     Given I have an company, a contract and a agreement in place
     And I gave the person an activation allowance ACTIVA_BRUSSELS_PLUS
     When I recalculate the wage
@@ -32,7 +32,7 @@ Verify that the WECH008 is triggered correctly when there is a activation allowa
     And The Social risk declaration should contain WECH008 with the sub risk SUB_RISK_020
 
 Verify that the WECH008 is triggered correctly when there is a activation allowance ACTIVA_BRUSSELS_REDUCED_WORK_ABILITY
-    [Tags]   ASR   WECH008   WhiteCollar  ACTIVA_Brussels_Reduced_Work_Ability
+    [Tags]  C_5776   ASR   WECH008   WhiteCollar  ACTIVA_Brussels_Reduced_Work_Ability
     Given I have an company, a contract and a agreement in place
     And I gave the person an activation allowance ACTIVA_BRUSSELS_REDUCED_WORK_ABILITY
     When I recalculate the wage

@@ -14,55 +14,55 @@ ${employee_data}
 *** test cases ***
 Create a company using CompanyV2 endpoints
     [Documentation]    Create a company using CompanyV2 endpoints and verify its creation.
-    [Tags]    EmployerEmployeeServiceV2    create-company-v2
+    [Tags]  C_5812  EmployerEmployeeServiceV2    create-company-v2
     Given I create a company with a unique ESS reference
     Then The company should be created successfully with valid IDs
 
 Check if I can update the company buy creating a company car for the company
     [Documentation]    Check if I can update the company by creating a company car for the company.
-    [Tags]    EmployerEmployeeServiceV2    create-company-car-v2
+    [Tags]  C_5813   EmployerEmployeeServiceV2    create-company-car-v2
     Given I create a company with a unique ESS reference
     When I create a company car for the company
     Then The company car should be created successfully with valid data
 
 Check if I can update the company name
     [Documentation]    Check if I can update the company name.
-    [Tags]    EmployerEmployeeServiceV2    update-company-name-v2
+    [Tags]  C_5814    EmployerEmployeeServiceV2    update-company-name-v2
     Given I create a company with a unique ESS reference
     When I update the company name
     Then The company name should be updated successfully
 
 Check if I can create an employee for the company
     [Documentation]    Check if I can create an employee for the company.
-    [Tags]    EmployerEmployeeServiceV2    create-employee-v2
+    [Tags]  C_5815   EmployerEmployeeServiceV2    create-employee-v2
     Given I create a company with a unique ESS reference
     When I create an employee for the company
     Then The employee should be created successfully with valid data
 
 Check if I create a Full time employee for the company
     [Documentation]    Check if I can create a full time employee for the company.
-    [Tags]    EmployerEmployeeServiceV2    create-full-time-employee-v2
+    [Tags]  C_5816   EmployerEmployeeServiceV2    create-full-time-employee-v2
     Given I create a company, an employee and an contract for that employee
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
 
 Check if I create a Full time employee for the company with an company car
     [Documentation]    Check if I can create a full time employee for the company with a company car.
-    [Tags]    EmployerEmployeeServiceV2    create-full-time-employee   company-car
+    [Tags]   C_5817  EmployerEmployeeServiceV2    create-full-time-employee-V2   CompanyCar
     Given I create a company, an employee and an contract for that employee with a company car
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
 
 Check if I can create a FLEXI employee for the company
     [Documentation]    Check if I can create a flexi employee for the company.
-    [Tags]    EmployerEmployeeServiceV2    create-flexi-employee-v2
+    [Tags]   C_5818  EmployerEmployeeServiceV2    create-flexi-employee-v2
     Given I create a company, an employee and an Flexi contract for that employee
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
 
 Check if I can create a company, employee and contract for a Managing Director
     [Documentation]    Check if I can create a company, employee and contract for a Managing Director.
-    [Tags]    EmployerEmployeeServiceV2    create-managing-director-v2
+    [Tags]  C_5819   EmployerEmployeeServiceV2    create-managing-director-v2
     Given I create a company, an employee and an Managing Director contract for that employee    
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly

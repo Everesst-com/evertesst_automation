@@ -2,6 +2,8 @@ import base64
 import json
 import httpx
 
+import logging
+logger = logging.getLogger(__name__)
 
 class TestRailAPI:
     def __init__(self, base_url: str, username: str, api_key: str, timeout: float = 10.0):
@@ -11,6 +13,11 @@ class TestRailAPI:
             base_url += '/'
         self.__url = base_url + 'index.php?/api/v2/'
         self.client = httpx.Client(base_url=self.__url, timeout=timeout)
+
+    def get_cases(self, project_id: int, suite_id: int) -> list:
+        """Get a list of test cases for a project and suite."""
+        uri = f"get_cases/{project_id}&suite_id={suite_id}"
+        return self.send_get(uri)
 
     def create_test_case(self, section_id: int, title: str,
         template_id: int = 2,
@@ -24,7 +31,7 @@ class TestRailAPI:
             section_id: The TestRail section id to add the case to.
         """
         uri = f"add_case/{section_id}"
-        payload = {
+        payload: dict = {
             "title": title,
             "template_id": template_id,
             "type_id": type_id,
@@ -34,11 +41,14 @@ class TestRailAPI:
             payload["refs"] = refs
         return self.send_post(uri, payload)
 
-    def create_test_run(self, project_id: int, name: str,
-                        description: str | None = None,
-                        suite_id: int | None = None,
-                        case_ids: list | None = None,
-                        include_all: bool = False) -> dict:
+    def create_test_run(self, 
+        project_id: int, 
+        suite_id: int,
+        name: str,
+        description: str | None = None,
+        case_ids: list | None = None,
+        include_all: bool = False
+    ) -> dict:
         """Create a new Test Run in TestRail for a project.
 
         Either set `include_all=True` (will include all cases in the suite/project)
@@ -53,6 +63,24 @@ class TestRailAPI:
         if case_ids:
             payload["case_ids"] = case_ids
 
+        return self.send_post(uri, payload)
+    
+    def add_result_for_case(self, run_id: int, TestCaseInfo: list[dict]) -> dict:
+        uri = f"add_results_for_cases/{run_id}"
+        payload: dict = {"results": []}
+        for case_info in TestCaseInfo:
+            if case_info['status'] == 'PASS':
+                status_id = 1
+            elif case_info['status'] == 'FAIL':
+                status_id = 5
+            else:
+                status_id = 3  # Default to 'Untested' for any other status
+
+            payload["results"].append({
+                "case_id" : case_info['case_id'],
+                "status_id": status_id,
+                "comment" : case_info['message']
+            })
         return self.send_post(uri, payload)
     
     def send_get(self, uri, filepath=None):
@@ -95,7 +123,8 @@ class TestRailAPI:
             else:
                 headers['Content-Type'] = 'application/json'
                 payload = json.dumps(data)
-                response = self.client.post(uri, headers=headers, content=payload)
+                logger.info(f"Sending POST request to TestRail API at {uri} with payload: {payload}")
+                response = self.client.post(uri, headers=headers, json=data)
         else:
             headers['Content-Type'] = 'application/json'
             response = self.client.get(uri, headers=headers)

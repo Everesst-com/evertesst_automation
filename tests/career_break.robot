@@ -12,21 +12,21 @@ ${wage_period_end_date}
 *** Test Cases ***
 Verify that the part-time parental leave is handled correctly in wage calculation
     [Documentation]    Verify that the part-time parental leave is handled correctly in wage calculation.
-    [Tags]    CareerBreak   ParentalLeave   WhiteCollar
+    [Tags]   C_5787  CareerBreak   ParentalLeave   WhiteCollar
     Given I have created a company, an employee and an agreement with part-time parental leave
     When I add the part-time parental leave to the agreement
     Then The calculation results should reflect the part-time parental leave correctly
 
 Verify that the involuntary part-time work with guaranteed income benefits is handled correctly in wage calculation
     [Documentation]    Verify that the involuntary part-time work with guaranteed income benefits is handled correctly in wage calculation.
-    [Tags]    CareerBreak   InvoluntaryPartTime   WhiteCollar
+    [Tags]  C_5788   CareerBreak   InvoluntaryPartTime   WhiteCollar
     Given I have created a company, an employee and an agreement with involuntary part-time work
     When I add the involuntary part-time work to the agreement
     Then The calculation results should reflect the involuntary part-time work correctly
 
 Verify that the progressive work resumption with medical absence is handled correctly in wage calculation
     [Documentation]    Verify that the progressive work resumption with medical absence is handled correctly in wage calculation.
-    [Tags]    CareerBreak   ProgressiveWorkResumption   WhiteCollar
+    [Tags]  C_5789   CareerBreak   ProgressiveWorkResumption   WhiteCollar
     Given I have created a company, an employee and an agreement with progressive work resumption
     When I add the progressive work resumption to the agreement
     Then The calculation results should reflect the progressive work resumption correctly

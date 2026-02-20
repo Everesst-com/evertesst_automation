@@ -13,7 +13,7 @@ ${wage_results}
 
 *** Test Cases ***
 Verify that the WECH003 and WECH006 are triggered correctly
-    [Tags]   ASR   WECH003   WECH006   WhiteCollar  ForceMajeure
+    [Tags]  C_5773   ASR   WECH003   WECH006   WhiteCollar  ForceMajeure
     Given I have an company, a contract and a agreement in place
     And I gave the person a guaranteed income
     When I recalculate the wage

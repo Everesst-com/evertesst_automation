@@ -83,41 +83,35 @@ invoke sync
 
 This command fetches the latest API specifications and regenerates service client code.
 
+### `invoke ReportToTestRail`
+This will report the Test results to TestRail.
+Please use this only when you have executed: ```invoke test```
+```sh
+invoke ReportToTestRail
+```
+
 ### List All Available Tasks
 ```sh
 invoke --list
 ```
 
 ## Testing
-The project uses `Robot` for testing. Tests are organized by functionality:
-
-- **`tests/basic.robot`**: Basic functionality tests
-- **`tests/calculation_events.robot`**: Calculation event tests
-- **`tests/career_break.robot`**: Multiple Career break scenario tests
-- **`tests/company_car_todos.robot`**: The test around TODO's for company car
-- **`tests/company_todos.robot`**: The test around TODO's for company car
-- **`tests/managing_director_todos.robot`**: The test around Managing directors TODO's
-- **`tests/occasional_employee_agreement_todos.robot`**: The test around occasional employee agreements TODOs
-- **`tests/person_todos.robot`**: The test around person TODOs
-- **`tests/reimbursements.robot`**: The test around reimbursements scenarios for different agreements
-- **`tests/wage_workflow.robot`**: Wage calculation workflow tests
+The project uses `Robot` for testing. 
+Each file is a 'Test Suite'
 
 ### Running Specific Tests
-You can use the --tag-name option in the invoke test command to include all test that matches a tag name.
+You can use the --tag-name or -t option in the invoke test command to include all test that matches a tag name.
 Example:
-```bash
+```sh
 invoke test --tag-name=Regression
-```
-or you can use the short version:
-```bash
 inv test -t WhiteCollar
 ```
 #### Addressing other environment
-You can use the --env-name option in the invoke test command to specify against what environment the test will run.
-```bash
+You can use the --env-name or -e option in the invoke test command to specify against what environment the test will run.
+```sh
 invoke test --env-name=test2
-´´´
-
+inv test -e test2
+```
 ## Key Components
 ### Actions
 - **`resources/actions/events.py`**: `EventsWorkflow` for handling integration and public events
@@ -165,7 +159,7 @@ TestRail_API_TOKEN=
 1. **Install dependencies**: [Install instructions](#setup)
 2. **Sync API specifications**: `invoke sync`
 3. **Check test collection**: `invoke collect`
-4. **Run tests**: `invoke test`
+4. **Run tests**: `invoke test` [Running Test](#invoke-test)
 
 ## Notes
 - Service clients are automatically generated - do not manually edit generated service files
@@ -177,4 +171,5 @@ When adding new tests:
 2. Create a file with the extension `.robot`
 3. Follow async/await patterns consistently
 4. Add appropriate test documentation
-5. Make a merge request when test are stable
+5. Create a test in TestRail in the suite 'Automation' and in your test add a Tag with the test Case Id like C_*TestCaseId*
+6. Make a merge request when test are stable

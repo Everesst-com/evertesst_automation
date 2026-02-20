@@ -13,28 +13,28 @@ ${company_ess_ref}
 *** test cases ***
 Verify that there will be a TODO when a company has an invalid company number
     [Documentation]    Verify that a TODO is created when a company has an invalid company number.
-    [Tags]    TODO    EmployerEmployeeService
+    [Tags]  C_5794   TODO    EmployerEmployeeService
     Given I have created a company
     When I set an invalid company number
     Then A TODO event is created  event_type=CompanyValidatedPublicEvent   entity_id=${company_id}  key_to_check=COMPANY_NUMBER  id_field=${None}
 
 Verify that there will be a TODO when the company name is missing
     [Documentation]    Verify that a TODO is created when the company name is missing.
-    [Tags]    TODO    EmployerEmployeeService
+    [Tags]  C_5795   TODO    EmployerEmployeeService
     Given I have created a company
     When I set an invalid company name
     Then A TODO event is created  event_type=CompanyValidatedPublicEvent   entity_id=${company_id}  key_to_check=NAME  id_field=${None}
 
 Verify that there will be a TODO when the official language is missing
     [Documentation]    Verify that a TODO is created when the official language is missing.
-    [Tags]    TODO    EmployerEmployeeService
+    [Tags]  C_5796   TODO    EmployerEmployeeService
     Given I have created a company
     When I set an invalid official language for the company
     Then A TODO event is created  event_type=CompanyValidatedPublicEvent   entity_id=${company_id}  key_to_check=OFFICIAL_LANGUAGE  id_field=${None}
 
 Verify that there will be a TODO when the company will change address
-    [Documentation]    Verify that a TODO is created when the company will have an invalid country code.
-    [Tags]    TODO    EmployerEmployeeService
+    [Documentation]   Verify that a TODO is created when the company will have an invalid country code.
+    [Tags]  C_5797   TODO    EmployerEmployeeService
     Given I have created a company
     When I change the company address with an invalid country code
     Then A TODO event is created  event_type=CompanyValidatedPublicEvent   entity_id=${company_id}  key_to_check=ADDRESS_COUNTRY_CODE  id_field=${None}

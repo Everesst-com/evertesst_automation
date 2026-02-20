@@ -13,7 +13,7 @@ ${wage_result}
 *** test cases ***
 Verify that the wages calculation for Basic White Collar Employee with Company Car is happening
     [Documentation]    Verify that the calculation for a basic white collar employee with a company car is happening.
-    [Tags]    WhiteCollar   Regression
+    [Tags]  C_5332   WhiteCollar   Regression
     Given I have created a company, a white collar employee with a company car
     When The calculation is done
     Then The calculation results should contain values
@@ -21,7 +21,7 @@ Verify that the wages calculation for Basic White Collar Employee with Company C
 
 Verify that the wages calculation for Basic blue Collar Employee without Company Car is happening
     [Documentation]    Verify that the calculation for a basic blue collar employee without a company car is happening.
-    [Tags]    BlueCollar   Regression
+    [Tags]    C_5333   BlueCollar   Regression
     Given I have created a company, a blue collar employee without a company car
     When The calculation is done
     Then The calculation results should contain values
@@ -29,7 +29,7 @@ Verify that the wages calculation for Basic blue Collar Employee without Company
 
 Verify that the wages calculation for a student white collar is happening
     [Documentation]    Verify that the calculation for a student white collar employee is happening.
-    [Tags]    Student  WhiteCollar   Regression
+    [Tags]   C_5779   Student  WhiteCollar   Regression
     Given I have created a company, a white collar student employee
     When The calculation is done
     Then The calculation results should contain values
@@ -37,7 +37,7 @@ Verify that the wages calculation for a student white collar is happening
 
 Verify that the wages calculation for a student blue collar is happening
     [Documentation]    Verify that the calculation for a student blue collar employee is happening.
-    [Tags]    Student   BlueCollar   Regression
+    [Tags]    C_5780   Student   BlueCollar   Regression
     Given I have created a company, a blue collar student employee
     When The calculation is done
     Then The calculation results should contain values
@@ -45,7 +45,7 @@ Verify that the wages calculation for a student blue collar is happening
 
 Verify that the wages calculation for a Managing Director with Company Car is happening
     [Documentation]    Verify that the calculation for a managing director with a company car is happening.
-    [Tags]    ManagingDirector   Regression
+    [Tags]    C_5781   ManagingDirector   Regression
     Given I have created a company, a managing director with a company car
     When The calculation is done
     Then The calculation results should contain values
@@ -53,7 +53,7 @@ Verify that the wages calculation for a Managing Director with Company Car is ha
 
 Verify that the wages calculation for a white collar employee with wage scale is happening
     [Documentation]    Verify that the calculation for a white collar employee with wage scale is happening.
-    [Tags]    WhiteCollar    WageScale   Regression
+    [Tags]    C_5782   WhiteCollar    WageScale   Regression
     Given I have created a company, a white collar employee with a wage scale
     When The calculation is done
     Then The calculation results should contain values
@@ -61,7 +61,7 @@ Verify that the wages calculation for a white collar employee with wage scale is
 
 Verify that the wages calculation for a Flexi contract employee is happening
     [Documentation]    Verify that the calculation for a flexi contract employee is happening.
-    [Tags]    Flexi   Regression
+    [Tags]    C_5783   Flexi   Regression
     Given I have created a company, an employee with a flexi contract
     When The calculation is done
     Then The calculation results should contain values

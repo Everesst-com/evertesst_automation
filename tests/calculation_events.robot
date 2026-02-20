@@ -16,21 +16,21 @@ ${end_date}
 *** test cases ***
 Verify that the wage calculation event is generated with company car data
     [Documentation]    Verify that the wage calculation event is generated with company car data is present.
-    [Tags]    CalculationEvents   CompanyCar   WhiteCollar
+    [Tags]  C_5784   CalculationEvents   CompanyCar   WhiteCollar
     Given I have created a company, an employee and a agreement with company car
     When I check the wage calculation events
     Then The wage calculation event should contain company car data
 
 Verify that the WageCalculationFinalizedPublicEvent is generated after finalization.
     [Documentation]   Verify that the WageCalculationFinalizedPublicEvent is generated after finalization.
-    [Tags]    CalculationEvents   Finalization   WhiteCollar
+    [Tags]  C_5785  CalculationEvents   Finalization   WhiteCollar
     Given I have created a company, an employee and a agreement with an end date
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
 
 Verify that the invalid wage calculation is triggered when there is an invalid wage element
     [Documentation]   Verify that the invalid wage calculation is triggered when there is an invalid wage element.
-    [Tags]    CalculationEvents   InvalidWageCalculation   WhiteCollar
+    [Tags]  C_5786   CalculationEvents   InvalidWageCalculation   WhiteCollar
     Given I will created a company, an employee and an agreement with an invalid wage element
     When I check the wage calculation results
     Then The wage calculation results should contain an invalid wage calculation entry
