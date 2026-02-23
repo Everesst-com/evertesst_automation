@@ -30,6 +30,21 @@ def random_car_reference() -> str:
 def random_reference(prefix: str) -> str:
     return f"{prefix}{secrets.token_hex(2)}"
 
+def create_allocation(allocation_key: str, cost_center: str, fraction: float) -> Dict:
+    return {
+        allocation_key: {
+            cost_center: fraction
+        }
+    }
+
+def create_multiple_allocation(allocation_key: str, cost_center: str, fraction: float, cost_centers1:str, fraction1:float) -> Dict:
+    return {
+        allocation_key: {
+            cost_center: fraction,
+            cost_centers1: fraction1
+        }
+    }
+
 def create_costCenter(cost_center:str, fraction:float) -> Dict:
     return {
         "value": cost_center,
@@ -706,7 +721,32 @@ async def set_stock_options(client,
     })
     return response 
 
-async def  set_accounting_division(client, 
+async def set_cost_allocation(client,
+    setup:Dict, 
+    allocation:Dict
+) -> Dict:
+    """
+    Helper to set cost allocation for an agreement.
+
+    :param client: Test client
+    :param setup: Agreement setup dict
+    :param allocation: allocation dict containing cost center and fraction, e.g. {"BlueColor":{"costCenter1": 0.5, "costCenter2": 0.5}}
+    :return: Response object from the PUT request
+    """
+
+    response = await put_agreement_data(client, setup, "cost_allocations", {
+        "impactedPeriod": {"startDate": "", "endDate": ""},
+        "costAllocations":[
+            {
+                "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+                "allocations":allocation
+            }
+        ]
+    })
+    return response
+
+
+async def set_accounting_division(client, 
     setup:Dict, 
     accountingOrganization:str,
     accountingProfile:str,
@@ -723,7 +763,7 @@ async def  set_accounting_division(client,
     :return: Response object from the PUT request
     """
     response = await put_agreement_data(client, setup, "accounting_divisions", {
-        "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "period": {"startDate": "", "endDate": ""},
         "accountingDivisions": [
             {
                 "accountingOrganization": accountingOrganization,

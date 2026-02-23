@@ -1,3 +1,6 @@
+import json
+
+
 def find_object_by_key_value(obj, target_key, target_value):
     """
     Recursively search for the first object (dict) that contains
@@ -34,3 +37,47 @@ def find_object_by_key(obj, target_key):
         if isinstance(records, list) and len(records) > 0:
             return records[0]
     return None
+
+def convert_payload_to_dict(payload):
+    """
+    Convert the payload received from the public events to a dictionary.
+    """
+    # The payload is usually a string representation of a JSON object.
+    # Examples we want to support:
+    # 1) A raw dict/list -> return as-is
+    # 2) A JSON string: '{"a":1}' -> json.loads -> dict
+    # 3) A quoted JSON string where inner quotes are escaped:
+    #    "{\"a\":1}" -> json.loads -> returns a string -> json.loads -> dict
+    import json
+
+    # bytes -> decode
+    if isinstance(payload, (bytes, bytearray)):
+        payload = payload.decode("utf-8")
+
+    # already a Python object
+    if isinstance(payload, (dict, list)):
+        return payload
+
+    # If it's a string, try to parse it. We may need to json.loads twice
+    if isinstance(payload, str):
+        try:
+            first = json.loads(payload)
+        except json.JSONDecodeError:
+            # If direct load fails, try to unescape common escapes and retry
+            try:
+                unescaped = payload.encode("utf-8").decode("unicode_escape")
+                return json.loads(unescaped)
+            except Exception as e:
+                raise ValueError(f"Unable to decode JSON payload: {e}") from e
+
+        # If the first load returned a string, it contains the inner JSON
+        if isinstance(first, str):
+            try:
+                return json.loads(first)
+            except json.JSONDecodeError as e:
+                raise ValueError("Payload decoded to string but content is not valid JSON") from e
+
+        # otherwise it's already the final object (dict, list, etc.)
+        return first
+
+    raise ValueError(f"Unsupported payload type: {type(payload)!r}")

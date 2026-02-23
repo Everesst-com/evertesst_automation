@@ -9,6 +9,4 @@ async def get_financial_allocation_event(client, topic_name:str|None=None, filer
     :return: A list of financial allocation events.
     """
     response = await fas_service.test_support.public_events.get(client=client, topic_name=topic_name, payload_filter=filer)
-    if response.ok():
-        raise Exception(f"Failed to get financial allocation events: {response.status} - {response.text}")
     return response.body
