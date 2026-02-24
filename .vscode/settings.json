@@ -42,4 +42,7 @@
         "WECH",
         "worktime"
     ],
+    "cSpell.ignorePaths": [
+        "**/bankcodes**",
+    ]
 }

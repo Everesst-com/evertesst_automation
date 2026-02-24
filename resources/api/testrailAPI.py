@@ -74,7 +74,7 @@ class TestRailAPI:
             elif case_info['status'] == 'FAIL':
                 status_id = 5
             else:
-                status_id = 3  # Default to 'Untested' for any other status
+                status_id = 7  # For other statuses, we can use 'Skipped'
 
             payload["results"].append({
                 "case_id" : case_info['case_id'],

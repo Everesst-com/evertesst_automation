@@ -122,6 +122,7 @@ I have created a company, an employee with a flexi contract
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[company][contract_ess_reference]
     Should Not Be Empty   ${result}[company][contract_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty

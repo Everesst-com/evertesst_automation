@@ -61,7 +61,7 @@ Verify that there will be a TODO when there is an invalid termination reason
     Then A TODO event is created
 
 Verify that there will be a TODO when there is an invalid joint committee
-    Skip  msg="Currently not possible"
+    Skip  msg="Changed to input validation, currently not possible to create TODO"
     [Documentation]    Verify that a TODO is created when there is an invalid joint committee.
     [Tags]  C_5827   TODO   EmployerEmployeeService    OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
@@ -104,7 +104,7 @@ Verify that a TODO event is created for an incorrect bicycle allowance configura
     Then A TODO event is created
 
 Verify that a TODO event is created for an incorrect fiscal exemption configuration
-    Skip  msg="Currently not possible"
+    Skip  msg="Feature flagged"
     [Documentation]    Verify that a TODO is created when there is an incorrect fiscal exemption configuration.
     [Tags]  C_5833   TODO   EmployerEmployeeService    OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
@@ -160,7 +160,7 @@ I set a non-recurrent definition for the occasional employee
     Should Be Equal As Integers  ${r.status}   204
 
 I set an invalid termination reason for the occasional employee
-    ${r}=  Set Incorrect Termination Reason For Agreement  client=${client}   setup=${setup}
+    ${r}=  Set Incorrect Termination Reason For Occasional Agreement  client=${client}   setup=${setup}
     Should Be Equal As Integers  ${r.status}   204
 
 I set an invalid joint committee for the occasional employee

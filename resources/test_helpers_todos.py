@@ -390,7 +390,7 @@ async def set_multiple_errors_for_employee(client, person_ess_ref:str):
     )
     return response
 
-async def set_incorrect_termination_reason_for_agreement(client, setup:Dict):
+async def set_incorrect_termination_reason_for_occasional_agreement(client, setup:Dict):
     response = await put_agreement_data(client, setup, "employment_periods", {
         "structuralEmploymentPeriod": {
             "@type": "undefinedStructuralEmploymentPeriod",
