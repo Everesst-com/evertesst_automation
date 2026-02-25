@@ -14,7 +14,7 @@ ${start_date}
 
 *** Test Cases ***
 Verify that the different public events are generated for a basic white collar employee after wage finalization
-    [Tags]  C_6003 WhiteCollar   PublicEvents  Regression
+    [Tags]  C_6003  WhiteCollar   PublicEvents  Regression
     Given I create a company, an employee and an white collar contract for that employee
     When I finalize the wages for the employee
     And I trigger the individual account for the calendar year 2024
@@ -24,7 +24,7 @@ Verify that the different public events are generated for a basic white collar e
     And The settlements event should contain data
 
 Verify that the different public events are generated for a basic Blue collar employee after wage finalization
-    [Tags]  C_6004 BlueCollar   PublicEvents  Regression
+    [Tags]  C_6004  BlueCollar   PublicEvents  Regression
     Given I create a company, an employee and a blue collar contract for that employee
     When I finalize the wages for the employee
     And I trigger the individual account for the calendar year 2024
@@ -34,7 +34,7 @@ Verify that the different public events are generated for a basic Blue collar em
     And The settlements event should contain data
 
 Verify that the different public events are generated for a Flexi employee after wage finalization
-    [Tags]  C_6005 Flexi   PublicEvents  Regression
+    [Tags]  C_6005  Flexi   PublicEvents  Regression
     Given I create a company, an employee and a flexi contract for that employee
     When I finalize the wages for the employee
     And I trigger the individual account for the calendar year ${None}
@@ -42,7 +42,7 @@ Verify that the different public events are generated for a Flexi employee after
     And The Wage document public events should contain data
 
 Verify that the different public events are generated for a Managing Director after wage finalization
-    [Tags]  C_6006 ManagingDirector   PublicEvents  Regression
+    [Tags]  C_6006  ManagingDirector   PublicEvents  Regression
     Given I create a company, an employee and an Managing Director contract for that employee
     When I finalize the wages for the employee
     Then The wage calculation event should contain data
