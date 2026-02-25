@@ -7,11 +7,12 @@ from typing import Optional, Dict, Any, List
 
 from resources.actions.events import EventsWorkflow
 from resources.actions.wages import WageProcessWorkflow
-from resources.utils.date_helpers import get_date, convert_to_datetime
+from resources.utils.date_helpers import get_date, convert_to_datetime, get_now
 from resources.wage_codes import Reimbursements
 
 from services.todo_service import service as TodoService
 from services.employer_employee_service import service as EmployerEmployeeService
+from services.wage_document_component import service as WageDocumentComponentService
 
 from libraries.factory import BuilderFactory
 from libraries.reimbursements import RegisterReimbursementsBuilder
@@ -344,17 +345,48 @@ async def create_student_reimbursement(client, employee_agreement:str, reimburse
 
     return result
 
-async def get_wage_calculation_event(client, wage_calculation_id:str, event_type:str, event_name:str | None) -> Dict:
-    """This will check the events for a wage calculation and return the triggered event."""
+async def get_wage_calculation_event(
+        client, 
+        wage_calculation_id:str|None = None, 
+        event_type:str|None = None, 
+        event_name:str|None = None, 
+        max_results:int = 500
+    ) -> Dict|List[Dict]:
+    """
+    This will check the events for a wage calculation and return the triggered event.
+    :param client: The API Client
+    :param wage_calculation_id: The wage calculation id to filter events by
+    :type wage_calculation_id: str | None
+    :param event_type: The event type to filter by (e.g., "WageCalculationFinalizedPublicEvent")
+    :type event_type: str | None
+    :param event_name: The event name to filter by (e.g., "WageCalculationFinalized")
+    :type event_name: str | None
+    :param max_results: The maximum number of events to retrieve for filtering
+    :type max_results: int
+    :return: The found event matching the criteria
+    """
     workflow =  EventsWorkflow(client=client)
-    events =  await workflow.get_wage_calculation_public_events(wage_calculation_id=wage_calculation_id, event_type=event_type, max_results=500)
+    events =  await workflow.get_wage_calculation_public_events(wage_calculation_id=wage_calculation_id, event_type=event_type, max_results=max_results)
     assert len(events) > 0, f"No events found for wage calculation id {wage_calculation_id} and event type {event_type}"
     logger.debug(f"Events for wage calculation id {wage_calculation_id}: {events}")
     if event_name is None:
-        return events[0]
-    test_event = next((e for e in events if e["topic"] == event_name), {})
-    logger.info(f"Triggered wage calculation event: {test_event}")
-    return test_event
+        return events
+    if event_type:
+        test_event = next((e for e in events if e["topic"] == event_name), {})
+        logger.info(f"Triggered wage calculation event: {test_event}")
+        return test_event
+
+async def get_wage_document_public_events(factory: BuilderFactory, topic_name:str, max_results:int = 200)-> List[Dict]:
+    events_workflow = factory.get_events_workflow()
+    return await events_workflow.get_wage_document_public_events(topic_name=topic_name, max_results=max_results)
+
+async def get_fiscal_declaration_events(factory: BuilderFactory) -> List[Dict]:
+    events_workflow = factory.get_events_workflow()
+    return await events_workflow.get_fiscal_declaration_public_events()
+
+async def get_settlement_events(factory: BuilderFactory) -> List[Dict]:
+    events_workflow = factory.get_events_workflow()
+    return await events_workflow.get_settlement_public_events()
 
 async def complete_wage_calculation(factory:BuilderFactory, end_date:str, start_date:str, cancel:bool = False) -> Dict:
     """Finalize wage calculation using the factory's wage workflow."""
@@ -611,6 +643,15 @@ async def finalize_wage_calculation_group(factory: BuilderFactory, company_ess_r
         )
     return finalization_result
 
+async def trigger_individual_account(client, calendar_year:str|None = None) -> Dict:
+    """Trigger individual account for a calendar year."""
+    if calendar_year is None:
+        calendar_year = get_now().year
+    response = await WageDocumentComponentService.individual_account.post(client, calendar_year=calendar_year)
+    assert response.status == 200, f"Failed to trigger individual account for calendar year {calendar_year}: {response.body}"
+    await asyncio.sleep(5)
+    return response
+
 async def finalize_employee_wages(factory: BuilderFactory, wage_period_end_date: str, start_date: str):
     """
     Will finalize the wages for the employee agreement in the setup.
@@ -744,7 +785,6 @@ async def set_cost_allocation(client,
         ]
     })
     return response
-
 
 async def set_accounting_division(client, 
     setup:Dict, 
