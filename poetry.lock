@@ -19,6 +19,21 @@ idna = ">=2.8"
 trio = ["trio (>=0.31.0) ; python_version < \"3.10\"", "trio (>=0.32.0) ; python_version >= \"3.10\""]
 
 [[package]]
+name = "art"
+version = "6.5"
+description = "ASCII Art Library For Python"
+optional = false
+python-versions = ">=3.6"
+groups = ["main"]
+files = [
+    {file = "art-6.5-py3-none-any.whl", hash = "sha256:70706408144c45c666caab690627d5c74aea7b6c7ce8cc968408ddeef8d84afd"},
+    {file = "art-6.5.tar.gz", hash = "sha256:a98d77b42c278697ec6cf4b5bdcdfd997f6b2425332da078d4e31e31377d1844"},
+]
+
+[package.extras]
+dev = ["bandit (>=1.5.1)", "coverage (>=4.1)", "pydocstyle (>=3.0.0)", "vulture (>=1.0)"]
+
+[[package]]
 name = "beautifulsoup4"
 version = "4.14.3"
 description = "Screen-scraping library"
@@ -60,7 +75,6 @@ description = "Cross-platform colored terminal text."
 optional = false
 python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*,!=3.6.*,>=2.7"
 groups = ["main"]
-markers = "sys_platform == \"win32\""
 files = [
     {file = "colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"},
     {file = "colorama-0.4.6.tar.gz", hash = "sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44"},
@@ -416,6 +430,22 @@ files = [
 windows-terminal = ["colorama (>=0.4.6)"]
 
 [[package]]
+name = "pymenu-cli"
+version = "1.0.7"
+description = "A Python library for creating interactive CLI menus"
+optional = false
+python-versions = "*"
+groups = ["main"]
+files = [
+    {file = "pymenu-cli-1.0.7.tar.gz", hash = "sha256:35c437ec3ba4d13ff36a1ed403a017f964c0bdd935cc293e8a114ebd3c740dd2"},
+    {file = "pymenu_cli-1.0.7-py3-none-any.whl", hash = "sha256:ce53067f2e242e99e81edb968cf77a850d8bffd85697e6a1dea451d5acb2530d"},
+]
+
+[package.dependencies]
+art = "*"
+colorama = "*"
+
+[[package]]
 name = "pytest"
 version = "9.0.2"
 description = "pytest: simple powerful testing with Python"
@@ -644,4 +674,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<4.0"
-content-hash = "e6fa95af9844a819a4bd4b429bc551d70ba76293fbb4764395234154864baedd"
+content-hash = "4594a17590318512a81307a58a98fa2527882ed4599eb3cb04ef2ef877ba682f"

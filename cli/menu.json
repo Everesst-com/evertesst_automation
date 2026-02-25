@@ -1,0 +1,21 @@
+{
+    "banner": {
+        "title": "Everesst CLI",
+        "font": "letters"
+    },
+    "title": "Everesst CLI",
+    "color": {
+        "text": "light_blue",
+        "background": "black"
+    },
+    "items":[
+        {
+            "title": "Load all API configuration and initialize client",
+            "color": {
+                "text": "yellow",
+                "background": "black"
+            },
+            "action": "Load_API_Configuration"
+        }
+    ]
+}

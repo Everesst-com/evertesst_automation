@@ -19,15 +19,18 @@ or you can use this command:
 ```poetry config virtualenvs.create true --local```
 ### Install dependencies
 ```sh
-poetry install
+poetry install --no-root
 ```
 ### Activating the Virtual env
+In a powershell terminal execute: ``` poetry env activate```
+It could be that Windows is not allowing you to 
 Allow Scripts to be executed on your PC:
 ```ps
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Unrestricted
 ```
-In a powershell terminal execute: ``` .\.venv\Scripts\Activate.ps1```
+
 Or start a python Terminal
+
 ## Project Structure
 ```
 ├── config/
