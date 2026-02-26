@@ -38,9 +38,10 @@ async def create_company_car_for_company(client,
         client,
         company_id=company_id,
         company_car_ess_reference=company_car_ref,
+        fuel_type=fuel_type,
         skip_if_exists=True
     )
-    company_car_data = await company_car_lib.build(agreement_id=agreement_id, agreement_type=agreement_type, fuel_type=fuel_type)
+    company_car_data = await company_car_lib.build(agreement_id=agreement_id, agreement_type=agreement_type)
     logger.info(f"Assigned company car with data: {company_car_data}")
     return company_car_data
 
@@ -136,6 +137,7 @@ async def create_test_data(
     start_date: str|None = None,
     end_date: str|None = None,
     generate_end_date: bool = True,
+    company_end_date: str|None = None,
     agreement_type: Literal["employee", "managing_director"] = "employee",
     nature_of_work:str|None = None,
     is_flexi:bool = False,
@@ -179,7 +181,7 @@ async def create_test_data(
     """
     from resources.utils.date_helpers import get_date
     start_date = start_date or get_date(month=1, day=1)
-    company_data = await create_company(client, prefix,start_date=start_date, end_date=end_date, generate_end_date=generate_end_date)
+    company_data = await create_company(client, prefix,start_date=start_date, end_date=company_end_date, generate_end_date=generate_end_date)
     company_id = company_data["company_id"]
     service_group_id = company_data["contract_data"]["serviceGroupIds"][f"SG-{company_data["company_ess_reference"]}"]
     person_data = await create_person_for_company(client, company_id, prefix)

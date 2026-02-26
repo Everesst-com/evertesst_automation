@@ -119,7 +119,7 @@ I create a company, an employee and an contract for that employee with a company
 I create a company, an employee and an Flexi contract for that employee
     ${start_date}=  Get Date  month=7  day=1
     ${end_date}=  Get Date  month=7  day=31
-    ${r}=  Create Test Data   client=${client}   prefix=flx  start_date=${start_date}  end_date=${end_date}  generate_end_date=False  is_flexi=True
+    ${r}=  Create Test Data   client=${client}   prefix=flx  start_date=${start_date}  end_date=${end_date}  generate_end_date=False  is_flexi=True  company_end_date=${None}
     Should Not Be Empty   ${r}
     Set Suite Variable   ${company_data}   ${r}
 

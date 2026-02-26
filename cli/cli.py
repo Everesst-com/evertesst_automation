@@ -86,10 +86,10 @@ async def Create_company(
     print(f"Creating company '{company_name}'...")
     logger.info(f"Creating company with name: {company_name}")
     try:
-        company = CompanyV2(client, company_name)
+        company = CompanyV2(client, company_name, generate_end_date=False, skip_if_exists=True)
         company_data= await company.build()
         if company_data:
-            print(f"✅ Company '{company_name}' created successfully.")
+            print(f"✅ Company '{company_data}' created successfully.")
             logger.info(f"Company '{company_name}' created successfully with data: {company_data}")
             data.set_company(company_data)
             return company_data
