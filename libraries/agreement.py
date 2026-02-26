@@ -131,8 +131,8 @@ class AgreementBuilder:
     EMPLOYEE_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE = {
         "period": {"startDate": "", "endDate": ""},
         "imposedGrossWageElements": [
-            {"code": "0591", "period": {"startDate": "", "endDate": ""}, "baseAmount": 1.09},
-            {"code": "0691", "period": {"startDate": "", "endDate": ""}, "baseAmount": 6.91},
+            {"code": "0591", "period": {"startDate": "", "endDate": ""}, "unitAmount": 1.09},
+            {"code": "0691", "period": {"startDate": "", "endDate": ""}, "unitAmount": 6.91},
         ],
     }
 
@@ -560,7 +560,7 @@ class AgreementBuilder:
 
         body = self._build_imposed_elements_body()
         body = self._merge_overrides(body, "imposed_gross_wage_elements")
-        
+        logger.info(f"Adding imposed gross wage elements with body: {json.dumps(body)}")
         if not self.is_flexi: # Only structural employee agreements and managing director agreements support imposed gross wage elements
             if self.agreement_type == "employee":
                 if self.is_flexi:

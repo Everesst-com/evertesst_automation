@@ -125,8 +125,8 @@ class AgreementV2:
     EMPLOYEE_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE = {
         "period": {"startDate": "", "endDate": ""},
         "imposedGrossWageElements": [
-            {"code": "0591", "period": {"startDate": "", "endDate": ""}, "baseAmount": 1.09},
-            {"code": "0691", "period": {"startDate": "", "endDate": ""}, "baseAmount": 6.91},
+            {"code": "0591", "period": {"startDate": "", "endDate": ""}, "unitAmount": 1.09},
+            {"code": "0691", "period": {"startDate": "", "endDate": ""}, "unitAmount": 6.91},
         ],
     }
 

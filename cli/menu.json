@@ -10,12 +10,33 @@
     },
     "items":[
         {
-            "title": "Load all API configuration and initialize client",
+            "title": "Load all API configuration",
             "color": {
                 "text": "yellow",
                 "background": "black"
             },
             "action": "Load_API_Configuration"
+        },
+        {
+            "title": "Initialize client",
+            "color": {
+                "text": "yellow",
+                "background": "black"
+            },
+            "action": "Init_client"
+        },
+        {
+            "title": "API Actions",
+            "submenu": {
+                "title": "API Actions",
+                "items":[
+                    {
+                        "title": "Create a company",
+                        "action": "Create_company"
+                    }
+                ]
+            }
+
         }
     ]
 }

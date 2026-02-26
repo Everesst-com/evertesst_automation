@@ -70,13 +70,14 @@ Verify that the wages calculation for a Flexi contract employee is happening
 *** Keywords ***
 I have created a company, a white collar employee with a company car
     ${random_car_reference}=    Random Car Reference
-    ${c}=    Create Base Setup  client=${client}  prefix=tst   with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=ELECTRIC
+    ${wage_validation_end_date}=  date_helpers.Get Date  month=1  day=31
+    ${c}=    Create Base Setup  client=${client}  prefix=tst   with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=ELECTRIC  wage_validation_end_date=${wage_validation_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, a blue collar employee without a company car
-    ${c}=    Create Base Setup  client=${client}  prefix=tst   nature_of_work=BLUE_COLLAR
+    ${c}=    Create Base Setup  client=${client}  prefix=tst   nature_of_work=BLUE_COLLAR  company_end_date=${EMPTY}
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty

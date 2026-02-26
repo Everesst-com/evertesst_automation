@@ -102,7 +102,7 @@ async def create_base_setup(
         setup_kwargs['company_start_date'] = company_start_date
     if company_end_date is not None:
         setup_kwargs['company_end_date'] = company_end_date
-    
+    logging.info(f"Creating base setup with arguments: {setup_kwargs}")
     setup = await factory.create_full_setup(**setup_kwargs)
     
     return factory, setup, start_date

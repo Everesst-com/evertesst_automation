@@ -599,6 +599,7 @@ class BuilderFactory:
             result["company_car"] = car_result
 
         if validate_wages:
+            logging.info(f'Validating wage results for created setup... using wage_validation_end_date: {wage_validation_end_date}')
             validation_result = await self.validate_wage_results(
                 agreement_ess_reference=agreement_result["agreement_ess_reference"],
                 company_ess_reference=company_ess_reference,
