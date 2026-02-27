@@ -64,6 +64,23 @@ class CompanyV2:
 
         return deep_merge(body, self.overrides[step])
     
+    async def get_company_by_ess_reference(self, ess_reference: str) -> Dict:
+        response = await self.service.test_support.companies.by_ess_reference.get(
+                self.client, ess_reference=ess_reference
+            )
+        if response.body is not None and response.body != {}:
+            return {
+                "onboarding_id": response.body.get("onboardingId"),
+                "company_id": response.body.get("companyId"),
+                "contract_data": response.body.get("contractData"),
+                "company_ess_reference": response.body.get("essReference"),
+                "contract_ess_reference": f"CONT-{response.body.get('essReference')}",
+                "start_date": response.body.get("everesstStartDate"),
+                "end_date": "",
+                "skipped": [],
+            }
+        else: return {}
+
     async def _check_company_exists(self) -> bool:
         """Check if company already exists."""
         try:
@@ -278,6 +295,17 @@ class CompanyV2:
         if self.validate_responses and response.status != 201:
             raise Exception(f"Failed to create target group deductions. Status: {response.status}, Body: {response.body}")
         return self
+
+    async def _check_contract_exists(self) -> bool:
+        """Check if contract already exists."""
+        try:
+            contract_ess_reference = f"CONT-{self.company_ess_reference}"
+            response = await self.service.test_support.contracts.by_ess_reference.get(
+                self.client, contract_ess_reference
+            )
+            return response.body is not None and response.body != {}
+        except Exception:
+            return False
 
     async def create_contract(self) -> "CompanyV2":
         """Create a contract for the company."""

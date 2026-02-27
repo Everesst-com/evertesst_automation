@@ -775,9 +775,9 @@ async def set_cost_allocation(client,
     :return: Response object from the PUT request
     """
 
-    response = await put_agreement_data(client, setup, "cost_allocations", {
+    response = await put_agreement_data(client, setup, "financial_allocation_rules", {
         "impactedPeriod": {"startDate": "", "endDate": ""},
-        "costAllocations":[
+        "financialAllocationRules":[
             {
                 "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
                 "allocations":allocation

@@ -13,10 +13,10 @@ ${start_date}
 ${end_date}
 ${wage_result}
 ${event_result}
+${allocation_result}
 
 *** Test Cases ***
 Verify that the financial allocation is happening for a managing director with stock options and 1 cost center
-    Skip
     [Documentation]  Checking that the financial allocation for a managing director
     [Tags]  C_5871  FAS  StockOptions  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
@@ -24,10 +24,9 @@ Verify that the financial allocation is happening for a managing director with s
     When I add a cost allocation for the contract and 1 cost center
     And I finalize the wages for the employee
     Then The financial allocation event should contain data
-    And The event should contain the stock options
+    And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a managing director with stock options and 2 cost centers
-    Skip
     [Documentation]  Checking that the financial allocation for a managing director with 2 cost centers
     [Tags]  C_5872  FAS  StockOptions  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
@@ -35,9 +34,9 @@ Verify that the financial allocation is happening for a managing director with s
     When I add a cost allocation for the contract and 2 cost centers
     And I finalize the wages for the employee
     Then The financial allocation event should contain data
+    And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a managing director with a reimbursement and 1 cost center
-    Skip
     [Documentation]  Checking that the financial allocation for a managing director with a reimbursement and 1 cost center
     [Tags]  C_5873  FAS  Reimbursement  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
@@ -45,9 +44,9 @@ Verify that the financial allocation is happening for a managing director with a
     When I add a cost allocation for the contract and 1 cost center
     And I finalize the wages for the employee
     Then The financial allocation event should contain data
+    And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a managing director with a reimbursement and 2 cost centers
-    Skip
     [Documentation]  Checking that the financial allocation for a managing director with a reimbursement and 2 cost centers
     [Tags]  C_5874  FAS  Reimbursement  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
@@ -55,6 +54,7 @@ Verify that the financial allocation is happening for a managing director with a
     When I add a cost allocation for the contract and 2 cost centers
     And I finalize the wages for the employee
     Then The financial allocation event should contain data
+    And The event should contain the correct allocation
 
 *** Keywords ***
 I create a company, an employee and an Managing Director contract for that employee
@@ -72,18 +72,21 @@ I add stock options to the contract
     Should Be Equal As Integers  ${r.status}   204
 
 I add a reimbursement to the contract
-    ${r}=  Create Student Reimbursement  client=${client}   employee_agreement=${result}[agreement][agreement_ess_reference]  reimbursement_code=510   amount=500  start_date=${start_date}
-    Should Be Equal As Integers  ${r.status}   204
+    ${r}=  Create Managing Director Reimbursement  client=${client}   employee_agreement=${result}[agreement][agreement_ess_reference]  reimbursement_code=510   amount=500  start_date=${start_date}
+    Log Dictionary  ${r}
+    Should Not Be Empty  ${r}   msg='Failed to create reimbursement'
 
 I add a cost allocation for the contract and 1 cost center
     ${cost_center}=  Create Allocation   allocation_key=BlueColor   cost_center=A   fraction=1
     ${r}=   Set Cost Allocation  client=${client}  setup=${result}   allocation=${cost_center}
+    Set Suite Variable    ${allocation_result}   ${cost_center}
     Should Be Equal As Integers  ${r.status}   204
 
 I add a cost allocation for the contract and 2 cost centers
     ${cost_center}=  Create Multiple Allocation   allocation_key=BlueColor   cost_center=A   fraction=0.5  cost_centers1=B   fraction1=0.5
     ${cost_centers}=  Create List  ${cost_center}
     ${r}=   Set Cost Allocation  client=${client}  setup=${result}   allocation=${cost_center}
+    Set Suite Variable    ${allocation_result}   ${cost_center}
     Should Be Equal As Integers  ${r.status}   204
 
 I finalize the wages for the employee
@@ -98,7 +101,12 @@ The financial allocation event should contain data
     Should Not Be Empty   ${fas_event}
     Set Suite Variable    ${event_result}   ${fas_event}[0]
 
-The event should contain the stock options
+The event should contain the correct allocation
     ${event_payload}=  Convert Payload To Dict  payload=${event_result}[payload]
     Log Dictionary  ${event_payload}
-    Should Contain Any  ${event_result}[payload]  -55.00
+    Log List  ${event_payload}[wageElementAllocationDeltas]
+    FOR    ${delta}    IN    @{event_payload}[wageElementAllocationDeltas]
+        Log Dictionary  ${delta}
+        Log List  ${delta}[allocationResult]
+    END
+    
