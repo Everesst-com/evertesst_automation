@@ -18,7 +18,6 @@ class PersonV2:
         "personName": {"firstName": "", "lastName": ""},
         "birthDate": "",
         "essReference": "",
-        "companyEssReference": "",
         "ssin": "",
         "languages": {"officialLanguage": "", "usedLanguage": ""},
         "fiscalSituations": [
@@ -56,7 +55,6 @@ class PersonV2:
         "personName": {"firstName": "", "lastName": ""},
         "birthDate": "",
         "essReference": "",
-        "companyEssReference": "",
         "ssin": "",
         "languages": {"officialLanguage": "", "usedLanguage": ""},
         "fiscalSituations": [
@@ -135,6 +133,10 @@ class PersonV2:
         )
         self._apply_defaults()
 
+    def set_person_ess_reference(self, ess_reference: str):
+        self.person_ess_reference = ess_reference
+        self.body["essReference"] = self.person_ess_reference
+
     def _apply_defaults(self):
         """Apply default faker values to the template."""
         self.body["address"]["city"] = self.faker.city()
@@ -199,6 +201,20 @@ class PersonV2:
 
         return deep_merge(body, self.overrides)
     
+    async def get_person_by_ess_reference(self, ess_reference: str) -> Dict:
+        response = await self.service.test_support.persons.by_ess_reference.get(self.client, ess_reference)
+        if response.body is not None and response.body != {}:
+            return {
+                "person_id": response.body.get("personId"),
+                "ssin": response.body.get("ssin"),
+                "person_ess_reference": response.body.get("essReference"),
+                "company_id": None,
+                "skipped": False,
+            }
+        else:
+            return {}
+    
+
     async def _check_person_exists(self) -> bool:
         """Check if person already exists."""
         try:
