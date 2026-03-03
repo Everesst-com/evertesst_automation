@@ -225,3 +225,6 @@ resources/services/*
 # Logs and reports
 logs/*
 results/*
+
+# Temporary files
+tests/wip.robot

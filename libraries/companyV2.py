@@ -64,17 +64,24 @@ class CompanyV2:
 
         return deep_merge(body, self.overrides[step])
     
+    async def get_contract_of_company(self, company_id: str) -> Dict:
+        response = await self.service.test_support.contracts.get(self.client)
+        logger.info(f"Contracts for company_id {company_id}: {response.body}")
+        contract = next((contract for contract in response.body if contract.get("companyId") == company_id), None)
+        return contract if contract else {}
+    
     async def get_company_by_ess_reference(self, ess_reference: str) -> Dict:
-        response = await self.service.test_support.companies.by_ess_reference.get(
-                self.client, ess_reference=ess_reference
-            )
+        response = await self.service.test_support.companies.by_ess_reference.get(self.client, ess_reference=ess_reference)
         if response.body is not None and response.body != {}:
+            contract = await self.get_contract_of_company(response.body.get("companyId"))
             return {
                 "onboarding_id": response.body.get("onboardingId"),
                 "company_id": response.body.get("companyId"),
                 "contract_data": response.body.get("contractData"),
                 "company_ess_reference": response.body.get("essReference"),
-                "contract_ess_reference": f"CONT-{response.body.get('essReference')}",
+                "contract_ess_reference": contract.get("essReference"),
+                "service_group_ess_reference": contract["serviceGroups"][0]["essReference"],
+                "service_group_id": contract["serviceGroups"][0]["serviceGroupId"],
                 "start_date": response.body.get("everesstStartDate"),
                 "end_date": "",
                 "skipped": [],
@@ -318,16 +325,16 @@ class CompanyV2:
             self.contract_id = response.body.get("contractId") if response.body else None
             return self
 
-        contract_ess_reference = f"CONT-{self.company_ess_reference}"
-        service_group = f"SG-{self.company_ess_reference}"
+        self.contract_ess_reference = f"CONT-{self.company_ess_reference}"
+        self.service_group = f"SG-{self.company_ess_reference}"
 
         body = {
             "companyEssReference": self.company_ess_reference,
-            "essReference": contract_ess_reference,
+            "essReference": self.contract_ess_reference,
             "contractPeriod": {"startDate": self.start_date, "endDate": self.end_date},
             "serviceGroups": [
                 {
-                    "essReference": service_group,
+                    "essReference": self.service_group,
                     "wageCalculationServicePeriod": {"startDate": self.start_date},
                     "orderMealVouchersService": {
                         "period": {"startDate": self.start_date},
@@ -402,7 +409,9 @@ class CompanyV2:
             "company_id": self.company_id,
             "contract_data": self.contract_data,
             "company_ess_reference": self.company_ess_reference,
-            "contract_ess_reference": f"CONT-{self.company_ess_reference}",
+            "contract_ess_reference": self.contract_ess_reference,
+            "service_group_ess_reference": self.contract_data["serviceGroups"][0]["essReference"],
+            "service_group_id": self.contract_data["serviceGroups"][0]["serviceGroupId"],
             "start_date": self.start_date,
             "end_date": self.end_date,
             "skipped": self.skipped_steps if self.skip_if_exists else [],

@@ -131,6 +131,11 @@ async def validate_wage_results(
     logger.info(f"Retrieved wage calculation events: {events}")
     return events
 
+async def get_company_data(client, company_ess_reference: str) -> Dict:
+    company_lib = CompanyV2(client, company_ess_reference=company_ess_reference)
+    company_data = await company_lib.get_company_by_ess_reference(ess_reference=company_ess_reference)
+    return company_data
+
 async def create_test_data(
     client, 
     prefix:str,
@@ -221,9 +226,7 @@ async def create_test_data(
         agreement_ess_reference=agreement_data["ess_agreement"], 
         company_ess_reference=company_data["company_ess_reference"],
         wage_validation_end_date=wage_validation_end_date)
-
     
-
     return {
         "company": company_data,
         "person": person_data,

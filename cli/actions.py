@@ -60,45 +60,104 @@ async def Create_company(data: CliData, company_name:str|None = None):
             logger.info(f"Company '{company_name}' does not exist. and needs to be created.")
             return None
 
-async def Create_employee(data: CliData, employee_ess_ref:str|None = None):
+async def Create_employee(data: CliData, prefix:str):
     from libraries.personV2 import PersonV2
     company = data.get_company()
     if not company:
         print("❌ No company found. Please create a company first.")
         return None
-    
+    employee_ess_ref = f"{prefix}{secrets.token_hex(2)}"
     person_lib = PersonV2(
         data.get_client(),
         company_id=company["company_id"],
         person_ess_reference=employee_ess_ref,
         skip_if_exists=True
     )
-    if not employee_ess_ref:
-        employee_ess_ref = f"EMP{secrets.token_hex(2)}"
-        person_lib.set_person_ess_reference(employee_ess_ref)
-        print(f"Creating employee with ESS reference '{employee_ess_ref}'...")
-        try: 
-            person_data = await person_lib.build()
-            logger.info(f"Created person with data: {person_data}")
-            print(f"✅ Employee '{person_data}' created successfully.")
-            data.set_person(person_data)
-            return person_data
-        except Exception as e:
-            print(f"❌ Error creating person: {str(e)}")
-            logger.exception(f"Error creating person: {e}")
-            return None 
-    else:
-        try:
-            logger.info(f'Trying to find existing employee with ESS reference: {employee_ess_ref}')
-            existing_person = await person_lib.get_person_by_ess_reference(employee_ess_ref)
-            if existing_person:
-                print(f"✅ Found existing employee with ESS reference: {employee_ess_ref}. Loaded successfully.")
-                logger.info(f"Found existing employee with ESS reference: {employee_ess_ref}. Data: {existing_person}")
-                data.set_person(existing_person)
-                return existing_person
-            else:
-                print(f"❌ No existing employee found with ESS reference: {employee_ess_ref}. Please create the employee.")
-                logger.info(f"No existing employee found with ESS reference: {employee_ess_ref}. Please create the employee.")
-        except Exception as e:
-            print(f"❌ Error retrieving existing person: {str(e)}")
-            logger.exception(f"Error retrieving existing person: {e}")
+    print(f"Creating employee with ESS reference '{employee_ess_ref}'...")
+
+    try: 
+        person_data = await person_lib.build()
+        logger.info(f"Created person with data: {person_data}")
+        print(f"✅ Employee '{person_data}' created successfully.")
+        data.set_person(person_data)
+        return person_data
+    except Exception as e:
+        print(f"❌ Error creating person: {str(e)}")
+        logger.exception(f"Error creating person: {e}")
+        return None 
+    
+async def create_structural_agreement(data: CliData,
+        prefix:str, 
+        start_date: str = None, 
+        finalization_group: str = None, 
+        joint_committee: str = None,
+        nature_of_work: str = None):
+    if not data.get_company():
+        print("❌ No company found. Please create a company first.")
+        return None
+    if not data.get_person():
+        print("❌ No person found. Please create an employee first.")
+        return None
+    service_group_id = data.get_company().get("service_group_id")
+    if not service_group_id:
+        print("❌ No service group found for the company. Cannot create agreement.")
+        return None
+    random_hash = secrets.token_hex(2)
+    from libraries.agreementV2 import AgreementV2
+    agreement_lib = AgreementV2(
+        data.get_client(),
+        company_id=data.get_company()["company_id"],
+        person_id=data.get_person()["person_id"],
+        agreement_ess_reference=f"{prefix}-{random_hash}",
+        nature_of_work=nature_of_work or data.nature_of_work,
+        service_group_id=service_group_id,
+        finalization_group=finalization_group or data.finalization_group,
+        joint_committee=joint_committee or None,
+        start_date=start_date or data.global_start_date,
+        generate_end_date=False,
+        skip_if_exists=True
+    )
+    try: 
+        agreement_date =  await agreement_lib.build()
+        logger.info(f"Agreement created with date: {agreement_date}")
+        print(f"✅ Agreement created successfully with date: {agreement_date}")
+        data.set_agreement(agreement_date)
+        return agreement_date
+    except Exception as e:
+        print(f"❌ Error creating agreement: {str(e)}")
+        logger.exception(f"Error creating agreement: {e}")
+        return None
+    
+async def create_occasional_agreement(data: CliData,
+    prefix:str,
+    end_date: str,
+    start_date: str = None,
+    finalization_group: str = None,
+    nature_of_work: str = None,
+    joint_committee: str = None
+):
+    if not data.get_company():
+        print("❌ No company found. Please create a company first.")
+        return None
+    if not data.get_person():
+        print("❌ No person found. Please create an employee first.")
+        return None
+    service_group_id = data.get_company().get("service_group_id")
+    if not service_group_id:
+        print("❌ No service group found for the company. Cannot create agreement.")
+        return None
+    from libraries.agreementV2 import AgreementV2
+    agreement_lib = AgreementV2(
+        data.get_client(),
+        prefix=prefix,
+        company_id=data.get_company()["company_id"],
+        person_id=data.get_person()["person_id"],
+        nature_of_work=nature_of_work or data.nature_of_work,
+        service_group_id=service_group_id,
+        finalization_group=finalization_group or data.finalization_group,
+        joint_committee=joint_committee or None,
+        start_date=start_date or data.global_start_date,
+        end_date=end_date,
+        generate_end_date=False,
+        skip_if_exists=True
+    )

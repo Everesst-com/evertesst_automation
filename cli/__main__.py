@@ -6,7 +6,7 @@ import inspect
 from functools import partial
 from pathlib import Path
 from cli.cli_data import CliData
-from cli.actions import load_config, Create_company, Create_employee
+from cli.actions import load_config, Create_company, Create_employee, create_structural_agreement, create_occasional_agreement
 
 # Ensure logs directory exists in the repository root and use a timestamped filename
 logs_dir = Path(__file__).resolve().parents[1] / 'logs'
@@ -72,19 +72,56 @@ async def main_menu():
         return Create_company(data, name)
 
     def create_employee_prompt():
-        employee_name = input("Enter employee name: ")
-        print(f"Creating employee with name: {employee_name}")
-        return Create_employee(data, employee_name)
+        employee_prefix = input("Enter employee prefix (e.g., 'EMP'): ")
+        if not employee_prefix:
+            print("Employee prefix is required.")
+            return None
+        print(f"Creating employee with prefix: {employee_prefix}")
+        return Create_employee(data, prefix=employee_prefix)
+    
+    def create_structural_agreement_prompt():
+        prefix = input("Enter agreement prefix (e.g., 'AGR'): ")
+        if not prefix:
+            print("Agreement prefix is required.")
+            return None
+        
+        start_date = input(f"Enter agreement start date (YYYY-MM-DD) or leave blank for default ({data.global_start_date}): ")
+        finalization_group = input(f"Enter finalization group (e.g., 'standard', 'test_group') or leave blank for default ({data.finalization_group}): ")
+        joint_committee = input("Enter joint committee (e.g., '100', '336') or leave blank for default: 200")
+        nature_of_work = input(f"Enter nature of work (e.g., 'WHITE_COLLAR', 'BLUE_COLLAR') or leave blank for default ({data.nature_of_work}): ")
+        
+        return create_structural_agreement(data, 
+            prefix=prefix,
+            start_date=start_date, 
+            finalization_group=finalization_group, 
+            joint_committee=joint_committee,
+            nature_of_work=nature_of_work)
+
+    def create_occasional_agreement_prompt():
+        prefix = input("Enter agreement prefix (e.g., 'AGR'): ")
+        if not prefix:
+            print("Agreement prefix is required.")
+            return None
+        start_date = input(f"Enter agreement start date (YYYY-MM-DD) or leave blank for default ({data.global_start_date}): ")
+        finalization_group = input(f"Enter finalization group (e.g., 'standard', 'test_group') or leave blank for default ({data.finalization_group}): ")
+        nature_of_work = input(f"Enter nature of work (e.g., 'WHITE_COLLAR', 'BLUE_COLLAR') or leave blank for default ({data.nature_of_work}): ")
+        end_date = input("Enter agreement end date (YYYY-MM-DD)")
+        if not end_date:
+            print("End date is required for occasional agreements.")
+            return None
+        
+        return create_occasional_agreement(data, 
+            prefix=prefix,
+            start_date=start_date,
+            finalization_group=finalization_group,
+            nature_of_work=nature_of_work,
+            end_date=end_date)
 
     # Build submenus
     agreement_menu = Menu("agreement Menu", [
-        {"key": "1", "text": "Create structural agreement", "handler": None},
-        {"key": "2", "text": "Create occasional agreement", "handler": None},
+        {"key": "1", "text": "Create structural agreement", "handler": create_structural_agreement_prompt},
+        {"key": "2", "text": "Create occasional agreement", "handler": create_occasional_agreement_prompt},
         {"key": "3", "text": "Create managing director agreement", "handler": None},
-    ])
-
-    employee_menu = Menu("Employee Menu", [
-        {"key": "1", "text": "Create employee", "handler": create_employee_prompt},
     ])
 
     # Root menu options: include Employee menu only after a company exists
@@ -94,7 +131,7 @@ async def main_menu():
             {"key": "2", "text": "Create or load company", "handler": create_company_prompt},
         ]
         if data.get_company():
-            opts = [{"key": "1", "text": f"Create or load employee for company {data.get_company()['company_ess_reference']}", "handler": create_employee_prompt}]
+            opts = [{"key": "1", "text": f"Create employee for company {data.get_company()['company_ess_reference']}", "handler": create_employee_prompt}]
         if data.get_person():
             #opts.append({"key": "4", "text": f"Agreement menu for {data.get_person()['name']}", "handler": agreement_menu})
             opts = [{"key": "1", "text": f"Agreement menu for {data.get_person()['person_ess_reference']}", "handler": agreement_menu}]

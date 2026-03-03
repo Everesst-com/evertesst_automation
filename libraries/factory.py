@@ -500,6 +500,7 @@ class BuilderFactory:
         agreement_start_date: Optional[str] = None,
         agreement_end_date: Optional[str] = None,
         transferred_employer_target_group_deductions: Optional[Dict] = None,
+        joint_committee: Optional[str] = None,
     ) -> Dict:
         """Create a complete setup with company, person, agreement, and optionally a company car.
         
@@ -559,6 +560,8 @@ class BuilderFactory:
             agreement_kwargs["start_date"] = agreement_start_date
         if agreement_end_date is not None:
             agreement_kwargs["end_date"] = agreement_end_date
+        if joint_committee is not None:
+            agreement_kwargs["joint_committee"] = joint_committee
 
         agreement = self.create_agreement(
             person_ess_reference=person_ess_reference,
