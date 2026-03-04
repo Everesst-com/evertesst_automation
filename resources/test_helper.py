@@ -131,6 +131,11 @@ async def validate_wage_results(
     logger.info(f"Retrieved wage calculation events: {events}")
     return events
 
+async def get_public_events_for_company(client, company_ess_reference: str, agreement_ess_reference: str|None = None):
+    wagesV2 = WagesWorkflowV2(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
+    events = await wagesV2.get_wage_determination_events(company_ess_reference=company_ess_reference)
+    return events
+
 async def get_company_data(client, company_ess_reference: str) -> Dict:
     company_lib = CompanyV2(client, company_ess_reference=company_ess_reference)
     company_data = await company_lib.get_company_by_ess_reference(ess_reference=company_ess_reference)

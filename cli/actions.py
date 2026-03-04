@@ -1,10 +1,11 @@
 from pathlib import Path
 from functools import wraps
 from cli.cli_data import CliData
-
+from rich import print, pretty
 import secrets
 import logging
 logger = logging.getLogger(__name__)
+pretty.install()
 
 def load_config(env: str):
     import resources.sync.fetch_and_generate
@@ -36,12 +37,12 @@ async def Create_company(data: CliData, company_name:str|None = None):
         try:
             company_data = await company_lib.build()
             if company_data:
-                print(f"✅ Company '{company_data}' created successfully.")
+                data.console.log(f"✅ Company '{company_data}' created successfully.", style="info")
                 logger.info(f"Company '{company_name}' created successfully with data: {company_data}")
                 data.set_company(company_data)
                 return company_data
             else:
-                print(f"❌ Failed to create company '{company_name}'. No data returned.")
+                data.console.log(f"❌ Failed to create company '{company_name}'. No data returned.")
                 return None
 
         except Exception as e:
@@ -51,12 +52,12 @@ async def Create_company(data: CliData, company_name:str|None = None):
     else:
         company_data = await company_lib.get_company_by_ess_reference(company_name)
         if company_data:
-            print(f"✅ Company '{company_data}' loaded successfully33.")
+            data.console.log(f"✅ Company '{company_data}' loaded successfully.",style="info")
             logger.info(f"Company '{company_name}' loaded with data: {company_data}")
             data.set_company(company_data)
             return company_data
         else:
-            print(f"❌ Company '{company_name}' does not exist and needs to be created.")
+            data.console.log(f"❌ Company '{company_name}' does not exist and needs to be created.", style="danger")
             logger.info(f"Company '{company_name}' does not exist. and needs to be created.")
             return None
 
@@ -78,11 +79,11 @@ async def Create_employee(data: CliData, prefix:str):
     try: 
         person_data = await person_lib.build()
         logger.info(f"Created person with data: {person_data}")
-        print(f"✅ Employee '{person_data}' created successfully.")
+        data.console.log(f"✅ Employee '{person_data}' created successfully.", style="info")
         data.set_person(person_data)
         return person_data
     except Exception as e:
-        print(f"❌ Error creating person: {str(e)}")
+        data.console.log(f"❌ Error creating person: {str(e)}", style="danger")
         logger.exception(f"Error creating person: {e}")
         return None 
     
@@ -93,14 +94,14 @@ async def create_structural_agreement(data: CliData,
         joint_committee: str = None,
         nature_of_work: str = None):
     if not data.get_company():
-        print("❌ No company found. Please create a company first.")
+        print("❌ No company found. Please create a company first.",style="danger")
         return None
     if not data.get_person():
-        print("❌ No person found. Please create an employee first.")
+        print("❌ No person found. Please create an employee first.",style="danger")
         return None
     service_group_id = data.get_company().get("service_group_id")
     if not service_group_id:
-        print("❌ No service group found for the company. Cannot create agreement.")
+        print("❌ No service group found for the company. Cannot create agreement.", style="danger")
         return None
     random_hash = secrets.token_hex(2)
     from libraries.agreementV2 import AgreementV2
@@ -120,11 +121,11 @@ async def create_structural_agreement(data: CliData,
     try: 
         agreement_date =  await agreement_lib.build()
         logger.info(f"Agreement created with date: {agreement_date}")
-        print(f"✅ Agreement created successfully with date: {agreement_date}")
+        data.console.log(f"✅ Agreement created successfully with date: {agreement_date}", style="info")
         data.set_agreement(agreement_date)
         return agreement_date
     except Exception as e:
-        print(f"❌ Error creating agreement: {str(e)}")
+        data.console.log(f"❌ Error creating agreement: {str(e)}", style="danger")
         logger.exception(f"Error creating agreement: {e}")
         return None
     
@@ -137,21 +138,22 @@ async def create_occasional_agreement(data: CliData,
     joint_committee: str = None
 ):
     if not data.get_company():
-        print("❌ No company found. Please create a company first.")
+        print("❌ No company found. Please create a company first.",style="danger")
         return None
     if not data.get_person():
-        print("❌ No person found. Please create an employee first.")
+        print("❌ No person found. Please create an employee first.",style="danger")
         return None
-    service_group_id = data.get_company().get("service_group_id")
+    service_group_id = data.get_company().get("service_group_id", style="danger")
     if not service_group_id:
-        print("❌ No service group found for the company. Cannot create agreement.")
+        print("❌ No service group found for the company. Cannot create agreement.",style="danger")
         return None
+    random_hash = secrets.token_hex(2)
     from libraries.agreementV2 import AgreementV2
     agreement_lib = AgreementV2(
         data.get_client(),
-        prefix=prefix,
         company_id=data.get_company()["company_id"],
         person_id=data.get_person()["person_id"],
+        agreement_ess_reference=f"{prefix}-{random_hash}",
         nature_of_work=nature_of_work or data.nature_of_work,
         service_group_id=service_group_id,
         finalization_group=finalization_group or data.finalization_group,
@@ -161,3 +163,13 @@ async def create_occasional_agreement(data: CliData,
         generate_end_date=False,
         skip_if_exists=True
     )
+    try: 
+        agreement_date =  await agreement_lib.build()
+        logger.info(f"Agreement created with date: {agreement_date}")
+        data.console.log(f"✅ Agreement created successfully with date: {agreement_date}", style="info")
+        data.set_agreement(agreement_date)
+        return agreement_date
+    except Exception as e:
+        data.console.log(f"❌ Error creating agreement: {str(e)}", style="danger")
+        logger.exception(f"Error creating agreement: {e}")
+        return None

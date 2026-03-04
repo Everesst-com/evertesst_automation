@@ -313,7 +313,12 @@ async def create_managing_director_reimbursement(client, employee_agreement:str,
 
     return result
 
-async def create_student_reimbursement(client, employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
+async def create_student_reimbursement(client, 
+    employee_agreement:str, 
+    reimbursement_code:int, 
+    amount:int, 
+    start_date:str, 
+    end_date:str | None = None) -> Dict:
     """
     This will create a reimbursement for a student agreement.
     

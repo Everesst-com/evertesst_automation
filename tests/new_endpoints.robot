@@ -45,6 +45,7 @@ Check if I create a Full time employee for the company
     Given I create a company, an employee and an contract for that employee
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
+    And The public events contains data for the agreement type STRUCTURAL_EMPLOYEE_AGREEMENT
 
 Check if I create a Full time employee for the company with an company car
     [Documentation]    Check if I can create a full time employee for the company with a company car.
@@ -52,6 +53,7 @@ Check if I create a Full time employee for the company with an company car
     Given I create a company, an employee and an contract for that employee with a company car
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
+    And The public events contains data for the agreement type STRUCTURAL_EMPLOYEE_AGREEMENT
 
 Check if I can create a FLEXI employee for the company
     [Documentation]    Check if I can create a flexi employee for the company.
@@ -59,6 +61,7 @@ Check if I can create a FLEXI employee for the company
     Given I create a company, an employee and an Flexi contract for that employee
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
+    And The public events contains data for the agreement type OCCASIONAL_EMPLOYEE_AGREEMENT
 
 Check if I can create a company, employee and contract for a Managing Director
     [Documentation]    Check if I can create a company, employee and contract for a Managing Director.
@@ -66,6 +69,7 @@ Check if I can create a company, employee and contract for a Managing Director
     Given I create a company, an employee and an Managing Director contract for that employee    
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
+    And The public events contains data for the agreement type MANAGING_DIRECTOR_AGREEMENT
 
 *** Keywords ***
 I create a company with a unique ESS reference
@@ -139,3 +143,9 @@ I can see that the employee and contract are created successfully with valid dat
 The wage calculation events are generated correctly
     Should Not Be Empty   ${company_data}[wage_calculation_events]
     Log Dictionary   ${company_data}[wage_calculation_events]
+
+The public events contains data for the agreement type ${agreement_type}
+    ${events}=  Get Public Events For Company   client=${client}   company_ess_reference=${company_data}[company][company_ess_reference]
+    Should Not Be Empty   ${events}
+    Log List   ${events}
+    Should Contain Any  @{events}   ${agreement_type}

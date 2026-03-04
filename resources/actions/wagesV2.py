@@ -1,9 +1,11 @@
 import asyncio
+from asyncio import events
 import json
 import logging
 from typing import Any, Dict, Optional, List, Literal
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from dateutil.relativedelta import relativedelta
+from resources.utils.json_helpers import convert_payload_to_dict
 
 from services.employer_employee_service import service as EmployerEmployeeService
 from services.wage_finalization_component import service as WageFinalizationService
@@ -910,3 +912,17 @@ class WagesWorkflowV2:
             wage_period_end_date=wage_period_end_date,
             finalization_type="CORRECTIONS_ONLY"
         )
+
+    async def get_wage_determination_events(self, company_ess_reference: str) -> List[Dict]:
+        """Get wage determination events for a company."""
+        logger.info(f"Fetching wage determination events for company {company_ess_reference}")
+        response = await self.wd_service.test_support.events.publicevents.get(self.client, max_amount_of_results=15)
+        body = response.body
+        logger.debug(f"Retrieved {body} public events")
+        events: List[Dict] = []
+        for event in body:
+            payload = convert_payload_to_dict(event['payload'])
+            print(f"Got companyEssReference: {payload.get('companyEssReference')}") 
+            if payload.get('companyEssReference') == company_ess_reference:
+                events.append(event['payload'])
+        return events

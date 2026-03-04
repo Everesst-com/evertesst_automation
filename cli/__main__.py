@@ -7,6 +7,9 @@ from functools import partial
 from pathlib import Path
 from cli.cli_data import CliData
 from cli.actions import load_config, Create_company, Create_employee, create_structural_agreement, create_occasional_agreement
+from rich.prompt import Prompt
+from rich.console import Console
+from rich.theme import Theme
 
 # Ensure logs directory exists in the repository root and use a timestamped filename
 logs_dir = Path(__file__).resolve().parents[1] / 'logs'
@@ -25,6 +28,11 @@ logger = logging.getLogger(__name__)
 
 async def main_menu():
     data = CliData()
+    custom_theme = Theme ( 
+        {"info": "bold cyan", "warning": "magenta", "danger": "bold red"}
+    )
+    console = Console(width=100, theme=custom_theme)
+    data.set_console(console)
     await data.Init_client()
     class Menu:
         def __init__(self, title, options):
@@ -33,15 +41,15 @@ async def main_menu():
 
         async def run(self, is_root=False):
             while True:
-                print(f"\n{self.title}:")
-                print("0. " + ("Exit" if is_root else "Back"))
+                console.print(f"\n{self.title}:", justify="center")
+                console.print("0. " + ("Exit" if is_root else "Back"))
                 options_list = self.options() if callable(self.options) else self.options
                 for opt in options_list:
-                    print(f"{opt['key']}. {opt['text']}")
-                choice = input("Enter your choice: ")
+                    console.print(f"{opt['key']}. {opt['text']}")
+                choice = Prompt.ask("Enter your choice")
                 if choice == '0':
                     if is_root:
-                        print("Exiting.")
+                        console.print("Exiting.", style="info")
                     return
 
                 for opt in options_list:
@@ -59,36 +67,35 @@ async def main_menu():
                                 await result
                         break
                 else:
-                    print("Invalid choice. Please try again.")
+                    console.print("Invalid choice. Please try again.", style="warning")
 
     # Helper wrappers that gather input at call-time and return awaitables
     def load_config_prompt():
-        env = input("Enter environment (e.g., 'test', 'test2'): ")
+        env = Prompt.ask("Enter environment", choices=["test","test2","test3","test4"], default="test")
         data.env = env
         return load_config(env)
 
     def create_company_prompt():
-        name = input("Enter company name or leave blank to generate a random name: ")
+        name = Prompt.ask("Enter company name or leave blank to generate a random name", default=None)
         return Create_company(data, name)
 
     def create_employee_prompt():
-        employee_prefix = input("Enter employee prefix (e.g., 'EMP'): ")
+        employee_prefix = Prompt.ask("Enter employee prefix", default="EMP")
         if not employee_prefix:
-            print("Employee prefix is required.")
+            console.print("Employee prefix is required.", style="danger")
             return None
-        print(f"Creating employee with prefix: {employee_prefix}")
         return Create_employee(data, prefix=employee_prefix)
     
     def create_structural_agreement_prompt():
-        prefix = input("Enter agreement prefix (e.g., 'AGR'): ")
+        prefix = Prompt.ask("Enter agreement prefix", default="AGR")
         if not prefix:
-            print("Agreement prefix is required.")
+            console.print("Agreement prefix is required.", style="danger")
             return None
         
-        start_date = input(f"Enter agreement start date (YYYY-MM-DD) or leave blank for default ({data.global_start_date}): ")
-        finalization_group = input(f"Enter finalization group (e.g., 'standard', 'test_group') or leave blank for default ({data.finalization_group}): ")
-        joint_committee = input("Enter joint committee (e.g., '100', '336') or leave blank for default: 200")
-        nature_of_work = input(f"Enter nature of work (e.g., 'WHITE_COLLAR', 'BLUE_COLLAR') or leave blank for default ({data.nature_of_work}): ")
+        start_date = Prompt.ask(f"Enter agreement start date (YYYY-MM-DD) or leave blank for default", default=data.global_start_date)
+        finalization_group = Prompt.ask(f"Enter finalization group (e.g., 'standard', 'test_group') or leave blank", default=data.finalization_group)
+        joint_committee = Prompt.ask("Enter joint committee (e.g., '100', '336') or leave blank", default="200")
+        nature_of_work = Prompt.ask(f"Enter nature of work (e.g., 'WHITE_COLLAR', 'BLUE_COLLAR') or leave blank", default=data.nature_of_work)
         
         return create_structural_agreement(data, 
             prefix=prefix,
@@ -98,16 +105,16 @@ async def main_menu():
             nature_of_work=nature_of_work)
 
     def create_occasional_agreement_prompt():
-        prefix = input("Enter agreement prefix (e.g., 'AGR'): ")
+        prefix = Prompt.ask("Enter agreement prefix (e.g., 'FLX')", default="FLX")
         if not prefix:
             print("Agreement prefix is required.")
             return None
-        start_date = input(f"Enter agreement start date (YYYY-MM-DD) or leave blank for default ({data.global_start_date}): ")
-        finalization_group = input(f"Enter finalization group (e.g., 'standard', 'test_group') or leave blank for default ({data.finalization_group}): ")
-        nature_of_work = input(f"Enter nature of work (e.g., 'WHITE_COLLAR', 'BLUE_COLLAR') or leave blank for default ({data.nature_of_work}): ")
-        end_date = input("Enter agreement end date (YYYY-MM-DD)")
+        start_date = Prompt.ask(f"Enter agreement start date (YYYY-MM-DD) or leave blank for default", default=data.global_start_date)
+        finalization_group = Prompt.ask(f"Enter finalization group (e.g., 'standard', 'test_group') or leave blank", default=data.finalization_group)
+        nature_of_work = Prompt.ask(f"Enter nature of work (e.g., 'WHITE_COLLAR', 'BLUE_COLLAR') or leave blank", default=data.nature_of_work)
+        end_date = Prompt.ask("Enter agreement end date (YYYY-MM-DD)")
         if not end_date:
-            print("End date is required for occasional agreements.")
+            console.print("End date is required for occasional agreements.", style="danger")
             return None
         
         return create_occasional_agreement(data, 

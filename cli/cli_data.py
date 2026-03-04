@@ -39,6 +39,9 @@ class CliData:
     def get_agreement(self) -> dict:
         return self.agreement
 
+    def set_console(self, console):
+        self.console = console
+
     async def Init_client(self):
         import resources.robot_client
         client = await resources.robot_client.init_client(self.env, use_mock=False)
