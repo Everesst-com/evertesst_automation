@@ -44,7 +44,9 @@ I have an company, a contract and a agreement in place
     ${start_date}=  Get Date    months=-6   day=1
     ${initial_wage_period_end_date}=  Get Date    months=2   day=31
     ${wage_period_end_date}=  Get Date    months=-4   day=31
-    ${c}=  Create Asr Base Setup   client=${client}  start_date=${start_date}  end_date=${EMPTY}  initial_wage_period_end_date=${initial_wage_period_end_date}
+    ${c}=  Create Asr Base Setup   client=${client}  
+    ...    start_date=${start_date}  end_date=${EMPTY}  
+    ...    initial_wage_period_end_date=${initial_wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
@@ -57,7 +59,10 @@ I have an company, a contract and a agreement in place with a blue collar employ
     ${start_date}=  Get Date    months=-6   day=1
     ${initial_wage_period_end_date}=  Get Date    months=2   day=31
     ${wage_period_end_date}=  Get Date    months=-4   day=31
-    ${c}=  Create Asr Base Setup   client=${client}  start_date=${start_date}  end_date=${EMPTY}  initial_wage_period_end_date=${initial_wage_period_end_date}  nature_of_work=BLUE_COLLAR
+    ${c}=  Create Asr Base Setup   client=${client}  
+    ...    start_date=${start_date}  end_date=${EMPTY}  
+    ...    initial_wage_period_end_date=${initial_wage_period_end_date}  
+    ...    nature_of_work=BLUE_COLLAR
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
@@ -69,13 +74,16 @@ I have an company, a contract and a agreement in place with a blue collar employ
 I add a performance with code ${code}
     ${start_date}=  Get Date    months=-4   day=1
     ${end_date}=  Get Date  months=-4  day=7
-    ${r}=  Add Performance For Agreement   factory=${factory}   agreement_ess_ref=${result}[agreement][agreement_ess_reference]  code=${code}  start_date=${start_date}  end_date=${end_date}
+    ${r}=  Add Performance For Agreement   factory=${factory}
+    ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]  
+    ...    code=${code}  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
 
 I recalculate the wage
     Log Dictionary  ${result}[wage_validation][results][0]
-    ${r}=  Recalculate Wage   factory=${factory}   triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
+    ${r}=  Recalculate Wage   factory=${factory}   
+    ...    triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
     Should Not Be Empty  ${r}[0]
     Should Not Be Empty  ${r}[1]
     Log List  ${r}[0]
@@ -88,10 +96,11 @@ The wage calculation should have an UNEMPLOYMENT_FORCE_MAJEURE entry
     Log Dictionary  ${work_info}
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
-        ${wage_details}=  Get Wage Calculation Details  factory=${factory}    calculation_id=${result}[wageCalculationId]
+        ${wage_details}=  Get Wage Calculation Details  factory=${factory}  calculation_id=${result}[wageCalculationId]
         ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
         Log Dictionary  ${wage_element}
-        ${wage_element_details}=  Get Wage Element Details   factory=${factory}   calculation_id=${result}[wageCalculationId]   element_id=${wage_element}[wageResultElementId]
+        ${wage_element_details}=  Get Wage Element Details   factory=${factory}  calculation_id=${result}[wageCalculationId]   
+        ...    element_id=${wage_element}[wageResultElementId]
         Log Dictionary  ${wage_element_details}
         ${employment_fraction}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=worktimeFraction
         Log Dictionary  ${employment_fraction}
@@ -107,10 +116,10 @@ The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for ${employee_t
     ${work_info}=   Get Workdays In Period  start_date=${start_date}  end_date=${end_date}
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
-        ${wage_details}=  Get Wage Calculation Details  factory=${factory}    calculation_id=${result}[wageCalculationId]
+        ${wage_details}=  Get Wage Calculation Details  factory=${factory}   calculation_id=${result}[wageCalculationId]
         ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
         Log Dictionary  ${wage_element}
-        ${wage_element_details}=  Get Wage Element Details   factory=${factory}   calculation_id=${result}[wageCalculationId]   element_id=${wage_element}[wageResultElementId]
+        ${wage_element_details}=  Get Wage Element Details  factory=${factory}  calculation_id=${result}[wageCalculationId]   element_id=${wage_element}[wageResultElementId]
         Log Dictionary  ${wage_element_details}
         IF  """${employee_type}""" == "BlueCollar"
             ${worked_hours}=   Convert To String  ${work_info}[worked_hours]
@@ -138,7 +147,6 @@ I finalize the wages for the employee
     Log Dictionary  ${r}
 
 The Social risk declaration should contain both WECH002 and WECH005 with the risk ${sub_risk}
-    #${risks}=  Create List  WECH002/004  WECH005/004
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
     Log Dictionary  ${event}

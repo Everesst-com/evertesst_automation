@@ -108,7 +108,9 @@ The employment fraction should be correct
     ${wage_element_id}=  json_helpers.Find Object By Key Value   obj=${wage_element}   target_key=wageCode  target_value=0100
     Should Not Be Empty   ${wage_element_id}   msg=The wage element with wage code 0100 should be present.
     Log Dictionary   ${wage_element_id}
-    ${details} =  Get Wage Calculation Element Details   factory=${factory}   wage_calculation_id=${wage_calculation_id}   wage_element_id=${wage_element_id}[wageResultElementId]
+    ${details} =  Get Wage Calculation Element Details   factory=${factory}
+    ...    wage_calculation_id=${wage_calculation_id}
+    ...    wage_element_id=${wage_element_id}[wageResultElementId]
     Should Not Be Empty   ${details}   msg=The wage calculation element details should not be empty.
     ${employment_fraction}=   json_helpers.Find Object By Key Value   obj=${details}   target_key=identifier   target_value=employmentFraction
     Should Not Be Empty   ${employment_fraction}   msg=The employment fraction detail should be present.

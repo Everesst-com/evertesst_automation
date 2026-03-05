@@ -36,7 +36,10 @@ Verify that the WECH009 and WECH010 are triggered correctly when a senior person
 I have an company, a contract and a agreement in place for a ${age_category} person
     ${start_date}=   Get Date    months=-6   day=1
     ${wage_period_end_date}=  Get Date    months=-5   day=31
-    ${c}=  Create Asr Setup   client=${client}   prefix=wech910    start_date=${start_date}    wage_period_end_date=${wage_period_end_date}  age_category=${age_category}
+    ${c}=  Create Asr Setup   client=${client}
+    ...    prefix=wech910    start_date=${start_date}
+    ...    wage_period_end_date=${wage_period_end_date}
+    ...    age_category=${age_category}
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable   ${triggered_at}  ${c}[2]
@@ -49,13 +52,15 @@ I have an company, a contract and a agreement in place for a ${age_category} per
 I add a performance with code ${code}
     ${start_date}=  Get Date    months=-5   day=1
     ${end_date}=  Get Date  months=-5  day=7
-    ${r}=  Add Performance For Agreement   factory=${factory}   agreement_ess_ref=${result}[agreement][agreement_ess_reference]  code=${code}  start_date=${start_date}  end_date=${end_date}
+    ${r}=  Add Performance For Agreement   factory=${factory}
+    ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]
+    ...    code=${code}  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
 
 I recalculate the wage
     Log Dictionary  ${result}[wage_validation][results][0]
-    ${r}=  Recalculate Wage   factory=${factory}   triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
+    ${r}=  Recalculate Wage   factory=${factory}  triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
     Should Not Be Empty  ${r}[0]
     Should Not Be Empty  ${r}[1]
     Log List  ${r}[0]
@@ -68,7 +73,7 @@ The wage calculation should have the correct wage code for the vacation days
     Log Dictionary  ${work_info}
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
-        ${wage_details}=  Get Wage Calculation Details  factory=${factory}    calculation_id=${result}[wageCalculationId]
+        ${wage_details}=  Get Wage Calculation Details  factory=${factory}  calculation_id=${result}[wageCalculationId]
         ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
         Log Dictionary  ${wage_element}
         ${wage_element_details}=  Get Wage Element Details   factory=${factory}   calculation_id=${result}[wageCalculationId]   element_id=${wage_element}[wageResultElementId]

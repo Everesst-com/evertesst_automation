@@ -44,7 +44,9 @@ Verify that the WECH008 is triggered correctly when there is a activation allowa
 I have an company, a contract and a agreement in place
     ${start_date}=   Get Date    months=-6   day=1
     ${wage_period_end_date}=  Get Date    months=-5   day=31
-    ${c}=  Create Asr Setup   client=${client}   prefix=wech8    start_date=${start_date}    wage_period_end_date=${wage_period_end_date}
+    ${c}=  Create Asr Setup   client=${client}   prefix=wech8
+    ...    start_date=${start_date}
+    ...    wage_period_end_date=${wage_period_end_date}
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable   ${triggered_at}  ${c}[2]
@@ -55,7 +57,7 @@ I have an company, a contract and a agreement in place
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I gave the person an activation allowance ${allowance}
-    ${r}=  Update Agreement Activation Allowance   factory=${factory}   type_code=${allowance}   agreement_ess_ref=${result}[agreement][agreement_ess_reference]
+    ${r}=  Update Agreement Activation Allowance  factory=${factory}  type_code=${allowance}  agreement_ess_ref=${result}[agreement][agreement_ess_reference]
     Should Not Be Empty  ${r}
     Log Dictionary  ${r}
 
@@ -70,7 +72,7 @@ I recalculate the wage
 The wage calculation should have an the correct wage code
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
-        ${wage_details}=  Get Wage Calculation Details  factory=${factory}    calculation_id=${result}[wageCalculationId]
+        ${wage_details}=  Get Wage Calculation Details  factory=${factory}  calculation_id=${result}[wageCalculationId]
         ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=9400
         Should Not Be Empty  ${wage_element}
     END

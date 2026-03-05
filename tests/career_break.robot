@@ -70,7 +70,9 @@ I have created a company, an employee and an agreement with involuntary part-tim
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
 
 I add the involuntary part-time work to the agreement
-    ${r}=  Add Involuntary Part Times   factory=${factory}  person_ess_reference=${result}[person][person_ess_reference]   agreement_ess_ref=${result}[agreement][agreement_ess_reference]
+    ${r}=  Add Involuntary Part Times   factory=${factory}
+    ...    person_ess_reference=${result}[person][person_ess_reference]
+    ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]
     Should Not Be Empty   ${r}
     Log Dictionary   ${r}
     Should Not Be Empty  ${r}[working_times]
@@ -94,7 +96,9 @@ I have created a company, an employee and an agreement with progressive work res
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
 
 I add the progressive work resumption to the agreement
-    ${r}=  Add Progressive Work Resumption   factory=${factory}   agreement_ess_ref=${result}[agreement][agreement_ess_reference]   person_ess_ref=${result}[person][person_ess_reference]
+    ${r}=  Add Progressive Work Resumption   factory=${factory}
+    ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]
+    ...    person_ess_ref=${result}[person][person_ess_reference]
     Should Not Be Empty   ${r}
     Log Dictionary   ${r}
     Should Not Be Empty  ${r}[working_times]

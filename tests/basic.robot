@@ -14,7 +14,7 @@ ${wage_result}
 Verify that the wages calculation for Basic White Collar Employee with Company Car is happening
     [Documentation]    Verify that the calculation for a basic white collar employee with a company car is happening.
     [Tags]  C_5332   WhiteCollar   Regression
-    Given I have created a company, a white collar employee with a company car
+    Given I have created a company, an employee and a agreement with a company car
     When The calculation is done
     Then The calculation results should contain values
     And The result should contains the correct elements
@@ -22,7 +22,7 @@ Verify that the wages calculation for Basic White Collar Employee with Company C
 Verify that the wages calculation for Basic blue Collar Employee without Company Car is happening
     [Documentation]    Verify that the calculation for a basic blue collar employee without a company car is happening.
     [Tags]    C_5333   BlueCollar   Regression
-    Given I have created a company, a blue collar employee without a company car
+    Given I have created a company, an employee and a blue collar agreement without a company car
     When The calculation is done
     Then The calculation results should contain values
     And The result should contains the correct elements
@@ -30,7 +30,7 @@ Verify that the wages calculation for Basic blue Collar Employee without Company
 Verify that the wages calculation for a student white collar is happening
     [Documentation]    Verify that the calculation for a student white collar employee is happening.
     [Tags]   C_5779   Student  WhiteCollar   Regression
-    Given I have created a company, a white collar student employee
+    Given I have created a company, an employee and a agreement for a student employee
     When The calculation is done
     Then The calculation results should contain values
     And The result should contains the correct elements
@@ -38,7 +38,7 @@ Verify that the wages calculation for a student white collar is happening
 Verify that the wages calculation for a student blue collar is happening
     [Documentation]    Verify that the calculation for a student blue collar employee is happening.
     [Tags]    C_5780   Student   BlueCollar   Regression
-    Given I have created a company, a blue collar student employee
+    Given I have created a company, an employee and a agreement for a blue collar student employee
     When The calculation is done
     Then The calculation results should contain values
     And The result should contains the correct elements
@@ -46,7 +46,7 @@ Verify that the wages calculation for a student blue collar is happening
 Verify that the wages calculation for a Managing Director with Company Car is happening
     [Documentation]    Verify that the calculation for a managing director with a company car is happening.
     [Tags]    C_5781   ManagingDirector   Regression
-    Given I have created a company, a managing director with a company car
+    Given I have created a company, an employee and a agreement for a managing director with a company car
     When The calculation is done
     Then The calculation results should contain values
     And The result should contains the correct elements for a managing director
@@ -54,7 +54,7 @@ Verify that the wages calculation for a Managing Director with Company Car is ha
 Verify that the wages calculation for a white collar employee with wage scale is happening
     [Documentation]    Verify that the calculation for a white collar employee with wage scale is happening.
     [Tags]    C_5782   WhiteCollar    WageScale   Regression
-    Given I have created a company, a white collar employee with a wage scale
+    Given I have created a company, an employee and a agreement with a wage scale
     When The calculation is done
     Then The calculation results should contain values
     And The result should contains the correct elements
@@ -62,23 +62,25 @@ Verify that the wages calculation for a white collar employee with wage scale is
 Verify that the wages calculation for a Flexi contract employee is happening
     [Documentation]    Verify that the calculation for a flexi contract employee is happening.
     [Tags]    C_5783   Flexi   Regression
-    Given I have created a company, an employee with a flexi contract
+    Given I have created a company, an employee and a flexi agreement
     When The calculation is done
     Then The calculation results should contain values
     And The result should contains the correct elements for flexi contract
 
 *** Keywords ***
-I have created a company, a white collar employee with a company car
+I have created a company, an employee and a agreement with a company car
     ${random_car_reference}=    Random Car Reference
     ${wage_validation_end_date}=  date_helpers.Get Date  month=1  day=31
-    ${c}=    Create Base Setup  client=${client}  prefix=tst  with_company_car=True  company_car_ess_reference=${random_car_reference}  fuel_type=ELECTRIC  wage_validation_end_date=${wage_validation_end_date}
+    ${c}=    Create Base Setup  client=${client}  prefix=tst  
+    ...    with_company_car=True  company_car_ess_reference=${random_car_reference}  
+    ...    fuel_type=ELECTRIC  wage_validation_end_date=${wage_validation_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, a blue collar employee without a company car
+I have created a company, an employee and a blue collar agreement without a company car
     ${c}=    Create Base Setup  client=${client}  prefix=tst   nature_of_work=BLUE_COLLAR  company_end_date=${EMPTY}
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
@@ -86,38 +88,46 @@ I have created a company, a blue collar employee without a company car
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, a white collar student employee
+I have created a company, an employee and a agreement for a student employee
     ${start_date}  date_helpers.Get Date  month=7  day=1
     ${end_date}    date_helpers.Get Date  month=7  day=31
     ${company_start_date}=    date_helpers.Get Date  month=1  day=1
-    ${c}=   Create Base Setup  client=${client}  prefix=wstst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}    company_start_date=${company_start_date}    company_end_date=${EMPTY}  is_student=True
+    ${c}=   Create Base Setup  client=${client}  prefix=wstst    
+    ...    start_date=${start_date}  end_date=${end_date}   
+    ...    wage_validation_end_date=${end_date}    company_start_date=${company_start_date}    
+    ...    company_end_date=${EMPTY}  is_student=True
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
     
-I have created a company, a blue collar student employee
+I have created a company, an employee and a agreement for a blue collar student employee
     ${start_date}  date_helpers.Get Date  month=7  day=1
     ${end_date}    date_helpers.Get Date  month=7  day=31
     ${company_start_date}=    date_helpers.Get Date  month=1  day=1
-    ${c}=   Create Base Setup  client=${client}  prefix=bstst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}    company_start_date=${company_start_date}    company_end_date=${EMPTY}   nature_of_work=BLUE_COLLAR   is_student=True
+    ${c}=   Create Base Setup  client=${client}  prefix=bstst    
+    ...    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}    
+    ...    company_start_date=${company_start_date}    
+    ...    company_end_date=${EMPTY}   nature_of_work=BLUE_COLLAR   is_student=True
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, a managing director with a company car
+I have created a company, an employee and a agreement for a managing director with a company car
     ${random_car_reference}=    Random Car Reference
-    ${c}=    Create Base Setup  client=${client}  prefix=mdtst   agreement_type=managing_director   with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=DIESEL
+    ${c}=    Create Base Setup  client=${client}  prefix=mdtst   
+    ...    agreement_type=managing_director   with_company_car=True   
+    ...    company_car_ess_reference=${random_car_reference}   fuel_type=DIESEL
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, a white collar employee with a wage scale
+I have created a company, an employee and a agreement with a wage scale
     ${c}=    Create Base Setup  client=${client}  prefix=tst   wage_category_name=D
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
@@ -127,10 +137,12 @@ I have created a company, a white collar employee with a wage scale
     Should Not Be Empty   ${result}[company][contract_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, an employee with a flexi contract
+I have created a company, an employee and a flexi agreement
     ${start_date}  date_helpers.Get Date  month=7  day=1
     ${end_date}    date_helpers.Get Date  month=7  day=31
-    ${c}=   Create Base Setup  client=${client}  prefix=flxtst  start_date=${start_date}  end_date=${end_date}  wage_validation_end_date=${end_date}  company_end_date=${EMPTY}  is_flexi=True
+    ${c}=   Create Base Setup  client=${client}  prefix=flxtst  
+    ...    start_date=${start_date}  end_date=${end_date}  
+    ...    wage_validation_end_date=${end_date}  company_end_date=${EMPTY}  is_flexi=True
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]

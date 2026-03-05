@@ -72,7 +72,10 @@ I add stock options to the contract
     Should Be Equal As Integers  ${r.status}   204
 
 I add a reimbursement to the contract
-    ${r}=  Create Managing Director Reimbursement  client=${client}   employee_agreement=${result}[agreement][agreement_ess_reference]  reimbursement_code=510   amount=500  start_date=${start_date}
+    ${r}=  Create Managing Director Reimbursement
+    ...    client=${client}
+    ...    employee_agreement=${result}[agreement][agreement_ess_reference]
+    ...    reimbursement_code=510   amount=500  start_date=${start_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}   msg='Failed to create reimbursement'
 

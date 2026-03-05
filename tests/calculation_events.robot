@@ -48,7 +48,7 @@ I have created a company, an employee and a agreement with company car
 I check the wage calculation events
     Should Not Be Empty   ${result}[wage_validation]
     Log Dictionary   ${result}[wage_validation][results][0]
-    ${r}=   Get Wage Calculation Event   client=${client}   wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]   event_type=WageCalculationCalculatedPublicEvent  event_name=wage-calculation-v3
+    ${r}=   Get Wage Calculation Event   client=${client}  wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]   event_type=WageCalculationCalculatedPublicEvent  event_name=wage-calculation-v3
     Set Suite Variable   ${event_result}   ${r}
 
 The wage calculation event should contain company car data
@@ -58,7 +58,7 @@ The wage calculation event should contain company car data
 
 I have created a company, an employee and a agreement with an end date
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${c}=  Create Base Setup   client=${client}   prefix=evt   wage_validation_end_date=${wage_period_end_date}   
+    ${c}=  Create Base Setup   client=${client}  prefix=evt  wage_validation_end_date=${wage_period_end_date}   
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${start_date}   ${c}[2]
