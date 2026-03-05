@@ -79,6 +79,7 @@ class TestRailAPI:
             payload["results"].append({
                 "case_id" : case_info['case_id'],
                 "status_id": status_id,
+                "elapsed": case_info['elapsed_time'] if case_info['elapsed_time'] else "0s",
                 "comment" : case_info['message']
             })
         return self.send_post(uri, payload)

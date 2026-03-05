@@ -3,10 +3,9 @@ import asyncio
 import datetime
 import inspect
 
-from functools import partial
 from pathlib import Path
 from cli.cli_data import CliData
-from cli.actions import load_config, Create_company, Create_employee, create_structural_agreement, create_occasional_agreement
+from cli.actions import load_config, Create_company, Create_employee, create_structural_agreement, create_occasional_agreement, create_managing_director_agreement
 from rich.prompt import Prompt
 from rich.console import Console
 from rich.theme import Theme
@@ -46,7 +45,7 @@ async def main_menu():
                 options_list = self.options() if callable(self.options) else self.options
                 for opt in options_list:
                     console.print(f"{opt['key']}. {opt['text']}")
-                choice = Prompt.ask("Enter your choice")
+                choice = Prompt.ask("Enter your choice",default="0")
                 if choice == '0':
                     if is_root:
                         console.print("Exiting.", style="info")
@@ -73,7 +72,7 @@ async def main_menu():
     def load_config_prompt():
         env = Prompt.ask("Enter environment", choices=["test","test2","test3","test4"], default="test")
         data.env = env
-        return load_config(env)
+        return load_config(data,env)
 
     def create_company_prompt():
         name = Prompt.ask("Enter company name or leave blank to generate a random name", default=None)
@@ -123,12 +122,24 @@ async def main_menu():
             finalization_group=finalization_group,
             nature_of_work=nature_of_work,
             end_date=end_date)
+    
+    def create_md_prompt():
+        prefix = Prompt.ask("Enter agreement prefix (e.g., 'FLX')", default="FLX")
+        if not prefix:
+            print("Agreement prefix is required.")
+            return None
+        start_date = Prompt.ask(f"Enter agreement start date (YYYY-MM-DD) or leave blank for default", default=data.global_start_date)
+        finalization_group = Prompt.ask(f"Enter finalization group (e.g., 'standard', 'test_group') or leave blank", default=data.finalization_group)
+        return create_managing_director_agreement(data,
+            prefix=prefix,
+            start_date=start_date,
+            finalization_group=finalization_group)
 
     # Build submenus
     agreement_menu = Menu("agreement Menu", [
         {"key": "1", "text": "Create structural agreement", "handler": create_structural_agreement_prompt},
         {"key": "2", "text": "Create occasional agreement", "handler": create_occasional_agreement_prompt},
-        {"key": "3", "text": "Create managing director agreement", "handler": None},
+        {"key": "3", "text": "Create managing director agreement", "handler": create_md_prompt},
     ])
 
     # Root menu options: include Employee menu only after a company exists
@@ -136,6 +147,7 @@ async def main_menu():
         opts = [
             {"key": "1", "text": "Load Configuration", "handler": load_config_prompt},
             {"key": "2", "text": "Create or load company", "handler": create_company_prompt},
+            {"key": "3", "text": "Load agreement", "handler": None},
         ]
         if data.get_company():
             opts = [{"key": "1", "text": f"Create employee for company {data.get_company()['company_ess_reference']}", "handler": create_employee_prompt}]

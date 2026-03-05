@@ -1,6 +1,6 @@
 from pathlib import Path
 from typing import List, Dict
-from datetime import datetime
+from datetime import datetime,timedelta
 from robot.api import ExecutionResult, ResultVisitor
 from resources.api.testrailAPI import TestRailAPI
 from resources.config.loader import ConfigLoader
@@ -15,11 +15,27 @@ class MyResultVisitor(ResultVisitor):
             'name': test.name,
             'status': test.status,
             'message': test.message,
-            'tags': test.tags
+            'tags': test.tags,
+            'elapsed_time': self.format_timedelta(test.elapsed_time),
         })
 
     def get_all_test_cases(self) -> List[Dict]:
         return self.test_cases
+
+    def format_timedelta(self, td: timedelta):
+        seconds = int(td.total_seconds())
+        if seconds > 0:
+            secs_in_a_day = 86400
+            secs_in_a_hour = 3600
+            secs_in_a_min = 60
+
+            days, seconds = divmod(seconds, secs_in_a_day)
+            hours, seconds = divmod(seconds, secs_in_a_hour)
+            minutes, seconds = divmod(seconds, secs_in_a_min)
+            time_fmt = f"{days}d {hours:02d}h {minutes:02d}m {seconds:02d}s"
+            return time_fmt
+        
+        return "0s"
 
 report_date = datetime.now().strftime("%Y%m%d")
 
@@ -41,8 +57,7 @@ if __name__ == '__main__':
         if case_id:
             case_ids.append(int(case_id[2:]))  # Remove "C_" prefix to get the numeric ID
             case['case_id'] = int(case_id[2:])
-    
-    #print(f"Extracted case IDs from Robot Framework output: {case_ids}")
+    #print(f"Extracted cases {case_info_list}")
     config = ConfigLoader().load('test')
     testrail = TestRailAPI(
         base_url=config["testrail_url"],
@@ -51,6 +66,6 @@ if __name__ == '__main__':
     )
     run = testrail.create_test_run(project_id=1, suite_id=31, name=f"Automated Run_{report_date}", include_all=False, case_ids=case_ids)
     print(f"Created test run in TestRail with ID: {run}")
-    # Will report results to the created run, mapping test cases by their case_id
+    #Will report results to the created run, mapping test cases by their case_id
     test_reported = testrail.add_result_for_case(run_id=run['id'], TestCaseInfo=case_info_list)
     print(f"Reported test results to TestRail: {test_reported}")
