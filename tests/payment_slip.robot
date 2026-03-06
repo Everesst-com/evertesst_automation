@@ -84,10 +84,10 @@ I have created a company, an employee and a agreement with a company car for tha
 
 I finalize the wages for the employee
     ${r}=  Complete Wage Calculation  factory=${factory}  end_date=${wage_validation_end_date}  start_date=${start_date}
-    Should Not Be Empty  ${r}
+    Should Not Be Empty  ${r}   msg=Finalizing of the wage failed
     Set Suite Variable  ${wage_result}  ${r}
 
 The payment slip should be generated for the employee
     ${events}=  Get Public Event For Reference  client=${client}  event_name=payslip-v1  reference=${result}[person][ssin]
-    Should Not Be Empty  ${events}  msg=The payment slip event should be generated
+    Should Not Be Empty  ${events}  msg=The public event for the payment slip should be generated
     Log List  ${events}

@@ -8,7 +8,6 @@
         "./keywords",
     ],
     "cSpell.words": [
-        "robotcode",
         "ACTIVA",
         "bankcode",
         "bankcodes",
@@ -30,6 +29,7 @@
         "nsso",
         "publicevents",
         "pypoetry",
+        "robotcode",
         "rtype",
         "ssin",
         "subrisks",
@@ -39,7 +39,8 @@
         "Volunteerisms",
         "wageresults",
         "WECH",
-        "worktime"
+        "worktime",
+        "ZIMA"
     ],
     "cSpell.ignorePaths": [
         "**/bankcodes**",

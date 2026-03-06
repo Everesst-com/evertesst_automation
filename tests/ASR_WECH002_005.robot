@@ -152,7 +152,7 @@ The Social risk declaration should contain both WECH002 and WECH005 with the ris
     Log Dictionary  ${event}
     ${WECH002}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
     Should Not Be Empty  ${WECH002}
-    Should Contain  ${WECH002}[subRisks][0]   ${sub_risk}
+    Should Contain  ${WECH002}[subRisks][0]   ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH002 event
     ${WECH005}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH005
     Should Not Be Empty  ${WECH005}
-    Should Contain  ${WECH005}[subRisks][0]   ${sub_risk}
+    Should Contain  ${WECH005}[subRisks][0]   ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH005 event

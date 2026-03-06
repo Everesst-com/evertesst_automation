@@ -83,7 +83,7 @@ A TODO event is created
     ${event}=  Get Todo Event   factory=${factory}   event_type=${event_type}   entity_id=${person}[person_id]   id_field=${id_field}
     Should Not Be Empty   ${event}
     Log Dictionary   ${event}
-    Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}
+    Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}  msg=The TODO event does not contain the expected key ${key_to_check} in the validation errors
 
 
 There are multiple errors for the employee

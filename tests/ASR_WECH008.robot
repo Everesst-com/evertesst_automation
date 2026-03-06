@@ -74,7 +74,7 @@ The wage calculation should have an the correct wage code
         Log Dictionary  ${result}
         ${wage_details}=  Get Wage Calculation Details  factory=${factory}  calculation_id=${result}[wageCalculationId]
         ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=9400
-        Should Not Be Empty  ${wage_element}
+        Should Not Be Empty  ${wage_element}  msg=Wage element with code 9400 not found in wage details
     END
 
 I finalize the wages for the employee
@@ -89,4 +89,4 @@ The Social risk declaration should contain WECH008 with the sub risk ${sub_risk}
     Log Dictionary  ${event}
     ${WECH008}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH008
     Should Not Be Empty  ${WECH008}
-    Should Contain  ${WECH008}[subRisks][0]  ${sub_risk}
+    Should Contain  ${WECH008}[subRisks][0]  ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH008 event

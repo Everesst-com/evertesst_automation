@@ -94,8 +94,8 @@ I assign a company car to a flexi worker
 A TODO event is created for ${event_type} and ${entity_id} and id field ${id_field} checking ${key_to_check}
     Log  Verifying TODO event for event_type=${event_type} with entity_id=${entity_id} using id_field=${id_field} and checking if key ${key_to_check} exists
     ${event}=  Get Todo Event   factory=${factory}   event_type=${event_type}   entity_id=${entity_id}   id_field=${id_field}
-    Should Not Be Empty   ${event}
+    Should Not Be Empty   ${event}   msg=TODO event not found
     Log Dictionary   ${event}
     ${length}=  Get Length   ${event}[validationErrors]
     Should Be True   ${length} > 0
-    Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}
+    Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}   msg=The TODO event does not contain the expected key ${key_to_check} in the validation errors

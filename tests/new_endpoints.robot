@@ -148,4 +148,4 @@ The public events contains data for the agreement type ${agreement_type}
     ${events}=  Get Public Events For Company   client=${client}   company_ess_reference=${company_data}[company][company_ess_reference]
     Should Not Be Empty   ${events}
     Log List   ${events}
-    Should Contain Any  @{events}   ${agreement_type}
+    Should Contain Any  @{events}   ${agreement_type}   msg=Agreement type ${agreement_type} not found in public events
