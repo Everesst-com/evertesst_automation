@@ -2,6 +2,7 @@ import asyncio
 import secrets
 from cli.cli_data import CliData
 from libraries.companyV2 import CompanyV2
+from logger import log_company_created
 
 console = None  # wordt gezet via init() in main.py
 
@@ -37,6 +38,7 @@ def action_create_new_company(data: CliData):
 
     try:
         result = _get_loop().run_until_complete(_run())  # ← aangepast
+        log_company_created(company_name)
         data.set_company(result)
         console.print(f"[bold green]✅ Company aangemaakt: {result.get('company_id')}[/bold green]")
         return result
@@ -61,7 +63,7 @@ def action_load_company(data: CliData):
         return await builder.get_company_by_ess_reference(company_name)
 
     try:
-        result = _get_loop().run_until_complete(_run())  # ← aangepast
+        result = _get_loop().run_until_complete(_run())
         if result:
             data.set_company(result)
             console.print(f"[bold green]✅ Company geladen: {result.get('company_id')}[/bold green]")

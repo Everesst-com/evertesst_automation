@@ -5,13 +5,12 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
 from rich.layout import Layout
+from rich.tree import Tree
 
 console = Console()
 
 
-# ---------------------------------------------------------------------------
 # Data model
-# ---------------------------------------------------------------------------
 
 @dataclass
 class MenuAction:
@@ -44,10 +43,12 @@ class Menu:
         self.categories.append(category)
         return self
 
+def _get_active_company(data) -> str:
+    company = data.get_company()
+    return company.get("company_ess_reference", "") if company else ""
 
-# ---------------------------------------------------------------------------
-# Rendering helpers
-# ---------------------------------------------------------------------------
+
+# Rendering functies
 
 def _render_top_level(menu: Menu) -> tuple[Text, dict[str, MenuCategory]]:
     """Render all categories as numbered options. Returns text + key→category map."""
@@ -68,27 +69,27 @@ def _render_top_level(menu: Menu) -> tuple[Text, dict[str, MenuCategory]]:
     return text, key_map
 
 
-def _render_category(cat: MenuCategory) -> tuple[Text, dict[str, MenuAction]]:
-    """Render the expanded tree of a single category. Returns text + key→action map."""
-    text = Text()
-    text.append(f"  {cat.label}\n", style="bold white")
+def _render_category(cat: MenuCategory) -> tuple[Tree, dict[str, MenuAction]]:
+    """Render the expanded tree of a single category using Rich Tree."""
+    tree = Tree(f"[bold white]{cat.label}[/bold white]")
     key_map: dict[str, MenuAction] = {}
 
     for i, item in enumerate(cat.items, start=1):
         key = str(i)
         key_map[key] = item
-        text.append(f"  ├─ [{key}]", style="bold green")
-        text.append(f"  {item.label}")
+        label = f"[bold green]\[{key}][/bold green]  {item.label}"
         if item.description:
-            text.append(f"\n  │    {item.description}", style="dim")
-        text.append("\n\n")
+            label += f"\n     [dim]{item.description}[/dim]"
+        tree.add(label)
 
-    text.append("\n  [B]", style="bold yellow")
-    text.append("  Terug")
-    return text, key_map
+    tree.add("[bold yellow]\[B][/bold yellow]  Terug")
+    return tree, key_map
 
+def _draw(menu_panel: Panel, log_content: str, title: str, active_company: str = "") -> None:
 
-def _draw(menu_panel: Panel, log_content: str, title: str) -> None:
+    if active_company:
+        console.print(f"[dim]Actieve company:[/dim] [bold cyan]{active_company}[/bold cyan]\n")
+
     layout = Layout()
     layout.split_row(
         Layout(menu_panel, name="menu"),
@@ -98,11 +99,11 @@ def _draw(menu_panel: Panel, log_content: str, title: str) -> None:
     console.print(outer)
 
 
-# ---------------------------------------------------------------------------
-# Runner
-# ---------------------------------------------------------------------------
 
-def run_menu(menu: Menu, read_logs: Callable[[], str]) -> None:
+# Runner
+
+
+def run_menu(menu: Menu, read_logs: Callable[[], str], data) -> None:
     """
     Main loop. Handles two-level navigation:
       - Top level: show all categories
@@ -111,7 +112,7 @@ def run_menu(menu: Menu, read_logs: Callable[[], str]) -> None:
     while True:
         console.clear()
         menu_text, cat_map = _render_top_level(menu)
-        _draw(Panel(menu_text, title="Menu", style="green"), read_logs(), menu.title)
+        _draw(Panel(menu_text, title="Menu", style="green"), read_logs(), menu.title, _get_active_company(data))
 
         choice = console.input("\n[green]Selecteer een optie: [/green]").strip().lower()
 
@@ -123,13 +124,13 @@ def run_menu(menu: Menu, read_logs: Callable[[], str]) -> None:
             console.input("[red]Ongeldige keuze.[/red] Druk op Enter...")
             continue
 
-        # --- Category level ---
+        # Category level
         selected_cat = cat_map[choice]
 
         while True:
             console.clear()
-            cat_text, action_map = _render_category(selected_cat)
-            _draw(Panel(cat_text, title=f"Menu › {selected_cat.label}", style="green"), read_logs(), menu.title)
+            cat_tree, action_map = _render_category(selected_cat)
+            _draw(Panel(cat_tree, title=f"Menu › {selected_cat.label}", style="green"), read_logs(), menu.title, _get_active_company(data))
 
             sub_choice = console.input("\n[green]Selecteer een optie: [/green]").strip().lower()
 
@@ -140,7 +141,7 @@ def run_menu(menu: Menu, read_logs: Callable[[], str]) -> None:
                 console.input("[red]Ongeldige keuze.[/red] Druk op Enter...")
                 continue
 
-            # Execute the action
+            # uitvoeren
             action_item = action_map[sub_choice]
             console.clear()
             try:

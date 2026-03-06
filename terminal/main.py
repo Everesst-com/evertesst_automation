@@ -11,10 +11,7 @@ import terminal.actions.company as company_actions
 
 console = Console()
 
-
-# ---------------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------------
 
 def read_logs(n: int = 10) -> str:
     log_path = os.path.abspath("history.log")
@@ -25,30 +22,25 @@ def read_logs(n: int = 10) -> str:
     recent = lines[-n:] if len(lines) >= n else lines
     return "".join(recent).strip() or "[dim]Nog geen logs...[/dim]"
 
-
-# ---------------------------------------------------------------------------
 # Opstarten
-# ---------------------------------------------------------------------------
 
 async def startup() -> CliData:
     data = CliData()
+    data.env = "test4" # dit is wel gewoon beter zodat we test1 niet volspammen
     data.set_console(console)
     console.print("[yellow]Client initialiseren...[/yellow]")
     await data.Init_client()
     console.print("[bold green]✅ Client klaar.[/bold green]\n")
     return data
 
-
-# ---------------------------------------------------------------------------
 # Menu definitie
-# ---------------------------------------------------------------------------
 
 def build_menu(data: CliData) -> Menu:
     # Geef de console door aan de action modules
     company_actions.init(console)
 
     return (
-        Menu(title="EverESSt Util")
+        Menu(title="EvertESSt Util")
         .add_category(
             MenuCategory(label="Companies", description="Beheer bedrijven")
             .add("Nieuw bedrijf aanmaken", lambda: company_actions.action_create_new_company(data))
@@ -61,14 +53,11 @@ def build_menu(data: CliData) -> Menu:
         # )
     )
 
-
-# ---------------------------------------------------------------------------
 # Entry point
-# ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     data = loop.run_until_complete(startup())
     menu = build_menu(data)
-    run_menu(menu, read_logs)
+    run_menu(menu, read_logs, data)
