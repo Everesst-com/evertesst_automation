@@ -39,10 +39,15 @@ def action_create_structural_agreement(data: CliData):
     company = data.get_company()
     person = data.get_person()
     agreement_ess_reference = f"AGR{secrets.token_hex(2)}"
+
     agreement_ess_reference = console.input("[green]ESS reference agreement: [/green]").strip()
     if not agreement_ess_reference:
         agreement_ess_reference = f"AGR{secrets.token_hex(2)}"
         console.print(f"[dim]Geen ESS reference ingegeven, gebruik: '{agreement_ess_reference}'[/dim]")
+
+    start_date = console.input(f"[green]Startdatum (YYYY-MM-DD) [default: 2023-01-01]: [/green]").strip()
+    if not start_date:
+        start_date = "2023-01-01"
     console.print(f"\n[yellow]Aanmaken structureel agreement: '{agreement_ess_reference}'...[/yellow]")
 
     async def _run():
@@ -53,7 +58,7 @@ def action_create_structural_agreement(data: CliData):
             company_id=company["company_id"],
             agreement_ess_reference=agreement_ess_reference,
             agreement_type="employee",
-            start_date=data.global_start_date,
+            start_date=start_date,
             generate_end_date=False,
             finalization_group=data.finalization_group,
             nature_of_work=data.nature_of_work,
@@ -80,7 +85,16 @@ def action_create_managing_director_agreement(data: CliData):
 
     company = data.get_company()
     person = data.get_person()
-    agreement_ess_reference = f"MD{secrets.token_hex(2)}"
+
+    agreement_ess_reference = console.input("[green]ESS reference agreement: [/green]").strip()
+    if not agreement_ess_reference:
+        agreement_ess_reference = f"AGR{secrets.token_hex(2)}"
+        console.print(f"[dim]Geen ESS reference ingegeven, gebruik: '{agreement_ess_reference}'[/dim]")
+
+    start_date = console.input(f"[green]Startdatum (YYYY-MM-DD) [default: 2023-01-01]: [/green]").strip()
+    if not start_date:
+        start_date = "2023-01-01"
+
     console.print(f"\n[yellow]Aanmaken managing director agreement: '{agreement_ess_reference}'...[/yellow]")
 
     async def _run():
@@ -91,7 +105,7 @@ def action_create_managing_director_agreement(data: CliData):
             company_id=company["company_id"],
             agreement_ess_reference=agreement_ess_reference,
             agreement_type="managing_director",
-            start_date=data.global_start_date,
+            start_date=start_date,
             generate_end_date=False,
             finalization_group=data.finalization_group,
             skip_if_exists=True,

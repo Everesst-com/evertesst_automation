@@ -28,7 +28,7 @@ def read_logs(n: int = 10) -> str:
 
 async def startup() -> CliData:
     data = CliData()
-    data.env = "test4" # dit is beter zodat we test1 niet volspammen
+    data.env = "test" # dit is beter zodat we test1 niet volspammen (geeft wel problemen met overeenkomsten)
     data.set_console(console)
     console.print("[yellow]Client initialiseren...[/yellow]")
     await data.Init_client()

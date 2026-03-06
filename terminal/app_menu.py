@@ -133,7 +133,7 @@ def _draw(menu_panel: Panel, side_title: str, side_content: str, title: str, act
         Layout(menu_panel, name="menu"),
         Layout(Panel(side_content, title=side_title, style="blue"), name="side"),
     )
-    outer = Panel(layout, title=f"[bold green]{title}[/bold green]", subtitle="version 0.1", height=20)
+    outer = Panel(layout, title=f"[bold green]{title}[/bold green]", subtitle="version 0.3", height=20)
     console.print(outer)
 
 # Runner
