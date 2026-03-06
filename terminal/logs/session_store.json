@@ -1,0 +1,23 @@
+{
+  "companies": [
+    {
+      "ess_reference": "verlof",
+      "company_id": "08888fd9-4592-4313-b08e-ec35e618befe",
+      "created_at": "2026-03-06 13:39:26"
+    },
+    {
+      "ess_reference": "verlof2",
+      "company_id": "dd3ad7d3-dc39-4e14-a50a-9cb47c1b7718",
+      "created_at": "2026-03-06 13:39:59"
+    }
+  ],
+  "employees": [
+    {
+      "ess_reference": "verlofa",
+      "person_id": "f952b178-155c-407e-809a-3f239455ccbe",
+      "company": "verlof",
+      "created_at": "2026-03-06 13:44:06"
+    }
+  ],
+  "agreements": []
+}

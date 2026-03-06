@@ -2,7 +2,8 @@ import asyncio
 import secrets
 from cli.cli_data import CliData
 from libraries.companyV2 import CompanyV2
-from logger import log_company_created
+from terminal.logger import log_company_created
+from terminal import session_store
 
 console = None  # wordt gezet via init() in main.py
 
@@ -38,8 +39,17 @@ def action_create_new_company(data: CliData):
 
     try:
         result = _get_loop().run_until_complete(_run())  # ← aangepast
+        async def _fetch(): # Dit is tijdelijk totdat service_group_id niet in comment staat
+            builder = CompanyV2(
+                client=data.get_client(),
+                company_ess_reference=company_name,
+                generate_end_date=False,
+            )
+            return await builder.get_company_by_ess_reference(company_name)
+        full_result = _get_loop().run_until_complete(_fetch())
+        data.set_company(full_result)
+        session_store.add_company(company_name, full_result.get("company_id", ""))
         log_company_created(company_name)
-        data.set_company(result)
         console.print(f"[bold green]✅ Company aangemaakt: {result.get('company_id')}[/bold green]")
         return result
     except Exception as e:

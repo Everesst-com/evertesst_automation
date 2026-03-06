@@ -192,6 +192,18 @@ class CompanyV2:
                             }
                         ],
                     },
+                                        {
+                        "code": "200",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
                     {
                         "code": "100",
                         "fsoCodes": [

@@ -6,6 +6,7 @@ from rich.panel import Panel
 from rich.text import Text
 from rich.layout import Layout
 from rich.tree import Tree
+from terminal import session_store
 
 console = Console()
 
@@ -26,6 +27,7 @@ class MenuCategory:
     label: str
     items: list[MenuAction] = field(default_factory=list)
     description: str = ""
+    store_key: Optional[str] = None
 
     def add(self, label: str, action: Callable[[], None], description: str = "") -> MenuCategory:
         """Fluent builder — lets you chain .add() calls."""
@@ -49,6 +51,42 @@ def _get_active_company(data) -> str:
 
 
 # Rendering functies
+
+def _render_side_panel(store_key: Optional[str], read_logs: Callable[[], str]) -> tuple[str, str]:
+    """Geef (title, content) terug voor het rechterpaneel."""
+    if store_key == "companies":
+        items = session_store.get_companies()
+        if not items:
+            return "Companies", "[dim]Nog geen companies aangemaakt...[/dim]"
+        text = ""
+        for c in reversed(items[-10:]):
+            text += f"[bold cyan]{c['ess_reference']}[/bold cyan]\n"
+            text += f"[grey50]{c['created_at']}[/grey50]\n"
+        return "Companies", text.strip()
+
+    elif store_key == "employees":
+        items = session_store.get_employees()
+        if not items:
+            return "Employees", "[dim]Nog geen werknemers aangemaakt...[/dim]"
+        text = ""
+        for e in reversed(items[-10:]):
+            text += f"[bold cyan]{e['ess_reference']}[/bold cyan]\n"
+            text += f"[grey50]{e['company']} — {e['created_at']}[/grey50]\n"
+        return "Employees", text.strip()
+
+    elif store_key == "agreements":
+        items = session_store.get_agreements()
+        if not items:
+            return "Agreements", "[dim]Nog geen agreements aangemaakt...[/dim]"
+        text = ""
+        for a in reversed(items[-10:]):
+            text += f"[bold cyan]{a['ess_reference']}[/bold cyan]\n"
+            text += f"[grey50]{a['type']} — {a['company']} — {a['created_at']}[/grey50]\n"
+        return "Agreements", text.strip()
+
+    else:
+        return "Historiek", read_logs()
+
 
 def _render_top_level(menu: Menu) -> tuple[Text, dict[str, MenuCategory]]:
     """Render all categories as numbered options. Returns text + key→category map."""
@@ -85,20 +123,18 @@ def _render_category(cat: MenuCategory) -> tuple[Tree, dict[str, MenuAction]]:
     tree.add("[bold yellow]\[B][/bold yellow]  Terug")
     return tree, key_map
 
-def _draw(menu_panel: Panel, log_content: str, title: str, active_company: str = "") -> None:
 
+def _draw(menu_panel: Panel, side_title: str, side_content: str, title: str, active_company: str = "") -> None:
     if active_company:
         console.print(f"[dim]Actieve company:[/dim] [bold cyan]{active_company}[/bold cyan]\n")
 
     layout = Layout()
     layout.split_row(
         Layout(menu_panel, name="menu"),
-        Layout(Panel(log_content, title="Historiek", style="blue"), name="logs"),
+        Layout(Panel(side_content, title=side_title, style="blue"), name="side"),
     )
     outer = Panel(layout, title=f"[bold green]{title}[/bold green]", subtitle="version 0.1", height=20)
     console.print(outer)
-
-
 
 # Runner
 
@@ -106,13 +142,14 @@ def _draw(menu_panel: Panel, log_content: str, title: str, active_company: str =
 def run_menu(menu: Menu, read_logs: Callable[[], str], data) -> None:
     """
     Main loop. Handles two-level navigation:
-      - Top level: show all categories
-      - Category level: show expanded tree, hide others
+      - Top level: show all categories, side panel = logs
+      - Category level: show expanded tree, side panel = lijst van die categorie
     """
     while True:
         console.clear()
         menu_text, cat_map = _render_top_level(menu)
-        _draw(Panel(menu_text, title="Menu", style="green"), read_logs(), menu.title, _get_active_company(data))
+        side_title, side_content = _render_side_panel(None, read_logs)
+        _draw(Panel(menu_text, title="Menu", style="green"), side_title, side_content, menu.title, _get_active_company(data))
 
         choice = console.input("\n[green]Selecteer een optie: [/green]").strip().lower()
 
@@ -124,24 +161,24 @@ def run_menu(menu: Menu, read_logs: Callable[[], str], data) -> None:
             console.input("[red]Ongeldige keuze.[/red] Druk op Enter...")
             continue
 
-        # Category level
+        # --- Category level ---
         selected_cat = cat_map[choice]
 
         while True:
             console.clear()
             cat_tree, action_map = _render_category(selected_cat)
-            _draw(Panel(cat_tree, title=f"Menu › {selected_cat.label}", style="green"), read_logs(), menu.title, _get_active_company(data))
+            side_title, side_content = _render_side_panel(selected_cat.store_key, read_logs)
+            _draw(Panel(cat_tree, title=f"Menu › {selected_cat.label}", style="green"), side_title, side_content, menu.title, _get_active_company(data))
 
             sub_choice = console.input("\n[green]Selecteer een optie: [/green]").strip().lower()
 
             if sub_choice == "b":
-                break  # back to top level
+                break
 
             if sub_choice not in action_map:
                 console.input("[red]Ongeldige keuze.[/red] Druk op Enter...")
                 continue
 
-            # uitvoeren
             action_item = action_map[sub_choice]
             console.clear()
             try:
