@@ -6,7 +6,9 @@ from rich.panel import Panel
 from rich.text import Text
 from rich.layout import Layout
 from rich.tree import Tree
+from rich.table import Table
 from terminal import session_store
+from display import *
 
 console = Console()
 
@@ -19,7 +21,7 @@ class MenuAction:
     label: str
     action: Callable[[], None]
     description: str = ""
-
+    result_display: Optional[Callable[[dict], None]] = None
 
 @dataclass
 class MenuCategory:
@@ -29,11 +31,10 @@ class MenuCategory:
     description: str = ""
     store_key: Optional[str] = None
 
-    def add(self, label: str, action: Callable[[], None], description: str = "") -> MenuCategory:
+    def add(self, label: str, action: Callable[[], None], description: str = "", result_display: Optional[Callable[[dict], None]] = None) -> MenuCategory:
         """Fluent builder — lets you chain .add() calls."""
-        self.items.append(MenuAction(label=label, action=action, description=description))
+        self.items.append(MenuAction(label=label, action=action, description=description, result_display=result_display))
         return self
-
 
 @dataclass
 class Menu:
@@ -182,8 +183,11 @@ def run_menu(menu: Menu, read_logs: Callable[[], str], data) -> None:
             action_item = action_map[sub_choice]
             console.clear()
             try:
-                action_item.action()
+                result = action_item.action()
+                if action_item.result_display and result:
+                    action_item.result_display(result)
             except Exception as e:
                 console.print(f"\n[bold red]Fout bij '{action_item.label}': {e}[/bold red]")
 
             console.input("\n[dim]Druk op Enter om terug te gaan...[/dim]")
+

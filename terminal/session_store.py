@@ -2,6 +2,8 @@ import json
 import os
 from datetime import datetime
 
+#Door de data op te slaan in een .json kunnen we meer doen dan history.log ons toelaat
+
 STORE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "session_store.json")
 
 

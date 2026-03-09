@@ -1,6 +1,8 @@
 from datetime import datetime
 import os
 
+# Dit is enkel voor history.log kan zijn dat dit nog verwijderd wordt
+
 LOG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "history.log")
 
 def _log(message: str):
