@@ -222,5 +222,8 @@ __marimo__/
 logs/*
 results/*
 
+# service specs
+resources/services/specs/*
+
 # Temporary files
 tests/wip.robot
