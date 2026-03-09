@@ -1,0 +1,122 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EvereSst Employer Social Security Public Events",
+    "description": "EvereSst Employer Social Security Public Events",
+    "contact": {
+      "name": "Rongbuk",
+      "url": "www.cegeka.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://test.svevrsclsd001.everesst.kubeport.cegeka.com/employer-social-security-public-event-publishing-component",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "OpenID Connect": []
+    }
+  ],
+  "paths": {
+    "/test-support/events/publicevents": {
+      "get": {
+        "tags": [
+          "events-record-controller"
+        ],
+        "description": "Get all public events",
+        "operationId": "getPublicEvents",
+        "parameters": [
+          {
+            "name": "eventType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ALL_EVENTS",
+                "GROUP_INSURANCE_CONTRIBUTION_CALCULATED_PUBLIC_EVENT_V1",
+                "TARGET_GROUP_DEDUCTIONS_CALCULATED_PUBLIC_EVENT_V1",
+                "TARGET_GROUP_DEDUCTIONS_PROGNOSIS_CALCULATED_PUBLIC_EVENT_V1",
+                "NSSO_MODIFICATIONS_REGISTERED_PUBLIC_EVENT_V1",
+                "TARGET_GROUP_DEDUCTIONS_PROGNOSIS_RECTIFICATION_CALCULATED_PUBLIC_EVENT_V1",
+                "CO2_CONTRIBUTIONS_CALCULATED_PUBLIC_EVENT_V1",
+                "EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT_V1",
+                "DMFA_DECLARATION_IDENTIFIED_PUBLIC_EVENT_V1",
+                "EMPLOYER_SOCIAL_SECURITY_RECALCULATIONS_RESULT_CREATED_PUBLIC_EVENT_V1",
+                "SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1",
+                "DMFA_DECLARATION_ACCEPTED_PUBLIC_EVENT_V1"
+              ]
+            }
+          },
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 15
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicEventRecordEntityTO"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PublicEventRecordEntityTO": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "messageKey": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OpenID Connect": {
+        "type": "openIdConnect",
+        "name": "OpenID Connect",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "openIdConnectUrl": "https://keycloak.svevrsclsd001.everesst.kubeport.cegeka.com/auth/realms/everesst/.well-known/openid-configuration"
+      }
+    }
+  }
+}

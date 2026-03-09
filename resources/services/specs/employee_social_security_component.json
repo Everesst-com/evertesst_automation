@@ -1,0 +1,1054 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EverESSt Employee Social Security",
+    "description": "EverESSt Employee Social Security",
+    "contact": {
+      "name": "Tahr",
+      "url": "www.cegeka.com",
+      "email": "F-NLM-TAHR"
+    },
+    "version": "Build_3653"
+  },
+  "servers": [
+    {
+      "url": "https://test.svevrsclsd001.everesst.kubeport.cegeka.com/employee-social-security-component",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "OpenID Connect": []
+    }
+  ],
+  "paths": {
+    "/test-support/event": {
+      "post": {
+        "tags": [
+          "event-controller"
+        ],
+        "operationId": "addEvent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/integration-event-json-schemas": {
+      "get": {
+        "tags": [
+          "integration-event-json-schema-controller"
+        ],
+        "operationId": "getIntegrationEventsList",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/integration-event-json-schemas/{integrationEventName}": {
+      "get": {
+        "tags": [
+          "integration-event-json-schema-controller"
+        ],
+        "operationId": "getIntegrationEventJsonSchema",
+        "parameters": [
+          {
+            "name": "integrationEventName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/calculations-for-person": {
+      "get": {
+        "tags": [
+          "employee-social-security-calculation-for-person-controller"
+        ],
+        "operationId": "findAll",
+        "parameters": [
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 200
+            }
+          },
+          {
+            "name": "personId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmployeeSocialSecurityCalculationForPersonJpaEntity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/business-configuration/social-special-contribution-configuration": {
+      "get": {
+        "tags": [
+          "business-configuration-controller"
+        ],
+        "operationId": "findSocialSpecialContributionConfiguration",
+        "parameters": [
+          {
+            "name": "socialSecurityCivilState",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SINGLE",
+                "PARTNER_WITHOUT_INCOME",
+                "PARTNER_WITH_INCOME"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SocialSpecialContributionConfiguration"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/business-configuration/social-contribution-configurations": {
+      "get": {
+        "tags": [
+          "business-configuration-controller"
+        ],
+        "operationId": "findSocialContributionConfigurations",
+        "parameters": [
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SocialContributionConfiguration"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/business-configuration/double-vacation-pay-special-contribution-configuration": {
+      "get": {
+        "tags": [
+          "business-configuration-controller"
+        ],
+        "operationId": "getDoubleVacationPaySpecialContributionConfiguration",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoubleVacationPaySpecialContributionConfiguration"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AfterEmploymentOccupationMemento": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/AfterEmploymentOccupationPeriod"
+          },
+          "workingDaysSystem": {
+            "$ref": "#/components/schemas/WorkingDaysSystem"
+          },
+          "socialWorkTimes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SocialWorkTimeMemento"
+            }
+          },
+          "employmentFraction": {
+            "$ref": "#/components/schemas/EmploymentFractionMemento"
+          },
+          "establishmentUnit": {
+            "$ref": "#/components/schemas/EstablishmentUnitMemento"
+          },
+          "jointCommittee": {
+            "type": "string"
+          },
+          "contractType": {
+            "type": "string",
+            "enum": [
+              "PART_TIME",
+              "FULL_TIME"
+            ]
+          },
+          "declaredIn": {
+            "type": "string",
+            "enum": [
+              "HOURS",
+              "DAYS"
+            ]
+          },
+          "reorganisationMeasure": {
+            "type": "string",
+            "enum": [
+              "COMPLETE_INTERRUPTION",
+              "PARTIAL_INTERRUPTION",
+              "PROGRESSIVE_WORK_RESUMPTION"
+            ]
+          }
+        }
+      },
+      "AfterEmploymentOccupationPeriod": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedStartDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedEndDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "openStarted": {
+            "type": "boolean"
+          },
+          "openEnded": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AgreementWorkerRecordJpaEntity": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordMemento"
+          }
+        }
+      },
+      "ClosedPeriod": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedStartDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedEndDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "openStarted": {
+            "type": "boolean"
+          },
+          "openEnded": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ClosedPeriodJpaEmbeddable": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/ClosedPeriod"
+          }
+        }
+      },
+      "Days": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "absoluteValueGreaterThanZero": {
+            "type": "boolean"
+          },
+          "zero": {
+            "type": "boolean"
+          },
+          "lessThanZero": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EmployeeAgreementWorkerRecordContributionBasisMemento": {
+        "type": "object",
+        "properties": {
+          "valueBeforeIncrease": {
+            "type": "number"
+          },
+          "valueAfterIncrease": {
+            "type": "number"
+          },
+          "increasePercentage": {
+            "type": "number"
+          }
+        }
+      },
+      "EmployeeAgreementWorkerRecordContributionsMemento": {
+        "type": "object",
+        "properties": {
+          "socialContribution": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordSocialContributionMemento"
+          },
+          "socialSpecialContribution": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordSocialSpecialContributionMemento"
+          },
+          "doubleVacationPaySpecialContribution": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordDoubleVacationPaySpecialContributionMemento"
+          },
+          "studentSolidarityContribution": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordStudentSolidarityContributionMemento"
+          },
+          "profitSharingSpecialContribution": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordProfitSharingSpecialContributionMemento"
+          },
+          "nonRecurrentResultRelatedBonusSamePayoutYearSpecialContribution": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordNonRecurrentResultRelatedBonusSpecialContributionMemento"
+          },
+          "nonRecurrentResultRelatedBonusDifferentPayoutYearSpecialContribution": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordNonRecurrentResultRelatedBonusSpecialContributionMemento"
+          }
+        }
+      },
+      "EmployeeAgreementWorkerRecordDeductionsMemento": {
+        "type": "object",
+        "properties": {
+          "workBonus": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordWorkBonusMemento"
+          }
+        }
+      },
+      "EmployeeAgreementWorkerRecordDoubleVacationPaySpecialContributionMemento": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "percentage": {
+            "$ref": "#/components/schemas/Percentage"
+          },
+          "contributionBasis": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordContributionBasisMemento"
+          }
+        }
+      },
+      "EmployeeAgreementWorkerRecordMemento": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quarter": {
+            "type": "string",
+            "enum": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ]
+          },
+          "employerClass": {
+            "type": "string"
+          },
+          "workerCode": {
+            "type": "string"
+          },
+          "occupations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OccupationMemento"
+            }
+          },
+          "afterEmploymentOccupations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AfterEmploymentOccupationMemento"
+            }
+          },
+          "studentOccupation": {
+            "$ref": "#/components/schemas/StudentOccupationMemento"
+          },
+          "contributions": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordContributionsMemento"
+          },
+          "deductions": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordDeductionsMemento"
+          }
+        }
+      },
+      "EmployeeAgreementWorkerRecordNonRecurrentResultRelatedBonusSpecialContributionMemento": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "contributionBasis": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordContributionBasisMemento"
+          }
+        }
+      },
+      "EmployeeAgreementWorkerRecordProfitSharingSpecialContributionMemento": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "contributionBasis": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordContributionBasisMemento"
+          }
+        }
+      },
+      "EmployeeAgreementWorkerRecordSocialContributionMemento": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "percentage": {
+            "$ref": "#/components/schemas/Percentage"
+          },
+          "contributionBasis": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordContributionBasisMemento"
+          }
+        }
+      },
+      "EmployeeAgreementWorkerRecordSocialSpecialContributionMemento": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "contributionBasis": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordContributionBasisMemento"
+          },
+          "quarterly": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EmployeeAgreementWorkerRecordStudentSolidarityContributionMemento": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "percentage": {
+            "$ref": "#/components/schemas/Percentage"
+          },
+          "contributionBasis": {
+            "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordContributionBasisMemento"
+          }
+        }
+      },
+      "EmployeeAgreementWorkerRecordWorkBonusMemento": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "w": {
+            "type": "number"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeAgreementWorkerRecordWorkBonusPartMemento"
+            }
+          }
+        }
+      },
+      "EmployeeAgreementWorkerRecordWorkBonusPartMemento": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "partType": {
+            "type": "string",
+            "enum": [
+              "SOLE_PART",
+              "PART_A",
+              "PART_B"
+            ]
+          }
+        }
+      },
+      "EmployeeSocialSecurityCalculationForPersonJpaEntity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wageCalculationForPersonId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wagePeriod": {
+            "$ref": "#/components/schemas/ClosedPeriodJpaEmbeddable"
+          },
+          "calculations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeSocialSecurityCalculationJpaEntity"
+            },
+            "uniqueItems": true
+          },
+          "new": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EmployeeSocialSecurityCalculationJpaEntity": {
+        "type": "object",
+        "properties": {
+          "wageCalculationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agreementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "usedSocialSecurityConfigurationVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "usedJointCommitteeConfigurationVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agreementWorkerRecords": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgreementWorkerRecordJpaEntity"
+            }
+          },
+          "calculatedOn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "EmploymentFractionMemento": {
+        "type": "object",
+        "properties": {
+          "numerator": {
+            "type": "number"
+          },
+          "denominator": {
+            "type": "number"
+          }
+        }
+      },
+      "EstablishmentUnitMemento": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          }
+        }
+      },
+      "Hours": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "zero": {
+            "type": "boolean"
+          },
+          "lessThanZero": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OccupationMemento": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/OccupationPeriod"
+          },
+          "workingDaysSystem": {
+            "$ref": "#/components/schemas/WorkingDaysSystem"
+          },
+          "socialWorkTimes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SocialWorkTimeMemento"
+            }
+          },
+          "employmentFraction": {
+            "$ref": "#/components/schemas/EmploymentFractionMemento"
+          },
+          "establishmentUnit": {
+            "$ref": "#/components/schemas/EstablishmentUnitMemento"
+          },
+          "jointCommittee": {
+            "type": "string"
+          },
+          "contractType": {
+            "type": "string",
+            "enum": [
+              "PART_TIME",
+              "FULL_TIME"
+            ]
+          },
+          "declaredIn": {
+            "type": "string",
+            "enum": [
+              "HOURS",
+              "DAYS"
+            ]
+          },
+          "reorganisationMeasure": {
+            "type": "string",
+            "enum": [
+              "COMPLETE_INTERRUPTION",
+              "PARTIAL_INTERRUPTION",
+              "PROGRESSIVE_WORK_RESUMPTION"
+            ]
+          },
+          "totalNumberOfPrioritizedDays": {
+            "$ref": "#/components/schemas/Days"
+          }
+        }
+      },
+      "OccupationPeriod": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedStartDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedEndDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "openStarted": {
+            "type": "boolean"
+          },
+          "openEnded": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Percentage": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "zero": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SocialWorkTimeMemento": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "days": {
+            "$ref": "#/components/schemas/Days"
+          },
+          "hours": {
+            "$ref": "#/components/schemas/Hours"
+          }
+        }
+      },
+      "StudentOccupationMemento": {
+        "type": "object",
+        "properties": {
+          "hours": {
+            "$ref": "#/components/schemas/Hours"
+          },
+          "establishmentUnit": {
+            "type": "string"
+          }
+        }
+      },
+      "WorkingDaysSystem": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "zero": {
+            "type": "boolean"
+          },
+          "lessThanZero": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AmountRange": {
+        "type": "object",
+        "properties": {
+          "fromInclusive": {
+            "type": "number"
+          },
+          "toInclusive": {
+            "type": "number"
+          }
+        }
+      },
+      "PercentageOnAmountAbovePreviousScale": {
+        "type": "object",
+        "properties": {
+          "previousMaxScale": {
+            "type": "number"
+          },
+          "percentage": {
+            "$ref": "#/components/schemas/Percentage"
+          }
+        }
+      },
+      "PercentageOnAmountInScale": {
+        "type": "object",
+        "properties": {
+          "minimumMonthlyScaleValue": {
+            "type": "number"
+          },
+          "maximumMonthlyScaleValue": {
+            "type": "number"
+          },
+          "percentage": {
+            "$ref": "#/components/schemas/Percentage"
+          }
+        }
+      },
+      "Period": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "openStarted": {
+            "type": "boolean"
+          },
+          "openEnded": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SocialSpecialContributionConfiguration": {
+        "type": "object",
+        "properties": {
+          "socialSecurityCivilState": {
+            "type": "string",
+            "enum": [
+              "SINGLE",
+              "PARTNER_WITHOUT_INCOME",
+              "PARTNER_WITH_INCOME"
+            ]
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "monthlyConfiguration": {
+            "$ref": "#/components/schemas/SocialSpecialContributionMonthlyConfiguration"
+          },
+          "quarterlyConfiguration": {
+            "$ref": "#/components/schemas/SocialSpecialContributionQuarterlyConfiguration"
+          }
+        }
+      },
+      "SocialSpecialContributionMonthlyConfiguration": {
+        "type": "object",
+        "properties": {
+          "configurations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SocialSpecialContributionScaledMonthlyConfiguration"
+            }
+          }
+        }
+      },
+      "SocialSpecialContributionQuarterlyConfiguration": {
+        "type": "object",
+        "properties": {
+          "configurations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SocialSpecialContributionScaledQuarterlyConfiguration"
+            }
+          }
+        }
+      },
+      "SocialSpecialContributionScaledMonthlyConfiguration": {
+        "type": "object",
+        "properties": {
+          "basisRange": {
+            "$ref": "#/components/schemas/AmountRange"
+          },
+          "initialValue": {
+            "type": "number"
+          },
+          "percentageOnAmountAbovePreviousScale": {
+            "$ref": "#/components/schemas/PercentageOnAmountAbovePreviousScale"
+          },
+          "minimumValue": {
+            "type": "number"
+          },
+          "maximumValue": {
+            "type": "number"
+          }
+        }
+      },
+      "SocialSpecialContributionScaledQuarterlyConfiguration": {
+        "type": "object",
+        "properties": {
+          "basisRange": {
+            "$ref": "#/components/schemas/AmountRange"
+          },
+          "initialValue": {
+            "type": "number"
+          },
+          "percentageOnAmountInScale": {
+            "$ref": "#/components/schemas/PercentageOnAmountInScale"
+          },
+          "minimumValue": {
+            "type": "number"
+          },
+          "maximumValue": {
+            "type": "number"
+          }
+        }
+      },
+      "SocialContributionConfiguration": {
+        "type": "object",
+        "properties": {
+          "employerClass": {
+            "type": "string"
+          },
+          "workerCode": {
+            "type": "string"
+          },
+          "socialContributionConfigurationHistory": {
+            "$ref": "#/components/schemas/SocialContributionConfigurationHistory"
+          }
+        }
+      },
+      "SocialContributionConfigurationHistory": {
+        "type": "object",
+        "properties": {
+          "historyItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SocialContributionConfigurationHistoryItem"
+            },
+            "uniqueItems": true
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SocialContributionConfigurationHistoryItem": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "percentage": {
+            "$ref": "#/components/schemas/Percentage"
+          },
+          "contributionType": {
+            "type": "string",
+            "enum": [
+              "ZERO",
+              "ONE"
+            ]
+          }
+        }
+      },
+      "DoubleVacationPaySpecialContributionConfiguration": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "percentage": {
+            "$ref": "#/components/schemas/Percentage"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OpenID Connect": {
+        "type": "openIdConnect",
+        "name": "OpenID Connect",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "openIdConnectUrl": "https://keycloak.svevrsclsd001.everesst.kubeport.cegeka.com/auth/realms/everesst/.well-known/openid-configuration"
+      }
+    }
+  }
+}

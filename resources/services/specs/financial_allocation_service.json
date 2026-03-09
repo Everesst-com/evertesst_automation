@@ -1,0 +1,346 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Financial Allocation Service",
+    "description": "Financial Allocation Service",
+    "contact": {
+      "name": "Mitra",
+      "url": "www.cegeka.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://test.svevrsclsd001.everesst.kubeport.cegeka.com/financial-allocation-service",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "OpenID Connect": []
+    }
+  ],
+  "paths": {
+    "/test-support/integration-events/publish": {
+      "post": {
+        "tags": [
+          "integration-event-controller"
+        ],
+        "description": "Publish an event as incoming event",
+        "operationId": "publish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/integration-events/publish-list": {
+      "post": {
+        "tags": [
+          "integration-event-controller"
+        ],
+        "description": "Publish a list of events as incoming events",
+        "operationId": "publishList",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventList"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/integration-events/publish-async": {
+      "post": {
+        "tags": [
+          "integration-event-controller"
+        ],
+        "description": "Publish an async event as incoming event",
+        "operationId": "publishAsync",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/event-recorder/stop-recording": {
+      "post": {
+        "tags": [
+          "event-recorder-controller"
+        ],
+        "description": "Stop event recording and download recorded events",
+        "operationId": "stopRecording",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/event-recorder/start-recording": {
+      "post": {
+        "tags": [
+          "event-recorder-controller"
+        ],
+        "description": "Start event recording",
+        "operationId": "startRecording",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/public-events": {
+      "get": {
+        "tags": [
+          "public-event-controller"
+        ],
+        "description": "Get all public events",
+        "operationId": "getPublicEvents",
+        "parameters": [
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 15
+            }
+          },
+          {
+            "name": "topicName",
+            "in": "query",
+            "description": "filter on topic-name",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "finalized-wage-calculation-allocation-delta-v1",
+                "finalized-wage-calculation-allocation-delta-v2",
+                "co2-contributions-allocation-delta-v1",
+                "employer-social-security-allocation-delta-v1",
+                "financial-allocation-delta-result-v1",
+                "fiscal-relief-allocation-delta-calculated-v1",
+                "target-group-deductions-allocation-delta-v1"
+              ]
+            }
+          },
+          {
+            "name": "payloadFilter",
+            "in": "query",
+            "description": "filter on payload content, max 1000 records are queried when used",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicEventRecordEntity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/integration-events": {
+      "get": {
+        "tags": [
+          "integration-event-controller"
+        ],
+        "description": "Get all integration events",
+        "operationId": "getEvents",
+        "parameters": [
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 15
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IntegrationEventRecordEntity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/migration/companies": {
+      "get": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "getCompanyMigrationStatuses",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PreInvoiceMigrationDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Event": {},
+      "EventList": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          }
+        }
+      },
+      "PublicEventRecordEntity": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metadata": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "messageKey": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        }
+      },
+      "IntegrationEventRecordEntity": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metadata": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "messageKey": {
+            "type": "string"
+          },
+          "streamKey": {
+            "type": "string"
+          }
+        }
+      },
+      "PreInvoiceMigrationDto": {
+        "type": "object",
+        "properties": {
+          "companyId": {
+            "type": "string"
+          },
+          "companyEssReference": {
+            "type": "string"
+          },
+          "migrationStatus": {
+            "type": "string"
+          },
+          "errorMessage": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OpenID Connect": {
+        "type": "openIdConnect",
+        "name": "OpenID Connect",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "openIdConnectUrl": "https://keycloak.svevrsclsd001.everesst.kubeport.cegeka.com/auth/realms/everesst/.well-known/openid-configuration"
+      }
+    }
+  }
+}

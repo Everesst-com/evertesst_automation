@@ -1,0 +1,289 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EverESSt PaymentFileService",
+    "description": "EverESSt PaymentFileService",
+    "contact": {
+      "name": "Sherpa",
+      "url": "www.everesst.com"
+    },
+    "version": "Build_4.3.0-sprint.160.alpha.2.candidate.6"
+  },
+  "servers": [
+    {
+      "url": "https://test.svevrsclsd001.everesst.kubeport.cegeka.com/payment-file-service",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "OpenID Connect": []
+    }
+  ],
+  "paths": {
+    "/test-support/events/publish": {
+      "post": {
+        "tags": [
+          "event-controller"
+        ],
+        "operationId": "publish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/sftp/{filename}": {
+      "get": {
+        "tags": [
+          "sftp-controller"
+        ],
+        "operationId": "getPaymentFileForFileName",
+        "parameters": [
+          {
+            "name": "directory",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ARCHIVE",
+                "IN",
+                "ERROR"
+              ]
+            }
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "sftp-controller"
+        ],
+        "operationId": "deletePaymentFileForFileName",
+        "parameters": [
+          {
+            "name": "directory",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ARCHIVE",
+                "IN",
+                "ERROR"
+              ]
+            }
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/sftp/get-file-names": {
+      "get": {
+        "tags": [
+          "sftp-controller"
+        ],
+        "operationId": "getFileNames",
+        "parameters": [
+          {
+            "name": "directory",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ARCHIVE",
+                "IN",
+                "ERROR"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/payment-file": {
+      "get": {
+        "tags": [
+          "payment-file-controller"
+        ],
+        "operationId": "findPaymentFilesByCompanyEssReference",
+        "parameters": [
+          {
+            "name": "companyEssReference",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaymentFileResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/integration-event-json-schemas": {
+      "get": {
+        "tags": [
+          "integration-event-json-schema-controller"
+        ],
+        "operationId": "getIntegrationEventsList",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/integration-event-json-schemas/{integrationEventName}": {
+      "get": {
+        "tags": [
+          "integration-event-json-schema-controller"
+        ],
+        "operationId": "getIntegrationEventJsonSchema",
+        "parameters": [
+          {
+            "name": "integrationEventName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Event": {},
+      "PaymentFileResponse": {
+        "type": "object",
+        "properties": {
+          "paymentFileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "completeWageFinalizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "xmlValidationError": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "creationDateTime": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OpenID Connect": {
+        "type": "openIdConnect",
+        "name": "OpenID Connect",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "openIdConnectUrl": "https://keycloak.svevrsclsd001.everesst.kubeport.cegeka.com/auth/realms/everesst/.well-known/openid-configuration"
+      }
+    }
+  }
+}

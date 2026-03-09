@@ -1,0 +1,633 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EverESSt TodoService",
+    "description": "EverESSt TodoService",
+    "contact": {
+      "name": "Sherpa",
+      "url": "www.everesst.com"
+    },
+    "version": "Build_4.3.0-sprint.160.alpha.5.candidate.19"
+  },
+  "servers": [
+    {
+      "url": "https://test.svevrsclsd001.everesst.kubeport.cegeka.com/todo-service",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "OpenID Connect": []
+    }
+  ],
+  "paths": {
+    "/test-support/integration-events/publish-integration-event": {
+      "post": {
+        "tags": [
+          "integration-event-controller"
+        ],
+        "operationId": "publishIntegrationEvent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/wage-todos": {
+      "get": {
+        "tags": [
+          "wage-todo-controller"
+        ],
+        "operationId": "findAllWageTodosForCompanyAndPersons",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "example": "nl"
+          },
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "personIds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "default": [],
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully searched all wage todos for company and persons",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WageTodoResponse"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An internal error has occurred - please check the log files",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WageTodoResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/wage-todos/{todoId}": {
+      "get": {
+        "tags": [
+          "wage-todo-controller"
+        ],
+        "operationId": "getWageTodo",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "example": "nl"
+          },
+          {
+            "name": "todoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully find wage todo",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WageTodoResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Wage todo does not exist",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WageTodoResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An internal error has occurred - please check the log files",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WageTodoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fiscal-todos": {
+      "get": {
+        "tags": [
+          "fiscal-todo-controller"
+        ],
+        "operationId": "findAllFiscalTodos",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "example": "nl"
+          },
+          {
+            "name": "companyId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully searched all fiscal todos for company",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FiscalTodoResponse"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An internal error has occurred - please check the log files",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FiscalTodoResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fiscal-todos/{todoId}": {
+      "get": {
+        "tags": [
+          "fiscal-todo-controller"
+        ],
+        "operationId": "getFiscalTodo",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "example": "nl"
+          },
+          {
+            "name": "todoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully found fiscal todo",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/FiscalTodoResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fiscal todo does not exist",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/FiscalTodoResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An internal error has occurred - please check the log files",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/FiscalTodoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/companies": {
+      "get": {
+        "tags": [
+          "company-controller"
+        ],
+        "operationId": "findAll",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompanyResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/companies/{companyId}/persons": {
+      "get": {
+        "tags": [
+          "company-controller"
+        ],
+        "operationId": "findAllPersonsOfCompany",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully find all persons of a specific company",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonResponse"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An internal error has occurred - please check the log files",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PersonResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/todo-definitions": {
+      "get": {
+        "tags": [
+          "todo-definition-controller"
+        ],
+        "operationId": "findAllTodoDefinitions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/public-events": {
+      "get": {
+        "tags": [
+          "public-event-controller"
+        ],
+        "description": "Get all public events",
+        "operationId": "getPublicEvents",
+        "parameters": [
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 15
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicEventRecordEntity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/public-events/changelog": {
+      "get": {
+        "tags": [
+          "public-event-controller"
+        ],
+        "description": "Get the content of the changelog for the public api",
+        "operationId": "getChangeLogOfPublicEvent",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/integration-event-json-schemas": {
+      "get": {
+        "tags": [
+          "integration-event-json-schema-controller"
+        ],
+        "operationId": "getIntegrationEventsList",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/integration-event-json-schemas/{integrationEventName}": {
+      "get": {
+        "tags": [
+          "integration-event-json-schema-controller"
+        ],
+        "operationId": "getIntegrationEventJsonSchema",
+        "parameters": [
+          {
+            "name": "integrationEventName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Event": {},
+      "WageTodoResponse": {
+        "type": "object",
+        "properties": {
+          "todoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyEssReference": {
+            "type": "string"
+          },
+          "todoDefinitionEssReference": {
+            "type": "string"
+          },
+          "creationTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "domainOfOrigin": {
+            "type": "string"
+          },
+          "domainOfResolution": {
+            "type": "string"
+          },
+          "subDomainOfResolution": {
+            "type": "string"
+          },
+          "errorDescription": {
+            "type": "string"
+          },
+          "solutionDescription": {
+            "type": "string"
+          },
+          "essAgreement": {
+            "type": "string"
+          },
+          "personSsin": {
+            "type": "string"
+          }
+        }
+      },
+      "FiscalTodoResponse": {
+        "type": "object",
+        "properties": {
+          "todoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyEssReference": {
+            "type": "string"
+          },
+          "todoDefinitionEssReference": {
+            "type": "string"
+          },
+          "creationTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "domainOfOrigin": {
+            "type": "string"
+          },
+          "domainOfResolution": {
+            "type": "string"
+          },
+          "subDomainOfResolution": {
+            "type": "string"
+          },
+          "errorDescription": {
+            "type": "string"
+          },
+          "solutionDescription": {
+            "type": "string"
+          }
+        }
+      },
+      "CompanyResponse": {
+        "type": "object",
+        "properties": {
+          "companyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "essReference": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "PersonResponse": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ssin": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicEventRecordEntity": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metadata": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "messageKey": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OpenID Connect": {
+        "type": "openIdConnect",
+        "name": "OpenID Connect",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "openIdConnectUrl": "https://keycloak.svevrsclsd001.everesst.kubeport.cegeka.com/auth/realms/everesst/.well-known/openid-configuration"
+      }
+    }
+  }
+}

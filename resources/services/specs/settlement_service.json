@@ -1,0 +1,789 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EverESSt SettlementService",
+    "description": "EverESSt SettlementService",
+    "contact": {
+      "name": "Sherpa",
+      "url": "www.everesst.com"
+    },
+    "version": "Build_4.3.0-sprint.160.alpha.2.candidate.8"
+  },
+  "servers": [
+    {
+      "url": "https://test.svevrsclsd001.everesst.kubeport.cegeka.com/settlement-service",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "OpenID Connect": []
+    }
+  ],
+  "paths": {
+    "/v1/net-amounts-to-recover/{personId}": {
+      "get": {
+        "tags": [
+          "net-amount-to-recover-controller"
+        ],
+        "operationId": "getNetAmountToRecoverByPerson",
+        "parameters": [
+          {
+            "name": "ess-correlation-id",
+            "in": "header",
+            "example": "1ac568f1-cfa5-4326-99bf-b8fe6b0961a5"
+          },
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully got net amount to recover for person",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetAmountToRecoverResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No net amount to recover found for person or you are not allowed to see it",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetAmountToRecoverResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An internal error has occurred - please check the log files",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetAmountToRecoverResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "net-amount-to-recover-controller"
+        ],
+        "operationId": "setNetAmountToRecoverForPerson",
+        "parameters": [
+          {
+            "name": "ess-correlation-id",
+            "in": "header",
+            "example": "1ac568f1-cfa5-4326-99bf-b8fe6b0961a5"
+          },
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetNetAmountToRecoverRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successfully set the net amount to recover for person"
+          },
+          "404": {
+            "description": "No net amount to recover found for person or you are not allowed to change it"
+          },
+          "400": {
+            "description": "Net amount to recover request is invalid"
+          },
+          "500": {
+            "description": "An internal error has occurred - please check the log files"
+          }
+        }
+      }
+    },
+    "/v1/debt-amounts-to-recover/{debtId}": {
+      "get": {
+        "tags": [
+          "debt-amount-to-recover-controller"
+        ],
+        "operationId": "getDebtAmountToRecoverByDebt",
+        "parameters": [
+          {
+            "name": "ess-correlation-id",
+            "in": "header",
+            "example": "1ac568f1-cfa5-4326-99bf-b8fe6b0961a5"
+          },
+          {
+            "name": "debtId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully got debt amount to recover",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtAmountToRecoverResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No debt amount to recover found or you are not allowed to see it",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtAmountToRecoverResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An internal error has occurred - please check the log files",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtAmountToRecoverResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "debt-amount-to-recover-controller"
+        ],
+        "operationId": "setDebtAmountToRecoverForDebt",
+        "parameters": [
+          {
+            "name": "ess-correlation-id",
+            "in": "header",
+            "example": "1ac568f1-cfa5-4326-99bf-b8fe6b0961a5"
+          },
+          {
+            "name": "debtId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDebtAmountToRecoverRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successfully set the debt amount to recover for debt"
+          },
+          "404": {
+            "description": "No debt amount to recover found for debt or you are not allowed to change it"
+          },
+          "400": {
+            "description": "Debt amount to recover request is invalid"
+          },
+          "500": {
+            "description": "An internal error has occurred - please check the log files"
+          }
+        }
+      }
+    },
+    "/v1/collective-debt-settlement-amounts-to-recover/{collectiveDebtSettlementId}": {
+      "get": {
+        "tags": [
+          "collective-debt-settlement-amount-to-recover-controller"
+        ],
+        "operationId": "getCollectiveDebtSettlementAmountToRecoverByCollectiveDebtSettlement",
+        "parameters": [
+          {
+            "name": "ess-correlation-id",
+            "in": "header",
+            "example": "1ac568f1-cfa5-4326-99bf-b8fe6b0961a5"
+          },
+          {
+            "name": "collectiveDebtSettlementId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully got collective debt settlement amount to recover and collective debt settlement",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectiveDebtSettlementAmountToRecoverResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No collective debt settlement amount to recover found or you are not allowed to see it",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectiveDebtSettlementAmountToRecoverResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An internal error has occurred - please check the log files",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectiveDebtSettlementAmountToRecoverResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "collective-debt-settlement-amount-to-recover-controller"
+        ],
+        "operationId": "setCollectiveDebtSettlementAmountToRecoverForAgreementAndCollectiveDebtSettlement",
+        "parameters": [
+          {
+            "name": "ess-correlation-id",
+            "in": "header",
+            "example": "1ac568f1-cfa5-4326-99bf-b8fe6b0961a5"
+          },
+          {
+            "name": "collectiveDebtSettlementId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCollectiveDebtSettlementAmountToRecoverRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successfully set the collective debt settlement amount to recover and collective debt settlement"
+          },
+          "404": {
+            "description": "No collective debt settlement amount to recover found and collective debt settlement or you are not allowed to change it"
+          },
+          "400": {
+            "description": "Collective debt settlement amount to recover request is invalid"
+          },
+          "500": {
+            "description": "An internal error has occurred - please check the log files"
+          }
+        }
+      }
+    },
+    "/test-support/integration-events/publish-integration-event": {
+      "post": {
+        "tags": [
+          "integration-event-controller"
+        ],
+        "operationId": "publishIntegrationEvent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/wages-ui/net-amounts-to-recover/{personId}": {
+      "get": {
+        "tags": [
+          "net-amount-to-recover-for-wages-ui-controller"
+        ],
+        "operationId": "getNetAmountToRecoverByPerson_1",
+        "parameters": [
+          {
+            "name": "personId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully got net amount to recover for person",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetAmountToRecoverResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No net amount to recover found for person or you are not allowed to see it",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetAmountToRecoverResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An internal error has occurred - please check the log files",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetAmountToRecoverResponse"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true
+      }
+    },
+    "/test-support/settlement-for-persons": {
+      "get": {
+        "tags": [
+          "settlement-for-person-controller"
+        ],
+        "operationId": "findAll",
+        "parameters": [
+          {
+            "name": "completeWageFinalizationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SettlementForPersonMemento"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/public-events": {
+      "get": {
+        "tags": [
+          "public-event-controller"
+        ],
+        "description": "Get all public events",
+        "operationId": "getPublicEvents",
+        "parameters": [
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 15
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicEventRecordEntity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/integration-event-json-schemas": {
+      "get": {
+        "tags": [
+          "integration-event-json-schema-controller"
+        ],
+        "operationId": "getIntegrationEventsList",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/integration-event-json-schemas/{integrationEventName}": {
+      "get": {
+        "tags": [
+          "integration-event-json-schema-controller"
+        ],
+        "operationId": "getIntegrationEventJsonSchema",
+        "parameters": [
+          {
+            "name": "integrationEventName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/debt-amounts-to-recover": {
+      "get": {
+        "tags": [
+          "debt-amount-to-recover-test-controller"
+        ],
+        "operationId": "findAllByDebtId",
+        "parameters": [
+          {
+            "name": "debtId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DebtAmountToRecoverResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/collective-debt-settlement-amounts-to-recover": {
+      "get": {
+        "tags": [
+          "collective-debt-settlement-amount-to-recover-test-controller"
+        ],
+        "operationId": "findByCollectiveDebtSettlementId",
+        "parameters": [
+          {
+            "name": "collectiveDebtSettlementId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectiveDebtSettlementAmountToRecoverResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SetNetAmountToRecoverRequest": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "example": 100.0
+          }
+        }
+      },
+      "SetDebtAmountToRecoverRequest": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "example": 100.0
+          }
+        }
+      },
+      "SetCollectiveDebtSettlementAmountToRecoverRequest": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "example": 100.0
+          }
+        }
+      },
+      "Event": {},
+      "NetAmountToRecoverResponse": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        }
+      },
+      "DebtAmountToRecoverResponse": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        }
+      },
+      "CollectiveDebtSettlementAmountToRecoverResponse": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        }
+      },
+      "CollectiveDebtSettlementId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CompleteWageFinalizationId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "PersonId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SettlementForAgreement": {
+        "type": "object",
+        "properties": {
+          "netAmountToPay": {
+            "type": "number"
+          },
+          "netAmountToSettle": {
+            "type": "number"
+          },
+          "settlementByDebt": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SettlementForDebt"
+            }
+          },
+          "settlementForCollectiveDebtSettlement": {
+            "$ref": "#/components/schemas/SettlementForCollectiveDebtSettlement"
+          }
+        }
+      },
+      "SettlementForCollectiveDebtSettlement": {
+        "type": "object",
+        "properties": {
+          "collectiveDebtSettlementId": {
+            "$ref": "#/components/schemas/CollectiveDebtSettlementId"
+          },
+          "collectiveDebtSettlementAmountToPay": {
+            "type": "number"
+          },
+          "collectiveDebtSettlementAmountToSettle": {
+            "type": "number"
+          }
+        }
+      },
+      "SettlementForDebt": {
+        "type": "object",
+        "properties": {
+          "debtAmountToPay": {
+            "type": "number"
+          },
+          "debtAmountToSettle": {
+            "type": "number"
+          }
+        }
+      },
+      "SettlementForPersonId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SettlementForPersonMemento": {
+        "type": "object",
+        "properties": {
+          "settlementForPersonId": {
+            "$ref": "#/components/schemas/SettlementForPersonId"
+          },
+          "completeWageFinalizationId": {
+            "$ref": "#/components/schemas/CompleteWageFinalizationId"
+          },
+          "personId": {
+            "$ref": "#/components/schemas/PersonId"
+          },
+          "paymentExecutionDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "settlementByAgreement": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SettlementForAgreement"
+            }
+          }
+        }
+      },
+      "PublicEventRecordEntity": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metadata": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "messageKey": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OpenID Connect": {
+        "type": "openIdConnect",
+        "name": "OpenID Connect",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "openIdConnectUrl": "https://keycloak.svevrsclsd001.everesst.kubeport.cegeka.com/auth/realms/everesst/.well-known/openid-configuration"
+      }
+    }
+  }
+}

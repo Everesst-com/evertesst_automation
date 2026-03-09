@@ -1,0 +1,1499 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EverESSt Vouchers API",
+    "description": "EverESSt Vouchers (NOT manual test support)",
+    "contact": {
+      "name": "Tahr",
+      "url": "www.cegeka.com",
+      "email": "F-NLM-TAHR"
+    },
+    "version": "Build_1015"
+  },
+  "servers": [
+    {
+      "url": "https://test.svevrsclsd001.everesst.kubeport.cegeka.com/vouchers-component",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "OpenID Connect": []
+    }
+  ],
+  "paths": {
+    "/v1/vouchers/sport-and-culture/bundles": {
+      "get": {
+        "tags": [
+          "Sport and culture vouchers"
+        ],
+        "summary": "get all sport and culture vouchers bundles of last 365 days",
+        "operationId": "getAllSportAndCultureVouchersBundlesOfLast365Days",
+        "parameters": [
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Sport and culture vouchers"
+        ],
+        "summary": "Make sport and culture voucher bundles (one bundle per provider with all available sport and culture voucher orders)",
+        "operationId": "createSportAndCultureVouchersBundles",
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/sport-and-culture/bundles/send/{provider}": {
+      "post": {
+        "tags": [
+          "Sport and culture vouchers"
+        ],
+        "summary": "Send all unsent sport and culture vouchers bundles for a certain provider",
+        "operationId": "sendSportAndCultureVouchersBundlesFor",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EDENRED",
+                "SODEXO",
+                "MONIZZE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/meal/bundles": {
+      "get": {
+        "tags": [
+          "Meal vouchers"
+        ],
+        "summary": "get all meal vouchers bundles of last 60 days",
+        "operationId": "getAllMealVouchersBundlesOfLast60Days",
+        "parameters": [
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Meal vouchers"
+        ],
+        "summary": "Make meal voucher bundles (one bundle per provider with all available meal voucher orders)",
+        "operationId": "createMealVouchersBundles",
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/meal/bundles/send/{provider}": {
+      "post": {
+        "tags": [
+          "Meal vouchers"
+        ],
+        "summary": "Send all unsent meal vouchers bundles for a certain provider",
+        "operationId": "sendMealVouchersBundlesFor",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EDENRED",
+                "SODEXO",
+                "MONIZZE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/gift/bundles": {
+      "get": {
+        "tags": [
+          "Gift vouchers"
+        ],
+        "summary": "get all gift vouchers bundles of last 365 days",
+        "operationId": "getAllGiftVouchersBundlesOfLast365Days",
+        "parameters": [
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Gift vouchers"
+        ],
+        "summary": "Make gift voucher bundles (one bundle per provider with all available gift voucher orders)",
+        "operationId": "createGiftVouchersBundles",
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/gift/bundles/send/{provider}": {
+      "post": {
+        "tags": [
+          "Gift vouchers"
+        ],
+        "summary": "Send all unsent gift vouchers bundles for a certain provider",
+        "operationId": "sendGiftVouchersBundlesFor",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EDENRED",
+                "SODEXO",
+                "MONIZZE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/eco/bundles": {
+      "get": {
+        "tags": [
+          "Eco vouchers"
+        ],
+        "summary": "get all eco vouchers bundles of last 365 days",
+        "operationId": "getAllEcoVouchersBundlesOfLast365Days",
+        "parameters": [
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Eco vouchers"
+        ],
+        "summary": "Make eco voucher bundles (one bundle per provider with all available eco voucher orders)",
+        "operationId": "createEcoVouchersBundles",
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/eco/bundles/send/{provider}": {
+      "post": {
+        "tags": [
+          "Eco vouchers"
+        ],
+        "summary": "Send all unsent eco vouchers bundles for a certain provider",
+        "operationId": "sendEcoVouchersBundlesFor",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EDENRED",
+                "SODEXO",
+                "MONIZZE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/consumption/bundles": {
+      "get": {
+        "tags": [
+          "Consumption vouchers"
+        ],
+        "summary": "get all consumption vouchers bundles of last 365 days",
+        "operationId": "getAllConsumptionVouchersBundlesOfLast12Months",
+        "parameters": [
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Consumption vouchers"
+        ],
+        "summary": "Make consumption voucher bundles (one bundle per provider with all available consumption voucher orders)",
+        "operationId": "createConsumptionVouchersBundles",
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/consumption/bundles/send/{provider}": {
+      "post": {
+        "tags": [
+          "Consumption vouchers"
+        ],
+        "summary": "Send all unsent consumption vouchers bundles for a certain provider",
+        "operationId": "sendConsumptionVouchersBundlesFor",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EDENRED",
+                "SODEXO",
+                "MONIZZE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/sport-and-culture/bundles/{sportAndCultureVouchersBundleId}/content": {
+      "get": {
+        "tags": [
+          "Sport and culture vouchers"
+        ],
+        "summary": "get content of sport and culture vouchers bundle",
+        "operationId": "getSportAndCultureVouchersBundleContent",
+        "parameters": [
+          {
+            "name": "sportAndCultureVouchersBundleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/meal/bundles/{mealVouchersBundleId}/content": {
+      "get": {
+        "tags": [
+          "Meal vouchers"
+        ],
+        "summary": "get content of meal vouchers bundle",
+        "operationId": "getMealVouchersBundleContent",
+        "parameters": [
+          {
+            "name": "mealVouchersBundleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/gift/bundles/{giftVouchersBundleId}/content": {
+      "get": {
+        "tags": [
+          "Gift vouchers"
+        ],
+        "summary": "get content of gift vouchers bundle",
+        "operationId": "getGiftVouchersBundleContent",
+        "parameters": [
+          {
+            "name": "giftVouchersBundleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/eco/bundles/{ecoVouchersBundleId}/content": {
+      "get": {
+        "tags": [
+          "Eco vouchers"
+        ],
+        "summary": "get content of eco vouchers bundle",
+        "operationId": "getEcoVouchersBundleContent",
+        "parameters": [
+          {
+            "name": "ecoVouchersBundleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vouchers/consumption/bundles/{consumptionVouchersBundleId}/content": {
+      "get": {
+        "tags": [
+          "Consumption vouchers"
+        ],
+        "summary": "get content of consumption vouchers bundle",
+        "operationId": "getConsumptionVouchersBundleContent",
+        "parameters": [
+          {
+            "name": "consumptionVouchersBundleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/vouchers/meal/meal-vouchers-to-order": {
+      "get": {
+        "tags": [
+          "test-meal-vouchers-controller"
+        ],
+        "summary": "Retrieve all company meal vouchers to order",
+        "operationId": "retrieveAllMealVouchersToOrder",
+        "parameters": [
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MealVouchersToOrderJpaEntity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/vouchers/meal/company-meal-voucher-orders": {
+      "get": {
+        "tags": [
+          "test-meal-vouchers-controller"
+        ],
+        "summary": "Retrieve all company meal voucher orders",
+        "operationId": "retrieveAllCompanyMealVoucherOrders",
+        "parameters": [
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompanyMealVoucherOrderJpaEntity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/vouchers/eco/eco-vouchers-to-order": {
+      "get": {
+        "tags": [
+          "test-eco-vouchers-controller"
+        ],
+        "summary": "Retrieve all company eco vouchers to order",
+        "operationId": "retrieveAllEcoVouchersToOrder",
+        "parameters": [
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EcoVouchersToOrderJpaEntity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/vouchers/eco/company-eco-voucher-orders": {
+      "get": {
+        "tags": [
+          "test-eco-vouchers-controller"
+        ],
+        "summary": "Retrieve all company eco voucher orders",
+        "operationId": "retrieveAllCompanyEcoVoucherOrders",
+        "parameters": [
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CompanyEcoVoucherOrderJpaEntity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/sftp/{provider}": {
+      "get": {
+        "tags": [
+          "sftp-controller"
+        ],
+        "summary": "get all meal voucher filenames",
+        "operationId": "getAllMealVoucherFileNames",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/sftp/{provider}/{fileName}": {
+      "get": {
+        "tags": [
+          "sftp-controller"
+        ],
+        "summary": "get xml by fileName",
+        "operationId": "getMealVoucherFileForFileName",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RestErrorResponse": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Pageable": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AgreementId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CompanyId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CompleteWageFinalizationId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "MealVouchers": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Value"
+          }
+        }
+      },
+      "MealVouchersToOrderId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "MealVouchersToOrderJpaEntity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "completeWageFinalizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agreementId": {
+            "$ref": "#/components/schemas/AgreementId"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/MealVouchersToOrderMemento"
+          },
+          "new": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MealVouchersToOrderMemento": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/MealVouchersToOrderId"
+          },
+          "companyId": {
+            "$ref": "#/components/schemas/CompanyId"
+          },
+          "personId": {
+            "$ref": "#/components/schemas/PersonId"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "EDENRED",
+              "SODEXO",
+              "MONIZZE"
+            ]
+          },
+          "mealVouchers": {
+            "$ref": "#/components/schemas/MealVouchers"
+          },
+          "completeWageFinalizationId": {
+            "$ref": "#/components/schemas/CompleteWageFinalizationId"
+          },
+          "agreementId": {
+            "$ref": "#/components/schemas/AgreementId"
+          }
+        }
+      },
+      "PersonId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Quantity": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Value": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        }
+      },
+      "CompanyMealVoucherOrderId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CompanyMealVoucherOrderJpaEntity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/CompanyMealVoucherOrderMemento"
+          },
+          "new": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CompanyMealVoucherOrderMemento": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/CompanyMealVoucherOrderId"
+          },
+          "companyId": {
+            "$ref": "#/components/schemas/CompanyId"
+          },
+          "personMealVoucherOrders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonMealVoucherOrderMemento"
+            }
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "EDENRED",
+              "SODEXO",
+              "MONIZZE"
+            ]
+          }
+        }
+      },
+      "PersonMealVoucherOrderMemento": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "$ref": "#/components/schemas/PersonId"
+          },
+          "summedMealVouchers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SummedMealVouchers"
+            }
+          }
+        }
+      },
+      "SummedMealVouchers": {
+        "type": "object",
+        "properties": {
+          "includedCompleteWageFinalizationIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompleteWageFinalizationId"
+            }
+          },
+          "value": {
+            "$ref": "#/components/schemas/Value"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          }
+        }
+      },
+      "EcoVouchers": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Value"
+          }
+        }
+      },
+      "EcoVouchersToOrderId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "EcoVouchersToOrderJpaEntity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "completeWageFinalizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agreementId": {
+            "$ref": "#/components/schemas/AgreementId"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/EcoVouchersToOrderMemento"
+          },
+          "new": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EcoVouchersToOrderMemento": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EcoVouchersToOrderId"
+          },
+          "companyId": {
+            "$ref": "#/components/schemas/CompanyId"
+          },
+          "personId": {
+            "$ref": "#/components/schemas/PersonId"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "EDENRED",
+              "SODEXO",
+              "MONIZZE"
+            ]
+          },
+          "ecoVouchers": {
+            "$ref": "#/components/schemas/EcoVouchers"
+          },
+          "completeWageFinalizationId": {
+            "$ref": "#/components/schemas/CompleteWageFinalizationId"
+          },
+          "agreementId": {
+            "$ref": "#/components/schemas/AgreementId"
+          }
+        }
+      },
+      "CompanyEcoVoucherOrderId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CompanyEcoVoucherOrderJpaEntity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/CompanyEcoVoucherOrderMemento"
+          },
+          "new": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CompanyEcoVoucherOrderMemento": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/CompanyEcoVoucherOrderId"
+          },
+          "companyId": {
+            "$ref": "#/components/schemas/CompanyId"
+          },
+          "personEcoVoucherOrders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonEcoVoucherOrderMemento"
+            }
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "EDENRED",
+              "SODEXO",
+              "MONIZZE"
+            ]
+          }
+        }
+      },
+      "PersonEcoVoucherOrderMemento": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "$ref": "#/components/schemas/PersonId"
+          },
+          "summedEcoVouchers": {
+            "$ref": "#/components/schemas/SummedEcoVouchers"
+          }
+        }
+      },
+      "SummedEcoVouchers": {
+        "type": "object",
+        "properties": {
+          "includedCompleteWageFinalizationIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompleteWageFinalizationId"
+            }
+          },
+          "value": {
+            "$ref": "#/components/schemas/Value"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OpenID Connect": {
+        "type": "openIdConnect",
+        "name": "OpenID Connect",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "openIdConnectUrl": "https://keycloak.svevrsclsd001.everesst.kubeport.cegeka.com/auth/realms/everesst/.well-known/openid-configuration"
+      }
+    }
+  }
+}

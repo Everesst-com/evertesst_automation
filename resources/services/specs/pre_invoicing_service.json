@@ -1,0 +1,1742 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EverESSt Pre-invoicing",
+    "description": "EverESSt Pre-invoicing",
+    "contact": {
+      "name": "Sherpa",
+      "url": "www.cegeka.com",
+      "email": "F-NLM-BRAHMA"
+    },
+    "version": "Build_4.3.0-sprint.160.alpha.4.candidate.19"
+  },
+  "servers": [
+    {
+      "url": "https://test.svevrsclsd001.everesst.kubeport.cegeka.com/pre-invoicing-service",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "OpenID Connect": []
+    }
+  ],
+  "paths": {
+    "/test-support/public-events/publish": {
+      "post": {
+        "tags": [
+          "public-event-controller"
+        ],
+        "operationId": "publish",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PRE_INVOICE",
+                "FIN_PROF_BUNDLE",
+                "DMFA_BUNDLE_OR_DMNO_OR_BEWARE",
+                "DMFA_DECLARATION_ACCEPTED_OR_REJECTED"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicEvent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/migrate-company": {
+      "post": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "migrateCompany",
+        "parameters": [
+          {
+            "name": "runType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRY_RUN",
+                "LIVE_RUN"
+              ]
+            }
+          },
+          {
+            "name": "companyEssReference",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/force-publish-pre-invoice": {
+      "post": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "migrateCompany_1",
+        "parameters": [
+          {
+            "name": "accountingReference",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/bulk-rollback-via-upload": {
+      "post": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "startBulkRollbackFromUpload",
+        "parameters": [
+          {
+            "name": "runType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRY_RUN",
+                "LIVE_RUN"
+              ]
+            }
+          },
+          {
+            "name": "migrationName",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/bulk-rollback-via-list": {
+      "post": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "startBulkRollbackFromList",
+        "parameters": [
+          {
+            "name": "runType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRY_RUN",
+                "LIVE_RUN"
+              ]
+            }
+          },
+          {
+            "name": "migrationName",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "listOfCompanyReferences",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/bulk-migration-via-upload": {
+      "post": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "startBulkMigration",
+        "parameters": [
+          {
+            "name": "runType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRY_RUN",
+                "LIVE_RUN"
+              ]
+            }
+          },
+          {
+            "name": "migrationName",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/bulk-migration-via-list": {
+      "post": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "startBulkMigrationFromUpload",
+        "parameters": [
+          {
+            "name": "runType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRY_RUN",
+                "LIVE_RUN"
+              ]
+            }
+          },
+          {
+            "name": "migrationName",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "listOfCompanyReferences",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/integration-events/publish": {
+      "post": {
+        "tags": [
+          "integration-event-controller"
+        ],
+        "operationId": "publish_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Event"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/migration/pre-invoice/{accountingReference}/force-publish": {
+      "post": {
+        "tags": [
+          "fas-migration-controller"
+        ],
+        "operationId": "forcePublishPreInvoice",
+        "parameters": [
+          {
+            "name": "accountingReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForcePublishPreInvoiceResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/migration/migrate-allocation-rules": {
+      "post": {
+        "tags": [
+          "fas-migration-controller"
+        ],
+        "operationId": "migrateAllAllocationRules",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/migration/dry-run-rollback": {
+      "post": {
+        "tags": [
+          "fas-migration-controller"
+        ],
+        "operationId": "dryRunRollbackFromUpload",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/migration/dry-run-migration": {
+      "post": {
+        "tags": [
+          "fas-migration-controller"
+        ],
+        "operationId": "dryRunMigration",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/migration/dry-run-allocation-rules": {
+      "post": {
+        "tags": [
+          "fas-migration-controller"
+        ],
+        "operationId": "dryRunAllocationRules",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/migration/bulk-rollback": {
+      "post": {
+        "tags": [
+          "fas-migration-controller"
+        ],
+        "operationId": "bulkRollbackFromUpload",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/migration/bulk-migration": {
+      "post": {
+        "tags": [
+          "fas-migration-controller"
+        ],
+        "operationId": "bulkMigration",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/public-events/list": {
+      "get": {
+        "tags": [
+          "public-event-controller"
+        ],
+        "operationId": "getEvents",
+        "parameters": [
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicEventRecordEntity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/pre-invoices": {
+      "get": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "getAllPreInvoicesForCompanyEssReference",
+        "parameters": [
+          {
+            "name": "companyEssReference",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PreInvoiceMigrationDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/list-wage-calculation-info-events": {
+      "get": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "getWageCalculationInfoSyncEvents",
+        "parameters": [
+          {
+            "name": "accountingReference",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WageCalculationInfoSyncEvent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/list-wage-calculation-delta-events": {
+      "get": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "getWageCalculationDeltaSyncEvents",
+        "parameters": [
+          {
+            "name": "accountingReference",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WageCalculationDeltaSyncEvent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/list-finprof-events": {
+      "get": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "getFinprofSyncEvents",
+        "parameters": [
+          {
+            "name": "companyEssReference",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FinprofSyncEvent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/list-finprof-bundle-events": {
+      "get": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "getFinprofBundleSyncEvents",
+        "parameters": [
+          {
+            "name": "companyEssReference",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FinprofBundleSyncEvent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/list-allocation-rule-events": {
+      "get": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "getAllocationRuleSyncEvents",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AllocationRulesSyncEvent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/migration-events/companies": {
+      "get": {
+        "tags": [
+          "migration-controller"
+        ],
+        "operationId": "getAllCompanies",
+        "parameters": [
+          {
+            "name": "migrationName",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "not-migrated",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageEmployerEntity"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/migration/pre-invoices": {
+      "get": {
+        "tags": [
+          "fas-migration-controller"
+        ],
+        "operationId": "getAllPreInvoicesForCompanyEssReference_1",
+        "parameters": [
+          {
+            "name": "companyEssReference",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PreInvoiceMigrationDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/migration/companies": {
+      "get": {
+        "tags": [
+          "fas-migration-controller"
+        ],
+        "operationId": "getAllCompanies_1",
+        "parameters": [
+          {
+            "name": "migrationName",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "not-migrated",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Pageable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageEmployerEntity"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PublicEvent": {},
+      "Event": {},
+      "ForcePublishPreInvoiceResultDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicEventRecordEntity": {
+        "type": "object",
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metadata": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "messageKey": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          }
+        }
+      },
+      "PreInvoiceMigrationDto": {
+        "type": "object",
+        "properties": {
+          "accountingReference": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "preInvoiceType": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "published": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EventMetaData": {
+        "type": "object",
+        "properties": {
+          "migrationName": {
+            "type": "string"
+          },
+          "syncTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "triggerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "creationTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "preInvoiceType": {
+            "type": "string"
+          },
+          "companyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyEssReference": {
+            "type": "string"
+          },
+          "contractId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountingReference": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PeriodEventData": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "WageCalculationInfoSyncEvent": {
+        "type": "object",
+        "properties": {
+          "eventMetaData": {
+            "$ref": "#/components/schemas/EventMetaData"
+          },
+          "wageCalculationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agreementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agreementReference": {
+            "type": "string"
+          },
+          "wagePeriod": {
+            "$ref": "#/components/schemas/PeriodEventData"
+          },
+          "wageElementInfos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WageElementInfoEventData"
+            }
+          }
+        }
+      },
+      "WageElementInfoEventData": {
+        "type": "object",
+        "properties": {
+          "wageElementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wageElementCode": {
+            "type": "string"
+          },
+          "wageElementDefinition": {
+            "type": "string"
+          },
+          "wageElementCategory": {
+            "type": "string"
+          }
+        }
+      },
+      "AllocationEventData": {
+        "type": "object",
+        "properties": {
+          "allocationKey": {
+            "type": "string"
+          },
+          "allocationValue": {
+            "type": "string"
+          }
+        }
+      },
+      "AllocationResultEventData": {
+        "type": "object",
+        "properties": {
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationEventData"
+            },
+            "uniqueItems": true
+          },
+          "amount": {
+            "type": "number"
+          }
+        }
+      },
+      "CalculatedWageAdvanceDeltaEventData": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "allocationResult": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationResultEventData"
+            }
+          }
+        }
+      },
+      "DebtDeltaEventData": {
+        "type": "object",
+        "properties": {
+          "debtWitholdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DebtWithholdingEventData"
+            }
+          }
+        }
+      },
+      "DebtWithholdingElementAllocationDeltaEventData": {
+        "type": "object",
+        "properties": {
+          "debtId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wageElementDefinition": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "code": {
+            "type": "string"
+          },
+          "procedure": {
+            "type": "string"
+          },
+          "allocationResult": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationResultEventData"
+            }
+          }
+        }
+      },
+      "DebtWithholdingEventData": {
+        "type": "object",
+        "properties": {
+          "debtId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "code": {
+            "type": "string"
+          },
+          "procedure": {
+            "type": "string"
+          },
+          "debtWithholdingElementAllocationDeltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DebtWithholdingElementAllocationDeltaEventData"
+            }
+          }
+        }
+      },
+      "EmployeeSocialSecurityDeltaEventData": {
+        "type": "object",
+        "properties": {
+          "contributionAllocationDeltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericEmployeeSocialSecurityDeltaEventData"
+            }
+          },
+          "deductionAllocationDeltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericEmployeeSocialSecurityDeltaEventData"
+            }
+          }
+        }
+      },
+      "FiscalDueDeltaEventData": {
+        "type": "object",
+        "properties": {
+          "nonImposableTaxWithholdingAllocationDeltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericFiscalDueDeltaEventData"
+            }
+          },
+          "imposableTaxWithholdingAllocationDeltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericFiscalDueDeltaEventData"
+            }
+          },
+          "nonRedistributableTaxWithholdingAllocationDeltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericFiscalDueDeltaEventData"
+            }
+          },
+          "normalTaxAllocationDeltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericFiscalDueDeltaEventData"
+            }
+          }
+        }
+      },
+      "GenericEmployeeSocialSecurityDeltaEventData": {
+        "type": "object",
+        "properties": {
+          "definition": {
+            "type": "string"
+          },
+          "wageElementDefinition": {
+            "type": "string"
+          },
+          "essCode": {
+            "type": "string"
+          },
+          "dmfaDeclarationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "allocationResult": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationResultEventData"
+            }
+          }
+        }
+      },
+      "GenericFiscalDueDeltaEventData": {
+        "type": "object",
+        "properties": {
+          "definition": {
+            "type": "string"
+          },
+          "wageElementDefinition": {
+            "type": "string"
+          },
+          "essCode": {
+            "type": "string"
+          },
+          "finprofDeclarationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "allocationResult": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationResultEventData"
+            }
+          }
+        }
+      },
+      "GenericNetDeductionEventData": {
+        "type": "object",
+        "properties": {
+          "definition": {
+            "type": "string"
+          },
+          "essCode": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "allocationResult": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationResultEventData"
+            }
+          }
+        }
+      },
+      "NetDeductionsDeltaEventData": {
+        "type": "object",
+        "properties": {
+          "paidExpenseAllocationDeltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericNetDeductionEventData"
+            }
+          },
+          "reimbursementAllocationDeltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericNetDeductionEventData"
+            }
+          },
+          "taxWithholdingAtSourceDeltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericNetDeductionEventData"
+            }
+          },
+          "activationAllowanceDelta": {
+            "$ref": "#/components/schemas/GenericNetDeductionEventData"
+          }
+        }
+      },
+      "WageAdvanceDeltaEventData": {
+        "type": "object",
+        "properties": {
+          "calculatedWageAdvanceAllocationDeltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalculatedWageAdvanceDeltaEventData"
+            }
+          }
+        }
+      },
+      "WageCalculationDeltaSyncEvent": {
+        "type": "object",
+        "properties": {
+          "eventMetaData": {
+            "$ref": "#/components/schemas/EventMetaData"
+          },
+          "agreementReference": {
+            "type": "string"
+          },
+          "agreementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wagePeriod": {
+            "$ref": "#/components/schemas/PeriodEventData"
+          },
+          "wageCalculationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "processType": {
+            "type": "string"
+          },
+          "processId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wageElementAllocationDeltas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WageElementDeltaEventData"
+            }
+          },
+          "wageAdvanceAllocationDelta": {
+            "$ref": "#/components/schemas/WageAdvanceDeltaEventData"
+          },
+          "employeeSocialSecurityAllocationDelta": {
+            "$ref": "#/components/schemas/EmployeeSocialSecurityDeltaEventData"
+          },
+          "fiscalDueAllocationDelta": {
+            "$ref": "#/components/schemas/FiscalDueDeltaEventData"
+          },
+          "netDeductionsAllocationDelta": {
+            "$ref": "#/components/schemas/NetDeductionsDeltaEventData"
+          },
+          "debtAllocationDelta": {
+            "$ref": "#/components/schemas/DebtDeltaEventData"
+          }
+        }
+      },
+      "WageElementDeltaEventData": {
+        "type": "object",
+        "properties": {
+          "definition": {
+            "type": "string"
+          },
+          "essCode": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "wageElementCategory": {
+            "type": "string"
+          },
+          "allocationResult": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationResultEventData"
+            }
+          }
+        }
+      },
+      "FinprofLedgerItemEventData": {
+        "type": "object",
+        "properties": {
+          "ledgerItemType": {
+            "type": "string"
+          },
+          "accountingOrganization": {
+            "type": "string"
+          },
+          "accountingReference": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "wagePeriod": {
+            "$ref": "#/components/schemas/PeriodEventData"
+          },
+          "amount": {
+            "type": "number"
+          }
+        }
+      },
+      "FinprofSyncEvent": {
+        "type": "object",
+        "properties": {
+          "migrationName": {
+            "type": "string"
+          },
+          "finprofDeclarationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyEssReference": {
+            "type": "string"
+          },
+          "declarationType": {
+            "type": "string"
+          },
+          "nature": {
+            "type": "string"
+          },
+          "declarationNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "declarationPeriod": {
+            "$ref": "#/components/schemas/PeriodEventData"
+          },
+          "paymentReference": {
+            "type": "string"
+          },
+          "bundleStatus": {
+            "type": "string"
+          },
+          "finprofBundleCreationTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finprofBundleSentTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finprofBundleReference": {
+            "type": "string"
+          },
+          "finprofBundleAmount": {
+            "type": "number"
+          },
+          "ledgerItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinprofLedgerItemEventData"
+            }
+          }
+        }
+      },
+      "FinprofBundleSyncEvent": {
+        "type": "object",
+        "properties": {
+          "migrationName": {
+            "type": "string"
+          },
+          "companyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyEssReference": {
+            "type": "string"
+          },
+          "paymentReference": {
+            "type": "string"
+          },
+          "declarationPeriod": {
+            "$ref": "#/components/schemas/PeriodEventData"
+          },
+          "bundleStatus": {
+            "type": "string"
+          },
+          "finprofBundleCreationTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finprofBundleSentTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finprofBundleReference": {
+            "type": "string"
+          },
+          "finprofDeclarations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinprofDeclarationIdWithAmountEventData"
+            }
+          }
+        }
+      },
+      "FinprofDeclarationIdWithAmountEventData": {
+        "type": "object",
+        "properties": {
+          "finprofDeclarationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number"
+          }
+        }
+      },
+      "AllocationKeyEventData": {
+        "type": "object",
+        "properties": {
+          "allocationKey": {
+            "type": "string"
+          },
+          "allocationValues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationValueHistoryEventData"
+            }
+          }
+        }
+      },
+      "AllocationRulesSyncEvent": {
+        "type": "object",
+        "properties": {
+          "agreementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allocationKeys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationKeyEventData"
+            }
+          }
+        }
+      },
+      "AllocationValueEventData": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "percentage": {
+            "type": "number"
+          }
+        }
+      },
+      "AllocationValueHistoryEventData": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/PeriodEventData"
+          },
+          "allocationValues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllocationValueEventData"
+            }
+          }
+        }
+      },
+      "Pageable": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DomainEvent": {},
+      "EmployerEntity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EmployerId"
+          },
+          "essReference": {
+            "$ref": "#/components/schemas/EssReference"
+          },
+          "migrationName": {
+            "type": "string"
+          },
+          "migrationStatus": {
+            "type": "string",
+            "enum": [
+              "NOT_MIGRATED",
+              "MIGRATING",
+              "ERROR",
+              "COMPLETED",
+              "ROLLBACKED"
+            ]
+          },
+          "migrationError": {
+            "type": "string"
+          },
+          "employerId": {
+            "$ref": "#/components/schemas/EmployerId"
+          },
+          "type": {
+            "type": "string"
+          },
+          "domainEvents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DomainEvent"
+            }
+          }
+        }
+      },
+      "EmployerId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "EssReference": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "PageEmployerEntity": {
+        "type": "object",
+        "properties": {
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "first": {
+            "type": "boolean"
+          },
+          "last": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployerEntity"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
+          "numberOfElements": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageable": {
+            "$ref": "#/components/schemas/PageableObject"
+          },
+          "empty": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PageableObject": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
+          "paged": {
+            "type": "boolean"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unpaged": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SortObject": {
+        "type": "object",
+        "properties": {
+          "empty": {
+            "type": "boolean"
+          },
+          "sorted": {
+            "type": "boolean"
+          },
+          "unsorted": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OpenID Connect": {
+        "type": "openIdConnect",
+        "name": "OpenID Connect",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "openIdConnectUrl": "https://keycloak.svevrsclsd001.everesst.kubeport.cegeka.com/auth/realms/everesst/.well-known/openid-configuration"
+      }
+    }
+  }
+}

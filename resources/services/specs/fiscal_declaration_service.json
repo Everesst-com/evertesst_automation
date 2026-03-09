@@ -1,0 +1,1605 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EvereSst Fiscal Declaration",
+    "description": "EvereSst Fiscal Declaration",
+    "contact": {
+      "name": "Goral",
+      "url": "www.cegeka.com",
+      "email": ""
+    },
+    "version": "Build_4.3.0-sprint.160.alpha.6.candidate.13"
+  },
+  "servers": [
+    {
+      "url": "https://test.svevrsclsd001.everesst.kubeport.cegeka.com/fiscal-declaration-service",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "OpenID Connect": []
+    }
+  ],
+  "paths": {
+    "/test-support/events": {
+      "post": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Add a new event",
+        "operationId": "addEvent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/wage-calculations/{id}": {
+      "get": {
+        "tags": [
+          "WageCalculations"
+        ],
+        "summary": "Get wage calculation by id",
+        "operationId": "getWageCalculations",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Wage calculation id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "9c2d9007-0fc0-48cb-a01f-cb448e265ab1"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "WageCalculation returned",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/WageCalculation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/integration-event-json-schemas": {
+      "get": {
+        "tags": [
+          "integration-event-json-schema-controller"
+        ],
+        "operationId": "getIntegrationEventsList",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/integration-event-json-schemas/{integrationEventName}": {
+      "get": {
+        "tags": [
+          "integration-event-json-schema-controller"
+        ],
+        "operationId": "getIntegrationEventJsonSchema",
+        "parameters": [
+          {
+            "name": "integrationEventName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/gov-debt-codes": {
+      "get": {
+        "tags": [
+          "Government Debt Codes"
+        ],
+        "summary": "Get government debt codes",
+        "operationId": "getGovernmentDebtCodes",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Government debt codes returned",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GovDebtCodeDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/fiscal-configurations": {
+      "get": {
+        "tags": [
+          "Fiscal configuration"
+        ],
+        "summary": "Get fiscal configuration",
+        "operationId": "getFiscalConfiguration",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Fiscal configuration returned",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/FiscalDeclarationConfiguration"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/events/public": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Get all public events",
+        "operationId": "getAllPublicEvents",
+        "responses": {
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Public events returned",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicEventDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/events/integration": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "summary": "Get all integration events",
+        "operationId": "getAllIntegrationEvents",
+        "responses": {
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Integration events returned",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IntegrationEventDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/events/domainevents": {
+      "get": {
+        "tags": [
+          "Events"
+        ],
+        "description": "Get all domain events",
+        "operationId": "getDomainEvents",
+        "parameters": [
+          {
+            "name": "eventType",
+            "in": "query",
+            "description": "Optional. Full name of the event. Case insensitive.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 15
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DomainEvent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/belcotax-declarations/{id}": {
+      "get": {
+        "tags": [
+          "Belcotax declarations"
+        ],
+        "summary": "Get Belcotax declaration by id",
+        "operationId": "getBelcotaxDeclaration",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Belcotax declaration id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "9c2d9007-0fc0-48cb-a01f-cb448e265ab1"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not Implemented",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "BelcotaxDeclaration returned",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/BelcotaxDeclarationDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Error response",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "error code id",
+            "example": "6ac37d69-d2ff-4386-b994-30a022b1be79"
+          },
+          "message": {
+            "type": "string",
+            "description": "error message",
+            "example": "Fiscal period year is required"
+          },
+          "path": {
+            "type": "string",
+            "description": "URL request",
+            "example": "/v1/resource/details"
+          },
+          "code": {
+            "type": "string",
+            "description": "error code",
+            "example": "finprofBundleNotFound"
+          },
+          "validationErrors": {
+            "type": "array",
+            "description": "validation errors",
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            }
+          },
+          "translateParams": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "translate params"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "validation field",
+            "example": "year"
+          },
+          "message": {
+            "type": "string",
+            "description": "validation message",
+            "example": "This field cannot be null"
+          }
+        }
+      },
+      "AgreementId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Amount": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "defaultValue": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "zero": {
+            "type": "boolean"
+          },
+          "negative": {
+            "type": "boolean"
+          },
+          "positive": {
+            "type": "boolean"
+          },
+          "positiveOrZero": {
+            "type": "boolean"
+          },
+          "negativeOrZero": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EmployeeSocialSecurity": {
+        "type": "object",
+        "properties": {
+          "contributions": {
+            "$ref": "#/components/schemas/EmployeeSocialSecurityContributions"
+          },
+          "deductions": {
+            "$ref": "#/components/schemas/EmployeeSocialSecurityDeductions"
+          }
+        }
+      },
+      "EmployeeSocialSecurityContribution": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "redistributionsPerWorkTimeElement": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/EmployeeSocialSecurityWorkTimeElement"
+            }
+          }
+        }
+      },
+      "EmployeeSocialSecurityContributions": {
+        "type": "object",
+        "properties": {
+          "socialContribution": {
+            "$ref": "#/components/schemas/EmployeeSocialSecurityContribution"
+          },
+          "socialSpecialContribution": {
+            "$ref": "#/components/schemas/EmployeeSocialSecurityContribution"
+          },
+          "studentSolidarityContribution": {
+            "$ref": "#/components/schemas/EmployeeSocialSecurityContribution"
+          }
+        }
+      },
+      "EmployeeSocialSecurityDeduction": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "redistributionsPerWorkTimeElement": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/EmployeeSocialSecurityWorkTimeElement"
+            }
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkBonusPart"
+            }
+          }
+        }
+      },
+      "EmployeeSocialSecurityDeductions": {
+        "type": "object",
+        "properties": {
+          "workBonus": {
+            "$ref": "#/components/schemas/EmployeeSocialSecurityDeduction"
+          }
+        }
+      },
+      "EmployeeSocialSecurityWorkTimeElement": {},
+      "EmploymentInformation": {
+        "type": "object",
+        "properties": {
+          "natureOfWork": {
+            "type": "string",
+            "enum": [
+              "BLUE_COLLAR",
+              "WHITE_COLLAR"
+            ]
+          }
+        }
+      },
+      "FiscalDue": {
+        "type": "object",
+        "properties": {
+          "taxWithholdings": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TaxWithholding"
+            }
+          },
+          "taxes": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Tax"
+            }
+          },
+          "employeeBaremicTaxWithholding": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TaxWithholding"
+            }
+          }
+        }
+      },
+      "FiscalDueExemptionRedistributions": {
+        "type": "object",
+        "properties": {
+          "flexiExemptionRedistribution": {
+            "$ref": "#/components/schemas/FlexiExemptionRedistribution"
+          }
+        }
+      },
+      "FiscalDueWorkTimeElement": {},
+      "FlexiExemptionRedistribution": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Amount"
+          }
+        }
+      },
+      "GrossingUp": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "redistributionsPerWorkTimeElement": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/GrossingUpWorkTimeElement"
+            }
+          }
+        }
+      },
+      "GrossingUpWorkTimeElement": {},
+      "Period": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "openStarted": {
+            "type": "boolean"
+          },
+          "openEnded": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PersonId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "PrioritizedDay": {
+        "type": "object",
+        "properties": {
+          "prioritizedWorktimeElements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorktimeElement"
+            }
+          },
+          "demotedWorktimeElements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorktimeElement"
+            }
+          }
+        }
+      },
+      "PrioritizedDaysData": {
+        "type": "object",
+        "properties": {
+          "prioritizedDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrioritizedDay"
+            }
+          }
+        }
+      },
+      "Redistribution": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/WageElement"
+            }
+          },
+          "totalTaxWithholding": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "totalTaxableWage": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "totalEmployeeBaremicTaxWithholding": {
+            "$ref": "#/components/schemas/Amount"
+          }
+        }
+      },
+      "RedistributionForDayValue": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "redistributionsPerWorkTimeElement": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Amount"
+            }
+          }
+        }
+      },
+      "Tax": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "taxableWage": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "redistributionsPerWorkTimeElement": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FiscalDueWorkTimeElement"
+            }
+          }
+        }
+      },
+      "TaxWithholding": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "taxableWage": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "redistributionsPerWorkTimeElement": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FiscalDueWorkTimeElement"
+            }
+          },
+          "fiscalDueExemptionRedistributions": {
+            "$ref": "#/components/schemas/FiscalDueExemptionRedistributions"
+          }
+        }
+      },
+      "WageCalculation": {
+        "type": "object",
+        "properties": {
+          "agreementId": {
+            "$ref": "#/components/schemas/AgreementId"
+          },
+          "personId": {
+            "$ref": "#/components/schemas/PersonId"
+          },
+          "period": {
+            "$ref": "#/components/schemas/WagePeriod"
+          },
+          "wageCalculationId": {
+            "$ref": "#/components/schemas/WageCalculationId"
+          },
+          "grossingUp": {
+            "$ref": "#/components/schemas/GrossingUp"
+          },
+          "fiscalDue": {
+            "$ref": "#/components/schemas/FiscalDue"
+          },
+          "prioritizedDaysData": {
+            "$ref": "#/components/schemas/PrioritizedDaysData"
+          },
+          "redistributions": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Redistribution"
+            }
+          },
+          "wageCalculationProfile": {
+            "$ref": "#/components/schemas/WageCalculationProfile"
+          },
+          "defaultNature": {
+            "type": "string",
+            "enum": [
+              "NATURE_9",
+              "NATURE_10",
+              "NATURE_13",
+              "NATURE_18",
+              "NATURE_20",
+              "NATURE_31",
+              "NATURE_32",
+              "NATURE_33",
+              "NATURE_34",
+              "NATURE_44",
+              "NATURE_56",
+              "NATURE_60",
+              "NATURE_61"
+            ]
+          }
+        }
+      },
+      "WageCalculationId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "WageCalculationProfile": {
+        "type": "object",
+        "properties": {
+          "agreement": {
+            "$ref": "#/components/schemas/WageCalculationProfileAgreement"
+          }
+        }
+      },
+      "WageCalculationProfileAgreement": {
+        "type": "object",
+        "properties": {
+          "employmentInformation": {
+            "$ref": "#/components/schemas/EmploymentInformation"
+          }
+        }
+      },
+      "WageElement": {
+        "type": "object",
+        "properties": {
+          "grossingUp": {
+            "$ref": "#/components/schemas/GrossingUp"
+          },
+          "fiscalDue": {
+            "$ref": "#/components/schemas/FiscalDue"
+          },
+          "employeeSocialSecurity": {
+            "$ref": "#/components/schemas/EmployeeSocialSecurity"
+          },
+          "totalGrossingUpRedistributionForDayValue": {
+            "$ref": "#/components/schemas/RedistributionForDayValue"
+          },
+          "totalTaxWithholdingRedistributionForDayValue": {
+            "$ref": "#/components/schemas/RedistributionForDayValue"
+          },
+          "totalTaxWithholding": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "totalTaxableWage": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "totalEmployeeBaremicTaxWithholding": {
+            "$ref": "#/components/schemas/Amount"
+          }
+        }
+      },
+      "WagePeriod": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedStartDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "closedEndDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "openStarted": {
+            "type": "boolean"
+          },
+          "openEnded": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WorkBonusPart": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "PART_A",
+              "PART_B"
+            ]
+          },
+          "redistributionsPerWorkTimeElement": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/EmployeeSocialSecurityWorkTimeElement"
+            }
+          }
+        }
+      },
+      "WorktimeElement": {
+        "type": "object",
+        "properties": {
+          "workTimeElementDefinition": {
+            "type": "string",
+            "enum": [
+              "ADDITIONAL_HOURS_PARTTIME_WORK",
+              "ADDITIONAL_HOURS_PARTTIME_WORK_LEGAL_SUPPLEMENT",
+              "ADOPTION_LEAVE",
+              "BEREAVEMENT_LEAVE",
+              "BIRTH_LEAVE",
+              "BREASTFEEDING_LEAVE_ON_REQUEST",
+              "CARE_LEAVE",
+              "COLLECTIVE_LEGAL_VACATION",
+              "COMPLEMENTARY_VACATION_EMPLOYER",
+              "COMPLEMENTARY_VACATION_SECTOR",
+              "EDUCATIONAL_LEAVE",
+              "END_OF_CAREER_TIME_CREDIT",
+              "EUROPEAN_VACATION",
+              "EXTRALEGAL_LEAVE_COMPELLING_REASONS",
+              "FOSTER_PARENT_LEAVE",
+              "FOSTERING_LEAVE",
+              "FULL_TIME_INFORMAL_CARE",
+              "FULL_TIME_PALLIATIVE_CARE",
+              "FULL_TIME_PARENTAL_LEAVE",
+              "FULL_TIME_SERIOUS_ILLNESS_CARE",
+              "FULL_TIME_TIME_CREDIT",
+              "ILLNESS",
+              "ILLNESS_AFTER_GUARANTEED_WAGE",
+              "ILLNESS_AFTER_ONE_YEAR",
+              "ILLNESS_DURING_WORK",
+              "ILLNESS_GUARANTEED_WAGE",
+              "ILLNESS_GUARANTEED_WAGE_NO_VACATION_RIGHT",
+              "ILLNESS_GUARANTEED_WAGE_SECOND_WEEK",
+              "ILLNESS_GUARANTEED_WAGE_SECOND_WEEK_NO_VACATION_RIGHT",
+              "ILLNESS_GUARANTEED_WAGE_THIRD_AND_FOURTH_WEEK",
+              "ILLNESS_GUARANTEED_WAGE_THIRD_AND_FOURTH_WEEK_NO_VACATION_RIGHT",
+              "ILLNESS_UNPAID",
+              "ILLNESS_UNPAID_BEREAVEMENT_LEAVE",
+              "ILLNESS_UNPAID_BEREAVEMENT_LEAVE_NO_VACATION_RIGHT",
+              "ILLNESS_UNPAID_COLLECTIVE_LEGAL_VACATION",
+              "ILLNESS_UNPAID_COLLECTIVE_LEGAL_VACATION_NO_VACATION_RIGHT",
+              "ILLNESS_UNPAID_INSUFFICIENT_SENIORITY",
+              "ILLNESS_UNPAID_INSUFFICIENT_SENIORITY_NO_VACATION_RIGHT",
+              "ILLNESS_UNPAID_NO_VACATION_RIGHT",
+              "ILLNESS_UNPAID_TEMPORARY_UNEMPLOYMENT",
+              "ILLNESS_UNPAID_TEMPORARY_UNEMPLOYMENT_NO_VACATION_RIGHT",
+              "ILLNESS_UNPAID_UNJUSTIFIED_ABSENCE",
+              "ILLNESS_UNPAID_UNJUSTIFIED_ABSENCE_NO_VACATION_RIGHT",
+              "JOB_APPLICATION_LEAVE",
+              "JUSTIFIED_ABSENCE_ABOVE_VACATION_LIMIT",
+              "JUSTIFIED_ABSENCE_WITHIN_VACATION_LIMIT",
+              "LACTATION_BREAKS",
+              "LEAVE_COMPELLING_REASONS",
+              "LEGAL_VACATION",
+              "LEGAL_VACATION_PREVIOUS_YEAR_BLUE_COLLAR",
+              "LEGAL_VACATION_PREVIOUS_YEAR_WHITE_COLLAR",
+              "LOCKOUT",
+              "MATERNITY_LEAVE",
+              "NORMAL_WORK",
+              "OCCASIONAL_LEAVE",
+              "OCCASIONAL_LEAVE_FOR_ADOPTION_LEAVE",
+              "OCCASIONAL_LEAVE_FOR_BIRTH_LEAVE",
+              "OCCASIONAL_LEAVE_FOR_FOSTER_PARENT_LEAVE",
+              "OVERTIME_LEGAL_SUPPLEMENT_NO_RECOVERY_LEAVE",
+              "OVERTIME_LEGAL_SUPPLEMENT_RECOVERY_LEAVE",
+              "OVERTIME_NO_LEGAL_SUPPLEMENT_RECOVERY_LEAVE",
+              "PAID_LEAVE_COMPELLING_REASONS",
+              "PAID_WORKING_TIME_REDUCTION",
+              "PARENTAL_LEAVE_COLLECTIVE_LABOR_AGREEMENT_64",
+              "PART_TIME_INFORMAL_CARE",
+              "PART_TIME_PALLIATIVE_CARE",
+              "PART_TIME_PARENTAL_LEAVE",
+              "PART_TIME_SERIOUS_ILLNESS_CARE",
+              "PART_TIME_TIME_CREDIT",
+              "PRIVATE_ACCIDENT",
+              "PRIVATE_ACCIDENT_AFTER_GUARANTEED_WAGE",
+              "PRIVATE_ACCIDENT_AFTER_ONE_YEAR",
+              "PRIVATE_ACCIDENT_DURING_WORK",
+              "PRIVATE_ACCIDENT_GUARANTEED_WAGE",
+              "PRIVATE_ACCIDENT_GUARANTEED_WAGE_NO_VACATION_RIGHT",
+              "PRIVATE_ACCIDENT_GUARANTEED_WAGE_SECOND_WEEK",
+              "PRIVATE_ACCIDENT_GUARANTEED_WAGE_SECOND_WEEK_NO_VACATION_RIGHT",
+              "PRIVATE_ACCIDENT_GUARANTEED_WAGE_THIRD_AND_FOURTH_WEEK",
+              "PRIVATE_ACCIDENT_GUARANTEED_WAGE_THIRD_AND_FOURTH_WEEK_NO_VACATION_RIGHT",
+              "PRIVATE_ACCIDENT_PROGRESSIVE_AFTER_ONE_YEAR",
+              "PRIVATE_ACCIDENT_PROGRESSIVE_FIRST_YEAR",
+              "PRIVATE_ACCIDENT_UNPAID",
+              "PRIVATE_ACCIDENT_UNPAID_BEREAVEMENT_LEAVE",
+              "PRIVATE_ACCIDENT_UNPAID_BEREAVEMENT_LEAVE_NO_VACATION_RIGHT",
+              "PRIVATE_ACCIDENT_UNPAID_COLLECTIVE_LEGAL_VACATION",
+              "PRIVATE_ACCIDENT_UNPAID_COLLECTIVE_LEGAL_VACATION_NO_VACATION_RIGHT",
+              "PRIVATE_ACCIDENT_UNPAID_INSUFFICIENT_SENIORITY",
+              "PRIVATE_ACCIDENT_UNPAID_INSUFFICIENT_SENIORITY_NO_VACATION_RIGHT",
+              "PRIVATE_ACCIDENT_UNPAID_NO_VACATION_RIGHT",
+              "PRIVATE_ACCIDENT_UNPAID_TEMPORARY_UNEMPLOYMENT",
+              "PRIVATE_ACCIDENT_UNPAID_TEMPORARY_UNEMPLOYMENT_NO_VACATION_RIGHT",
+              "PRIVATE_ACCIDENT_UNPAID_UNJUSTIFIED_ABSENCE",
+              "PRIVATE_ACCIDENT_UNPAID_UNJUSTIFIED_ABSENCE_NO_VACATION_RIGHT",
+              "PRIVATE_ILLNESS_PROGRESSIVE_AFTER_ONE_YEAR",
+              "PRIVATE_ILLNESS_PROGRESSIVE_FIRST_YEAR",
+              "PROFESSIONAL_ACCIDENT",
+              "PROFESSIONAL_ACCIDENT_AFTER_GUARANTEED_WAGE",
+              "PROFESSIONAL_ACCIDENT_DURING_WORK",
+              "PROFESSIONAL_ACCIDENT_GUARANTEED_WAGE",
+              "PROFESSIONAL_ACCIDENT_GUARANTEED_WAGE_SECOND_THIRD_AND_FOURTH_WEEK",
+              "PROFESSIONAL_ACCIDENT_UNPAID",
+              "PROFESSIONAL_ACCIDENT_UNPAID_COLLECTIVE_LEGAL_VACATION",
+              "PROFESSIONAL_ACCIDENT_UNPAID_TEMPORARY_UNEMPLOYMENT",
+              "PROFESSIONAL_ACCIDENT_UNPAID_UNJUSTIFIED_ABSENCE",
+              "PROFESSIONAL_ILLNESS",
+              "PROFESSIONAL_ILLNESS_AFTER_GUARANTEED_WAGE",
+              "PROFESSIONAL_ILLNESS_DURING_WORK",
+              "PROFESSIONAL_ILLNESS_GUARANTEED_WAGE",
+              "PROFESSIONAL_ILLNESS_GUARANTEED_WAGE_SECOND_THIRD_AND_FOURTH_WEEK",
+              "PROFESSIONAL_ILLNESS_UNPAID",
+              "PROFESSIONAL_ILLNESS_UNPAID_COLLECTIVE_LEGAL_VACATION",
+              "PROFESSIONAL_ILLNESS_UNPAID_TEMPORARY_UNEMPLOYMENT",
+              "PROFESSIONAL_ILLNESS_UNPAID_UNJUSTIFIED_ABSENCE",
+              "PUBLIC_HOLIDAY",
+              "PUBLIC_HOLIDAY_TEMPORARY_UNEMPLOYMENT",
+              "RECOVERY_LEAVE_OVERTIME",
+              "RECOVERY_LEAVE_PUBLIC_HOLIDAY",
+              "REPLACEMENT_PUBLIC_HOLIDAY",
+              "SENIORITY_VACATION",
+              "STRIKE",
+              "SUPPLEMENTARY_VACATION",
+              "TRAINING",
+              "TRANSFERRED_LEGAL_VACATION_FORCE_MAJEURE",
+              "TRANSFERRED_MATERNITY_LEAVE",
+              "UNEMPLOYMENT_ECONOMIC_REASONS",
+              "UNEMPLOYMENT_FORCE_MAJEURE",
+              "UNEMPLOYMENT_FORCE_MAJEURE_CHILDCARE_COVID19",
+              "UNEMPLOYMENT_FORCE_MAJEURE_CORONA",
+              "UNEMPLOYMENT_FORCE_MAJEURE_HEAVY_WEATHER",
+              "UNEMPLOYMENT_FORCE_MAJEURE_QUARANTINE_CHILDCARE_COVID19",
+              "UNEMPLOYMENT_FORCE_MAJEURE_QUARANTINE_COVID19",
+              "UNEMPLOYMENT_FORCE_MAJEURE_UKRAINE",
+              "UNJUSTIFIED_ABSENCE",
+              "VOLUNTARY_OVERTIME_LEGAL_SUPPLEMENT_NO_RECOVERY_LEAVE",
+              "VOLUNTARY_OVERTIME_RELANCE_NO_LEGAL_SUPPLEMENT_NO_RECOVERY_LEAVE",
+              "WORK_FROM_HOME",
+              "WORK_REMOTE",
+              "YOUTH_OR_SENIOR_VACATION"
+            ]
+          },
+          "numberOfHours": {
+            "type": "number"
+          }
+        }
+      },
+      "GovDebtCodeDto": {
+        "type": "object",
+        "properties": {
+          "nature": {
+            "type": "string"
+          },
+          "exemptionType": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "FiscalConfigurationId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "FiscalConfigurationVersionId": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "FiscalDeclarationConfiguration": {
+        "type": "object",
+        "properties": {
+          "fiscalConfigurationVersionId": {
+            "$ref": "#/components/schemas/FiscalConfigurationVersionId"
+          },
+          "fiscalDeclarationConfigurationWageElementTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FiscalDeclarationConfigurationWageElementTypes"
+            }
+          },
+          "fiscalConfigurationId": {
+            "$ref": "#/components/schemas/FiscalConfigurationId"
+          },
+          "lastFiscalConfigurationWageElementType": {
+            "$ref": "#/components/schemas/FiscalDeclarationConfigurationWageElementTypes"
+          },
+          "lastFiscalConfigurationWorktimeElementType": {
+            "$ref": "#/components/schemas/FiscalDeclarationConfigurationWorktimeElementTypes"
+          }
+        }
+      },
+      "FiscalDeclarationConfigurationWageElementTypes": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "wageElementTypes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "BENEFIT_IN_KIND_CELLPHONE_TABLET",
+                "BENEFIT_IN_KIND_ELECTRICITY",
+                "BENEFIT_IN_KIND_HEATING",
+                "BENEFIT_IN_KIND_HOUSING",
+                "BENEFIT_IN_KIND_INTERNET",
+                "BENEFIT_IN_KIND_LOAN",
+                "BENEFIT_IN_KIND_NUTRITION",
+                "BENEFIT_IN_KIND_OTHER",
+                "BENEFIT_IN_KIND_PC",
+                "BENEFIT_IN_KIND_TELEPHONE_SUBSCRIPTION",
+                "BICYCLE_ALLOWANCE",
+                "BICYCLE_ALLOWANCE_EXTRALEGAL",
+                "COMMUTING_PUBLIC_TRANSPORT",
+                "EARLY_VACATION_PAY",
+                "EARLY_VACATION_PAY_TO_BE_DEDUCTED",
+                "EXPENSES_NO_REASONABLE_STANDARDS",
+                "EXPENSES_REASONABLE_STANDARD",
+                "EXPENSES_WITH_RECEIPTS",
+                "GUARANTEED_WAGE_ILLNESS_ACCIDENT",
+                "NON_RECURRENT_RESULT_RELATED_BONUS",
+                "NORMAL_CONTRIBUTIONS_FOR_SUPPLEMENTARY_PENSION",
+                "NOT_TO_BE_DECLARED",
+                "OTHER_COMMUTING",
+                "OTHER_REMUNERATIONS",
+                "OTHER_RENT_RELATED_REMUNERATIONS",
+                "OVERTIME_RELANCE",
+                "OVERTIME_SUPPLEMENT",
+                "PERIODIC_RENT_RELATED_REMUNERATIONS",
+                "PROFIT_SHARING",
+                "PURCHASING_POWER_BONUS",
+                "REGULAR_REMUNERATIONS",
+                "REGULAR_REMUNERATIONS_TO_BE_DEDUCTED",
+                "SEVERANCE_PAY",
+                "STOCK_OPTION",
+                "UNEMPLOYMENT_WITHOUT_SENIORITY_SUPPLEMENT",
+                "USAGE_DEPENDENT_OTHER_COMMUTING"
+              ]
+            }
+          }
+        }
+      },
+      "FiscalDeclarationConfigurationWorktimeElementTypes": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "worktimeElementTypes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "OVERTIME_RELANCE",
+                "OVERTIME_SUPPLEMENT",
+                "NOT_TO_BE_DECLARED",
+                "PRIVATE_ILLNESS_ACCIDENT",
+                "PROFESSIONAL_ILLNESS_ACCIDENT",
+                "UNEMPLOYMENT_WITHOUT_SENIORITY_SUPPLEMENT"
+              ]
+            }
+          }
+        }
+      },
+      "PublicEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "string"
+          },
+          "messageKey": {
+            "type": "string"
+          }
+        }
+      },
+      "IntegrationEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "string"
+          },
+          "messageKey": {
+            "type": "string"
+          }
+        }
+      },
+      "DomainEvent": {},
+      "BelcotaxDeclarationDto": {
+        "type": "object",
+        "properties": {
+          "belcotaxDeclarationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "validationErrors": {
+            "$ref": "#/components/schemas/BelcotaxDeclarationValidationErrorsDto"
+          }
+        }
+      },
+      "BelcotaxDeclarationFieldErrorDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "value": {}
+        }
+      },
+      "BelcotaxDeclarationValidationErrorsDto": {
+        "type": "object",
+        "properties": {
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BelcotaxDeclarationFieldErrorDto"
+            }
+          },
+          "zoneErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BelcotaxDeclarationZoneErrorDto"
+            }
+          }
+        }
+      },
+      "BelcotaxDeclarationZoneErrorDto": {
+        "type": "object",
+        "properties": {
+          "zoneType": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OpenID Connect": {
+        "type": "openIdConnect",
+        "name": "OpenID Connect",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "openIdConnectUrl": "https://keycloak.svevrsclsd001.everesst.kubeport.cegeka.com/auth/realms/everesst/.well-known/openid-configuration"
+      }
+    }
+  }
+}

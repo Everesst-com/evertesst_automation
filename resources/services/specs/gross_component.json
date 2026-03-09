@@ -1,0 +1,1255 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EvereSSt Brutering",
+    "description": "EvereSSt Brutering",
+    "contact": {
+      "name": "Irbis",
+      "url": "www.cegeka.com",
+      "email": "F-NLM-IRBIS"
+    },
+    "version": "Build_7369"
+  },
+  "servers": [
+    {
+      "url": "https://test.svevrsclsd001.everesst.kubeport.cegeka.com/gross-component",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "OpenID Connect": []
+    }
+  ],
+  "paths": {
+    "/v1/reference-data/{dataType}": {
+      "get": {
+        "tags": [
+          "reference-data-controller"
+        ],
+        "operationId": "findCurrentUsedReferenceDataVersion",
+        "parameters": [
+          {
+            "name": "dataType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsedReferenceDataVersionTO"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "reference-data-controller"
+        ],
+        "operationId": "hotfixReferenceDataVersion",
+        "parameters": [
+          {
+            "name": "dataType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HotfixReferenceDataVersionTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/test-support/event": {
+      "post": {
+        "tags": [
+          "event-controller"
+        ],
+        "operationId": "addEvent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/transport-table/{essReference}": {
+      "get": {
+        "tags": [
+          "transport-table-controller"
+        ],
+        "operationId": "findTransportTable",
+        "parameters": [
+          {
+            "name": "essReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TransportTableHistoryItem"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transport-table/essreferences": {
+      "get": {
+        "tags": [
+          "transport-table-controller"
+        ],
+        "operationId": "getEssReferences",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/reference-data/{dataType}/{versionId}": {
+      "get": {
+        "tags": [
+          "reference-data-controller"
+        ],
+        "operationId": "findCurrentUsedReferenceDataVersion_1",
+        "parameters": [
+          {
+            "name": "dataType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsedReferenceDataVersionTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/reference-data/data-types": {
+      "get": {
+        "tags": [
+          "reference-data-controller"
+        ],
+        "operationId": "findAllDataTypes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "BENEFIT_IN_KIND",
+                      "CARBON_DIOXIDE_EMISSION",
+                      "COSTS_REASONABLE_STANDARDS",
+                      "ECO_VOUCHER_SCALE",
+                      "EDUCATIONAL_LEAVE_WAGE_LIMIT",
+                      "MAXIMUM_BICYCLE_ALLOWANCE",
+                      "MEAL_VOUCHER_LIMIT",
+                      "MINIMUM_BENEFIT_IN_KIND_COMPANY_CAR",
+                      "NON_RECURRENT_RESULT_RELATED_BONUS",
+                      "TRANSPORT",
+                      "WAGE_SCALE"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/referencetables/wagescale/youth/{essReference}": {
+      "get": {
+        "tags": [
+          "reference-table-controller"
+        ],
+        "operationId": "findYouthWageScaleTable",
+        "parameters": [
+          {
+            "name": "essReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WageScaleTableHistoryItem"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/referencetables/wagescale/student/{essReference}": {
+      "get": {
+        "tags": [
+          "reference-table-controller"
+        ],
+        "operationId": "findStudentWageScaleTable",
+        "parameters": [
+          {
+            "name": "essReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WageScaleTableHistoryItem"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/referencetables/wagescale/standard/{essReference}": {
+      "get": {
+        "tags": [
+          "reference-table-controller"
+        ],
+        "operationId": "findStandardWageScaleTable",
+        "parameters": [
+          {
+            "name": "essReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WageScaleTableHistoryItem"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/referencetables/wagescale/agmmi/{essReference}": {
+      "get": {
+        "tags": [
+          "reference-table-controller"
+        ],
+        "operationId": "findAgmmiWageScaleTable",
+        "parameters": [
+          {
+            "name": "essReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WageScaleTableHistoryItem"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/referencetables/minimumBenefitInKindCompanyCar": {
+      "get": {
+        "tags": [
+          "reference-table-controller"
+        ],
+        "operationId": "findAllMinimumBenefitInKindCompanyCarReferenceData",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MinimumBenefitInKindCompanyCar"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/referencetables/mealVoucherLimit": {
+      "get": {
+        "tags": [
+          "reference-table-controller"
+        ],
+        "operationId": "findAllMealVoucherLimitReferenceData",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MealVoucherLimit"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/referencetables/maximumBicycleAllowance": {
+      "get": {
+        "tags": [
+          "reference-table-controller"
+        ],
+        "operationId": "findAllMaximumBicycleAllowanceReferenceData",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MaximumBicycleAllowance"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/referencetables/educationalLeaveWageLimit": {
+      "get": {
+        "tags": [
+          "reference-table-controller"
+        ],
+        "operationId": "findAllEducationalLeaveWageLimitReferenceData",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EducationalLeaveWageLimit"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/referencetables/ecovoucherscale/{essReference}": {
+      "get": {
+        "tags": [
+          "reference-table-controller"
+        ],
+        "operationId": "findEcoVoucherScaleTable",
+        "parameters": [
+          {
+            "name": "essReference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EcoVoucherScaleTableHistoryItem"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/referencetables/costsReasonableStandards": {
+      "get": {
+        "tags": [
+          "reference-table-controller"
+        ],
+        "operationId": "findAllCostsReasonableStandardsReferenceData",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CostsReasonableStandards"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/referencetables/carbonDioxideEmissions": {
+      "get": {
+        "tags": [
+          "reference-table-controller"
+        ],
+        "operationId": "findAllCarbonDioxideEmissionReferenceData",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CarbonDioxideEmission"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/referencetables/benefitInKind": {
+      "get": {
+        "tags": [
+          "reference-table-controller"
+        ],
+        "operationId": "findAllBenefitInKindReferenceData",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BenefitInKind"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/integration-event-json-schemas": {
+      "get": {
+        "tags": [
+          "integration-event-json-schema-controller"
+        ],
+        "operationId": "getIntegrationEventsList",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/integration-event-json-schemas/{integrationEventName}": {
+      "get": {
+        "tags": [
+          "integration-event-json-schema-controller"
+        ],
+        "operationId": "getIntegrationEventJsonSchema",
+        "parameters": [
+          {
+            "name": "integrationEventName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/grossingups": {
+      "get": {
+        "tags": [
+          "grossing-up-controller"
+        ],
+        "operationId": "findAll",
+        "parameters": [
+          {
+            "name": "maxAmountOfResults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "employeeAgreementId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CalculateGrossingUpResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/test-support/business-configurations/wageconcept/{wageConceptConfigurationVersionId}": {
+      "get": {
+        "tags": [
+          "business-configuration-controller"
+        ],
+        "operationId": "getWageConceptConfiguration",
+        "parameters": [
+          {
+            "name": "wageConceptConfigurationVersionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WageConceptConfigurationProjectionBaseObject"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HotfixReferenceDataVersionTO": {
+        "type": "object",
+        "properties": {
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "$ref": "#/components/schemas/JsonNode"
+          }
+        }
+      },
+      "JsonNode": {},
+      "Period": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "openStarted": {
+            "type": "boolean"
+          },
+          "openEnded": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TransportTableHistoryItem": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransportTableRecord"
+            }
+          }
+        }
+      },
+      "TransportTableRecord": {
+        "type": "object",
+        "properties": {
+          "distance": {
+            "type": "number"
+          },
+          "monthlyAmount": {
+            "type": "number"
+          },
+          "weeklyAmount": {
+            "type": "number"
+          }
+        }
+      },
+      "UsedReferenceDataVersionTO": {
+        "type": "object",
+        "properties": {
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dataType": {
+            "type": "string"
+          },
+          "creationTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sourceType": {
+            "type": "string"
+          },
+          "dataHashcode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "data": {
+            "$ref": "#/components/schemas/JsonNode"
+          },
+          "jarResourcesVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jarResourcesDataHashCode": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "WageScaleTableHistoryItem": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WageScaleTableRecord"
+            }
+          }
+        }
+      },
+      "WageScaleTableRecord": {
+        "type": "object",
+        "properties": {
+          "wageScale": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "wageCategory": {
+            "type": "string"
+          },
+          "wageStep": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "baseAmount": {
+            "type": "number"
+          },
+          "endOfYearBonus": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MinimumBenefitInKindCompanyCar": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amount": {
+            "type": "number"
+          }
+        }
+      },
+      "MealVoucherLimit": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "minimumEmployeeContribution": {
+            "type": "number"
+          },
+          "maximumEmployerContribution": {
+            "type": "number"
+          }
+        }
+      },
+      "MaximumBicycleAllowance": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "amountPerKm": {
+            "type": "number"
+          },
+          "amountPerYear": {
+            "type": "number"
+          }
+        }
+      },
+      "EducationalLeaveWageLimit": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "wageLimitAmount": {
+            "type": "number"
+          }
+        }
+      },
+      "EcoVoucherScale": {
+        "type": "object",
+        "properties": {
+          "scaleDescription": {
+            "type": "string"
+          },
+          "scale": {
+            "type": "number"
+          },
+          "amount": {
+            "type": "number"
+          }
+        }
+      },
+      "EcoVoucherScaleTableHistoryItem": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "scales": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EcoVoucherScale"
+            }
+          }
+        }
+      },
+      "CostsReasonableStandards": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "TRAVEL_CAR_QUARTERLY_INDEXATION",
+              "TRAVEL_CAR_YEARLY_INDEXATION",
+              "TRAVEL_FACILITIES",
+              "TRAVEL_BICYCLE",
+              "TRAVEL_MEALS",
+              "TRAVEL_ACCOMMODATION_EMPLOYEE_AGREEMENT",
+              "TRAVEL_ACCOMMODATION_MANAGING_DIRECTOR_AGREEMENT",
+              "TRAVEL_MEALS_AND_FACILITIES",
+              "CAR_PARKING_AND_CARWASH",
+              "CAR_MAINTENANCE",
+              "OFFICE_HOME_WORK",
+              "OFFICE_PRIVATE_USAGE_INTERNET",
+              "OFFICE_PRIVATE_USAGE_PC",
+              "OFFICE_PERIPHERALS",
+              "TOOLS"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "monthlyAmount": {
+            "type": "number"
+          },
+          "unitAmount": {
+            "type": "number"
+          }
+        }
+      },
+      "CarbonDioxideEmission": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fuelType": {
+            "type": "string",
+            "enum": [
+              "GASOLINE",
+              "LPG_CNG",
+              "DIESEL",
+              "ELECTRIC"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "BenefitInKind": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "CELLPHONE_TABLET",
+              "HEATING",
+              "INTERNET",
+              "LIGHTING",
+              "PC",
+              "SINGLE_ROOM",
+              "TELEPHONE_SUBSCRIPTION",
+              "WATER"
+            ]
+          },
+          "agreementType": {
+            "type": "string",
+            "enum": [
+              "STRUCTURAL_EMPLOYEE_AGREEMENT",
+              "OCCASIONAL_EMPLOYEE_AGREEMENT",
+              "MANAGING_DIRECTOR_AGREEMENT"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "monthlyAmount": {
+            "type": "number"
+          },
+          "unitAmount": {
+            "type": "number"
+          }
+        }
+      },
+      "CalculateGrossingUpResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "businessConfigurationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "period": {
+            "type": "string"
+          },
+          "calculationTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "calculatedWageElements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalculatedWageElementTO"
+            }
+          },
+          "employeeAgreementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "wageCalculationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CalculatedWageElementTO": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          }
+        }
+      },
+      "WageConceptConfigurationProjectionBaseObject": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "wageElementConfigurations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WageElementConfigurationProjection"
+            }
+          }
+        }
+      },
+      "WageElementConfigurationProjection": {
+        "type": "object",
+        "properties": {
+          "definition": {
+            "type": "string",
+            "enum": [
+              "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT",
+              "BASIC_WAGE",
+              "BENEFIT_IN_KIND_CELLPHONE_TABLET",
+              "BENEFIT_IN_KIND_COMPANY_CAR",
+              "BENEFIT_IN_KIND_COMPANY_CAR_LIGHT_COMMERCIAL_VEHICLE",
+              "BENEFIT_IN_KIND_HEATING",
+              "BENEFIT_IN_KIND_HOUSING",
+              "BENEFIT_IN_KIND_INTERNET",
+              "BENEFIT_IN_KIND_LIGHTING",
+              "BENEFIT_IN_KIND_LOW_INTEREST_LOAN",
+              "BENEFIT_IN_KIND_MISCELLANEOUS",
+              "BENEFIT_IN_KIND_NUTRITIONAL_BENEFIT",
+              "BENEFIT_IN_KIND_PC",
+              "BENEFIT_IN_KIND_PENSION_SELFEMPL",
+              "BENEFIT_IN_KIND_SERVICES",
+              "BENEFIT_IN_KIND_SINGLE_ROOM",
+              "BENEFIT_IN_KIND_SOCIAL_CONTRIBUTIONS",
+              "BENEFIT_IN_KIND_SOCIAL_CONTRIBUTIONS_NON_PERIODIC",
+              "BENEFIT_IN_KIND_TELEPHONE_SUBSCRIPTION",
+              "BENEFIT_IN_KIND_VARIABLE_WAGE_NON_PERIODIC",
+              "BENEFIT_IN_KIND_VARIABLE_WAGE_YEARLY",
+              "BENEFIT_IN_KIND_WATER",
+              "BICYCLE_ALLOWANCE",
+              "BICYCLE_ALLOWANCE_EXTRALEGAL",
+              "COST_REASONABLE_STANDARDS_CAR_MAINTENANCE",
+              "COST_REASONABLE_STANDARDS_CAR_PARKING_AND_CARWASH",
+              "COST_REASONABLE_STANDARDS_MISCELLANEOUS",
+              "COST_REASONABLE_STANDARDS_OFFICE_HOME_WORK",
+              "COST_REASONABLE_STANDARDS_OFFICE_PERIPHERALS",
+              "COST_REASONABLE_STANDARDS_OFFICE_PRIVATE_USAGE_INTERNET",
+              "COST_REASONABLE_STANDARDS_OFFICE_PRIVATE_USAGE_PC",
+              "COST_REASONABLE_STANDARDS_REPRESENTATION",
+              "COST_REASONABLE_STANDARDS_STAY_ABROAD_MAX_30_DAYS",
+              "COST_REASONABLE_STANDARDS_TOOLS",
+              "COST_REASONABLE_STANDARDS_TRAVEL_ACCOMMODATION",
+              "COST_REASONABLE_STANDARDS_TRAVEL_BICYCLE",
+              "COST_REASONABLE_STANDARDS_TRAVEL_CAR",
+              "COST_REASONABLE_STANDARDS_TRAVEL_FACILITIES",
+              "COST_REASONABLE_STANDARDS_TRAVEL_MEALS",
+              "COST_REASONABLE_STANDARDS_TRAVEL_MEALS_AND_FACILITIES",
+              "DEDUCTION_DOUBLE_VARIABLE_VACATION_PAY_CURRENT_YEAR",
+              "DEDUCTION_DOUBLE_VARIABLE_VACATION_PAY_PREVIOUS_YEAR",
+              "DEDUCTION_SINGLE_DECREASE_VACATION_PAY",
+              "DEDUCTION_SINGLE_DEPARTURE_VACATION_PAY_PREVIOUS_YEAR",
+              "DEDUCTION_SINGLE_VARIABLE_VACATION_PAY_CURRENT_YEAR",
+              "DEDUCTION_SINGLE_VARIABLE_VACATION_PAY_PREVIOUS_YEAR",
+              "DEDUCTION_SUPPLEMENTARY_DOUBLE_VARIABLE_VACATION_PAY_CURRENT_YEAR",
+              "DEDUCTION_SUPPLEMENTARY_DOUBLE_VARIABLE_VACATION_PAY_PREVIOUS_YEAR",
+              "DOUBLE_DECREASE_VACATION_PAY",
+              "DOUBLE_DEPARTURE_VACATION_PAY_CURRENT_YEAR",
+              "DOUBLE_DEPARTURE_VACATION_PAY_PREVIOUS_YEAR",
+              "DOUBLE_EUROPEAN_DEPARTURE_VACATION_PAY_CURRENT_YEAR",
+              "DOUBLE_EUROPEAN_DEPARTURE_VACATION_PAY_PREVIOUS_YEAR",
+              "DOUBLE_EUROPEAN_VACATION_PAY",
+              "DOUBLE_EUROPEAN_VACATION_PAY_PREVIOUS_YEAR",
+              "DOUBLE_VACATION_PAY",
+              "DOUBLE_VACATION_PAY_PREVIOUS_YEAR",
+              "DOUBLE_VACATION_PAY_VARIABLE_REMUNERATION",
+              "ECO_VOUCHER",
+              "ECO_VOUCHER_DEPARTURE",
+              "EDUCATIONAL_LEAVE_LIMITED_WAGE",
+              "END_OF_YEAR_BONUS",
+              "END_OF_YEAR_BONUS_DEPARTURE",
+              "EXPENSES_NO_RECEIPTS_NO_REASONABLE_STANDARDS",
+              "EXPENSES_WITH_RECEIPTS",
+              "FLEXI_VACATION_PAY",
+              "GIFT_VOUCHER",
+              "GROUP_INSURANCE_EMPLOYEE_CONTRIBUTION",
+              "GUARANTEED_WAGE_ACCIDENT",
+              "GUARANTEED_WAGE_ACCIDENT_DAY_15_30",
+              "GUARANTEED_WAGE_ACCIDENT_DAY_8_14",
+              "GUARANTEED_WAGE_ILLNESS",
+              "GUARANTEED_WAGE_ILLNESS_DAY_15_30",
+              "GUARANTEED_WAGE_ILLNESS_DAY_8_14",
+              "GUARANTEED_WAGE_PROFESSIONAL_ACCIDENT",
+              "GUARANTEED_WAGE_PROFESSIONAL_ACCIDENT_DAY_8_30",
+              "GUARANTEED_WAGE_PROFESSIONAL_ILLNESS",
+              "GUARANTEED_WAGE_PROFESSIONAL_ILLNESS_DAY_8_30",
+              "HALF_YEARLY_SECTORAL_BONUS",
+              "HALF_YEARLY_SECTORAL_BONUS_DEPARTURE",
+              "HEARTH_ALLOWANCE",
+              "IMPOSED_BONUS",
+              "IMPOSED_BONUS_EXCEPTIONAL_TAX",
+              "INSURANCE_CONTRIBUTION",
+              "LEAVE_NOT_TAKEN",
+              "LEGAL_VACATION_FORCE_MAJEURE",
+              "LEGAL_VACATION_OUTSTANDING_BALANCE",
+              "LEGAL_VACATION_TRANSFERRED_BALANCE",
+              "MEAL_VOUCHER_EMPLOYEE_CONTRIBUTION",
+              "MEAL_VOUCHER_EMPLOYER_CONTRIBUTION",
+              "NET_SALARY_DEDUCTION",
+              "NET_SALARY_DEDUCTION_CAR",
+              "NON_PERIODIC_ATTENDANCE_FEE",
+              "NON_PERIODIC_REMUNERATION",
+              "NON_PERIODIC_RENTAL_INCOME",
+              "NON_RECURRENT_RESULT_RELATED_BONUS_DEPARTURE_DIFFERENT_PAYOUT_YEAR",
+              "NON_RECURRENT_RESULT_RELATED_BONUS_EXTRALEGAL",
+              "NON_RECURRENT_RESULT_RELATED_BONUS_SAME_PAYOUT_YEAR",
+              "OVERTIME_PAY",
+              "OVERTIME_PAY_RELANCE",
+              "OVERTIME_PAY_SUNDAY_OR_PUBLIC_HOLIDAY",
+              "OVERTIME_SUPPLEMENT",
+              "OVERTIME_SUPPLEMENT_SUNDAY_OR_PUBLIC_HOLIDAY",
+              "PERIODIC_ATTENDANCE_FEE",
+              "PERIODIC_REMUNERATION",
+              "PERIODIC_RENTAL_INCOME",
+              "PERSONAL_CONTRIBUTIONS_COMPANY_CAR",
+              "PERSONAL_CONTRIBUTION_CELLPHONE_TABLET",
+              "PERSONAL_CONTRIBUTION_INTERNET",
+              "PERSONAL_CONTRIBUTION_PC",
+              "PERSONAL_CONTRIBUTION_TELEPHONE_SUBSCRIPTION",
+              "PRIVATE_TRANSPORT",
+              "PROFIT_PAYOUT",
+              "PROFIT_SHARING",
+              "PUBLIC_HOLIDAY_NOT_TAKEN",
+              "PUBLIC_HOLIDAY_TEMPORARY_UNEMPLOYMENT",
+              "PUBLIC_TRANSPORT",
+              "PURCHASING_POWER_BONUS",
+              "REIMBURSEMENT_HOME_CHARGING_COMPANY_CAR",
+              "RETIREMENT_SAVINGS_MONTHLY",
+              "RETIREMENT_SAVINGS_YEARLY",
+              "SECTORAL_BONUS",
+              "SECTORAL_BONUS_DEPARTURE",
+              "SETTLEMENT_EUROPEAN_DEPARTURE_VACATION_PAY_IN_TAXABLE_WAGE",
+              "SEVERANCE_PAY",
+              "SINGLE_DECREASE_VACATION_PAY",
+              "SINGLE_DEPARTURE_VACATION_PAY_CURRENT_YEAR",
+              "SINGLE_DEPARTURE_VACATION_PAY_PREVIOUS_YEAR",
+              "SINGLE_VACATION_PAY_PREVIOUS_EMPLOYER_EX_BLUE_COLLAR",
+              "SINGLE_VACATION_PAY_PREVIOUS_YEAR",
+              "SINGLE_VACATION_PAY_PREVIOUS_YEAR_EX_BLUE_COLLAR",
+              "SINGLE_VACATION_PAY_PREVIOUS_YEAR_FLAT_RATE",
+              "SINGLE_VACATION_PAY_PREVIOUS_YEAR_RETURN",
+              "SINGLE_VACATION_PAY_VARIABLE_REMUNERATION",
+              "SINGLE_VACATION_PAY_VARIABLE_REMUNERATION_PREVIOUS_YEAR_FLAT_RATE",
+              "SPORT_AND_CULTURE_VOUCHER",
+              "STAND_BY_FEE",
+              "STOCK_OPTION_BASED_ON_STOCK_OPTION_LAW",
+              "SUPPLEMENTARY_DOUBLE_DECREASE_VACATION_PAY",
+              "SUPPLEMENTARY_DOUBLE_DEPARTURE_VACATION_PAY_CURRENT_YEAR",
+              "SUPPLEMENTARY_DOUBLE_DEPARTURE_VACATION_PAY_PREVIOUS_YEAR",
+              "SUPPLEMENTARY_DOUBLE_EUROPEAN_DEPARTURE_VACATION_PAY_CURRENT_YEAR",
+              "SUPPLEMENTARY_DOUBLE_EUROPEAN_DEPARTURE_VACATION_PAY_PREVIOUS_YEAR",
+              "SUPPLEMENTARY_DOUBLE_EUROPEAN_VACATION_PAY",
+              "SUPPLEMENTARY_DOUBLE_EUROPEAN_VACATION_PAY_PREVIOUS_YEAR",
+              "SUPPLEMENTARY_DOUBLE_VACATION_PAY",
+              "SUPPLEMENTARY_DOUBLE_VACATION_PAY_PREVIOUS_YEAR",
+              "SUPPLEMENTARY_DOUBLE_VACATION_PAY_VARIABLE_REMUNERATION",
+              "SUPPLEMENT_PUBLIC_HOLIDAY",
+              "SUPPLEMENT_TEMPORARY_ECONOMICAL_UNEMPLOYMENT",
+              "THIRD_PARTY_PAYER_PUBLIC_TRANSPORT",
+              "VARIABLE_SUPPLEMENT",
+              "VARIABLE_WAGE"
+            ]
+          },
+          "subTotalType": {
+            "type": "string",
+            "deprecated": true
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OpenID Connect": {
+        "type": "openIdConnect",
+        "name": "OpenID Connect",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "openIdConnectUrl": "https://keycloak.svevrsclsd001.everesst.kubeport.cegeka.com/auth/realms/everesst/.well-known/openid-configuration"
+      }
+    }
+  }
+}

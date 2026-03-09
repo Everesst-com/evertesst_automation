@@ -152,7 +152,6 @@ class AgreementBuilder:
     def __init__(
         self,
         client,
-        service: EmployerEmployeeService,
         person_ess_reference: str,
         service_group: str,
         agreement_type: Literal["employee", "managing_director"] = "employee",
@@ -182,7 +181,7 @@ class AgreementBuilder:
         validate_responses: bool = True,
     ):
         self.client = client
-        self.service = service
+        self.service = EmployerEmployeeService
         self.faker = fake
         self.agreement_type = agreement_type
         self.is_flexi = is_flexi

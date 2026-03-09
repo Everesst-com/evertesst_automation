@@ -1,0 +1,36 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EverESSt Imposed net",
+    "description": "EverESSt Imposed net",
+    "contact": {
+      "name": "Tahr",
+      "url": "www.cegeka.com",
+      "email": "F-NLM-TAHR"
+    },
+    "version": "Build_241"
+  },
+  "servers": [
+    {
+      "url": "https://jorenm.apps.okd4-dev.everesst.cegeka.com/imposed-net-component",
+      "description": "Generated server url"
+    }
+  ],
+  "security": [
+    {
+      "OpenID Connect": []
+    }
+  ],
+  "paths": {},
+  "components": {
+    "securitySchemes": {
+      "OpenID Connect": {
+        "type": "openIdConnect",
+        "name": "OpenID Connect",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "openIdConnectUrl": "https://keycloak.apps.okd4-dev.everesst.cegeka.com/auth/realms/everesst/.well-known/openid-configuration"
+      }
+    }
+  }
+}

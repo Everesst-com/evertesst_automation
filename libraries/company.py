@@ -11,7 +11,6 @@ class CompanyBuilder:
     def __init__(
         self,
         client,
-        service: EmployerEmployeeService,
         company_ess_reference: str,
         start_date: Optional[str] = None,
         end_date: Optional[str] = None,
@@ -21,7 +20,7 @@ class CompanyBuilder:
         transferred_employer_target_group_deductions: Optional[Dict] = None,
     ):
         self.client = client
-        self.service = service
+        self.service = EmployerEmployeeService
         self.faker = fake
         self.onboarding_id: Optional[str] = None
         self.company_id: Optional[str] = None
