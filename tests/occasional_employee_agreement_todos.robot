@@ -202,7 +202,7 @@ I set an invalid seniority date configuration for the occasional employee
 A TODO event is created
     ${event}=   Get Todo For Company   factory=${factory}   company_id=${setup}[company][company_id]
     Log List   ${event}
-    Should not be empty   ${event}
+    Should not be empty   ${event}  msg=TODO event not found for the company
 
 A TODO event is created for ${event_type} and ${entity_id} and id field ${id_field} checking ${key_to_check}
     Log  Verifying TODO event for event_type=${event_type} with entity_id=${entity_id} using id_field=${id_field} and checking if key ${key_to_check} exists

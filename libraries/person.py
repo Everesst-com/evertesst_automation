@@ -87,7 +87,6 @@ class PersonBuilder:
     def __init__(
         self,
         client,
-        service: EmployerEmployeeService,
         company_ess_reference: str,
         person_ess_reference: str,
         with_partner: bool = False,
@@ -98,7 +97,7 @@ class PersonBuilder:
         validate_responses: bool = True,
     ):
         self.client = client
-        self.service = service
+        self.service = EmployerEmployeeService
         self.with_partner = with_partner
         self.faker = fake
         self.person_id: Optional[str] = None

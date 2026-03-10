@@ -121,7 +121,7 @@ The wage calculation event should contain data
     ${event}=  Get Wage Calculation Event  client=${client}
     Should Not Be Empty  ${event}
     ${unique_events}=   Get Unique Events  events=${event}  reference=${result}[person][person_ess_reference]  reference_type=person
-    Should Not Be Empty  ${unique_events}
+    Should Not Be Empty  ${unique_events}   msg=The wage calculation event should be generated and contain the reference of the employee
     Log List  ${unique_events}
 
 The Wage document public events should contain data

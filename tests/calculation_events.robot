@@ -44,6 +44,7 @@ I have created a company, an employee and a agreement with company car
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
 
 I check the wage calculation events
     Should Not Be Empty   ${result}[wage_validation]
@@ -65,6 +66,7 @@ I have created a company, an employee and a agreement with an end date
     Set Suite Variable    ${end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
 
 I finalize the wage calculation
     ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${end_date}   start_date=${start_date}
@@ -76,16 +78,17 @@ The wage calculation event should contain finalization data
     Log Dictionary   ${event_result}
     Should Not Be Empty   ${event_result}[periods_processed]
     Should Contain Any  ${event_result}[periods_processed][0][finalized_status]    FINALIZED
-    ${r}=   Get Wage Calculation Event   client=${client}   wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]   event_type=WageCalculationFinalizedPublicEvent   event_name=finalized-wage-calculation-v3
+    ${r}=   Get Wage Calculation Event   client=${client}   wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]
+    ...    event_type=WageCalculationFinalizedPublicEvent   event_name=finalized-wage-calculation-v3
     Log Dictionary   ${r}
-    Should Not Be Empty   ${r}
+    Should Not Be Empty   ${r}  msg=The WageCalculationFinalizedPublicEvent should be generated after finalization
 
 I will created a company, an employee and an agreement with an invalid wage element
     ${start_date}=  test_helpers.Get Date   month=1   day=1
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
     ${random_company_reference}=    Random Reference    prefix=evt
     ${random_person_reference}=    Random Reference    prefix=wevt
-    ${c}=  Create Invalid Setup   client=${client}   start_date=${start_date}   company_ess_ref=${random_company_reference}   person_ess_ref=${random_person_reference}
+    ${c}=  Create Invalid Setup   client=${client}  start_date=${start_date}  company_ess_ref=${random_company_reference}  person_ess_ref=${random_person_reference}
     Log Dictionary  ${c}[1]
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
@@ -93,15 +96,21 @@ I will created a company, an employee and an agreement with an invalid wage elem
     Set Suite Variable    ${end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
     
 I check the wage calculation results
-    ${calculation_result}=   Validate Wage Results  factory=${factory}   agreement_ess_reference=${result}[agreement][agreement_ess_reference]   company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${end_date}
+    ${calculation_result}=   Validate Wage Results  factory=${factory}
+    ...    agreement_ess_reference=${result}[agreement][agreement_ess_reference]
+    ...    company_ess_reference=${result}[company][company_ess_reference]
+    ...    wage_validation_end_date=${end_date}
     Should Not Be Empty   ${calculation_result}
     Log Dictionary   ${calculation_result}
     Set Suite Variable  ${event_result}   ${calculation_result}
     
 The wage calculation results should contain an invalid wage calculation entry
-    ${r}=   Get Wage Calculation Event   client=${client}   wage_calculation_id=${event_result}[results][0][wageCalculationId]   event_type=InvalidWageCalculationCalculatedPublicEvent   event_name=${None}
-    Should Not Be Empty   ${r}
+    ${r}=   Get Wage Calculation Event   client=${client}
+    ...    wage_calculation_id=${event_result}[results][0][wageCalculationId]
+    ...    event_type=InvalidWageCalculationCalculatedPublicEvent   event_name=${None}
+    Should Not Be Empty   ${r}   msg=The InvalidWageCalculationCalculatedPublicEvent should be generated when there is an invalid wage element
     Log Dictionary   ${r}
     

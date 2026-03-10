@@ -11,12 +11,11 @@ class WorkingTimesBuilder:
     def __init__(
         self,
         client,
-        service: EmployerEmployeeService,
         agreement_ess_reference: str,
         validate_responses: bool = True,
     ):
         self.client = client
-        self.service = service
+        self.service = EmployerEmployeeService
         self.agreement_ess_reference = agreement_ess_reference
         self.overrides: Dict = {}
         self.working_times: List[Dict] = []

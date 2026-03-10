@@ -1,0 +1,96 @@
+class service:
+    BASE_PATH = '/employee-tax-withholding-component'
+    class test_support:
+        class event:
+            @staticmethod
+            async def post(client, data=None) -> dict:
+                """
+                POST /test-support/event
+                """
+                url = service.BASE_PATH + '/test-support/event'
+                query_params = None
+                return await client.request(
+                    'POST', url, json=data, params=query_params,
+                )
+                # Example request body:
+                # "string"
+
+        class integration_event_json_schemas:
+            @staticmethod
+            async def get(client, data=None) -> dict:
+                """
+                GET /test-support/integration-event-json-schemas
+                """
+                url = service.BASE_PATH + '/test-support/integration-event-json-schemas'
+                query_params = None
+                return await client.request(
+                    'GET', url, json=data, params=query_params,
+                )
+
+            class by_integration_event_name:
+                @staticmethod
+                async def get(client, integration_event_name, data=None) -> dict:
+                    """
+                    GET /test-support/integration-event-json-schemas/{integrationEventName}
+                    Path params: integrationEventName (required)
+                    """
+                    path_params = {
+                        'integrationEventName': integration_event_name,
+                    }
+                    url = (service.BASE_PATH + '/test-support/integration-event-json-schemas/{integrationEventName}').format(**path_params)
+                    query_params = None
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
+
+        class calculations_for_person:
+            @staticmethod
+            async def get(client, person_id, max_amount_of_results=None, data=None) -> dict:
+                """
+                GET /test-support/calculations-for-person
+                Query params: maxAmountOfResults (optional), personId (required)
+                """
+                url = service.BASE_PATH + '/test-support/calculations-for-person'
+                query_params = {
+                    'maxAmountOfResults': max_amount_of_results,
+                    'personId': person_id,
+                }
+                # Remove optional query params with None
+                query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                if person_id is None:
+                    raise ValueError('Query parameter "personId" is required')
+                return await client.request(
+                    'GET', url, json=data, params=query_params,
+                )
+
+        class business_configuration:
+            class tax_withholding_configuration:
+                @staticmethod
+                async def get(client, data=None) -> dict:
+                    """
+                    GET /test-support/business-configuration/tax-withholding-configuration
+                    """
+                    url = service.BASE_PATH + '/test-support/business-configuration/tax-withholding-configuration'
+                    query_params = None
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
+
+            class key_formula_configuration:
+                @staticmethod
+                async def get(client, date, data=None) -> dict:
+                    """
+                    GET /test-support/business-configuration/key-formula-configuration
+                    Query params: date (required)
+                    """
+                    url = service.BASE_PATH + '/test-support/business-configuration/key-formula-configuration'
+                    query_params = {
+                        'date': date,
+                    }
+                    # Remove optional query params with None
+                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                    if date is None:
+                        raise ValueError('Query parameter "date" is required')
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )

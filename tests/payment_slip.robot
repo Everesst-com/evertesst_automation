@@ -1,0 +1,93 @@
+*** Settings ***
+Documentation     Tests for Payment Slip.
+Library    resources/test_helpers.py
+Library    libraries/wage-document.py
+Library    Collections
+
+*** Variables ***
+${client}
+${result}
+${factory}
+${start_date}
+${wage_result}
+${wage_validation_end_date}
+
+
+*** test cases ***
+Verify that the payment slip is generated with for a WITE COLLAR employee
+    [Documentation]    Verify that the payment slip is generated with for a WHITE COLLAR employee.
+    [Tags]  C_6130   PaymentSlip   WhiteCollar
+    Given I have created a company, an employee and a agreement
+    When I finalize the wages for the employee
+    Then The payment slip should be generated for the employee
+    
+Verify that the payment slip is generated for a BLUE COLLAR employee
+    [Documentation]    Verify that the payment slip is generated for a BLUE COLLAR employee.
+    [Tags]  C_6131   PaymentSlip   BlueCollar
+    Given I have created a company, an employee and a agreement for a blue collar employee
+    When I finalize the wages for the employee
+    Then The payment slip should be generated for the employee
+
+Verify that the payment slip is generated for a employee with a company car
+    [Documentation]    Verify that the payment slip is generated for a employee with a company car.
+    [Tags]  C_6132   PaymentSlip   WhiteCollar  CompanyCar
+    Given I have created a company, an employee and a agreement with a company car for that employee
+    When I finalize the wages for the employee
+    Then The payment slip should be generated for the employee
+
+*** Keywords ***
+I have created a company, an employee and a agreement
+    ${start_date}=  Get Date  year=2024   month=1   day=1
+    ${end_date}=  Get Date  year=2025   month=4  day=4  
+    ${wage_validation_end_date}=  Get Date  year=2025   month=4  day=30
+    ${c}=  Create Base Setup   client=${client}   prefix=evt  start_date=${start_date}
+    ...    end_date=${end_date}   wage_validation_end_date=${wage_validation_end_date}  company_end_date=${EMPTY}
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
+    Set Suite Variable  ${start_date}  ${start_date}
+
+I have created a company, an employee and a agreement for a blue collar employee
+    ${start_date}=  Get Date  year=2024   month=1   day=1
+    ${end_date}=  Get Date  year=2025   month=4  day=4  
+    ${wage_validation_end_date}=  Get Date  year=2025   month=4  day=30
+    ${c}=  Create Base Setup   client=${client}   prefix=evtbc  start_date=${start_date}  nature_of_work=BLUE_COLLAR
+    ...    end_date=${end_date}   wage_validation_end_date=${wage_validation_end_date}  company_end_date=${EMPTY}
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
+    Set Suite Variable  ${start_date}  ${start_date}
+
+I have created a company, an employee and a agreement with a company car for that employee
+    ${random_car_reference}=    Random Car Reference
+    ${start_date}=  Get Date  year=2024   month=1   day=1
+    ${end_date}=  Get Date  year=2025   month=4  day=4  
+    ${wage_validation_end_date}=  Get Date  year=2025   month=4  day=30
+    ${c}=  Create Base Setup   client=${client}   prefix=evtcc  start_date=${start_date}  with_company_car=True  company_car_ess_reference=${random_car_reference}  
+    ...    fuel_type=ELECTRIC  end_date=${end_date}   wage_validation_end_date=${wage_validation_end_date}  company_end_date=${EMPTY}
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
+    Set Suite Variable  ${start_date}  ${start_date}
+
+I finalize the wages for the employee
+    ${r}=  Complete Wage Calculation  factory=${factory}  end_date=${wage_validation_end_date}  start_date=${start_date}
+    Should Not Be Empty  ${r}   msg=Finalizing of the wage failed
+    Set Suite Variable  ${wage_result}  ${r}
+
+The payment slip should be generated for the employee
+    ${events}=  Get Public Event For Reference  client=${client}  event_name=payslip-v1  reference=${result}[person][ssin]
+    Should Not Be Empty  ${events}  msg=The public event for the payment slip should be generated
+    Log List  ${events}

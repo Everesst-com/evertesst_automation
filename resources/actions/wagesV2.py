@@ -1,6 +1,4 @@
 import asyncio
-from asyncio import events
-import json
 import logging
 from typing import Any, Dict, Optional, List, Literal
 from datetime import datetime, timedelta, timezone
@@ -922,7 +920,7 @@ class WagesWorkflowV2:
         events: List[Dict] = []
         for event in body:
             payload = convert_payload_to_dict(event['payload'])
-            print(f"Got companyEssReference: {payload.get('companyEssReference')}") 
+            logger.debug(f"Got companyEssReference: {payload.get('companyEssReference')}") 
             if payload.get('companyEssReference') == company_ess_reference:
                 events.append(event['payload'])
         return events

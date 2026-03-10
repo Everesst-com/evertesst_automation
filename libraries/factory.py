@@ -47,9 +47,6 @@ class BuilderFactory:
                 Default: True. Set to False for negative testing scenarios
         """
         self.client = client
-        
-        # Import and initialize service
-        self.service = EmployerEmployeeService
 
         # Shared configuration
         self.global_start_date = global_start_date
@@ -73,7 +70,6 @@ class BuilderFactory:
         """Create a CompanyBuilder with global configuration."""
         return CompanyBuilder(
             self.client,
-            self.service,
             company_ess_reference=company_ess_reference,
             start_date=kwargs.pop("start_date", self.global_start_date),
             end_date=kwargs.pop("end_date", self.global_end_date),
@@ -90,7 +86,6 @@ class BuilderFactory:
         """Create a PersonBuilder with global configuration."""
         return PersonBuilder(
             self.client,
-            self.service,
             company_ess_reference=company_ess_reference,
             person_ess_reference=person_ess_reference,
             skip_if_exists=kwargs.pop("skip_if_exists", self.skip_if_exists),
@@ -120,7 +115,6 @@ class BuilderFactory:
         
         return AgreementBuilder(
             self.client,
-            self.service,
             person_ess_reference=person_ess_reference,
             service_group=f"SG-{company_ess_reference}",
             agreement_type=agreement_type,
@@ -151,7 +145,6 @@ class BuilderFactory:
         """Create a CompanyCarBuilder with global configuration."""
         return CompanyCarBuilder(
             self.client,
-            self.service,
             company_ess_reference=company_ess_reference,
             company_car_ess_reference=company_car_ess_reference,
             start_date=kwargs.pop("start_date", self.global_start_date),
@@ -181,7 +174,6 @@ class BuilderFactory:
 
         return PerformancesBuilder(
             self.client,
-            self.service,
             agreement_ess_reference=agreement_ref,
             agreement_type=agreement_type,
             validate_responses=validate_responses if validate_responses is not None else self.validate_responses,
@@ -205,7 +197,6 @@ class BuilderFactory:
 
         return WorkingTimesBuilder(
             self.client,
-            self.service,
             agreement_ess_reference=agreement_ref,
             validate_responses=validate_responses if validate_responses is not None else self.validate_responses,
         )
@@ -424,9 +415,6 @@ class BuilderFactory:
         
         return WageProcessWorkflow(
             client=self.client,
-            employer_employee_service=self.service,
-            wage_finalization_service=WageFinalizationService,
-            wage_determination_service=WageDeterminationService,
             **params,
         )
     
@@ -669,7 +657,6 @@ class BuilderFactory:
 
         builder = AgreementBuilder(
             client=self.client,
-            service=self.service,
             person_ess_reference=agreement_data["person_ess_reference"],
             service_group=agreement_data["service_group"],
             agreement_type=agreement_data["agreement_type"],
@@ -709,7 +696,6 @@ class BuilderFactory:
 
         builder = AgreementBuilder(
             client=self.client,
-            service=self.service,
             person_ess_reference=agreement_data["person_ess_reference"],
             service_group=agreement_data["service_group"],
             agreement_type=agreement_data["agreement_type"],
@@ -760,7 +746,6 @@ class BuilderFactory:
 
         builder = AgreementBuilder(
             client=self.client,
-            service=self.service,
             person_ess_reference=agreement_data["person_ess_reference"],
             service_group=agreement_data["service_group"],
             agreement_type=agreement_data["agreement_type"],
@@ -797,7 +782,6 @@ class BuilderFactory:
 
         builder = PersonBuilder(
             client=self.client,
-            service=self.service,
             person_ess_reference=person_data["person_ess_reference"],
             company_ess_reference=person_data["company_ess_reference"],
             validate_responses=self.validate_responses,
@@ -824,7 +808,6 @@ class BuilderFactory:
 
         builder = PersonBuilder(
             client=self.client,
-            service=self.service,
             person_ess_reference=person_data["person_ess_reference"],
             company_ess_reference=person_data["company_ess_reference"],
             validate_responses=self.validate_responses,

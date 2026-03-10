@@ -80,10 +80,12 @@ The wage calculation should have the correct wage code for the vacation days
         Log Dictionary  ${wage_element_details}
         ${employmentFraction}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=worktimeFraction
         Log Dictionary  ${employmentFraction}
-        Should Contain  ${employment_fraction}[value]  ${work_info}[worked_hours]/${work_info}[work_hours]
+        Should Contain  ${employment_fraction}[value]  ${work_info}[worked_hours]/${work_info}[work_hours]   
+        ...    msg=The employment fraction should be ${work_info}[worked_hours]/${work_info}[work_hours]
         ${excluded_performance}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=YOUTH_OR_SENIOR_VACATION
         Log Dictionary  ${excluded_performance}
-        Should Contain  ${excluded_performance}[value]  40/${work_info}[work_hours]
+        Should Contain  ${excluded_performance}[value]  40/${work_info}[work_hours]  
+        ...    msg=The excluded performance fraction should be 40/${work_info}[work_hours]
     END
 
 I finalize the wages for the employee
@@ -97,6 +99,6 @@ The Social risk declaration should contain both WECH009 and WECH010 with the sub
     Should Not Be Empty  ${event}
     Log Dictionary  ${event}
     ${WECH009}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH009
-    Should Contain  ${WECH009}[subRisks][0]  ${sub_risk}
+    Should Contain  ${WECH009}[subRisks][0]  ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH009 event
     ${WECH010}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH010
-    Should Contain  ${WECH010}[subRisks][0]  ${sub_risk}
+    Should Contain  ${WECH010}[subRisks][0]  ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH010 event
