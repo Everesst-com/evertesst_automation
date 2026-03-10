@@ -37,7 +37,7 @@
 	- [x] finalization of group with exclusions
 - ASR
 	- [ ] ZIMA
-		- [ ] ZIMA001 - Illness/Private Accident/Professional Illness/Professional Accident
+		- [X] ZIMA001 - Illness/Private Accident/Professional Illness/Professional Accident
 		- [ ] ZIMA002 - Illness + Progressive Work Resumption (permission + work schedule)
 	- [ ] WECH
 		- [ ] WECH002/005 - Calendar 0471/0371

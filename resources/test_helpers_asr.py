@@ -2,7 +2,7 @@ import asyncio
 import secrets
 from typing import Dict, Any, List, Literal
 
-from utils.date_helpers import get_date, convert_to_datetime, get_workdays, get_weekdays
+from utils.date_helpers import get_date, convert_to_datetime, get_workdays, get_weekdays, get_end_of_month
 from libraries.factory import BuilderFactory
 from services.social_risk_declaration_service import service as SocialRiskDeclarationService
 
@@ -73,8 +73,8 @@ async def create_asr_base_setup(client,
 
     random_hash = secrets.token_hex(2)
     setup = await factory.create_full_setup(
-        company_ess_reference=f"wech25{random_hash}",
-        person_ess_reference=f"wwech25{random_hash}",
+        company_ess_reference=f"astest{random_hash}",
+        person_ess_reference=f"watest{random_hash}",
         agreement_type="employee",
         nature_of_work=nature_of_work,
         wage_validation_end_date=initial_wage_period_end_date,
