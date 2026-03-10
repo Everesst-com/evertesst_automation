@@ -66,7 +66,7 @@ Verify that after the wage calculation is finalized, the social security event c
 *** Keywords ***
 I have created a company, an employee and a agreement
     ${wage_period_end_date}=    Get Date   month=1   day=31
-    ${c}=    Create Base Setup  client=${client}  prefix=tstdmfa   wage_validation_end_date=${wage_period_end_date}   
+    ${c}=    Create Base Setup  client=${client}  prefix=tst   wage_validation_end_date=${wage_period_end_date}   
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${start_date}   ${c}[2]
     Set Suite Variable    ${factory}   ${c}[0]
@@ -100,7 +100,7 @@ Given I have created a company, a flexi employee and a agreement
     ${start_date}  Get Date  month=7  day=1
     ${end_date}    Get Date  month=7  day=31
     ${wage_period_end_date}=    Get Date   month=1   day=31
-    ${c}=   Create Base Setup  client=${client}  prefix=fldmfa
+    ${c}=   Create Base Setup  client=${client}  prefix=fltst
     ...    start_date=${start_date}  end_date=${end_date}
     ...    wage_validation_end_date=${wage_period_end_date}    company_end_date=${EMPTY}  is_flexi=True
     Set Suite Variable    ${result}   ${c}[1]
@@ -117,7 +117,7 @@ Given I have created a company, a flexi employee and a agreement
 I have created a company, a managing director with a company car
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${random_car_reference}=    Random Car Reference
-    ${c}=    Create Base Setup  client=${client}  prefix=mdc
+    ${c}=    Create Base Setup  client=${client}  prefix=mdtst
     ...    agreement_type=managing_director
     ...    wage_validation_end_date=${wage_period_end_date}
     ...    with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=DIESEL
@@ -134,7 +134,7 @@ I have created a company, a managing director with a company car
 
 I have created a company, an employee and a agreement with a wage scale
     ${wage_period_end_date}=    Get Date   month=1   day=31
-    ${c}=    Create Base Setup  client=${client}  prefix=sdmfa   wage_validation_end_date=${wage_period_end_date}   wage_category_name=D
+    ${c}=    Create Base Setup  client=${client}  prefix=wtst   wage_validation_end_date=${wage_period_end_date}   wage_category_name=D
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${start_date}   ${c}[2]
     Set Suite Variable    ${factory}   ${c}[0]

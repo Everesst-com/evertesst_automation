@@ -73,7 +73,7 @@ Check if I can create a company, employee and contract for a Managing Director
 
 *** Keywords ***
 I create a company with a unique ESS reference
-    ${company_data}=    Create Company   client=${client}   prefix=cpv2  generate_end_date=False
+    ${company_data}=    Create Company   client=${client}   prefix=ctst  generate_end_date=False
     Set Suite Variable   ${company_data}   ${company_data}
     Set Suite Variable   ${company_id}   ${company_data}[company_id]
     Log Dictionary   ${company_data}
@@ -123,12 +123,12 @@ I create a company, an employee and an contract for that employee with a company
 I create a company, an employee and an Flexi contract for that employee
     ${start_date}=  Get Date  month=7  day=1
     ${end_date}=  Get Date  month=7  day=31
-    ${r}=  Create Test Data   client=${client}   prefix=flx  start_date=${start_date}  end_date=${end_date}  generate_end_date=False  is_flexi=True  company_end_date=${None}
+    ${r}=  Create Test Data   client=${client}   prefix=fltst  start_date=${start_date}  end_date=${end_date}  generate_end_date=False  is_flexi=True  company_end_date=${None}
     Should Not Be Empty   ${r}
     Set Suite Variable   ${company_data}   ${r}
 
 I create a company, an employee and an Managing Director contract for that employee  
-    ${r}=  Create Test Data   client=${client}   prefix=mdc  generate_end_date=False  agreement_type=managing_director
+    ${r}=  Create Test Data   client=${client}   prefix=mdtst  generate_end_date=False  agreement_type=managing_director
     Should Not Be Empty   ${r}
     Set Suite Variable   ${company_data}   ${r}
 

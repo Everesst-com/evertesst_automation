@@ -56,7 +56,7 @@ Verify that when I finalize multiple employees with specific exclusions
 *** Keywords ***
 I have created a company, an employee and an agreement with performance additions
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${c}=  Create Base Setup   client=${client}   prefix=wages   wage_validation_end_date=${wage_period_end_date}
+    ${c}=  Create Base Setup   client=${client}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
@@ -79,7 +79,7 @@ The calculation results should reflect the performance additions correctly
 
 I have created a company, an employee and an agreement with working times
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${c}=  Create Base Setup   client=${client}   prefix=wages   wage_validation_end_date=${wage_period_end_date}
+    ${c}=  Create Base Setup   client=${client}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}
@@ -119,7 +119,7 @@ The employment fraction should be correct
 
 I have created a company, an employee and an agreement
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${c}=  Create Base Setup   client=${client}   prefix=wages   wage_validation_end_date=${wage_period_end_date}
+    ${c}=  Create Base Setup   client=${client}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${start_date}   ${c}[2]
@@ -144,7 +144,7 @@ The wage calculation status should be ${expected_status}
 
 I have created a company, multiple employees and multiple agreements
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${c}=   Create Base Setup  client=${client}   prefix=wages   wage_validation_end_date=${wage_period_end_date}
+    ${c}=   Create Base Setup  client=${client}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${start_date}   ${c}[2]

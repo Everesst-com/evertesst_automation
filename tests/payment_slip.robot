@@ -39,7 +39,7 @@ Verify that the payment slip is generated for a employee with a company car
 I have created a company, an employee and a agreement
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
-    ${wage_validation_end_date}=  Get Date  year=2025   month=4  day=30
+    ${wage_validation_end_date}=  Get Date  year=2024   month=4  day=30
     ${c}=  Create Base Setup   client=${client}   prefix=evt  start_date=${start_date}
     ...    end_date=${end_date}   wage_validation_end_date=${wage_validation_end_date}  company_end_date=${EMPTY}
     Set Suite Variable    ${result}   ${c}[1]
@@ -54,8 +54,8 @@ I have created a company, an employee and a agreement
 I have created a company, an employee and a agreement for a blue collar employee
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
-    ${wage_validation_end_date}=  Get Date  year=2025   month=4  day=30
-    ${c}=  Create Base Setup   client=${client}   prefix=evtbc  start_date=${start_date}  nature_of_work=BLUE_COLLAR
+    ${wage_validation_end_date}=  Get Date  year=2024   month=4  day=30
+    ${c}=  Create Base Setup   client=${client}   prefix=bcevt  start_date=${start_date}  nature_of_work=BLUE_COLLAR
     ...    end_date=${end_date}   wage_validation_end_date=${wage_validation_end_date}  company_end_date=${EMPTY}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
@@ -70,8 +70,8 @@ I have created a company, an employee and a agreement with a company car for tha
     ${random_car_reference}=    Random Car Reference
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
-    ${wage_validation_end_date}=  Get Date  year=2025   month=4  day=30
-    ${c}=  Create Base Setup   client=${client}   prefix=evtcc  start_date=${start_date}  with_company_car=True  company_car_ess_reference=${random_car_reference}  
+    ${wage_validation_end_date}=  Get Date  year=2024   month=4  day=30
+    ${c}=  Create Base Setup   client=${client}   prefix=ccevt  start_date=${start_date}  with_company_car=True  company_car_ess_reference=${random_car_reference}  
     ...    fuel_type=ELECTRIC  end_date=${end_date}   wage_validation_end_date=${wage_validation_end_date}  company_end_date=${EMPTY}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
@@ -85,9 +85,18 @@ I have created a company, an employee and a agreement with a company car for tha
 I finalize the wages for the employee
     ${r}=  Complete Wage Calculation  factory=${factory}  end_date=${wage_validation_end_date}  start_date=${start_date}
     Should Not Be Empty  ${r}   msg=Finalizing of the wage failed
+    Log List  ${r}[periods_processed]
     Set Suite Variable  ${wage_result}  ${r}
 
 The payment slip should be generated for the employee
-    ${events}=  Get Public Event For Reference  client=${client}  event_name=payslip-v1  reference=${result}[person][ssin]
+    ${events}=  Get Public Event For Reference  client=${client}
+    ...    event_name=payslip-v1  reference=${result}[person][ssin]  finalizationId=${wage_result}[periods_processed][0][finalization_id]
     Should Not Be Empty  ${events}  msg=The public event for the payment slip should be generated
-    Log List  ${events}
+    FOR    ${event}    IN    @{events}
+        Log Dictionary  ${event}[calendar]
+        Log Dictionary  ${event}[companyInformation]
+        Log Dictionary  ${event}[employmentInformation]
+        Log Dictionary  ${event}[paymentInformation]
+        Log Dictionary  ${event}[personInformation]
+    END
+    

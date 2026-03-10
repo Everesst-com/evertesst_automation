@@ -2,10 +2,13 @@ import asyncio
 import time
 import httpx
 import logging
+import re
 from resources.api.auth import AuthManager
 from resources.api.response_wrapper import ResponseWrapper
+from collections import defaultdict
 
 logger = logging.getLogger(__name__)
+endpoint_hits = defaultdict(lambda: {"count": 0, "status": []})
 
 class AsyncClient:
     def __init__(
@@ -29,6 +32,24 @@ class AsyncClient:
             client_id=client_id,
             client_secret=client_secret,
         )
+
+    def normalize_url(self, url):
+        DYNAMIC_SEGMENT_PATTERN = re.compile(
+            r'(?<=/)' # preceded by /
+            r'('
+            r'(?:CONT-)?[a-z0-9]{0,3}tst[a-z0-9]+(?:-0)?'
+            r'|(?:CONT-)?wech[a-z0-9]+(?:-0)?'
+            r'|(?:CONT-)?[a-z0-9]{0,2}evt[a-z0-9]+(?:-0)?'
+            r'|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'  # UUID
+            r')',
+            re.IGNORECASE
+        )
+        return DYNAMIC_SEGMENT_PATTERN.sub("{reference}", url)
+
+    def track(self,method, url, passed=True):
+        key = f"{method.upper()} {self.normalize_url(url)}"
+        endpoint_hits[key]["count"] += 1
+        endpoint_hits[key]["status"].append("PASS" if passed else "FAIL")
 
     async def _unwrap_response(self, resp: httpx.Response) -> ResponseWrapper:
         """Wrap the raw HTTP response into a ResponseWrapper."""
@@ -84,6 +105,7 @@ class AsyncClient:
             start_time = time.monotonic()
             try:
                 resp = await self.client.request(method, url, **kwargs)
+                self.track(method, url, passed=resp.is_success)
                 elapsed = time.monotonic() - start_time
 
                 # Log request body for debugging

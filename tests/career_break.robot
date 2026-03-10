@@ -59,7 +59,7 @@ The calculation results should reflect the part-time parental leave correctly
 
 I have created a company, an employee and an agreement with involuntary part-time work
     ${wage_period_end_date}=    test_helpers.Get Date   month=3   day=31
-    ${c}=  Create Base Setup   client=${client}   prefix=ipt   wage_validation_end_date=${wage_period_end_date}
+    ${c}=  Create Base Setup   client=${client}   prefix=ievt   wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${c}[1][wage_validation]
     Set Suite Variable    ${factory}   ${c}[0]
@@ -86,7 +86,7 @@ The calculation results should reflect the involuntary part-time work correctly
 
 I have created a company, an employee and an agreement with progressive work resumption
     ${wage_period_end_date}=    test_helpers.Get Date   month=3   day=31
-    ${c}=  Create Base Setup   client=${client}   prefix=pwr   wage_validation_end_date=${wage_period_end_date}
+    ${c}=  Create Base Setup   client=${client}   prefix=pevt   wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${wage_period_end_date}   ${wage_period_end_date}

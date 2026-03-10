@@ -68,7 +68,7 @@ I create a company, an employee and a blue collar contract for that employee
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
     ${wage_validation_end_date}=  Get Date  year=2025   month=4  day=30
-    ${c}=  Create Base Setup  client=${client}  prefix=evtbc  start_date=${start_date}
+    ${c}=  Create Base Setup  client=${client}  prefix=bcevt  start_date=${start_date}
     ...    end_date=${end_date}   wage_validation_end_date=${wage_validation_end_date}
     ...    company_end_date=${EMPTY}  nature_of_work=BLUE_COLLAR
     Set Suite Variable    ${result}   ${c}[1]
@@ -83,7 +83,7 @@ I create a company, an employee and a blue collar contract for that employee
 I create a company, an employee and a flexi contract for that employee
     ${start_date}=  Get Date  month=4   day=1
     ${end_date}=  Get Date  month=4  day=30
-    ${c}=  Create Base Setup  client=${client}  prefix=evtfl  start_date=${start_date}
+    ${c}=  Create Base Setup  client=${client}  prefix=fltst  start_date=${start_date}
     ...    end_date=${end_date}  wage_validation_end_date=${end_date}
     ...    company_end_date=${EMPTY}  is_flexi=True
     Set Suite Variable    ${result}   ${c}[1]
@@ -98,7 +98,7 @@ I create a company, an employee and a flexi contract for that employee
 I create a company, an employee and an Managing Director contract for that employee
     ${start_date}=  Get Date  year=2026  month=1  day=1
     ${wage_validation_end_date}=  Get Date  year=2026   month=1  day=31
-    ${c}=  Create Base Setup  client=${client}  prefix=evtmd  start_date=${start_date}
+    ${c}=  Create Base Setup  client=${client}  prefix=mdtst  start_date=${start_date}
     ...    agreement_type=ManagingDirector  wage_validation_end_date=${wage_validation_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
