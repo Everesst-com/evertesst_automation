@@ -2,6 +2,7 @@
 Documentation     Test for the todos functionality regarding occasional employee agreements.
 Library    Collections
 Library    resources/test_helpers_todos.py
+Library    resources/test_helpers_events.py
 
 *** Variables ***
 ${client}
@@ -200,7 +201,7 @@ I set an invalid seniority date configuration for the occasional employee
     Should Be Equal As Integers  ${event.status}   204
 
 A TODO event is created
-    ${event}=   Get Todo For Company   factory=${factory}   company_id=${setup}[company][company_id]
+    ${event}=   Get Todo event For Company   client=${client}   company_id=${setup}[company][company_id]
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the company
 

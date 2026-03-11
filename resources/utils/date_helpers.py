@@ -4,7 +4,8 @@ from dateutil.relativedelta import relativedelta
 
 def get_date(year: int = None, month: int = None, day: int = None,
         years: int = None, months: int = None, days: int = None):
-    """Helper to create date objects.
+    """
+    Helper to create date objects.
     
     Args:
         year: Absolute year value

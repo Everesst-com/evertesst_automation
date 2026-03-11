@@ -56,7 +56,7 @@ I add a performance with code ${code}
 I recalculate the wage
     ${wage_period_end_date}=  Get End Of Month  ${start_of_illness}
     Log Dictionary  ${result}[wage_validation][results][0]
-    ${r}=  Recalculate Wage   factory=${factory}   
+    ${r}=  Recalculate Wage   factory=${factory}
     ...    triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
     Should Not Be Empty  ${r}[0]
     Should Not Be Empty  ${r}[1]

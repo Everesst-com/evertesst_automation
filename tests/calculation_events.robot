@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation     Tests for Wage Calculation Events.
 Library    resources/test_helpers.py
+Library    resources/test_helpers_events.py
 Library    Collections
 
 *** Variables ***
@@ -84,8 +85,8 @@ The wage calculation event should contain finalization data
     Should Not Be Empty   ${r}  msg=The WageCalculationFinalizedPublicEvent should be generated after finalization
 
 I will created a company, an employee and an agreement with an invalid wage element
-    ${start_date}=  test_helpers.Get Date   month=1   day=1
-    ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
+    ${start_date}=  Get Date   month=1   day=1
+    ${wage_period_end_date}=    Get Date   month=1   day=31
     ${random_company_reference}=    Random Reference    prefix=evt
     ${random_person_reference}=    Random Reference    prefix=wevt
     ${c}=  Create Invalid Setup   client=${client}  start_date=${start_date}  company_ess_ref=${random_company_reference}  person_ess_ref=${random_person_reference}
@@ -112,5 +113,5 @@ The wage calculation results should contain an invalid wage calculation entry
     ...    wage_calculation_id=${event_result}[results][0][wageCalculationId]
     ...    event_type=InvalidWageCalculationCalculatedPublicEvent   event_name=${None}
     Should Not Be Empty   ${r}   msg=The InvalidWageCalculationCalculatedPublicEvent should be generated when there is an invalid wage element
-    Log Dictionary   ${r}
+    Log List   ${r}
     

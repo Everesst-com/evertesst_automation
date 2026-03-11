@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation     Tests for public events for different employment types.
 Library        resources/test_helpers.py
+Library        resources/test_helpers_events.py
 Library        actions/event_catalog.py
 Library        Collections
 
@@ -127,20 +128,20 @@ The wage calculation event should contain data
 The Wage document public events should contain data
     ${Topics}=  Get Topics
     FOR  ${topic}  IN  @{Topics}
-        ${public_event} =  Get Wage Document Public Events  factory=${factory}  topic_name=${topic}
+        ${public_event} =  Get Wage Document Public Events  client=${client}  topic_name=${topic}
         ${unique_events}=   Get Unique Events  events=${public_event}  reference=${result}[person][person_ess_reference]  reference_type=person
         Log List  ${unique_events}
     END
 
 The financial declaration event should contain data
-    ${fiscal_events}=  Get Fiscal Declaration Events  factory=${factory}
+    ${fiscal_events}=  Get Fiscal Declaration Events  client=${client}
     Should Not Be Empty  ${fiscal_events}
     ${unique_events}=   Get Unique Events  events=${fiscal_events}  reference=${result}[company][company_ess_reference]  reference_type=company
     Should Not Be Empty  ${unique_events}
     Log List  ${unique_events}
 
 The settlements event should contain data
-    ${settlement_events}=  Get Settlement Events  factory=${factory}
+    ${settlement_events}=  Get Settlement Events  client=${client}
     Should Not Be Empty  ${settlement_events}
     ${unique_events}=   Get Unique Events  events=${settlement_events}  reference=${result}[company][company_ess_reference]  reference_type=company
     Should Not Be Empty  ${unique_events}

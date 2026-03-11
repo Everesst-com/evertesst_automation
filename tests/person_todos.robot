@@ -2,6 +2,7 @@
 Documentation     Test for the todos functionality regarding employees.
 Library    Collections
 Library    resources/test_helpers_todos.py
+Library    resources/test_helpers_events.py
 
 *** Variables ***
 ${client}
@@ -80,7 +81,7 @@ I change the employee's region to an incorrect region
 
 A TODO event is created
     [Arguments]   ${event_type}   ${key_to_check}    ${id_field}
-    ${event}=  Get Todo Event   factory=${factory}   event_type=${event_type}   entity_id=${person}[person_id]   id_field=${id_field}
+    ${event}=  Get Todo Events   client=${client}   event_type=${event_type}   entity_id=${person}[person_id]   id_field=${id_field}
     Should Not Be Empty   ${event}
     Log Dictionary   ${event}
     Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}  msg=The TODO event does not contain the expected key ${key_to_check} in the validation errors
@@ -91,7 +92,7 @@ There are multiple errors for the employee
     Should Be Equal As Integers  ${r.status}   204
 
 A TODO event is created for each error
-    ${event}=  Get Todo Event   factory=${factory}   event_type=PersonValidatedPublicEvent   entity_id=${person}[person_id]  id_field=${None}
+    ${event}=  Get Todo Events   client=${client}   event_type=PersonValidatedPublicEvent   entity_id=${person}[person_id]  id_field=${None}
     Should Not Be Empty   ${event}
     Log Dictionary   ${event}
     FOR    ${values}    IN    ${event}[validationErrors][0][valueByKey]
