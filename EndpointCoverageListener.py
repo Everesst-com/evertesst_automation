@@ -1,11 +1,13 @@
 from resources.api.client import endpoint_hits
+from datetime import datetime
 
 class EndpointCoverageListener:
     ROBOT_LISTENER_VERSION = 2
 
     def close(self):
         """Called once after all tests finish."""
-        self._generate_report("results/endpoint_coverage.html")
+        date_str = datetime.now().strftime("%Y%m%d-%H%M%S")
+        self._generate_report(f"results/endpoint_coverage_{date_str}.html")
 
     def _generate_report(self, path):
         rows = ""

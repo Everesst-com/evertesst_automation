@@ -571,16 +571,3 @@ async def post_agreement_data(client, setup: Dict, endpoint_path: str, data: Dic
     agreement_reference = setup["agreement"]["agreement_ess_reference"]
     endpoint = await get_agreement_endpoint(setup, endpoint_path)
     return await endpoint.post(client, agreement_reference, data=data)
-
-async def get_todo_event(factory: BuilderFactory, event_type: str, entity_id: str, id_field: str | None) -> Dict:
-    events_workflow = factory.get_events_workflow()
-    todo_events = await events_workflow.get_input_validation_public_event_payloads()
-    logger.info(f'The todo events payloads are: {todo_events}')
-    event = find_event_in_payloads(todo_events, event_type, entity_id, id_field)
-    return event
-
-async def get_todo_for_company(factory: BuilderFactory, company_id: str) -> Dict:
-    events_workflow = factory.get_events_workflow()
-    todo_events = await events_workflow.get_all_todo_events(company_id)
-    logger.info(f'The todo events payloads are: {todo_events}')
-    return todo_events

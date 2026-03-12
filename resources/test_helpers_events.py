@@ -1,5 +1,8 @@
 import logging
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, List
+from resources.actions.events import EventsWorkflow
+from services.employer_employee_service import service as EmployerEmployeeService
+from services.todo_service import service as TodoService
 
 logger = logging.getLogger(__name__)
 
@@ -33,3 +36,165 @@ def find_event_in_payloads(event_payloads: List[Dict], event_type: str, entity_i
     return next((e for e in event_payloads 
                 if e["@type"] == event_type 
                 and e.get(id_field) == entity_id), None)
+
+async def get_wage_calculation_event(
+        client, 
+        wage_calculation_id:str|None = None, 
+        event_type:str|None = None, 
+        event_name:str|None = None, 
+        max_results:int = 500
+    ) -> Dict|List[Dict]:
+    """
+    This will check the events for a wage calculation and return the triggered event.
+    :param client: The API Client
+    :param wage_calculation_id: The wage calculation id to filter events by
+    :type wage_calculation_id: str | None
+    :param event_type: The event type to filter by (e.g., "WageCalculationFinalizedPublicEvent")
+    :type event_type: str | None
+    :param event_name: The event name to filter by (e.g., "WageCalculationFinalized")
+    :type event_name: str | None
+    :param max_results: The maximum number of events to retrieve for filtering
+    :type max_results: int
+    :return: The found event matching the criteria
+    """
+    workflow =  EventsWorkflow(client=client)
+    events =  await workflow.get_wage_calculation_public_events(wage_calculation_id=wage_calculation_id, event_type=event_type, max_results=max_results)
+    assert len(events) > 0, f"No events found for wage calculation id {wage_calculation_id} and event type {event_type}"
+    logger.debug(f"Events for wage calculation id {wage_calculation_id}: {events}")
+    if event_name is None:
+        return events
+    if event_type:
+        test_event = next((e for e in events if e["topic"] == event_name), {})
+        logger.info(f"Triggered wage calculation event: {test_event}")
+        return test_event
+
+async def get_wage_document_public_events(client, topic_name:str, max_results:int = 200)-> List[Dict]:
+    """
+    This will check the events for a wage document and return the triggered event.
+    :param client: The API Client
+    :param topic_name: The topic name to filter by (e.g., "WageDocumentFinalized")
+    :type topic_name: str
+    :param max_results: The maximum number of events to retrieve for filtering
+    :type max_results: int
+    :return: The found event matching the criteria
+    :rtype: List[Dict]
+    """
+    workflow =  EventsWorkflow(client=client)
+    return await workflow.get_wage_document_public_events(topic_name=topic_name, max_results=max_results)
+
+async def get_fiscal_declaration_events(client) -> List[Dict]:
+    """
+    This will check the events for a fiscal declaration and return the triggered event.
+    :param client: The API Client
+    :return: The found event matching the criteria
+    :rtype: List[Dict]
+    """
+    workflow =  EventsWorkflow(client=client)
+    return await workflow.get_fiscal_declaration_public_events()
+
+async def get_settlement_events(client) -> List[Dict]:
+    """
+    This will check the events for a settlement and return the triggered event.
+    :param client: The API Client
+    :return: The found event matching the criteria
+    :rtype: List[Dict]
+    """
+    workflow =  EventsWorkflow(client=client)
+    return await workflow.get_settlement_public_events()
+
+async def get_todo_events(client, event_type: str, entity_id: str, id_field: str | None) -> Dict:
+    """
+    This will check the events for a TODO validation and return the triggered event.
+    :param client: The API Client
+    :param event_type: The event type to filter by (e.g., "PersonValidatedPublicEvent")
+    :type event_type: str
+    :param entity_id: The ID of the entity to filter by (person_id, company
+    """
+    events_workflow = EventsWorkflow(client)
+    todo_events = await events_workflow.get_input_validation_public_event_payloads()
+    logger.info(f'The todo events payloads are: {todo_events}')
+    event = find_event_in_payloads(todo_events, event_type, entity_id, id_field)
+    return event
+
+async def get_todo_event_for_company(client, company_id: str) -> List[Dict]:
+    """
+    This will check the events for a TODO validation for a company and return the triggered event.
+    :param client: The API Client
+    :param company_id: The ID of the company to filter by
+    :type company_id: str
+    :return: The found event matching the criteria
+    :rtype: List[Dict]
+    """
+    events_workflow = EventsWorkflow(client=client)
+    todo_events = await events_workflow.get_all_todo_events(company_id)
+    logger.info(f'The todo events payloads are: {todo_events}')
+    return todo_events
+
+def find_todo_event(todo_events: List[Dict], event_type: str, entity_id: str, id_field: Optional[str] = None) -> Dict:
+    """
+    Find a specific TODO event in a list of events.
+    
+    Args:
+        todo_events: List of TODO events
+        event_type: Type of event to find
+        entity_id: ID of the entity
+        
+    Returns:
+        The found event or None
+    """
+    # Determine the ID field name based on event type
+    if id_field is None:
+        if "Person" in event_type:
+            id_field = "personId"
+        elif "Company" in event_type and "CompanyCar" not in event_type:
+            id_field = "companyId"
+        elif "CompanyCar" in event_type:
+            id_field = "companyCarId"
+        elif "Agreement" in event_type or "agreement" in event_type.lower():
+            id_field = "agreementEssReference"
+        else:
+            raise ValueError(f"Cannot deduce id_field for event_type '{event_type}'. Please provide id_field parameter.")
+    
+    return next((e for e in todo_events 
+                if e["@type"] == event_type 
+                and e.get(id_field) == entity_id), None)
+
+async def verify_todo_event(client, event_type: str, entity_id: str, expected_field: str) -> Dict:
+    """
+    Find and verify a TODO validation event.
+    
+    Args:
+        client: Test client
+        event_type: Type of event (e.g., "PersonValidatedPublicEvent")
+        entity_id: ID of the entity (person_id, company_id, agreement_ess_reference, etc.)
+        expected_field: Expected valueByKey in validation error
+        
+    Returns:
+        The found event
+        
+    Raises:
+        AssertionError if event not found or field doesn't match
+    """
+    todo_events = await TodoService.test_support.public_events.get(client)
+    
+    # Determine the ID field name based on event type
+    if "Person" in event_type:
+        id_field = "personId"
+    elif "Company" in event_type and "CompanyCar" not in event_type:
+        id_field = "companyId"
+    elif "CompanyCar" in event_type:
+        id_field = "companyCarId"
+    else:
+        # Most agreement-related events use agreementEssReference
+        id_field = "agreementEssReference"
+    
+    test_event = next((e for e in todo_events 
+            if e["@type"] == event_type 
+            and e.get(id_field) == entity_id), None)
+    
+    assert test_event, f"Event {event_type} not found for {id_field}={entity_id}"
+    assert test_event["validationErrors"], "No validation errors in event"
+    assert expected_field in test_event["validationErrors"][0]["valueByKey"], \
+        f"Expected field {expected_field}, got {test_event['validationErrors'][0]['valueByKey'][0]}"
+
+    return test_event

@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation     Tests for wage calculation for different employee types and the result in the social security event
 Library    resources/test_helpers.py
+Library    resources/test_helpers_events.py
 Library    libraries/social_security.py
 Library    Collections
 
