@@ -208,6 +208,65 @@ async def update_agreement_activation_allowance(factory: BuilderFactory, type_co
         type_code=type_code,
     )
 
+async def add_progressive_work_resumption(factory: BuilderFactory, 
+        agreement_ess_ref:str, 
+        person_ess_ref:str
+    ):
+    """
+    This function adds progressive work resumption permissions
+    
+    :param factory: The BuilderFactory instance used to create the setup
+    :type factory: BuilderFactory
+    :param agreement_ess_ref: The ESS reference of the agreement to which the permissions will be added
+    :type agreement_ess_ref: str
+    :param person_ess_ref: The ESS reference of the person for whom the permissions will be added
+    :type person_ess_ref: str
+    :param start_date: The start date of the period for which the illness will start
+    :type start_date: str
+    :param end_date: The end date of the period for which the illness will end
+    :type end_date: str
+    """
+    await add_performance_for_agreement(factory=factory,
+        agreement_ess_ref=agreement_ess_ref,
+        code="0050",
+        start_date=get_date(month=2, day=15),
+        end_date=get_date(month=2, day=28)
+    )
+
+    # Add progressive work resumption permissions
+    await factory.update_person_progressive_work_resumption_permissions(
+        person_ess_reference=person_ess_ref,
+        progressive_work_resumption_permissions=[
+            {
+                "period": {
+                    "startDate": f"{get_date(month=3, day=1)}",
+                    "endDate": f"{get_date(month=3, day=31)}"
+                }
+            }
+        ],
+    )
+        
+    # Add working time with progressive illness
+    wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
+    wt_builder.add_working_time(
+        start_date=get_date(month=3, day=1),
+        end_date=get_date(month=3, day=31),
+        days=[
+            {
+                "dayNumber": i,
+                "employmentHours": 8,
+                **({"medicalAbsenceOfProgressiveWorkResumption": {
+                    "type": "PROGRESSIVE_PRIVATE_ILLNESS",
+                    "hours": 4
+                }} if i in [1, 3, 5] else {})
+            } if i < 6 else {"dayNumber": i}
+            for i in range(1, 8)
+        ],
+        denominator=40.0,
+    )
+    result = await wt_builder.build()
+    return result
+
 async def create_asr_setup(
     client,
     prefix: str,
