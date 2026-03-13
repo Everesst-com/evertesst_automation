@@ -71,6 +71,7 @@ def build_menu(data: CliData) -> Menu:
         .add("Managing director agreement aanmaken", lambda: agreement_actions.action_create_managing_director_agreement(data), result_display=show_agreement)
         .add("Bestaand agreement laden", lambda: agreement_actions.action_load_agreement(data))
         .add("Performance toevoegen", lambda: performances_actions.action_add_performances(data), result_display=show_performances)
+        .add("Wage elements toevoegen", lambda: wages_actions.action_add_wage_elements(data))
         .add("Loon finaliseren (employee)", lambda: wages_actions.action_finalize_employee_wages(data), result_display=show_finalization)
         .add("Loon finaliseren (bedrijfsleider)", lambda: wages_actions.action_finalize_managing_director_wages(data), result_display=show_finalization)
     )

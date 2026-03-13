@@ -10,6 +10,9 @@ if _resources_path not in sys.path:
     sys.path.insert(0, _resources_path)
 
 from actions.wages import WageProcessWorkflow
+from services.employer_employee_service import service as EmployerEmployeeService
+from terminal import session_store
+from terminal.logger import log_wage_elements_added, log_wages_finalized
 from typing import Optional, List, Dict
 
 
@@ -139,6 +142,7 @@ def action_finalize_employee_wages(data: CliData):
     try:
         with console.status("[yellow]Periodes ophalen...[/yellow]") as status:
             result = _get_loop().run_until_complete(_run(status))
+        log_wages_finalized(agreement["agreement_ess_reference"], wage_period_end_date, "employee")
         console.print("[bold green]✅ Finalisatie afgerond.[/bold green]")
         return result
     except Exception as e:
@@ -146,39 +150,98 @@ def action_finalize_employee_wages(data: CliData):
         return None
 
 
-def action_finalize_group_wages(data: CliData):
-    """Finaliseer lonen voor de volledige finalizatiegroep van de actieve company."""
-    if not _check_prerequisites(data, need_agreement=False):
+def action_add_wage_elements(data: CliData):
+    """Voeg imposed gross wage elements toe aan het actieve agreement."""
+    if not _check_prerequisites(data):
         return None
 
-    company = data.get_company()
+    agreement = data.get_agreement()
+    agreement_ess_ref = agreement.get("agreement_ess_reference")
+    agreement_id = agreement.get("agreement_id")
+    if isinstance(agreement_id, dict):
+        agreement_id = agreement_id.get("id", "")
+    agreement_type = None
 
-    finalization_group_code = console.input("[green]Finalization group code (bv. FG-1): [/green]").strip() or None
-    wage_period_end_date, finalization_type = _ask_finalization_params()
+    stored = next(
+        (a for a in session_store.get_agreements() if a["ess_reference"] == agreement_ess_ref),
+        None,
+    )
+    if stored:
+        if not agreement_id:
+            agreement_id = stored.get("agreement_id")
+        agreement_type = stored.get("type", "structureel")
 
-    console.print(f"\n[yellow]Groepslonen finaliseren voor company '{company.get('company_ess_reference')}'...[/yellow]")
+    if not agreement_id:
+        agreement_id = console.input("[green]Agreement UUID (niet gevonden in session store): [/green]").strip()
+        if not agreement_id:
+            console.print("[bold red]❌ Geen agreement ID beschikbaar.[/bold red]")
+            return None
 
-    async def _run(status):
-        workflow = _StopOnErrorWorkflow(
-            client=data.get_client(),
-            company_ess_reference=company["company_ess_reference"],
-            finalization_group_code=finalization_group_code,
-            status=status,
-        )
-        finalization_group_id = await workflow.get_finalization_group_id()
-        start_date, _ = await workflow.get_wage_period_dates(finalization_group_id=finalization_group_id)
-        console.print(f"[dim]Huidige loonperiode start: {start_date} → verwerkt tot {wage_period_end_date}[/dim]")
-        return await workflow.finalize_group_wages(
-            wage_period_end_date=wage_period_end_date,
-            finalization_type=finalization_type,
-            start_date=start_date,
-        )
+    if not agreement_type:
+        agreement_type = "structureel"
+
+    start_date = console.input("[green]Periode startdatum (YYYY-MM-DD): [/green]").strip()
+    end_date = console.input("[green]Periode einddatum (YYYY-MM-DD): [/green]").strip()
+
+    elements = []
+    while True:
+        code = console.input("[green]Element code (leeg om te stoppen): [/green]").strip()
+        if not code:
+            break
+        def _parse_optional_float(prompt) -> float | None:
+            val = console.input(prompt).strip()
+            if not val:
+                return None
+            try:
+                return float(val)
+            except ValueError:
+                console.print("[red]Ongeldig getal, op None gezet.[/red]")
+                return None
+
+        base_amount = _parse_optional_float("[green]Base amount (leeg = None): [/green]")
+        unit_amount = _parse_optional_float("[green]Unit amount (leeg = None): [/green]")
+        units_str = console.input("[green]Units (leeg = None): [/green]").strip()
+        units = float(units_str) if units_str else None
+
+        elements.append({
+            "code": code,
+            "period": {"startDate": start_date, "endDate": end_date},
+            "baseAmount": base_amount,
+            "imposedResult": None,
+            "unitAmount": unit_amount,
+            "units": units,
+        })
+        console.print(f"[dim]Element toegevoegd: {code} = {base_amount}[/dim]")
+
+    if not elements:
+        console.print("[red]Geen elementen opgegeven.[/red]")
+        return None
+
+    body = {
+        "period": {"startDate": start_date, "endDate": end_date},
+        "imposedGrossWageElements": elements,
+    }
+
+    console.print(f"\n[yellow]Wage elements toevoegen aan agreement '{agreement_ess_ref}'...[/yellow]")
+
+    async def _run():
+        if agreement_type == "occasioneel":
+            return await EmployerEmployeeService.v2.occasional_employee_agreements.by_id.imposed_gross_wage_elements.put(
+                data.get_client(), agreement_id, body
+            )
+        else:
+            return await EmployerEmployeeService.v2.structural_employee_agreements.by_id.imposed_gross_wage_elements.put(
+                data.get_client(), agreement_id, body
+            )
 
     try:
-        with console.status("[yellow]Periodes ophalen...[/yellow]") as status:
-            result = _get_loop().run_until_complete(_run(status))
-        console.print("[bold green]✅ Groepsfinalisatie afgerond.[/bold green]")
-        return result
+        response = _get_loop().run_until_complete(_run())
+        if response.status in [200, 204]:
+            log_wage_elements_added(agreement_ess_ref, len(elements))
+            console.print(f"[bold green]✅ {len(elements)} wage element(s) toegevoegd.[/bold green]")
+        else:
+            console.print(f"[bold red]❌ Fout: status {response.status}, body: {response.body}[/bold red]")
+        return response
     except Exception as e:
         console.print(f"[bold red]❌ Fout: {e}[/bold red]")
         return None
@@ -215,6 +278,7 @@ def action_finalize_managing_director_wages(data: CliData):
     try:
         with console.status("[yellow]Periodes ophalen...[/yellow]") as status:
             result = _get_loop().run_until_complete(_run(status))
+        log_wages_finalized(agreement["agreement_ess_reference"], wage_period_end_date, "managing director")
         console.print("[bold green]✅ Finalisatie bedrijfsleider afgerond.[/bold green]")
         return result
     except Exception as e:
