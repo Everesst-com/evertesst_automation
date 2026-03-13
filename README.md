@@ -6,17 +6,6 @@ This is build using the [Robot framework](https://robotframework.org/)
 - Poetry
 Poetry Can be installed by using: ```pip install poetry```
 ## Setup
-### Configure Virtual env
-For windows users:
-Go to the folder: ```%APPDATA%\pypoetry```
-create a new file called: config.toml
-And add these following lines (and save the file):
-```
-[virtualenvs]
-in-project = true
-```
-or you can use this command:
-```poetry config virtualenvs.create true --local```
 ### Install dependencies
 ```sh
 poetry install --no-root
