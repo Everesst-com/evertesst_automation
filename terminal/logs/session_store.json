@@ -1,0 +1,26 @@
+{
+  "companies": [
+    {
+      "ess_reference": "howto",
+      "company_id": "6c5fb491-4373-4099-a519-8ec901d28b6f",
+      "created_at": "2026-03-13 10:07:36"
+    }
+  ],
+  "employees": [
+    {
+      "ess_reference": "howtoA",
+      "person_id": "c6cc1ee9-82c8-4dea-a3e3-3732e92cb5d0",
+      "company": "howto",
+      "created_at": "2026-03-13 10:08:01"
+    }
+  ],
+  "agreements": [
+    {
+      "ess_reference": "howtoA",
+      "agreement_id": "eadb1cf0-2c5f-4c2c-8ed3-a2381edb0a7f",
+      "type": "structureel",
+      "company": "howto",
+      "created_at": "2026-03-13 10:08:25"
+    }
+  ]
+}
