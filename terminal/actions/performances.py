@@ -2,6 +2,7 @@ import asyncio
 from cli.cli_data import CliData
 from libraries.performances import PerformancesBuilder
 from terminal.logger import log_performance_added
+from terminal.utils import parse_date
 
 console = None
 
@@ -37,8 +38,14 @@ def action_add_performances(data: CliData):
     while True:
         console.print("\n[bold]Performance toevoegen[/bold]")
 
-        start_date = console.input("[green]Start datum (YYYY-MM-DD): [/green]").strip()
-        end_date = console.input("[green]Eind datum  (YYYY-MM-DD): [/green]").strip()
+        start_date_raw = console.input("[green]Start datum (DD-MM-YYYY): [/green]").strip()
+        end_date_raw = console.input("[green]Eind datum  (DD-MM-YYYY): [/green]").strip()
+        try:
+            start_date = parse_date(start_date_raw)
+            end_date = parse_date(end_date_raw)
+        except ValueError as e:
+            console.print(f"[bold red]❌ {e}[/bold red]")
+            continue
         code = console.input("[green]Code: [/green]").strip().upper()
 
         hours_input = console.input("[green]Uren per dag (leeg = overslaan): [/green]").strip()

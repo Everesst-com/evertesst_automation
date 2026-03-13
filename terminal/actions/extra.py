@@ -1,4 +1,5 @@
 import os
+from terminal.logger import log_session_store_cleared
 
 console = None
 
@@ -37,6 +38,7 @@ def action_clear_session_store():
         return None
     with open(_SESSION_FILE, "w") as f:
         f.write("{}")
+    log_session_store_cleared()
     console.print("[bold green]✅ Session store gewist.[/bold green]")
     return None
 
@@ -52,5 +54,6 @@ def action_clear_all():
     if os.path.exists(_SESSION_FILE):
         with open(_SESSION_FILE, "w") as f:
             f.write("{}")
+    log_session_store_cleared()
     console.print("[bold green]✅ Logs en session store gewist.[/bold green]")
     return None
