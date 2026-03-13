@@ -32,6 +32,11 @@ def action_create_new_employee(data: CliData):
         person_ess_reference = f"PERS{secrets.token_hex(2)}"
         console.print(f"[dim]Geen ESS reference ingegeven, gebruik: '{person_ess_reference}'[/dim]")
 
+    fiscal_start_date = console.input(
+    f"[green]Fiscale startdatum (YYYY-MM-DD, leeg = {data.global_start_date}): [/green]").strip()
+    if not fiscal_start_date:
+        fiscal_start_date = data.global_start_date
+
     async def _run():
         builder = PersonV2(
             client=data.get_client(),
@@ -39,6 +44,7 @@ def action_create_new_employee(data: CliData):
             company_id=company["company_id"],
             skip_if_exists=True,
         )
+        builder.body["fiscalSituations"][0]["period"] = {"startDate": fiscal_start_date}
         return await builder.build()
 
     try:
@@ -72,6 +78,7 @@ def action_load_employee(data: CliData):
             company_id=company["company_id"],
             skip_if_exists=True,
         )
+        
         return await builder.get_person_by_ess_reference(person_ess_reference)
 
     try:

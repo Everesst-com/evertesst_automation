@@ -50,6 +50,14 @@ def _get_active_company(data) -> str:
     company = data.get_company()
     return company.get("company_ess_reference", "") if company else ""
 
+def _get_active_employee(data) -> str:
+    person = data.get_person()
+    return person.get("person_ess_reference", "") if person else ""
+
+def _get_active_agreement(data) -> str:
+    agreement = data.get_agreement()
+    return agreement.get("agreement_ess_reference", "") if agreement else ""
+
 
 # Rendering functies
 
@@ -125,16 +133,27 @@ def _render_category(cat: MenuCategory) -> tuple[Tree, dict[str, MenuAction]]:
     return tree, key_map
 
 
-def _draw(menu_panel: Panel, side_title: str, side_content: str, title: str, active_company: str = "") -> None:
+def _draw(menu_panel: Panel, side_title: str, side_content: str, title: str, active_company: str = "", active_employee: str = "", active_agreement: str = "", env: str = "") -> None:
+    parts = []
     if active_company:
-        console.print(f"[dim]Actieve company:[/dim] [bold cyan]{active_company}[/bold cyan]\n")
+        parts.append(f"[dim]Company:[/dim] [bold cyan]{active_company}[/bold cyan]")
+    if active_employee:
+        parts.append(f"[dim]Werknemer:[/dim] [bold cyan]{active_employee}[/bold cyan]")
+    if active_agreement:
+        parts.append(f"[dim]Agreement:[/dim] [bold cyan]{active_agreement}[/bold cyan]")
+    active_text = "   |   ".join(parts) if parts else "[dim]Geen actieve sessie[/dim]"
 
     layout = Layout()
-    layout.split_row(
+    layout.split_column(
+        Layout(Panel(active_text, style="dim"), name="top", size=3),
+        Layout(name="bottom"),
+    )
+    layout["bottom"].split_row(
         Layout(menu_panel, name="menu"),
         Layout(Panel(side_content, title=side_title, style="blue"), name="side"),
     )
-    outer = Panel(layout, title=f"[bold green]{title}[/bold green]", subtitle="version 0.3", height=20)
+    subtitle = f"version 0.4  |  [bold yellow]env: {env}[/bold yellow]" if env else "version 0.4"
+    outer = Panel(layout, title=f"[bold green]{title}[/bold green]", subtitle=subtitle, height=25)
     console.print(outer)
 
 # Runner
@@ -150,7 +169,8 @@ def run_menu(menu: Menu, read_logs: Callable[[], str], data) -> None:
         console.clear()
         menu_text, cat_map = _render_top_level(menu)
         side_title, side_content = _render_side_panel(None, read_logs)
-        _draw(Panel(menu_text, title="Menu", style="green"), side_title, side_content, menu.title, _get_active_company(data))
+        _draw(Panel(menu_text, title="Menu", style="green"), side_title, side_content, menu.title, _get_active_company(data), _get_active_employee(data), _get_active_agreement(data), data.env)
+        
 
         choice = console.input("\n[green]Selecteer een optie: [/green]").strip().lower()
 
@@ -169,7 +189,7 @@ def run_menu(menu: Menu, read_logs: Callable[[], str], data) -> None:
             console.clear()
             cat_tree, action_map = _render_category(selected_cat)
             side_title, side_content = _render_side_panel(selected_cat.store_key, read_logs)
-            _draw(Panel(cat_tree, title=f"Menu › {selected_cat.label}", style="green"), side_title, side_content, menu.title, _get_active_company(data))
+            _draw(Panel(cat_tree, title=f"Menu › {selected_cat.label}", style="green"), side_title, side_content, menu.title, _get_active_company(data), _get_active_employee(data), _get_active_agreement(data), data.env)
 
             sub_choice = console.input("\n[green]Selecteer een optie: [/green]").strip().lower()
 

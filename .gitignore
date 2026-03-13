@@ -225,5 +225,8 @@ results/*
 # service specs
 resources/services/specs/*
 
+# Terminal logs
+terminal/logs/*
+
 # Temporary files
 tests/wip.robot

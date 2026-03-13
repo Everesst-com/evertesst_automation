@@ -28,7 +28,56 @@ def show_agreement(data: dict):
     table.add_column(style="dim")
     table.add_column(style="bold cyan")
     table.add_row("ESS Reference", data.get("agreement_ess_reference", ""))
-    table.add_row("Agreement ID", data.get("agreement_id", ""))
+    agreement_id = data.get("agreement_id", "")
+    if isinstance(agreement_id, dict):
+        agreement_id = agreement_id.get("id", "")
+    table.add_row("Agreement ID", agreement_id)
     table.add_row("Type", data.get("agreement_type", ""))
     table.add_row("Start datum", data.get("start_date", ""))
     console.print(Panel(table, title="[bold green]✅ Agreement aangemaakt[/bold green]"))
+
+def show_finalization(data: dict):
+    table = Table(show_header=False, box=None, padding=(0, 2))
+    table.add_column(style="dim")
+    table.add_column(style="bold cyan")
+
+    if data.get("skipped_reason"):
+        table.add_row("Overgeslagen", data["skipped_reason"])
+    else:
+        periods = data.get("periods_processed", [])
+        table.add_row("Periodes verwerkt", str(len(periods)))
+        table.add_row("Succes", "✅ Ja" if data.get("success") else "❌ Nee")
+        for p in periods:
+            label = p.get("period_end", "")
+            status = p.get("finalized_status") or p.get("status", "")
+            table.add_row(label, status)
+        errors = data.get("errors", [])
+        if errors:
+            for err in errors:
+                table.add_row(f"[red]{err.get('period_end', '')}[/red]", f"[red]{err.get('error', '')}[/red]")
+
+    console.print(Panel(table, title="[bold green]✅ Lonen gefinaliseerd[/bold green]"))
+
+
+def show_performances(data: dict):
+    table = Table(show_header=False, box=None, padding=(0, 2))
+    table.add_column(style="dim")
+    table.add_column(style="bold cyan")
+    table.add_row("Agreement ESS Ref", data.get("agreement_ess_reference", ""))
+    table.add_row("Totaal dagen", str(data.get("total_days", "")))
+    table.add_row("Totaal entries", str(data.get("total_entries", "")))
+
+    summary = data.get("calendar_days", {})
+    if summary:
+        dates = sorted(summary.keys())
+        table.add_row("Van", dates[0])
+        table.add_row("Tot", dates[-1])
+
+        codes = {
+            entry["workTimeElementCode"]
+            for day in summary.values()
+            for entry in day["entries"]
+        }
+        table.add_row("Codes", ", ".join(sorted(codes)))
+
+    console.print(Panel(table, title="[bold green]✅ Performances geregistreerd[/bold green]"))

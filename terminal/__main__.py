@@ -2,14 +2,19 @@
 import sys
 import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
 import asyncio
 from rich.console import Console
 from cli.cli_data import CliData
-from terminal.app_menu import Menu, MenuCategory, run_menu, show_company, show_employee, show_agreement
+from terminal.app_menu import Menu, MenuCategory, run_menu
 import terminal.actions.company as company_actions
 import terminal.actions.employee as employee_actions
 import terminal.actions.agreement as agreement_actions
+import terminal.actions.performances as performances_actions
+import terminal.actions.wages as wages_actions
+import terminal.actions.extra as extra_actions
+from display import *
 
 console = Console()
 
@@ -28,8 +33,9 @@ def read_logs(n: int = 10) -> str:
 
 async def startup() -> CliData:
     data = CliData()
-    data.env = "test4" # dit is beter zodat we test1 niet volspammen (geeft wel problemen met overeenkomsten)
     data.set_console(console)
+    environment = input("Environment (default: 'test4'): ").strip()
+    data.env = environment or "test4" #dit is een heel luie fix
     console.print("[yellow]Client initialiseren...[/yellow]")
     await data.Init_client()
     console.print("[bold green]✅ Client klaar.[/bold green]\n")
@@ -42,6 +48,9 @@ def build_menu(data: CliData) -> Menu:
     company_actions.init(console)
     employee_actions.init(console)
     agreement_actions.init(console)
+    performances_actions.init(console)
+    wages_actions.init(console)
+    extra_actions.init(console)
 
     return (
     Menu(title="EvertESSt Util")
@@ -58,10 +67,21 @@ def build_menu(data: CliData) -> Menu:
     .add_category(
         MenuCategory(label="Agreements", description="Beheer agreements", store_key="agreements")
         .add("Structureel agreement aanmaken", lambda: agreement_actions.action_create_structural_agreement(data), result_display=show_agreement)
+        .add("Occasioneel agreement aanmaken", lambda: agreement_actions.action_create_occasional_agreement(data), result_display=show_agreement)
         .add("Managing director agreement aanmaken", lambda: agreement_actions.action_create_managing_director_agreement(data), result_display=show_agreement)
         .add("Bestaand agreement laden", lambda: agreement_actions.action_load_agreement(data))
+        .add("Performance toevoegen", lambda: performances_actions.action_add_performances(data), result_display=show_performances)
+        .add("Loon finaliseren (employee)", lambda: wages_actions.action_finalize_employee_wages(data), result_display=show_finalization)
+        .add("Loon finaliseren (bedrijfsleider)", lambda: wages_actions.action_finalize_managing_director_wages(data), result_display=show_finalization)
+    )
+    .add_category(
+        MenuCategory(label="Extra", description="Hulpmiddelen")
+        .add("Logs wissen", lambda: extra_actions.action_clear_logs())
+        .add("Session store wissen", lambda: extra_actions.action_clear_session_store())
+        .add("Alles wissen", lambda: extra_actions.action_clear_all())
     )
 )
+
 
 # Entry point
 

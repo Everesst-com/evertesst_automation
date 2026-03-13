@@ -20,7 +20,6 @@ def _substitute_env_vars(obj):
 class ConfigLoader:
     def __init__(self, config_path=None):
         if config_path is None:
-            # Resolve the config path relative to the project root
             config_path = Path(__file__).parent.parent.parent / "config" / "config.yaml"
         self.config_path = Path(config_path).resolve()
         with open(self.config_path) as f:

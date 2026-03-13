@@ -19,3 +19,6 @@ def log_employee_created(employee_ess_reference: str):
 
 def log_agreement_created(ess_reference: str, agreement_type: str):
     _log(f"Agreement '{ess_reference}' ({agreement_type}) aangemaakt")
+
+def log_performance_added(agreement_ess_reference: str, code: str, start_date: str, end_date: str):
+    _log(f"Performance toegevoegd aan agreement '{agreement_ess_reference}': {code} van {start_date} tot {end_date}")

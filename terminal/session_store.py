@@ -11,11 +11,13 @@ def _load() -> dict:
     os.makedirs(os.path.dirname(STORE_PATH), exist_ok=True)
     if not os.path.exists(STORE_PATH):
         return {"companies": [], "employees": [], "agreements": []}
+    defaults = {"companies": [], "employees": [], "agreements": []}
     try:
         with open(STORE_PATH, "r") as f:
-            return json.load(f)
+            data = json.load(f)
+        return {**defaults, **data}
     except (json.JSONDecodeError, KeyError):
-        return {"companies": [], "employees": [], "agreements": []}
+        return defaults
 
 
 def _save(data: dict):

@@ -25,6 +25,10 @@ def action_create_new_company(data: CliData):
     if not company_name:
         company_name = f"COMP{secrets.token_hex(2)}"
         console.print(f"[dim]Geen naam ingegeven, gebruik: '{company_name}'[/dim]")
+
+    start_date = console.input(f"[green]Startdatum (YYYY-MM-DD) [default: 2023-01-01]: [/green]").strip()
+    if not start_date:
+        start_date = "2023-01-01"
     
     console.print(f"\n[yellow]Aanmaken: '{company_name}'...[/yellow]")
 
@@ -32,6 +36,7 @@ def action_create_new_company(data: CliData):
         builder = CompanyV2(
             client=data.get_client(),
             company_ess_reference=company_name,
+            start_date=start_date,
             generate_end_date=False,
             skip_if_exists=True,
         )
@@ -62,6 +67,7 @@ def action_load_company(data: CliData):
     if not company_name:
         console.print("[red]Geen naam ingegeven.[/red]")
         return None
+    
 
     async def _run():
         builder = CompanyV2(
