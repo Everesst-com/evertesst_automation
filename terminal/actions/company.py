@@ -4,6 +4,7 @@ from cli.cli_data import CliData
 from libraries.companyV2 import CompanyV2
 from terminal.logger import log_company_created
 from terminal import session_store
+from terminal.utils import parse_date
 
 console = None  # wordt gezet via init() in main.py
 
@@ -26,9 +27,15 @@ def action_create_new_company(data: CliData):
         company_name = f"COMP{secrets.token_hex(2)}"
         console.print(f"[dim]Geen naam ingegeven, gebruik: '{company_name}'[/dim]")
 
-    start_date = console.input(f"[green]Startdatum (YYYY-MM-DD) [default: 2023-01-01]: [/green]").strip()
+    start_date = console.input(f"[green]Startdatum (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
     if not start_date:
         start_date = "2023-01-01"
+    else:
+        try:
+            start_date = parse_date(start_date)
+        except ValueError as e:
+            console.print(f"[bold red]❌ {e}[/bold red]")
+            return None
     
     console.print(f"\n[yellow]Aanmaken: '{company_name}'...[/yellow]")
 

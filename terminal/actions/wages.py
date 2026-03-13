@@ -13,6 +13,7 @@ from actions.wages import WageProcessWorkflow
 from services.employer_employee_service import service as EmployerEmployeeService
 from terminal import session_store
 from terminal.logger import log_wage_elements_added, log_wages_finalized
+from terminal.utils import parse_date
 from typing import Optional, List, Dict
 
 
@@ -99,7 +100,12 @@ def _check_prerequisites(data: CliData, need_agreement: bool = True) -> bool:
 
 def _ask_finalization_params() -> tuple[str, str]:
     """Vraag wage period end date en finalization type op."""
-    wage_period_end_date = console.input("[green]Wage period end date (YYYY-MM-DD): [/green]").strip()
+    wage_period_end_date_raw = console.input("[green]Wage period end date (DD-MM-YYYY): [/green]").strip()
+    try:
+        wage_period_end_date = parse_date(wage_period_end_date_raw)
+    except ValueError as e:
+        console.print(f"[bold red]❌ {e}[/bold red]")
+        return None, None
 
     console.print("[dim]1[/dim] CURRENT_WAGE_PERIOD_AND_CORRECTIONS")
     console.print("[dim]2[/dim] CORRECTIONS_ONLY")
@@ -180,8 +186,14 @@ def action_add_wage_elements(data: CliData):
     if not agreement_type:
         agreement_type = "structureel"
 
-    start_date = console.input("[green]Periode startdatum (YYYY-MM-DD): [/green]").strip()
-    end_date = console.input("[green]Periode einddatum (YYYY-MM-DD): [/green]").strip()
+    start_date_raw = console.input("[green]Periode startdatum (DD-MM-YYYY): [/green]").strip()
+    end_date_raw = console.input("[green]Periode einddatum (DD-MM-YYYY): [/green]").strip()
+    try:
+        start_date = parse_date(start_date_raw)
+        end_date = parse_date(end_date_raw)
+    except ValueError as e:
+        console.print(f"[bold red]❌ {e}[/bold red]")
+        return None
 
     elements = []
     while True:

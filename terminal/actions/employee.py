@@ -4,6 +4,7 @@ from cli.cli_data import CliData
 from libraries.personV2 import PersonV2
 from terminal.logger import log_employee_created
 from terminal import session_store
+from terminal.utils import parse_date
 
 console = None  # wordt gezet via init() in main.py
 
@@ -33,9 +34,15 @@ def action_create_new_employee(data: CliData):
         console.print(f"[dim]Geen ESS reference ingegeven, gebruik: '{person_ess_reference}'[/dim]")
 
     fiscal_start_date = console.input(
-    f"[green]Fiscale startdatum (YYYY-MM-DD, leeg = {data.global_start_date}): [/green]").strip()
+    f"[green]Fiscale startdatum (DD-MM-YYYY, leeg = {data.global_start_date}): [/green]").strip()
     if not fiscal_start_date:
         fiscal_start_date = data.global_start_date
+    else:
+        try:
+            fiscal_start_date = parse_date(fiscal_start_date)
+        except ValueError as e:
+            console.print(f"[bold red]❌ {e}[/bold red]")
+            return None
 
     async def _run():
         builder = PersonV2(

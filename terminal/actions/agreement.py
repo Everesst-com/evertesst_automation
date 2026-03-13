@@ -4,6 +4,7 @@ from cli.cli_data import CliData
 from libraries.agreement import AgreementBuilder
 from terminal.logger import log_agreement_created
 from terminal import session_store
+from terminal.utils import parse_date
 
 console = None  # wordt gezet via init() in main.py
 
@@ -44,9 +45,15 @@ def action_create_structural_agreement(data: CliData):
         agreement_ess_reference = f"AGR{secrets.token_hex(2)}"
         console.print(f"[dim]Geen ESS reference ingegeven, gebruik: '{agreement_ess_reference}'[/dim]")
 
-    start_date = console.input(f"[green]Startdatum (YYYY-MM-DD) [default: 2023-01-01]: [/green]").strip()
+    start_date = console.input(f"[green]Startdatum (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
     if not start_date:
         start_date = "2023-01-01"
+    else:
+        try:
+            start_date = parse_date(start_date)
+        except ValueError as e:
+            console.print(f"[bold red]❌ {e}[/bold red]")
+            return None
     console.print(f"\n[yellow]Aanmaken structureel agreement: '{agreement_ess_reference}'...[/yellow]")
 
     async def _run():
@@ -93,9 +100,15 @@ def action_create_managing_director_agreement(data: CliData):
         agreement_ess_reference = f"AGR{secrets.token_hex(2)}"
         console.print(f"[dim]Geen ESS reference ingegeven, gebruik: '{agreement_ess_reference}'[/dim]")
 
-    start_date = console.input(f"[green]Startdatum (YYYY-MM-DD) [default: 2023-01-01]: [/green]").strip()
+    start_date = console.input(f"[green]Startdatum (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
     if not start_date:
         start_date = "2023-01-01"
+    else:
+        try:
+            start_date = parse_date(start_date)
+        except ValueError as e:
+            console.print(f"[bold red]❌ {e}[/bold red]")
+            return None
 
     console.print(f"\n[yellow]Aanmaken managing director agreement: '{agreement_ess_reference}'...[/yellow]")
 
@@ -142,13 +155,24 @@ def action_create_occasional_agreement(data: CliData):
         agreement_ess_reference = f"AGR{secrets.token_hex(2)}"
         console.print(f"[dim]Geen ESS reference ingegeven, gebruik: '{agreement_ess_reference}'[/dim]")
 
-    start_date = console.input("[green]Startdatum (YYYY-MM-DD) [default: 2023-01-01]: [/green]").strip()
+    start_date = console.input("[green]Startdatum (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
     if not start_date:
         start_date = "2023-01-01"
+    else:
+        try:
+            start_date = parse_date(start_date)
+        except ValueError as e:
+            console.print(f"[bold red]❌ {e}[/bold red]")
+            return None
 
-    end_date = console.input("[green]Einddatum (YYYY-MM-DD): [/green]").strip()
+    end_date = console.input("[green]Einddatum (DD-MM-YYYY): [/green]").strip()
     if not end_date:
         console.print("[bold red]❌ Einddatum is verplicht voor een occasioneel agreement.[/bold red]")
+        return None
+    try:
+        end_date = parse_date(end_date)
+    except ValueError as e:
+        console.print(f"[bold red]❌ {e}[/bold red]")
         return None
 
     console.print(f"\n[yellow]Aanmaken occasioneel agreement: '{agreement_ess_reference}'...[/yellow]")
