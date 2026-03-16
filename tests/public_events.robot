@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation     Tests for public events for different employment types.
 Library        resources/test_helpers.py
+Library        resources/test_helpers_events.py
 Library        actions/event_catalog.py
 Library        Collections
 
@@ -68,7 +69,7 @@ I create a company, an employee and a blue collar contract for that employee
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
     ${wage_validation_end_date}=  Get Date  year=2025   month=4  day=30
-    ${c}=  Create Base Setup  client=${client}  prefix=evtbc  start_date=${start_date}
+    ${c}=  Create Base Setup  client=${client}  prefix=bcevt  start_date=${start_date}
     ...    end_date=${end_date}   wage_validation_end_date=${wage_validation_end_date}
     ...    company_end_date=${EMPTY}  nature_of_work=BLUE_COLLAR
     Set Suite Variable    ${result}   ${c}[1]
@@ -83,7 +84,7 @@ I create a company, an employee and a blue collar contract for that employee
 I create a company, an employee and a flexi contract for that employee
     ${start_date}=  Get Date  month=4   day=1
     ${end_date}=  Get Date  month=4  day=30
-    ${c}=  Create Base Setup  client=${client}  prefix=evtfl  start_date=${start_date}
+    ${c}=  Create Base Setup  client=${client}  prefix=fltst  start_date=${start_date}
     ...    end_date=${end_date}  wage_validation_end_date=${end_date}
     ...    company_end_date=${EMPTY}  is_flexi=True
     Set Suite Variable    ${result}   ${c}[1]
@@ -98,7 +99,7 @@ I create a company, an employee and a flexi contract for that employee
 I create a company, an employee and an Managing Director contract for that employee
     ${start_date}=  Get Date  year=2026  month=1  day=1
     ${wage_validation_end_date}=  Get Date  year=2026   month=1  day=31
-    ${c}=  Create Base Setup  client=${client}  prefix=evtmd  start_date=${start_date}
+    ${c}=  Create Base Setup  client=${client}  prefix=mdtst  start_date=${start_date}
     ...    agreement_type=ManagingDirector  wage_validation_end_date=${wage_validation_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
@@ -121,26 +122,26 @@ The wage calculation event should contain data
     ${event}=  Get Wage Calculation Event  client=${client}
     Should Not Be Empty  ${event}
     ${unique_events}=   Get Unique Events  events=${event}  reference=${result}[person][person_ess_reference]  reference_type=person
-    Should Not Be Empty  ${unique_events}
+    Should Not Be Empty  ${unique_events}   msg=The wage calculation event should be generated and contain the reference of the employee
     Log List  ${unique_events}
 
 The Wage document public events should contain data
     ${Topics}=  Get Topics
     FOR  ${topic}  IN  @{Topics}
-        ${public_event} =  Get Wage Document Public Events  factory=${factory}  topic_name=${topic}
+        ${public_event} =  Get Wage Document Public Events  client=${client}  topic_name=${topic}
         ${unique_events}=   Get Unique Events  events=${public_event}  reference=${result}[person][person_ess_reference]  reference_type=person
         Log List  ${unique_events}
     END
 
 The financial declaration event should contain data
-    ${fiscal_events}=  Get Fiscal Declaration Events  factory=${factory}
+    ${fiscal_events}=  Get Fiscal Declaration Events  client=${client}
     Should Not Be Empty  ${fiscal_events}
     ${unique_events}=   Get Unique Events  events=${fiscal_events}  reference=${result}[company][company_ess_reference]  reference_type=company
     Should Not Be Empty  ${unique_events}
     Log List  ${unique_events}
 
 The settlements event should contain data
-    ${settlement_events}=  Get Settlement Events  factory=${factory}
+    ${settlement_events}=  Get Settlement Events  client=${client}
     Should Not Be Empty  ${settlement_events}
     ${unique_events}=   Get Unique Events  events=${settlement_events}  reference=${result}[company][company_ess_reference]  reference_type=company
     Should Not Be Empty  ${unique_events}

@@ -4,7 +4,8 @@ from dateutil.relativedelta import relativedelta
 
 def get_date(year: int = None, month: int = None, day: int = None,
         years: int = None, months: int = None, days: int = None):
-    """Helper to create date objects.
+    """
+    Helper to create date objects.
     
     Args:
         year: Absolute year value
@@ -86,3 +87,15 @@ def convert_to_datetime(date_str: str) -> datetime:
         Datetime object in UTC
     """
     return datetime.fromisoformat(date_str.replace("Z", "+00:00"))
+
+def get_end_of_month(date_str: str) -> str:
+    """Get the last day of the month for a given date."""
+    date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+    # Calculate the first day of the next month
+    if date_obj.month == 12:
+        next_month = date_obj.replace(year=date_obj.year + 1, month=1, day=1)
+    else:
+        next_month = date_obj.replace(month=date_obj.month + 1, day=1)
+    # Subtract one day to get the last day of the current month
+    end_of_month = next_month - relativedelta(days=1)
+    return end_of_month.strftime("%Y-%m-%d")

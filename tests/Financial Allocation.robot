@@ -58,7 +58,7 @@ Verify that the financial allocation is happening for a managing director with a
 
 *** Keywords ***
 I create a company, an employee and an Managing Director contract for that employee
-    ${c}=    Create Base Setup  client=${client}  prefix=fso   agreement_type=managing_director
+    ${c}=    Create Base Setup  client=${client}  prefix=fatst   agreement_type=managing_director
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${start_date}   ${c}[2]

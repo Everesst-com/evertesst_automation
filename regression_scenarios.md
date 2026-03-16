@@ -1,5 +1,4 @@
-# Regressie scenarios
-===
+# Regression scenarios
 
 - Signaling
 	- [x] white collar
@@ -7,7 +6,7 @@
 	- [x] blue collar
 	- [x] blue collar student
 	- [x] management director
-	- [ ] white collar flexi
+	- [X] white collar flexi
 	- [ ] blue collar flexi
 	- [ ] wage
 		- [x] basic
@@ -38,7 +37,7 @@
 	- [x] finalization of group with exclusions
 - ASR
 	- [ ] ZIMA
-		- [ ] ZIMA001 - Illness/Private Accident/Professional Illness/Professional Accident
+		- [X] ZIMA001 - Illness/Private Accident/Professional Illness/Professional Accident
 		- [ ] ZIMA002 - Illness + Progressive Work Resumption (permission + work schedule)
 	- [ ] WECH
 		- [ ] WECH002/005 - Calendar 0471/0371
@@ -63,7 +62,7 @@
 			- [ ] Cancelling
 - WDOC
 	- [ ] payment file
-	- [ ] payslip (employees)
+	- [x] payslip (employees)
 	- [ ] renumeration slip (managing directors)
 	- [ ] individual account
 	- [ ] fiscal slip
@@ -71,8 +70,8 @@
 	- [ ] vacation cert previous year
 	- [ ] employment cert
 - DMFA
-	- [ ] dmfa declaration
-	- [ ] groupinsurance
+	- [X] dmfa declaration
+	- [ ] groups insurance
 - Finprof
 	- [ ] finprof declaration
 	- [ ] belcotax

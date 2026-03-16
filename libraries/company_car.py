@@ -33,7 +33,6 @@ class CompanyCarBuilder:
     def __init__(
         self,
         client,
-        service: EmployerEmployeeService,
         company_ess_reference: str,
         company_car_ess_reference: str,
         start_date: Optional[str] = None,
@@ -56,7 +55,7 @@ class CompanyCarBuilder:
         is_flexi: bool = False,
     ):
         self.client = client
-        self.service = service
+        self.service = EmployerEmployeeService
         self.faker = fake
         self.company_car_id: Optional[str] = None
         self.overrides: Dict= {}

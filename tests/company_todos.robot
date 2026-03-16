@@ -2,6 +2,7 @@
 Documentation     Test for the todos functionality regarding company.
 Library    Collections
 Library    resources/test_helpers_todos.py
+Library    resources/test_helpers_events.py
 
 *** Variables ***
 ${client}
@@ -66,7 +67,7 @@ I change the company address with an invalid country code
 
 A TODO event is created
     [Arguments]   ${event_type}   ${key_to_check}   ${entity_id}    ${id_field}
-    ${event}=  Get Todo Event   factory=${factory}   event_type=${event_type}   entity_id=${entity_id}   id_field=${id_field}
-    Should Not Be Empty   ${event}
+    ${event}=  Get Todo Events   client=${client}   event_type=${event_type}   entity_id=${entity_id}   id_field=${id_field}
+    Should Not Be Empty   ${event}   msg=TODO event not found
     Log Dictionary   ${event}
-    Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}
+    Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}  msg=The TODO event does not contain the expected key ${key_to_check} in the validation errors

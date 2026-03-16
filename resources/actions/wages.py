@@ -18,17 +18,14 @@ class WageProcessWorkflow:
     def __init__(
         self,
         client,
-        employer_employee_service: EmployerEmployeeService,
-        wage_finalization_service: WageFinalizationService,
-        wage_determination_service: WageDeterminationService,
         company_ess_reference: str,
         ess_agreement: Optional[str] = None,
         finalization_group_code: Optional[str] = None,
     ):
         self.client = client
-        self.ee_service = employer_employee_service
-        self.wf_service = wage_finalization_service
-        self.wd_service = wage_determination_service
+        self.ee_service = EmployerEmployeeService
+        self.wf_service = WageFinalizationService
+        self.wd_service = WageDeterminationService
         self.company_ess_reference = company_ess_reference
         self.ess_agreement = ess_agreement
         self.finalization_group_code = finalization_group_code
@@ -171,7 +168,7 @@ class WageProcessWorkflow:
             
             current = next_month
 
-        logger.debug(f"Generated {len(periods)} periods from {start.date()} to {end.date()}")
+        logger.info(f"Generated {len(periods)} periods from {start.date()} to {end.date()}")
         return periods
 
     async def get_wage_results(
@@ -288,7 +285,7 @@ class WageProcessWorkflow:
                 await asyncio.sleep(poll_interval_seconds)
 
         logger.error(f"Timeout reached waiting for new stable calculations after {timeout_seconds}s")
-        return None
+        return []
 
     def _results_are_stable(
         self, 
@@ -568,6 +565,7 @@ class WageProcessWorkflow:
         cancel: bool = False,
     ) -> Dict:
         """Finalize employee wages or process corrections month by month up to the specified end date."""
+        logger.info(f"Starting employee wage finalization for period ending {wage_period_end_date} and start date {start_date} with finalization type {finalization_type}")
         if finalization_type is None:
             finalization_type = "CURRENT_WAGE_PERIOD_AND_CORRECTIONS"
             
@@ -575,7 +573,7 @@ class WageProcessWorkflow:
         periods, skip_reason = await self._determine_periods_to_process(
             wage_period_end_date, finalization_type, start_date
         )
-
+        logger.info(f"Determined periods to process: {periods}, skip reason: {skip_reason}")
         if skip_reason:
             return {
                 "periods_processed": [],

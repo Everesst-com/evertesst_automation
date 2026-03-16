@@ -56,7 +56,7 @@ Verify that when I finalize multiple employees with specific exclusions
 *** Keywords ***
 I have created a company, an employee and an agreement with performance additions
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${c}=  Create Base Setup   client=${client}   prefix=wages   wage_validation_end_date=${wage_period_end_date}
+    ${c}=  Create Base Setup   client=${client}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
@@ -79,7 +79,7 @@ The calculation results should reflect the performance additions correctly
 
 I have created a company, an employee and an agreement with working times
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${c}=  Create Base Setup   client=${client}   prefix=wages   wage_validation_end_date=${wage_period_end_date}
+    ${c}=  Create Base Setup   client=${client}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}
@@ -119,7 +119,7 @@ The employment fraction should be correct
 
 I have created a company, an employee and an agreement
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${c}=  Create Base Setup   client=${client}   prefix=wages   wage_validation_end_date=${wage_period_end_date}
+    ${c}=  Create Base Setup   client=${client}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${start_date}   ${c}[2]
@@ -144,7 +144,7 @@ The wage calculation status should be ${expected_status}
 
 I have created a company, multiple employees and multiple agreements
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${c}=   Create Base Setup  client=${client}   prefix=wages   wage_validation_end_date=${wage_period_end_date}
+    ${c}=   Create Base Setup  client=${client}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${start_date}   ${c}[2]
@@ -184,19 +184,23 @@ I finalize the wage calculation with exclusions
     Log Dictionary  ${c3}[wage_validation]
     Should Not Be Empty   ${c3}[wage_validation][results]   msg=The wage validation results should not be empty.
     Set Suite Variable    ${agreement2}   ${c3}[agreement]
-    ${r}=  Finalize Wage Calculation Group   factory=${factory}   company_ess_reference=${result}[company][company_ess_reference]   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}  excluded_ess_contract=${c3}[agreement][ess_agreement]
+    ${r}=  Finalize Wage Calculation Group   factory=${factory}   company_ess_reference=${result}[company][company_ess_reference]
+    ...    wage_period_end_date=${wage_period_end_date}   start_date=${start_date}  excluded_ess_contract=${c3}[agreement][ess_agreement]
     Log Dictionary   ${r}
 
 The employee that is excluded from the wage calculation status should not be ${expected_status}
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${r1}=   Validate Wage Results   factory=${factory}   agreement_ess_reference=${result}[agreement][agreement_ess_reference]    company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${wage_period_end_date}
+    ${r1}=   Validate Wage Results   factory=${factory}   agreement_ess_reference=${result}[agreement][agreement_ess_reference]
+    ...    company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${wage_period_end_date}
     Should Not Be Empty  ${r1}   msg=The wage calculation results for the first employee should not be empty.
     Log Dictionary   ${r1}
     Should Contain  ${r1}[results][0].completeWageFinalizationStatus  ${expected_status}
-    ${r2}=   Validate Wage Results   factory=${factory}   agreement_ess_reference=${agreement}[agreement_ess_reference]    company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${wage_period_end_date}
+    ${r2}=   Validate Wage Results   factory=${factory}   agreement_ess_reference=${agreement}[agreement_ess_reference]
+    ...    company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${wage_period_end_date}
     Should Not Be Empty  ${r2}   msg=The wage calculation results for the second employee should not be empty.
     Log Dictionary   ${r2}
     Should Contain  ${r2}[results][0].completeWageFinalizationStatus  ${expected_status}
-    ${r3}=   Validate Wage Results   factory=${factory}   agreement_ess_reference=${agreement2}[agreement_ess_reference]    company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${wage_period_end_date}
+    ${r3}=   Validate Wage Results   factory=${factory}   agreement_ess_reference=${agreement2}[agreement_ess_reference]
+    ...    company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${wage_period_end_date}
     Log Dictionary  ${r3}
-    Should Not Contain Any  ${r3}[results]  ${expected_status}
+    Should Not Contain Any  ${r3}[results]  ${expected_status}   msg=The wage calculation results for the excluded employee should not have the finalization status ${expected_status}.

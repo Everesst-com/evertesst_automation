@@ -26,9 +26,11 @@ DEFAULT_WAIT_TIMEOUT = 60
 DEFAULT_SLEEP_TIME = 2
 
 def random_car_reference() -> str:
+    """Generate a random car reference string."""
     return f"ev{secrets.token_hex(2)}-car1"
 
 def random_reference(prefix: str) -> str:
+    """Generate a random reference string with the given prefix."""
     return f"{prefix}{secrets.token_hex(2)}"
 
 def create_allocation(allocation_key: str, cost_center: str, fraction: float) -> Dict:
@@ -349,49 +351,6 @@ async def create_student_reimbursement(client,
     )
 
     return result
-
-async def get_wage_calculation_event(
-        client, 
-        wage_calculation_id:str|None = None, 
-        event_type:str|None = None, 
-        event_name:str|None = None, 
-        max_results:int = 500
-    ) -> Dict|List[Dict]:
-    """
-    This will check the events for a wage calculation and return the triggered event.
-    :param client: The API Client
-    :param wage_calculation_id: The wage calculation id to filter events by
-    :type wage_calculation_id: str | None
-    :param event_type: The event type to filter by (e.g., "WageCalculationFinalizedPublicEvent")
-    :type event_type: str | None
-    :param event_name: The event name to filter by (e.g., "WageCalculationFinalized")
-    :type event_name: str | None
-    :param max_results: The maximum number of events to retrieve for filtering
-    :type max_results: int
-    :return: The found event matching the criteria
-    """
-    workflow =  EventsWorkflow(client=client)
-    events =  await workflow.get_wage_calculation_public_events(wage_calculation_id=wage_calculation_id, event_type=event_type, max_results=max_results)
-    assert len(events) > 0, f"No events found for wage calculation id {wage_calculation_id} and event type {event_type}"
-    logger.debug(f"Events for wage calculation id {wage_calculation_id}: {events}")
-    if event_name is None:
-        return events
-    if event_type:
-        test_event = next((e for e in events if e["topic"] == event_name), {})
-        logger.info(f"Triggered wage calculation event: {test_event}")
-        return test_event
-
-async def get_wage_document_public_events(factory: BuilderFactory, topic_name:str, max_results:int = 200)-> List[Dict]:
-    events_workflow = factory.get_events_workflow()
-    return await events_workflow.get_wage_document_public_events(topic_name=topic_name, max_results=max_results)
-
-async def get_fiscal_declaration_events(factory: BuilderFactory) -> List[Dict]:
-    events_workflow = factory.get_events_workflow()
-    return await events_workflow.get_fiscal_declaration_public_events()
-
-async def get_settlement_events(factory: BuilderFactory) -> List[Dict]:
-    events_workflow = factory.get_events_workflow()
-    return await events_workflow.get_settlement_public_events()
 
 async def complete_wage_calculation(factory:BuilderFactory, end_date:str, start_date:str, cancel:bool = False) -> Dict:
     """Finalize wage calculation using the factory's wage workflow."""
@@ -779,7 +738,6 @@ async def set_cost_allocation(client,
     :param allocation: allocation dict containing cost center and fraction, e.g. {"BlueColor":{"costCenter1": 0.5, "costCenter2": 0.5}}
     :return: Response object from the PUT request
     """
-
     response = await put_agreement_data(client, setup, "financial_allocation_rules", {
         "impactedPeriod": {"startDate": "", "endDate": ""},
         "financialAllocationRules":[

@@ -218,13 +218,15 @@ __marimo__/
 # Built Visual Studio Code Extensions
 *.vsix
 
-# service specs
-resources/services/*
-!resources/services/__init__.py
-
 # Logs and reports
 logs/*
 results/*
+
+# service specs
+resources/services/specs/*
+
+# Terminal logs
+terminal/logs/*
 
 # Temporary files
 tests/wip.robot
