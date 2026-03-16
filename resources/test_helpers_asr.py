@@ -73,8 +73,8 @@ async def create_asr_base_setup(client,
 
     random_hash = secrets.token_hex(2)
     setup = await factory.create_full_setup(
-        company_ess_reference=f"astest{random_hash}",
-        person_ess_reference=f"watest{random_hash}",
+        company_ess_reference=f"astst{random_hash}",
+        person_ess_reference=f"watst{random_hash}",
         agreement_type="employee",
         nature_of_work=nature_of_work,
         wage_validation_end_date=initial_wage_period_end_date,

@@ -57,3 +57,8 @@ def sync(c):
 def ReportToTestRail(c):
     """Read Robot Framework output and report results to TestRail"""
     c.run('python ReportToTestRail.py')
+
+@task
+def terminal(c):
+    """Open an interactive terminal session with the project environment"""
+    c.run('python terminal')
