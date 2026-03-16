@@ -29,9 +29,4 @@ def log_wage_elements_added(agreement_ess_reference: str, count: int):
 def log_wages_finalized(agreement_ess_reference: str, wage_period_end_date: str, agreement_type: str = "employee"):
     _log(f"Lonen gefinaliseerd ({agreement_type}) voor agreement '{agreement_ess_reference}' tot {wage_period_end_date}")
 
-<<<<<<< HEAD
-# Hier stond normaal een logging bericht wanneer je de logs verwijderde, bij nader inzien was dat niet logisch
-=======
-def log_session_store_cleared():
-    _log("Session store gewist")
->>>>>>> 53a3f4ba6be3740072be64730ed59553eee01007
+
