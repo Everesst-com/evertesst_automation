@@ -29,4 +29,10 @@ def log_wage_elements_added(agreement_ess_reference: str, count: int):
 def log_wages_finalized(agreement_ess_reference: str, wage_period_end_date: str, agreement_type: str = "employee"):
     _log(f"Lonen gefinaliseerd ({agreement_type}) voor agreement '{agreement_ess_reference}' tot {wage_period_end_date}")
 
+def log_company_car_created(car_ess_reference: str):
+    _log(f"Company car '{car_ess_reference}' aangemaakt")
+
+def log_company_car_assigned(car_ess_reference: str, agreement_ess_reference: str):
+    _log(f"Company car '{car_ess_reference}' toegewezen aan agreement '{agreement_ess_reference}'")
+
 

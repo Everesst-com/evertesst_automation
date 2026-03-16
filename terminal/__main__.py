@@ -14,6 +14,7 @@ import terminal.actions.agreement as agreement_actions
 import terminal.actions.performances as performances_actions
 import terminal.actions.wages as wages_actions
 import terminal.actions.extra as extra_actions
+import terminal.actions.companycar as companycar_actions
 from display import *
 
 console = Console()
@@ -51,13 +52,16 @@ def build_menu(data: CliData) -> Menu:
     performances_actions.init(console)
     wages_actions.init(console)
     extra_actions.init(console)
+    companycar_actions.init(console)
 
     return (
     Menu(title="EvertESSt Util")
     .add_category(
-        MenuCategory(label="Companies", description="Beheer bedrijven", store_key="companies")
+        MenuCategory(label="Companies", description="Beheer bedrijven + bedrijfwagens", store_key="companies")
         .add("Nieuw bedrijf aanmaken", lambda: company_actions.action_create_new_company(data), result_display=show_company)
         .add("Bestaand bedrijf laden", lambda: company_actions.action_load_company(data))
+        .add("Company car aanmaken", lambda: companycar_actions.action_create_company_car(data), result_display=show_company_car)
+        .add("Company car toewijzen aan agreement", lambda: companycar_actions.action_assign_company_car(data))
     )
     .add_category(
         MenuCategory(label="Employees", description="Beheer werknemers", store_key="employees")

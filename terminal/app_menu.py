@@ -152,7 +152,7 @@ def _draw(menu_panel: Panel, side_title: str, side_content: str, title: str, act
         Layout(menu_panel, name="menu"),
         Layout(Panel(side_content, title=side_title, style="blue"), name="side"),
     )
-    subtitle = f"version 0.5  |  [bold yellow]env: {env}[/bold yellow]" if env else "version 0.4"
+    subtitle = f"version 0.6  |  [bold yellow]env: {env}[/bold yellow]" if env else "version 0.4"
     outer = Panel(layout, title=f"[bold green]{title}[/bold green]", subtitle=subtitle, height=25)
     console.print(outer)
 

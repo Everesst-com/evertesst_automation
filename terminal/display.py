@@ -59,6 +59,18 @@ def show_finalization(data: dict):
     console.print(Panel(table, title="[bold green]✅ Lonen gefinaliseerd[/bold green]"))
 
 
+def show_company_car(data: dict):
+    table = Table(show_header=False, box=None, padding=(0, 2))
+    table.add_column(style="dim")
+    table.add_column(style="bold cyan")
+    table.add_row("ESS Reference", data.get("company_car_ess_reference", ""))
+    table.add_row("Company Car ID", data.get("company_car_id", ""))
+    table.add_row("Nummerplaat", data.get("license_plate", ""))
+    table.add_row("Brandstof", data.get("fuel_type", ""))
+    table.add_row("Cataloguswaarde", str(data.get("catalog_value", "")))
+    console.print(Panel(table, title="[bold green]✅ Company car aangemaakt[/bold green]"))
+
+
 def show_performances(data: dict):
     table = Table(show_header=False, box=None, padding=(0, 2))
     table.add_column(style="dim")
