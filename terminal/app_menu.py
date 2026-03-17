@@ -124,12 +124,12 @@ def _render_category(cat: MenuCategory) -> tuple[Tree, dict[str, MenuAction]]:
     for i, item in enumerate(cat.items, start=1):
         key = str(i)
         key_map[key] = item
-        label = f"[bold green]\[{key}][/bold green]  {item.label}"
+        label = f"[bold green]\\[{key}][/bold green]  {item.label}"
         if item.description:
             label += f"\n     [dim]{item.description}[/dim]"
         tree.add(label)
 
-    tree.add("[bold yellow]\[B][/bold yellow]  Terug")
+    tree.add("[bold yellow]\\[B][/bold yellow]  Terug")
     return tree, key_map
 
 
