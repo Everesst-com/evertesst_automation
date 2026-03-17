@@ -28,6 +28,7 @@ def action_create_new_employee(data: CliData):
         console.print("[bold red]❌ Geen actieve company. Laad eerst een company.[/bold red]")
         return None
 
+    console.print("\n[bold]Werknemer aanmaken[/bold]")
     person_ess_reference = console.input("[green]ESS reference werknemer: [/green]").strip()
     if not person_ess_reference:
         person_ess_reference = f"PERS{secrets.token_hex(2)}"
@@ -72,7 +73,8 @@ def action_load_employee(data: CliData):
     if not company:
         console.print("[bold red]❌ Geen actieve company. Laad eerst een company.[/bold red]")
         return None
-
+    
+    console.print("\n[bold]Werknemer laden[/bold]")
     person_ess_reference = console.input("[green]ESS reference werknemer: [/green]").strip()
     if not person_ess_reference:
         console.print("[red]Geen ESS reference ingegeven.[/red]")
