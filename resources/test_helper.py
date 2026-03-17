@@ -5,7 +5,7 @@ from libraries.companyV2 import CompanyV2
 from libraries.company_carV2 import CompanyCarV2
 from libraries.personV2 import PersonV2
 from libraries.agreementV2 import AgreementV2
-from resources.actions.wagesV2 import WagesWorkflowV2
+from resources.actions.wages import WageProcessWorkflow
 
 import logging
 logger = logging.getLogger(__name__)
@@ -123,7 +123,7 @@ async def validate_wage_results(
         poll_interval_seconds: int = 2,
     ) -> Dict:
     
-    wagesV2 = WagesWorkflowV2(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
+    wagesV2 = WageProcessWorkflow(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
     events = await wagesV2.validate_wage_results(
         wage_period_end_date=wage_validation_end_date,
         timeout_seconds=timeout_seconds,
@@ -132,7 +132,7 @@ async def validate_wage_results(
     return events
 
 async def get_public_events_for_company(client, company_ess_reference: str, agreement_ess_reference: str|None = None):
-    wagesV2 = WagesWorkflowV2(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
+    wagesV2 = WageProcessWorkflow(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
     events = await wagesV2.get_wage_determination_events(company_ess_reference=company_ess_reference)
     return events
 
