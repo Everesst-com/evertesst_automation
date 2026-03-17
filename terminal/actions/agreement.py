@@ -184,13 +184,13 @@ def action_create_occasional_agreement(data: CliData):
             service_group=company["service_group_ess_reference"],
             agreement_ess_reference=agreement_ess_reference,
             agreement_type="employee",
+            is_flexi=True,
             start_date=start_date,
             end_date=end_date,
             generate_end_date=False,
             finalization_group=data.finalization_group,
             nature_of_work=data.nature_of_work,
             skip_if_exists=True,
-            full_time_basic_wage=3000
         )
         return await builder.build()
 
