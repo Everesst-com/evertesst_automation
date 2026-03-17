@@ -22,6 +22,7 @@ def init(c):
 
 
 def action_create_new_company(data: CliData):
+    console.print("\n[bold]Company aanmaken[/bold]")
     company_name = console.input("[green]Company ESS reference: [/green]").strip()
     if not company_name:
         company_name = f"COMP{secrets.token_hex(2)}"
@@ -70,6 +71,7 @@ def action_create_new_company(data: CliData):
 
 
 def action_load_company(data: CliData):
+    console.print("\n[bold]Company laden[/bold]")
     company_name = console.input("[green]ESS reference: [/green]").strip()
     if not company_name:
         console.print("[red]Geen naam ingegeven.[/red]")

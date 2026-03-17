@@ -122,6 +122,7 @@ def action_finalize_employee_wages(data: CliData):
     if not _check_prerequisites(data):
         return None
 
+    console.print("\n[bold]Werknemer lonen finaliseren[/bold]")
     company = data.get_company()
     agreement = data.get_agreement()
 
@@ -168,6 +169,7 @@ def action_add_wage_elements(data: CliData):
         agreement_id = agreement_id.get("id", "")
     agreement_type = None
 
+    console.print("\n[bold]Loon elementen toevoegen[/bold]")
     stored = next(
         (a for a in session_store.get_agreements() if a["ess_reference"] == agreement_ess_ref),
         None,
@@ -263,7 +265,7 @@ def action_finalize_managing_director_wages(data: CliData):
     """Finaliseer lonen voor een bedrijfsleider (managing director agreement)."""
     if not _check_prerequisites(data):
         return None
-
+    console.print("\n[bold]Bedrijfsleider loon finaliseren[/bold]")
     company = data.get_company()
     agreement = data.get_agreement()
 

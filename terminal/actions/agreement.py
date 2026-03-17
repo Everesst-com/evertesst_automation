@@ -39,7 +39,7 @@ def action_create_structural_agreement(data: CliData):
 
     company = data.get_company()
     person = data.get_person()
-
+    console.print("\n[bold]Structureel agreement aanmaken[/bold]")
     agreement_ess_reference = console.input("[green]ESS reference agreement: [/green]").strip()
     if not agreement_ess_reference:
         agreement_ess_reference = f"AGR{secrets.token_hex(2)}"
@@ -94,7 +94,7 @@ def action_create_managing_director_agreement(data: CliData):
 
     company = data.get_company()
     person = data.get_person()
-
+    console.print("\n[bold]Managing director agreement aanmaken[/bold]")
     agreement_ess_reference = console.input("[green]ESS reference agreement: [/green]").strip()
     if not agreement_ess_reference:
         agreement_ess_reference = f"AGR{secrets.token_hex(2)}"
@@ -149,7 +149,7 @@ def action_create_occasional_agreement(data: CliData):
 
     company = data.get_company()
     person = data.get_person()
-
+    console.print("\n[bold]Occasioneel agreement aanmaken[/bold]")
     agreement_ess_reference = console.input("[green]ESS reference agreement: [/green]").strip()
     if not agreement_ess_reference:
         agreement_ess_reference = f"AGR{secrets.token_hex(2)}"
@@ -213,7 +213,7 @@ def action_load_agreement(data: CliData):
     """Laad een bestaand agreement op via ESS reference."""
     if not _check_prerequisites(data):
         return None
-
+    console.print("\n[bold]Agrmeent laden[/bold]")
     agreement_ess_reference = console.input("[green]ESS reference agreement: [/green]").strip()
     if not agreement_ess_reference:
         console.print("[red]Geen ESS reference ingegeven.[/red]")

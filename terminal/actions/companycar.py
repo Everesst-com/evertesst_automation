@@ -37,7 +37,7 @@ def action_create_company_car(data: CliData):
         return None
 
     company = data.get_company()
-
+    console.print("\n[bold]Company car aanmaken[/bold]")
     car_ess_reference = console.input("[green]ESS reference company car: [/green]").strip()
     if not car_ess_reference:
         car_ess_reference = f"CAR{secrets.token_hex(2)}"
@@ -109,6 +109,8 @@ def action_assign_company_car(data: CliData):
     company = data.get_company()
     agreement = data.get_agreement()
     agreement_ess_reference = agreement.get("agreement_ess_reference", "")
+
+    console.print("\n[bold]Company car toewijzen[/bold]")
 
     car_ess_reference = console.input("[green]ESS reference company car: [/green]").strip()
     if not car_ess_reference:
