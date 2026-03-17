@@ -6,14 +6,7 @@ Library    DateTime
 
 *** Variables ***
 ${ENV}    test
-${base_url}
-${token_url}
-${client_id}
-${client_secret}
-${username}
-${password}
 ${client}
-${report_date}
 
 *** Keywords ***
 Setup Client
