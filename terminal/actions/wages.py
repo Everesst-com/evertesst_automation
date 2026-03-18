@@ -180,9 +180,37 @@ def action_add_wage_elements(data: CliData):
         agreement_type = stored.get("type", "structureel")
 
     if not agreement_id:
-        agreement_id = console.input("[green]Agreement UUID (niet gevonden in session store): [/green]").strip()
+        ess_ref_input = console.input("[green]ESS reference agreement: [/green]").strip()
+        if not ess_ref_input:
+            console.print("[bold red]❌ Geen agreement beschikbaar.[/bold red]")
+            return None
+
+        async def _fetch_agreement_id(ess_ref: str):
+            # Probeer structural
+            try:
+                response = await EmployerEmployeeService.test_support.structural_employee_agreements.by_ess_reference.get(
+                    data.client, ess_ref
+                )
+                if response.body and response.body.get("agreementId"):
+                    return response.body["agreementId"], "structureel"
+            except Exception:
+                pass
+            # Probeer managing director
+            try:
+                response = await EmployerEmployeeService.test_support.managing_director_agreements.by_ess_reference.get(
+                    data.client, ess_ref
+                )
+                if response.body and response.body.get("agreementId"):
+                    return response.body["agreementId"], "managing_director"
+            except Exception:
+                pass
+            return None, None
+
+        with console.status("[yellow]Agreement opzoeken via API...[/yellow]"):
+            agreement_id, agreement_type = _get_loop().run_until_complete(_fetch_agreement_id(ess_ref_input))
+
         if not agreement_id:
-            console.print("[bold red]❌ Geen agreement ID beschikbaar.[/bold red]")
+            console.print("[bold red]❌ Agreement niet gevonden via API.[/bold red]")
             return None
 
     if not agreement_type:

@@ -5,6 +5,12 @@ import os
 
 LOG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "history.log")
 
+
+def init(env: str):
+    global LOG_PATH
+    LOG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", env, "history.log")
+
+
 def _log(message: str):
     os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")

@@ -23,12 +23,15 @@ class CliData:
     
     def set_company(self, company_data: dict):
         self.company = company_data
+        self.person = {}
+        self.agreement = {}
     
     def get_company(self) -> dict:
         return self.company
     
     def set_person(self, person_data: dict):
         self.person = person_data
+        self.agreement = {}
     
     def get_person(self) -> dict:
         return self.person

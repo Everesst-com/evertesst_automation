@@ -16,13 +16,15 @@ import terminal.actions.wages as wages_actions
 import terminal.actions.extra as extra_actions
 import terminal.actions.companycar as companycar_actions
 from display import *
+import terminal.session_store as session_store
+import terminal.logger as logger
 
 console = Console()
 
 # Helpers
 
 def read_logs(n: int = 10) -> str:
-    log_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "history.log")
+    log_path = logger.LOG_PATH
     if not os.path.exists(log_path):
         return "[dim]Nog geen logs...[/dim]"
     with open(log_path, "r") as f:
@@ -37,6 +39,8 @@ async def startup() -> CliData:
     data.set_console(console)
     environment = input("Environment (default: 'test4'): ").strip()
     data.env = environment or "test4" #dit is een heel luie fix
+    session_store.init(data.env)
+    logger.init(data.env)
     console.print("[yellow]Client initialiseren...[/yellow]")
     await data.Init_client()
     console.print("[bold green]✅ Client klaar.[/bold green]\n")
@@ -51,7 +55,7 @@ def build_menu(data: CliData) -> Menu:
     agreement_actions.init(console)
     performances_actions.init(console)
     wages_actions.init(console)
-    extra_actions.init(console)
+    extra_actions.init(console, data.env)
     companycar_actions.init(console)
 
     return (

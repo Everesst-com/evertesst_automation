@@ -7,9 +7,13 @@ _LOG_FILE = os.path.join(_LOGS_DIR, "history.log")
 _SESSION_FILE = os.path.join(_LOGS_DIR, "session_store.json")
 
 
-def init(c):
-    global console
+def init(c, env: str = None):
+    global console, _LOG_FILE, _SESSION_FILE
     console = c
+    if env:
+        env_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "logs", env)
+        _LOG_FILE = os.path.join(env_dir, "history.log")
+        _SESSION_FILE = os.path.join(env_dir, "session_store.json")
 
 
 def action_clear_logs():

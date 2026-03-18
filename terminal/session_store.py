@@ -7,6 +7,11 @@ from datetime import datetime
 STORE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", "session_store.json")
 
 
+def init(env: str):
+    global STORE_PATH
+    STORE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs", env, "session_store.json")
+
+
 def _load() -> dict:
     os.makedirs(os.path.dirname(STORE_PATH), exist_ok=True)
     if not os.path.exists(STORE_PATH):
