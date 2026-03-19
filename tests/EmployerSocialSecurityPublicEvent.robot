@@ -75,6 +75,7 @@ I have created a company, an employee and a agreement
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[company][contract_ess_reference]
     Should Not Be Empty   ${result}[company][contract_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
@@ -93,6 +94,7 @@ I have created a company, an employee and a agreement with a company car
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[company][contract_ess_reference]
     Should Not Be Empty   ${result}[company][contract_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
@@ -111,6 +113,7 @@ Given I have created a company, a flexi employee and a agreement
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[company][contract_ess_reference]
     Should Not Be Empty   ${result}[company][contract_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
@@ -129,6 +132,7 @@ I have created a company, a managing director with a company car
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[company][contract_ess_reference]
     Should Not Be Empty   ${result}[company][contract_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
@@ -142,6 +146,7 @@ I have created a company, an employee and a agreement with a wage scale
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[company][contract_ess_reference]
     Should Not Be Empty   ${result}[company][contract_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
@@ -149,7 +154,7 @@ I have created a company, an employee and a agreement with a wage scale
 I finalize the wage calculation
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${wage_period_end_date}   start_date=${start_date}
-    Should Not Be Empty   ${r}
+    Should Not Be Empty   ${r}   msg='Wage finalization failed'
     Log Dictionary   ${r}
     Set Suite Variable   ${event_result}   ${r}
 

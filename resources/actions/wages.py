@@ -189,7 +189,7 @@ class WageProcessWorkflow:
 
         results_by_period = response.body if isinstance(response.body, dict) else {}
         filtered_results = results_by_period.get(wage_period_end_date, [])
-
+        logger.info(f'Filtered results for period {wage_period_end_date}: {filtered_results}')
         if created_after:
             filtered_results = [
                 r for r in filtered_results if self._is_created_after(r, created_after)
@@ -354,8 +354,13 @@ class WageProcessWorkflow:
             return None
 
         status = results[0].get("completeWageFinalizationStatus")
-        logger.info(f"Finalization status for period {wage_period_end_date}: {status}")
+        logger.info(f"Finalization status for period {wage_period_end_date}: {status} and the results are {results}")
         return status
+    
+    async def get_finalization_details(self, wage_period_end_date: str) -> Dict:
+        """Get the complete wage finalization details for a period."""
+        results = await self.get_wage_results(wage_period_end_date)
+        return results[0]
 
     async def validate_wage_results(
         self,
@@ -690,6 +695,7 @@ class WageProcessWorkflow:
         Returns:
             Tuple of (periods_list, skip_reason)
         """
+        logger.info(f"Determining periods to process for finalization type {finalization_type} and wage period end date {wage_period_end_date}")
         if finalization_type == "CORRECTIONS_ONLY":
             logger.info(f"Processing corrections for single period {wage_period_end_date}")
             return [wage_period_end_date], None
@@ -869,10 +875,14 @@ class WageProcessWorkflow:
                 finalized_status = await self._execute_finalization_action(
                     finalization_id, period_end, cancel
                 )
-
+                
+                finalized_details = await self.get_finalization_details(period_end)
+                logger.info(f"Finalization details for period {period_end}: {finalized_details}")
+                
                 results["periods_processed"].append({
                     "period_end": period_end,
                     "finalization_id": finalization_id,
+                    "wageCalculationId": finalized_details.get("wageCalculationId"),
                     "status": "success",
                     "initial_status": initial_status,
                     "validated_status": validated_status,
