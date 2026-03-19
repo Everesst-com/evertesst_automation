@@ -1,8 +1,8 @@
 *** Settings ***
 Documentation     Tests for financial allocation of wages.
 Library        resources/test_helpers.py
+Library        resources/test_helpers_events.py
 Library        libraries/financial-allocation-service.py
-Library        utils/json_helpers.py
 Library        Collections
 
 *** Variables ***
@@ -56,15 +56,40 @@ Verify that the financial allocation is happening for a managing director with a
     Then The financial allocation event should contain data
     And The event should contain the correct allocation
 
+Verify that the financial allocation is happening for a managing director with a company car and 1 cost center
+    [Documentation]  Checking that the financial allocation for a managing director with a company car and 1 cost center
+    [Tags]  C_6379  FAS  CompanyCar  ManagingDirector
+    Given I create a company, an employee and an Managing Director contract for that employee and I add a company car to the contract
+    When I add a cost allocation for the contract and 1 cost center
+    And I finalize the wages for the employee
+    Then The financial allocation event should contain data
+    And The event should contain the correct allocation
+
 *** Keywords ***
 I create a company, an employee and an Managing Director contract for that employee
-    ${c}=    Create Base Setup  client=${client}  prefix=fatst   agreement_type=managing_director
+    ${wage_period_end_date}=    Get Date   month=1   day=31
+    ${c}=    Create Base Setup  client=${client}  prefix=fatst   agreement_type=managing_director  wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${start_date}   ${c}[2]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Log Dictionary  ${result}[wage_validation]
+
+I create a company, an employee and an Managing Director contract for that employee and I add a company car to the contract
+    ${wage_period_end_date}=    Get Date   month=1   day=31
+    ${random_car_reference}=  Random Car Reference
+    ${c}=    Create Base Setup  client=${client}  prefix=fctst   agreement_type=managing_director
+    ...    with_company_car=True  company_car_ess_reference=${random_car_reference}
+    ...    fuel_type=ELECTRIC   wage_validation_end_date=${wage_period_end_date}
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Set Suite Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Log Dictionary  ${result}[wage_validation]
 
 I add stock options to the contract
     ${stock_date}=  Get Date  month=1  day=1
@@ -87,16 +112,19 @@ I add a cost allocation for the contract and 1 cost center
 
 I add a cost allocation for the contract and 2 cost centers
     ${cost_center}=  Create Multiple Allocation   allocation_key=BlueColor   cost_center=A   fraction=0.5  cost_centers1=B   fraction1=0.5
-    ${cost_centers}=  Create List  ${cost_center}
     ${r}=   Set Cost Allocation  client=${client}  setup=${result}   allocation=${cost_center}
     Set Suite Variable    ${allocation_result}   ${cost_center}
     Should Be Equal As Integers  ${r.status}   204
 
 I finalize the wages for the employee
-    ${wage_period_end_date}=  Get Date  day=31   month=1
-    ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
-    Should Not Be Empty  ${r}   msg='Wage finalization failed'
-    Log Dictionary  ${r}
+    ${wage_period_end_date}=    Get Date   month=1   day=31
+    ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${wage_period_end_date}   start_date=${start_date}
+    Should Not Be Empty   ${r}   msg='Wage finalization failed'
+    Log Dictionary   ${r}
+    Set Suite Variable   ${event_result}   ${r}
+    ${r1}=  Get Wage Calculation Details  factory=${factory}   wage_calculation_id=${event_result}[periods_processed][0][wageCalculationId]
+    Log Dictionary  ${r1}
+    Set Suite Variable  ${wage_result}  ${r1}
 
 The financial allocation event should contain data
     ${fas_event}=  Get Financial Allocation Event   client=${client}   filer=${result}[company][company_ess_reference]  topic_name=finalized-wage-calculation-allocation-delta-v2
@@ -111,5 +139,7 @@ The event should contain the correct allocation
     FOR    ${delta}    IN    @{event_payload}[wageElementAllocationDeltas]
         Log Dictionary  ${delta}
         Log List  ${delta}[allocationResult]
+        ${check}=  Check Allocation Event Contains Correct Allocation  event=${delta}  input=${wage_result}  cost_allocation=${allocation_result}
+        Should Be True  ${check}   msg=f'Allocation event does not contain the correct values or calculation results.'
     END
     

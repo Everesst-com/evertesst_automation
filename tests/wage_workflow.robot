@@ -153,7 +153,10 @@ I have created a company, multiple employees and multiple agreements
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
-    ${c2}=  Create Secondary Person And Agreement  factory=${factory}   company_ess_reference=${result}[company][company_ess_reference]   wage_validation_end_date=${wage_period_end_date}   person_ess_reference=${result}[person][person_ess_reference]a
+    ${c2}=  Create Secondary Person And Agreement  factory=${factory}
+    ...    company_ess_reference=${result}[company][company_ess_reference]
+    ...    wage_validation_end_date=${wage_period_end_date}
+    ...    person_ess_reference=${result}[person][person_ess_reference]a
     Log Dictionary  ${c2}[person]
     Log Dictionary  ${c2}[agreement]
     Log Dictionary  ${c2}[wage_validation]
@@ -162,23 +165,27 @@ I have created a company, multiple employees and multiple agreements
 
 I finalize the wage calculation
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${r}=  Finalize Wage Calculation Group   factory=${factory}   company_ess_reference=${result}[company][company_ess_reference]   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}  excluded_ess_contract=${None}
+    ${r}=  Finalize Wage Calculation Group   factory=${factory}   company_ess_reference=${result}[company][company_ess_reference]
+    ...    wage_period_end_date=${wage_period_end_date}   start_date=${start_date}  excluded_ess_contract=${None}
     Log Dictionary   ${r}
 
 Both employees wage calculation status should be ${expected_status}
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${r1}=   Validate Wage Results   factory=${factory}   agreement_ess_reference=${result}[agreement][agreement_ess_reference]    company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${wage_period_end_date}
+    ${r1}=   Validate Wage Results   factory=${factory}   agreement_ess_reference=${result}[agreement][agreement_ess_reference]
+    ...    company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${wage_period_end_date}
     Should Not Be Empty  ${r1}   msg=The wage calculation results for the first employee should not be empty.
     Log Dictionary   ${r1}
     Should Contain  ${r1}[results][0].completeWageFinalizationStatus  ${expected_status}
-    ${r2}=   Validate Wage Results   factory=${factory}   agreement_ess_reference=${agreement}[agreement_ess_reference]    company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${wage_period_end_date}
+    ${r2}=   Validate Wage Results   factory=${factory}   agreement_ess_reference=${agreement}[agreement_ess_reference]
+    ...    company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${wage_period_end_date}
     Should Not Be Empty  ${r2}   msg=The wage calculation results for the second employee should not be empty.
     Log Dictionary   ${r2}
     Should Contain  ${r2}[results][0].completeWageFinalizationStatus  ${expected_status}
 
 I finalize the wage calculation with exclusions
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${c3}=  Create Secondary Person And Agreement  factory=${factory}   company_ess_reference=${result}[company][company_ess_reference]   wage_validation_end_date=${wage_period_end_date}   person_ess_reference=${result}[person][person_ess_reference]b
+    ${c3}=  Create Secondary Person And Agreement  factory=${factory}   company_ess_reference=${result}[company][company_ess_reference]
+    ...    wage_validation_end_date=${wage_period_end_date}   person_ess_reference=${result}[person][person_ess_reference]b
     Log Dictionary  ${c3}[person]
     Log Dictionary  ${c3}[agreement]
     Log Dictionary  ${c3}[wage_validation]
@@ -203,4 +210,5 @@ The employee that is excluded from the wage calculation status should not be ${e
     ${r3}=   Validate Wage Results   factory=${factory}   agreement_ess_reference=${agreement2}[agreement_ess_reference]
     ...    company_ess_reference=${result}[company][company_ess_reference]    wage_validation_end_date=${wage_period_end_date}
     Log Dictionary  ${r3}
-    Should Not Contain Any  ${r3}[results]  ${expected_status}   msg=The wage calculation results for the excluded employee should not have the finalization status ${expected_status}.
+    Should Not Contain Any  ${r3}[results]  ${expected_status}
+    ...    msg=The wage calculation results for the excluded employee should not have the finalization status ${expected_status}.

@@ -355,7 +355,7 @@ async def create_student_reimbursement(client,
 async def complete_wage_calculation(factory:BuilderFactory, end_date:str, start_date:str, cancel:bool = False) -> Dict:
     """Finalize wage calculation using the factory's wage workflow."""
     wage_workflow = factory.get_wage_workflow()
-    finalization_result = await finalize_wages(wage_workflow,wage_period_end_date=end_date,start_date=start_date, cancel=cancel)
+    finalization_result = await finalize_wages(wage_workflow,wage_period_end_date=end_date,start_date=start_date, cancel=cancel, finalization_type='CURRENT_WAGE_PERIOD_AND_CORRECTIONS')
     await asyncio.sleep(5)
     return finalization_result
 
