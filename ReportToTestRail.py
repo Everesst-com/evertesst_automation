@@ -41,11 +41,15 @@ report_date = datetime.now().strftime("%Y%m%d")
 
 if __name__ == '__main__':
     report_dir = Path("results")
-    match = next(report_dir.glob(f'output-{report_date}-*.xml'), None)
-    if match is None:
+    matches = list(report_dir.glob(f'output-{report_date}-*.xml'))
+    
+    if not matches:
         raise Exception(f"Report file not found for date: {report_date}")
     
-    output_file = match
+    if len(matches) > 1:
+        raise Exception(f"Multiple report files found for date: {report_date}")
+    
+    output_file = matches[0]
     print(f"Reading Robot Framework output from: {output_file}")
     result = ExecutionResult(output_file)
     visitor = MyResultVisitor()
