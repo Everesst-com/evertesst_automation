@@ -4,6 +4,7 @@ Library        resources/test_helpers.py
 Library        resources/test_helpers_events.py
 Library        libraries/financial-allocation-service.py
 Library        Collections
+Library        JSONLibrary
 
 *** Variables ***
 ${result}
@@ -20,7 +21,7 @@ Verify that the financial allocation is happening for a managing director with s
     [Documentation]  Checking that the financial allocation for a managing director
     [Tags]  C_5871  FAS  StockOptions  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
-    And I add stock options to the contract
+    And I add stock options to the contract for the amount of 1000
     When I add a cost allocation for the contract and 1 cost center
     And I finalize the wages for the employee
     Then The financial allocation event should contain data
@@ -30,7 +31,7 @@ Verify that the financial allocation is happening for a managing director with s
     [Documentation]  Checking that the financial allocation for a managing director with 2 cost centers
     [Tags]  C_5872  FAS  StockOptions  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
-    And I add stock options to the contract
+    And I add stock options to the contract for the amount of 1000
     When I add a cost allocation for the contract and 2 cost centers
     And I finalize the wages for the employee
     Then The financial allocation event should contain data
@@ -40,7 +41,7 @@ Verify that the financial allocation is happening for a managing director with a
     [Documentation]  Checking that the financial allocation for a managing director with a reimbursement and 1 cost center
     [Tags]  C_5873  FAS  Reimbursement  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
-    And I add a reimbursement to the contract
+    And I add a reimbursement to the contract for the amount of 500
     When I add a cost allocation for the contract and 1 cost center
     And I finalize the wages for the employee
     Then The financial allocation event should contain data
@@ -50,7 +51,18 @@ Verify that the financial allocation is happening for a managing director with a
     [Documentation]  Checking that the financial allocation for a managing director with a reimbursement and 2 cost centers
     [Tags]  C_5874  FAS  Reimbursement  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
-    And I add a reimbursement to the contract
+    And I add a reimbursement to the contract for the amount of 500
+    When I add a cost allocation for the contract and 2 cost centers
+    And I finalize the wages for the employee
+    Then The financial allocation event should contain data
+    And The event should contain the correct allocation
+
+Verify that the financial allocation calculation is correct for a managing director with stock options, a reimbursement and 2 cost centers
+    [Documentation]  Checking that the financial allocation calculation is correct for a managing director with stock options, a reimbursement and 2 cost centers
+    [Tags]  C_6487  FAS  StockOptions  Reimbursement  ManagingDirector
+    Given I create a company, an employee and an Managing Director contract for that employee
+    And I add stock options to the contract for the amount of 1000
+    And I add a reimbursement to the contract for the amount of 500
     When I add a cost allocation for the contract and 2 cost centers
     And I finalize the wages for the employee
     Then The financial allocation event should contain data
@@ -62,6 +74,22 @@ Verify that the financial allocation is happening for a managing director with a
     Given I create a company, an employee and an Managing Director contract for that employee and I add a company car to the contract
     When I add a cost allocation for the contract and 1 cost center
     And I finalize the wages for the employee
+    Then The financial allocation event should contain data
+    And The event should contain the correct allocation
+
+Verify that the financial allocation data is correct when I change the stock options and the reimbursement after finalization and finalize again
+    [Documentation]  Checking that the calculation results in the financial allocation event are correct after changing the stock options and reimbursement and finalizing again
+    [Tags]  C_6486  FAS  Correction  ManagingDirector
+    Given I create a company, an employee and an Managing Director contract for that employee
+    And I add stock options to the contract for the amount of 1000
+    And I add a reimbursement to the contract for the amount of 500
+    And I add a cost allocation for the contract and 1 cost center
+    And I finalize the wages for the employee
+    And The financial allocation event should contain data
+    And The event should contain the correct allocation
+    When I add stock options to the contract for the amount of 500
+    And I add a reimbursement to the contract for the amount of 1000
+    And I finalize the wage calculation again
     Then The financial allocation event should contain data
     And The event should contain the correct allocation
 
@@ -91,16 +119,16 @@ I create a company, an employee and an Managing Director contract for that emplo
     Log Dictionary  ${result}[agreement]
     Log Dictionary  ${result}[wage_validation]
 
-I add stock options to the contract
+I add stock options to the contract for the amount of ${value}
     ${stock_date}=  Get Date  month=1  day=1
-    ${r}=  Set Stock Options  client=${client}  setup=${result}   calculationDate=${stock_date}   value=1000  taxWithholdingAtSource=55  valuatedPercentage=100
+    ${r}=  Set Stock Options  client=${client}  setup=${result}   calculationDate=${stock_date}   value=${value}  taxWithholdingAtSource=55  valuatedPercentage=100
     Should Be Equal As Integers  ${r.status}   204
 
-I add a reimbursement to the contract
+I add a reimbursement to the contract for the amount of ${value}
     ${r}=  Create Managing Director Reimbursement
     ...    client=${client}
     ...    employee_agreement=${result}[agreement][agreement_ess_reference]
-    ...    reimbursement_code=510   amount=500  start_date=${start_date}
+    ...    reimbursement_code=510   amount=${value}  start_date=${start_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}   msg='Failed to create reimbursement'
 
@@ -124,6 +152,23 @@ I finalize the wages for the employee
     Set Suite Variable   ${event_result}   ${r}
     ${r1}=  Get Wage Calculation Details  factory=${factory}   wage_calculation_id=${event_result}[periods_processed][0][wageCalculationId]
     Log Dictionary  ${r1}
+    ${wages}=  Convert JSON To String  ${r1}
+    Log  ${wages}
+    Set Suite Variable  ${wage_result}  ${r1}
+
+I finalize the wage calculation again
+    ${wage_period_end_date}=    Get Date   month=1   day=31
+    ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${wage_period_end_date}   start_date=${start_date}  finalization_type=CORRECTIONS_ONLY
+    Should Not Be Empty   ${r}   msg='Wage finalization failed'
+    Log Dictionary   ${r}
+    Set Suite Variable   ${event_result}   ${r}
+    ${r1}=  Get Wage Calculation Details  factory=${factory}   wage_calculation_id=${event_result}[periods_processed][0][wageCalculationId]
+    Log Dictionary  ${r1}
+    Set Suite Variable  ${wage_result}  ${r1}
+
+The wage Calculation should have data
+    ${r1}=  Get Wage Calculation Details  factory=${factory}   wage_calculation_id=${event_result}[periods_processed][0][wageCalculationId]
+    Log Dictionary  ${r1}
     Set Suite Variable  ${wage_result}  ${r1}
 
 The financial allocation event should contain data
@@ -135,6 +180,7 @@ The financial allocation event should contain data
 The event should contain the correct allocation
     ${event_payload}=  Convert Payload To Dict  payload=${event_result}[payload]
     Log Dictionary  ${event_payload}
+    Should Be Equal   ${event_payload}[personEssReference]   ${result}[person][person_ess_reference]   msg='The event does not contain the correct person reference'
     Log List  ${event_payload}[wageElementAllocationDeltas]
     FOR    ${delta}    IN    @{event_payload}[wageElementAllocationDeltas]
         Log Dictionary  ${delta}
@@ -142,4 +188,7 @@ The event should contain the correct allocation
         ${check}=  Check Allocation Event Contains Correct Allocation  event=${delta}  input=${wage_result}  cost_allocation=${allocation_result}
         Should Be True  ${check}   msg=f'Allocation event does not contain the correct values or calculation results.'
     END
-    
+    ${fiscal_allocation}=   Convert JSON To String  ${event_payload}[fiscalDueAllocationDelta]
+    Log  ${fiscal_allocation}
+    Log Dictionary  ${event_payload}[fiscalDueAllocationDelta]
+    Log Dictionary  ${event_payload}[netDeductionsAllocationDelta]

@@ -2,6 +2,7 @@
 Documentation     Tests for Wage Calculation Events.
 Library    resources/test_helpers.py
 Library    resources/test_helpers_events.py
+Library    resources/utils/json_helpers.py
 Library    Collections
 
 *** Variables ***
@@ -36,11 +37,21 @@ Verify that the invalid wage calculation is triggered when there is an invalid w
     When I check the wage calculation results
     Then The wage calculation results should contain an invalid wage calculation entry
 
+Verify that when I change a finalized wage, a new wage calculation event is triggered and after finalization, the event contains finalization data
+    [Documentation]  Verify that when I change a finalized wage, a new wage calculation event is triggered.
+    [Tags]  C_6485   CalculationEvents   Correction   WhiteCollar
+    Given I have created a company, an employee and a agreement with an end date
+    And I finalize the wage calculation
+    When I change the basic wage of the agreement
+    And A new wage calculation event should be triggered
+    Then I finalize the wage calculation again
+    And The wage calculation event should contain finalization data
 
 *** Keywords ***
 I have created a company, an employee and a agreement with company car
     ${random_car_reference}=    Random Car Reference
-    ${c}=  Create Base Setup   client=${client}   prefix=evt   with_company_car=True   company_car_ess_reference=${random_car_reference}    fuel_type=ELECTRIC
+    ${c}=  Create Base Setup   client=${client}   prefix=evt   with_company_car=True
+    ...    company_car_ess_reference=${random_car_reference}   fuel_type=ELECTRIC
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
@@ -50,13 +61,13 @@ I have created a company, an employee and a agreement with company car
 I check the wage calculation events
     Should Not Be Empty   ${result}[wage_validation]
     Log Dictionary   ${result}[wage_validation][results][0]
-    ${r}=   Get Wage Calculation Event   client=${client}  wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]   event_type=WageCalculationCalculatedPublicEvent  event_name=wage-calculation-v3
+    ${r}=   Get Wage Calculation Event   client=${client}  wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]
+    ...    event_type=WageCalculationCalculatedPublicEvent  event_name=wage-calculation-v3
     Set Suite Variable   ${event_result}   ${r}
 
 The wage calculation event should contain company car data
     Log Dictionary   ${event_result}
     Should Not Be Empty   ${event_result}[payload][wageCalculationProfile][agreements][0][agreementCompanyCars][0][agreementCompanyCars][0][essReference]
-
 
 I have created a company, an employee and a agreement with an end date
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
@@ -89,7 +100,8 @@ I will created a company, an employee and an agreement with an invalid wage elem
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${random_company_reference}=    Random Reference    prefix=evt
     ${random_person_reference}=    Random Reference    prefix=wevt
-    ${c}=  Create Invalid Setup   client=${client}  start_date=${start_date}  company_ess_ref=${random_company_reference}  person_ess_ref=${random_person_reference}
+    ${c}=  Create Invalid Setup   client=${client}  start_date=${start_date}
+    ...    company_ess_ref=${random_company_reference}  person_ess_ref=${random_person_reference}
     Log Dictionary  ${c}[1]
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
@@ -115,3 +127,23 @@ The wage calculation results should contain an invalid wage calculation entry
     Should Not Be Empty   ${r}   msg=The InvalidWageCalculationCalculatedPublicEvent should be generated when there is an invalid wage element
     Log List   ${r}
     
+I change the basic wage of the agreement
+    ${r}=   Change Basic Wage For Agreement   factory=${factory}
+    ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]   new_wage=1000
+    Should Not Be Empty   ${r}
+
+A new wage calculation event should be triggered
+    ${r}=  Recalculate Wage   factory=${factory}   
+    ...    triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${end_date}
+    Should Not Be Empty  ${r}[0]
+    Should Not Be Empty  ${r}[1]
+    Log List  ${r}[0]
+    ${r1}=  Get Wage Calculation Event   client=${client}  wage_calculation_id=${r}[0][0][wageCalculationId]
+    ${result}=   Convert Payload To Dict   ${r1}[0][payload]
+    Log Dictionary   ${result}
+
+I finalize the wage calculation again
+    ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${end_date}   start_date=${start_date}  finalization_type=CORRECTIONS_ONLY
+    Should Not Be Empty   ${r}
+    Log Dictionary   ${r}
+    Set Suite Variable   ${event_result}   ${r}
