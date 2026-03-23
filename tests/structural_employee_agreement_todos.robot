@@ -77,7 +77,7 @@ Verify that a TODO is created when there is an invalid joint committee
 
 Verify that a TODO is created when there is an invalid gross wage element code in a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an invalid gross wage element code in a structural employee agreement.
-    [Tags]  C_5854   TODO   EmployerEmployeeService    StructuralEmployee
+    [Tags]  C_5854   TODO   EmployerEmployeeService    StructuralEmployee  Regression
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect gross wage element code for the structural employee agreement
     Then A TODO event is created for ImposedGrossWageElementsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking CODE
@@ -91,21 +91,21 @@ Verify that a TODO is created when there is an incorrect wage advance amount in 
 
 Verify that a TODO is created when there is an incorrect stock option value in a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an incorrect stock option value in a structural employee agreement.
-    [Tags]   C_5856   TODO   EmployerEmployeeService    StructuralEmployee
+    [Tags]   C_5856   TODO   EmployerEmployeeService    StructuralEmployee  Regression
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect stock option value for the structural employee agreement
     Then A TODO event is created for FinancialProductsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking STOCK_OPTION_VALUE
 
 Verify that a TODO is created when there is an incorrect commute distance for a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an incorrect commute distance for a structural employee agreement.
-    [Tags]  C_5857   TODO   EmployerEmployeeService    StructuralEmployee
+    [Tags]  C_5857   TODO   EmployerEmployeeService    StructuralEmployee  Regression
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect commute distance for the structural employee agreement
     Then A TODO event is created for CommutesValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking DISTANCE
 
 Verify that a TODO is created when there is an incorrect bicycle allowance distance for a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an incorrect bicycle allowance distance for a structural employee agreement.
-    [Tags]  C_5858   TODO   EmployerEmployeeService    StructuralEmployee
+    [Tags]  C_5858   TODO   EmployerEmployeeService    StructuralEmployee  Regression
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect bicycle allowance distance for the structural employee agreement
     Then A TODO event is created for BicycleAllowancesValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking DISTANCE

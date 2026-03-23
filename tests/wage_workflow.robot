@@ -25,7 +25,7 @@ Verify that the wage workflow with performance additions is handled correctly
 
 Verify that the wage workflow with working times is handled correctly
     [Documentation]    Verify that the wage workflow with working times (full-time to part-time) is handled correctly.
-    [Tags]  C_5865  WageWorkflow   WorkingTimes   WhiteCollar
+    [Tags]  C_5865  WageWorkflow   WorkingTimes   WhiteCollar  Regression
     Given I have created a company, an employee and an agreement with working times
     When I add working times to the agreement
     Then The calculation results should reflect the working times correctly
@@ -33,7 +33,7 @@ Verify that the wage workflow with working times is handled correctly
 
 Verify that when I cancel the wage calculation, the status is updated correctly
     [Documentation]    Verify that when I cancel the wage calculation, the status is updated correctly.
-    [Tags]  C_5866  WageWorkflow   CancelWageCalculation   WhiteCollar
+    [Tags]  C_5866  WageWorkflow   CancelWageCalculation   WhiteCollar  Regression
     Given I have created a company, an employee and an agreement
     When Cancel the wage calculation
     Then The wage calculation status should be NOT_VALIDATED

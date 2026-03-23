@@ -20,7 +20,7 @@ Verify that there will be a TODO when there is an invalid paid expense definitio
 
 Verify that there will be a TODO when there is an invalid imposed wage element base amount
     [Documentation]    Verify that a TODO is created when there is an invalid imposed wage element.
-    [Tags]    C_5804  TODO   EmployerEmployeeService    ManagingDirector
+    [Tags]    C_5804  TODO   EmployerEmployeeService    ManagingDirector  Regression
     Given I have created a company and a agreement for a managing director
     When I set an invalid imposed wage element for the managing director
     Then A TODO event is created for ImposedGrossWageElementsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking BASE_AMOUNT

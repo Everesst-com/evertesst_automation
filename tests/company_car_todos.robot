@@ -15,7 +15,7 @@ ${agreement_reference}
 *** test cases ***
 Verify that there will be a TODO when a company car has an invalid license plate
     [Documentation]    Verify that a TODO is created when a company car has an invalid license plate.
-    [Tags]  C_5790  TODO   EmployerEmployeeService
+    [Tags]  C_5790  TODO   EmployerEmployeeService  Regression
     Given I have created a company and a agreement
     When I set an invalid license plate for the company car
     Then A TODO event is created for CompanyCarValidatedPublicEvent and ${car_id} and id field ${None} checking LICENSE_PLATE
@@ -36,7 +36,7 @@ Verify that there will be a TODO when there is an incorrect car type for managin
 
 Verify that there will be a TODO when there is an company car assigned to a flexi worker
     [Documentation]    Verify that a TODO is created when there is an company car assigned to a flexi worker.
-    [Tags]  C_5793   TODO   EmployerEmployeeService
+    [Tags]  C_5793   TODO   EmployerEmployeeService  Regression
     Given I have created a company and a agreement for a flexi worker
     When I assign a company car to a flexi worker
     Then A TODO event is created for AssignedCompanyCarsValidatedPublicEvent and ${agreement_reference} and id field agreementEssReference checking TYPE_OF_WAGE_CALCULATION

@@ -32,14 +32,14 @@ Verify that the WageCalculationFinalizedPublicEvent is generated after finalizat
 
 Verify that the invalid wage calculation is triggered when there is an invalid wage element
     [Documentation]   Verify that the invalid wage calculation is triggered when there is an invalid wage element.
-    [Tags]  C_5786   CalculationEvents   InvalidWageCalculation   WhiteCollar
+    [Tags]  C_5786   CalculationEvents   InvalidWageCalculation   WhiteCollar  Regression
     Given I will created a company, an employee and an agreement with an invalid wage element
     When I check the wage calculation results
     Then The wage calculation results should contain an invalid wage calculation entry
 
 Verify that when I change a finalized wage, a new wage calculation event is triggered and after finalization, the event contains finalization data
     [Documentation]  Verify that when I change a finalized wage, a new wage calculation event is triggered.
-    [Tags]  C_6485   CalculationEvents   Correction   WhiteCollar
+    [Tags]  C_6485   CalculationEvents   Correction   WhiteCollar  Regression
     Given I have created a company, an employee and a agreement with an end date
     And I finalize the wage calculation
     When I change the basic wage of the agreement

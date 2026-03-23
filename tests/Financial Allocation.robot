@@ -59,7 +59,7 @@ Verify that the financial allocation is happening for a managing director with a
 
 Verify that the financial allocation calculation is correct for a managing director with stock options, a reimbursement and 2 cost centers
     [Documentation]  Checking that the financial allocation calculation is correct for a managing director with stock options, a reimbursement and 2 cost centers
-    [Tags]  C_6487  FAS  StockOptions  Reimbursement  ManagingDirector
+    [Tags]  C_6487  FAS  StockOptions  Reimbursement  ManagingDirector  Regression
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500
@@ -79,7 +79,7 @@ Verify that the financial allocation is happening for a managing director with a
 
 Verify that the financial allocation data is correct when I change the stock options and the reimbursement after finalization and finalize again
     [Documentation]  Checking that the calculation results in the financial allocation event are correct after changing the stock options and reimbursement and finalizing again
-    [Tags]  C_6486  FAS  Correction  ManagingDirector
+    [Tags]  C_6486  FAS  Correction  ManagingDirector  Regression
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500

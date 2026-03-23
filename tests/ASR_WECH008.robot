@@ -14,7 +14,7 @@ ${wage_results}
 
 *** Test Cases ***
 Verify that the WECH008 is triggered correctly when there is a activation allowance ACTIVA_BRUSSELS
-    [Tags]  C_5774   ASR   WECH008   WhiteCollar  ACTIVA_Brussels
+    [Tags]  C_5774   ASR   WECH008   WhiteCollar  ACTIVA_Brussels  Regression
     Given I have an company, a contract and a agreement in place
     And I gave the person an activation allowance ACTIVA_BRUSSELS
     When I recalculate the wage

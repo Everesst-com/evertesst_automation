@@ -14,7 +14,7 @@ ${start_of_illness}
 
 *** Test Cases ***
 Verify that the ZIMA002 and ZIMA006 is triggered correctly for a illness with a part-time work agreement
-    [Tags]  C_6257  ASR   ZIMA002   ZIMA006   WhiteCollar   ProgressiveWorkResumption
+    [Tags]  C_6257  ASR   ZIMA002   ZIMA006   WhiteCollar   ProgressiveWorkResumption   Regression
     Given I have an company, a contract and a agreement
     When I add the progressive work resumption to the agreement
     Then I finalize the wages for the employee

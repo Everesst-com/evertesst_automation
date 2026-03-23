@@ -14,7 +14,7 @@ ${wage_results}
 
 *** Test Cases ***
 Verify that the WECH009 and WECH010 are triggered correctly when a young person has vacation days left
-    [Tags]  C_5777  ASR   WECH009   WECH010   WhiteCollar  Youth
+    [Tags]  C_5777  ASR   WECH009   WECH010   WhiteCollar  Youth  Regression
     Given I have an company, a contract and a agreement in place for a youth person
     And I add a performance with code 0462
     When I recalculate the wage

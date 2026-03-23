@@ -13,7 +13,7 @@ ${wage_results}
 
 *** Test Cases ***
 Verify that the WECH002 and WECH005 are triggered correctly for a force majeur
-    [Tags]  C_5770   ASR   WECH002   WECH005   WhiteCollar  ForceMajeure
+    [Tags]  C_5770   ASR   WECH002   WECH005   WhiteCollar  ForceMajeure  Regression
     Given I have an company, a contract and a agreement in place
     And I add a performance with code 0471
     When I recalculate the wage
@@ -31,7 +31,7 @@ Verify that the WECH002 and WECH005 are triggered correctly for economic unemplo
     And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_011
     
 Verify that the WECH002 and WECH005 are triggered correctly for economic unemployment with a blue collar employee
-    [Tags]  C_5772   ASR   WECH002   WECH005   BlueCollar  EconomicUnemployment
+    [Tags]  C_5772   ASR   WECH002   WECH005   BlueCollar  EconomicUnemployment   Regression
     Given I have an company, a contract and a agreement in place with a blue collar employee
     And I add a performance with code 0371
     When I recalculate the wage
