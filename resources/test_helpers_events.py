@@ -1,7 +1,6 @@
 import logging
 from typing import Optional, Dict, List
 from resources.actions.events import EventsWorkflow
-from services.employer_employee_service import service as EmployerEmployeeService
 from services.todo_service import service as TodoService
 
 logger = logging.getLogger(__name__)

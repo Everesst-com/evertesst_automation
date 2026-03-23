@@ -3,9 +3,8 @@ import secrets
 import logging
 import asyncio
 
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, List
 
-from resources.actions.events import EventsWorkflow
 from resources.actions.wages import WageProcessWorkflow
 from resources.utils.date_helpers import get_date, convert_to_datetime, get_now
 from resources.wage_codes import Reimbursements
@@ -352,10 +351,10 @@ async def create_student_reimbursement(client,
 
     return result
 
-async def complete_wage_calculation(factory:BuilderFactory, end_date:str, start_date:str, cancel:bool = False) -> Dict:
+async def complete_wage_calculation(factory:BuilderFactory, end_date:str, start_date:str, cancel:bool = False, finalization_type:str = 'CURRENT_WAGE_PERIOD_AND_CORRECTIONS') -> Dict:
     """Finalize wage calculation using the factory's wage workflow."""
     wage_workflow = factory.get_wage_workflow()
-    finalization_result = await finalize_wages(wage_workflow,wage_period_end_date=end_date,start_date=start_date, cancel=cancel, finalization_type='CURRENT_WAGE_PERIOD_AND_CORRECTIONS')
+    finalization_result = await finalize_wages(wage_workflow,wage_period_end_date=end_date,start_date=start_date, cancel=cancel, finalization_type=finalization_type)
     await asyncio.sleep(5)
     return finalization_result
 
@@ -581,6 +580,17 @@ async def add_wage_elements(factory:BuilderFactory, agreement_ess_ref:str, wage_
         wage_elements=[{"code": wage_element_code, "amount": amount}]
         )
 
+async def change_basic_wage_for_agreement(factory:BuilderFactory, agreement_ess_ref:str, new_wage:float) -> Dict:
+    return await factory.update_agreement_basic_wages(
+        agreement_ess_reference=agreement_ess_ref,
+        full_time_basic_wage=new_wage
+    )
+
+async def change_imposed_wage_advances(factory:BuilderFactory, agreement_ess_ref:str, value:float) -> Dict:
+    
+    result = await factory.update_agreement_imposed_gross_wage_elements()
+    return{}
+
 async def get_wage_calculation_details(factory:BuilderFactory, wage_calculation_id:str) -> Dict:
     wage_workflow = factory.get_wage_workflow()
     wage_details = await wage_workflow.get_wage_calculation_details(wage_calculation_id)
@@ -777,3 +787,19 @@ async def set_accounting_division(client,
         ]
     })
     return response
+
+async def recalculate_wage(factory: BuilderFactory, triggered_at:str, wage_period_end_date:str):
+    wage_workflow = factory.get_wage_workflow()
+    triggered_at_dt = convert_to_datetime(triggered_at)
+    new_results = await wage_workflow.wait_for_new_calculation(
+        wage_period_end_date=wage_period_end_date,
+        triggered_at=triggered_at_dt,
+        timeout_seconds=60,
+        poll_interval_seconds=2,
+    )
+    assert len(new_results) > 0, "No new wage calculation results found"
+    new_validation = await wage_workflow.validate_wage_results(
+        wage_period_end_date=wage_period_end_date
+    )
+    assert new_validation["valid"], "Wage validation failed"
+    return new_results, new_validation
