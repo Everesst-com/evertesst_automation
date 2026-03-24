@@ -23,10 +23,10 @@ def init(c):
 
 def _check_prerequisites(data: CliData, need_agreement: bool = False) -> bool:
     if not data.get_company():
-        console.print("[bold red]❌ Geen actieve company. Laad eerst een company.[/bold red]")
+        console.print("[bold red]❌ No active agreement. Load an agreement first.[/bold red]")
         return False
     if need_agreement and not data.get_agreement():
-        console.print("[bold red]❌ Geen actief agreement. Laad eerst een agreement.[/bold red]")
+        console.print("[bold red]❌ No active agreement. Load an agreement first.[/bold red]")
         return False
     return True
 
@@ -37,13 +37,13 @@ def action_create_company_car(data: CliData):
         return None
 
     company = data.get_company()
-    console.print("\n[bold]Company car aanmaken[/bold]")
+    console.print("\n[bold]Create company car[/bold]")
     car_ess_reference = console.input("[green]ESS reference company car: [/green]").strip()
     if not car_ess_reference:
         car_ess_reference = f"CAR{secrets.token_hex(2)}"
-        console.print(f"[dim]Geen ESS reference ingegeven, gebruik: '{car_ess_reference}'[/dim]")
+        console.print(f"[dim]No ESS reference given, gebruik: '{car_ess_reference}'[/dim]")
 
-    start_date = console.input("[green]Startdatum (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
+    start_date = console.input("[green]Start date (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
     if not start_date:
         start_date = "2023-01-01"
     else:
@@ -53,19 +53,19 @@ def action_create_company_car(data: CliData):
             console.print(f"[bold red]❌ {e}[/bold red]")
             return None
 
-    license_plate = console.input("[green]Nummerplaat [leeg = automatisch]: [/green]").strip() or None
-    fuel_type_input = console.input("[green]Brandstoftype (DIESEL/PETROL/LPG/CNG/ELECTRIC/HYBRID) [leeg = automatisch]: [/green]").strip().upper() or None
+    license_plate = console.input("[green]License plate [empty = automatic]: [/green]").strip() or None
+    fuel_type_input = console.input("[green]Brandstoftype (DIESEL/PETROL/LPG/CNG/ELECTRIC/HYBRID) [empty = automatic]: [/green]").strip().upper() or None
     if fuel_type_input and fuel_type_input not in ("DIESEL", "PETROL", "LPG", "CNG", "ELECTRIC", "HYBRID"):
         console.print("[bold red]❌ Ongeldig brandstoftype.[/bold red]")
         return None
 
-    catalog_value_input = console.input("[green]Cataloguswaarde (EUR) [leeg = automatisch]: [/green]").strip()
+    catalog_value_input = console.input("[green]Cataloguswaarde (EUR) [empty = automatic]: [/green]").strip()
     catalog_value = float(catalog_value_input) if catalog_value_input else None
 
-    co2_input = console.input("[green]CO2 (g/km) [leeg = automatisch]: [/green]").strip()
+    co2_input = console.input("[green]CO2 (g/km) [empty = automatic]: [/green]").strip()
     carbon_dioxide = int(co2_input) if co2_input else None
 
-    console.print(f"\n[yellow]Aanmaken company car: '{car_ess_reference}'...[/yellow]")
+    console.print(f"\n[yellow]Creating company car: '{car_ess_reference}'...[/yellow]")
 
     async def _run():
         builder = CompanyCarBuilder(
@@ -110,14 +110,14 @@ def action_assign_company_car(data: CliData):
     agreement = data.get_agreement()
     agreement_ess_reference = agreement.get("agreement_ess_reference", "")
 
-    console.print("\n[bold]Company car toewijzen[/bold]")
+    console.print("\n[bold]Assigning company car[/bold]")
 
     car_ess_reference = console.input("[green]ESS reference company car: [/green]").strip()
     if not car_ess_reference:
-        console.print("[bold red]❌ Geen ESS reference ingegeven.[/bold red]")
+        console.print("[bold red]❌ No ESS reference given.[/bold red]")
         return None
 
-    start_date = console.input("[green]Startdatum toewijzing (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
+    start_date = console.input("[green]Company car assignment start date (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
     if not start_date:
         start_date = "2023-01-01"
     else:
@@ -131,10 +131,10 @@ def action_assign_company_car(data: CliData):
     if not agreement_type_input:
         agreement_type_input = "employee"
     if agreement_type_input not in ("employee", "managing_director"):
-        console.print("[bold red]❌ Ongeldig agreement type.[/bold red]")
+        console.print("[bold red]❌ Invalid agreement type.[/bold red]")
         return None
 
-    console.print(f"\n[yellow]Toewijzen company car '{car_ess_reference}' aan agreement '{agreement_ess_reference}'...[/yellow]")
+    console.print(f"\n[yellow]Assigning company car '{car_ess_reference}' to agreement '{agreement_ess_reference}'...[/yellow]")
 
     async def _run():
         builder = CompanyCarBuilder(
@@ -153,12 +153,12 @@ def action_assign_company_car(data: CliData):
     try:
         result = _get_loop().run_until_complete(_run())
         log_company_car_assigned(car_ess_reference, agreement_ess_reference)
-        console.print(f"[bold green]✅ Company car toegewezen aan agreement '{agreement_ess_reference}'.[/bold green]")
+        console.print(f"[bold green]✅ Company car assinged to agreement '{agreement_ess_reference}'.[/bold green]")
         return {
             "company_car_ess_reference": car_ess_reference,
             "agreement_ess_reference": agreement_ess_reference,
             "status": result.get("status"),
         }
     except Exception as e:
-        console.print(f"[bold red]❌ Fout: {e}[/bold red]")
+        console.print(f"[bold red]❌ Error: {e}[/bold red]")
         return None

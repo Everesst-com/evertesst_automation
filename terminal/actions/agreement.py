@@ -24,10 +24,10 @@ def init(c):
 def _check_prerequisites(data: CliData, need_person: bool = True) -> bool:
     """Controleer of company en optioneel person aanwezig zijn."""
     if not data.get_company():
-        console.print("[bold red]❌ Geen actieve company. Laad eerst een company.[/bold red]")
+        console.print("[bold red]❌ No active company. Load a company first.[/bold red]")
         return False
     if need_person and not data.get_person():
-        console.print("[bold red]❌ Geen actieve werknemer. Laad eerst een werknemer.[/bold red]")
+        console.print("[bold red]❌ No active employee. Load an employee first.[/bold red]")
         return False
     return True
 
@@ -39,13 +39,13 @@ def action_create_structural_agreement(data: CliData):
 
     company = data.get_company()
     person = data.get_person()
-    console.print("\n[bold]Structureel agreement aanmaken[/bold]")
+    console.print("\n[bold]Create structural agreement[/bold]")
     agreement_ess_reference = console.input("[green]ESS reference agreement: [/green]").strip()
     if not agreement_ess_reference:
         agreement_ess_reference = f"AGR{secrets.token_hex(2)}"
-        console.print(f"[dim]Geen ESS reference ingegeven, gebruik: '{agreement_ess_reference}'[/dim]")
+        console.print(f"[dim]No ESS reference given, use: '{agreement_ess_reference}'[/dim]")
 
-    start_date = console.input(f"[green]Startdatum (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
+    start_date = console.input(f"[green]Start date (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
     if not start_date:
         start_date = "2023-01-01"
     else:
@@ -54,7 +54,7 @@ def action_create_structural_agreement(data: CliData):
         except ValueError as e:
             console.print(f"[bold red]❌ {e}[/bold red]")
             return None
-    console.print(f"\n[yellow]Aanmaken structureel agreement: '{agreement_ess_reference}'...[/yellow]")
+    console.print(f"\n[yellow]Creating structural agreement: '{agreement_ess_reference}'...[/yellow]")
 
     async def _run():
         builder = AgreementBuilder(
@@ -80,10 +80,10 @@ def action_create_structural_agreement(data: CliData):
             agreement_id = agreement_id.get("id", "")
         session_store.add_agreement(agreement_ess_reference, agreement_id, "structureel", data.get_company().get("company_ess_reference", ""), person["person_ess_reference"])
         log_agreement_created(agreement_ess_reference, "structureel")
-        console.print(f"[bold green]✅ Agreement aangemaakt: {agreement_id}[/bold green]")
+        console.print(f"[bold green]✅ Agreement made: {agreement_id}[/bold green]")
         return result
     except Exception as e:
-        console.print(f"[bold red]❌ Fout: {e}[/bold red]")
+        console.print(f"[bold red]❌ Error: {e}[/bold red]")
         return None
 
 
@@ -94,13 +94,13 @@ def action_create_managing_director_agreement(data: CliData):
 
     company = data.get_company()
     person = data.get_person()
-    console.print("\n[bold]Managing director agreement aanmaken[/bold]")
+    console.print("\n[bold]Create managing director agreement[/bold]")
     agreement_ess_reference = console.input("[green]ESS reference agreement: [/green]").strip()
     if not agreement_ess_reference:
         agreement_ess_reference = f"AGR{secrets.token_hex(2)}"
-        console.print(f"[dim]Geen ESS reference ingegeven, gebruik: '{agreement_ess_reference}'[/dim]")
+        console.print(f"[dim]No ESS reference given, use: '{agreement_ess_reference}'[/dim]")
 
-    start_date = console.input(f"[green]Startdatum (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
+    start_date = console.input(f"[green]Start date (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
     if not start_date:
         start_date = "2023-01-01"
     else:
@@ -135,10 +135,10 @@ def action_create_managing_director_agreement(data: CliData):
             agreement_id = agreement_id.get("id", "")
         session_store.add_agreement(agreement_ess_reference, agreement_id, "bedrijfsleider", data.get_company().get("company_ess_reference", ""), person["person_ess_reference"])
         log_agreement_created(agreement_ess_reference, "managing director")
-        console.print(f"[bold green]✅ Agreement aangemaakt: {agreement_id}[/bold green]")
+        console.print(f"[bold green]✅ Agreement made: {agreement_id}[/bold green]")
         return result
     except Exception as e:
-        console.print(f"[bold red]❌ Fout: {e}[/bold red]")
+        console.print(f"[bold red]❌ Error: {e}[/bold red]")
         return None
 
 
@@ -149,13 +149,13 @@ def action_create_occasional_agreement(data: CliData):
 
     company = data.get_company()
     person = data.get_person()
-    console.print("\n[bold]Occasioneel agreement aanmaken[/bold]")
+    console.print("\n[bold]Create occasional agreement[/bold]")
     agreement_ess_reference = console.input("[green]ESS reference agreement: [/green]").strip()
     if not agreement_ess_reference:
         agreement_ess_reference = f"AGR{secrets.token_hex(2)}"
-        console.print(f"[dim]Geen ESS reference ingegeven, gebruik: '{agreement_ess_reference}'[/dim]")
+        console.print(f"[dim]No ESS reference given, gebruik: '{agreement_ess_reference}'[/dim]")
 
-    start_date = console.input("[green]Startdatum (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
+    start_date = console.input("[green]Starting date (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
     if not start_date:
         start_date = "2023-01-01"
     else:
@@ -165,9 +165,9 @@ def action_create_occasional_agreement(data: CliData):
             console.print(f"[bold red]❌ {e}[/bold red]")
             return None
 
-    end_date = console.input("[green]Einddatum (DD-MM-YYYY): [/green]").strip()
+    end_date = console.input("[green]End date (DD-MM-YYYY): [/green]").strip()
     if not end_date:
-        console.print("[bold red]❌ Einddatum is verplicht voor een occasioneel agreement.[/bold red]")
+        console.print("[bold red]❌ End date is mandatory for occasioneel agreement.[/bold red]")
         return None
     try:
         end_date = parse_date(end_date)
@@ -175,7 +175,7 @@ def action_create_occasional_agreement(data: CliData):
         console.print(f"[bold red]❌ {e}[/bold red]")
         return None
 
-    console.print(f"\n[yellow]Aanmaken occasioneel agreement: '{agreement_ess_reference}'...[/yellow]")
+    console.print(f"\n[yellow]Creating occasioneel agreement: '{agreement_ess_reference}'...[/yellow]")
 
     async def _run():
         builder = AgreementBuilder(
@@ -202,10 +202,10 @@ def action_create_occasional_agreement(data: CliData):
             agreement_id = agreement_id.get("id", "")
         session_store.add_agreement(agreement_ess_reference, agreement_id, "occasioneel", data.get_company().get("company_ess_reference", ""), person["person_ess_reference"])
         log_agreement_created(agreement_ess_reference, "occasioneel")
-        console.print(f"[bold green]✅ Agreement aangemaakt: {agreement_id}[/bold green]")
+        console.print(f"[bold green]✅ Agreement created: {agreement_id}[/bold green]")
         return result
     except Exception as e:
-        console.print(f"[bold red]❌ Fout: {e}[/bold red]")
+        console.print(f"[bold red]❌ Error: {e}[/bold red]")
         return None
 
 
@@ -216,9 +216,9 @@ def action_load_agreement(data: CliData):
     console.print("\n[bold]Agrmeent laden[/bold]")
     agreement_ess_reference = console.input("[green]ESS reference agreement: [/green]").strip()
     if not agreement_ess_reference:
-        console.print("[red]Geen ESS reference ingegeven.[/red]")
+        console.print("[red]No ESS reference given.[/red]")
         return None
 
-    console.print(f"[bold green]Agreement '{agreement_ess_reference}' ingesteld als actief.[/bold green]")
+    console.print(f"[bold green]Agreement '{agreement_ess_reference}' active.[/bold green]")
     data.set_agreement({"agreement_ess_reference": agreement_ess_reference})
     return data.get_agreement()

@@ -27,9 +27,9 @@ def action_create_new_company(data: CliData):
     company_name = console.input("[green]Company ESS reference: [/green]").strip()
     if not company_name:
         company_name = f"COMP{secrets.token_hex(2)}"
-        console.print(f"[dim]Geen naam ingegeven, gebruik: '{company_name}'[/dim]")
+        console.print(f"[dim]No name given, use: '{company_name}'[/dim]")
 
-    start_date = console.input(f"[green]Startdatum (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
+    start_date = console.input(f"[green]Start date (DD-MM-YYYY) [default: 01-01-2023]: [/green]").strip()
     if not start_date:
         start_date = "2023-01-01"
     else:
@@ -39,7 +39,7 @@ def action_create_new_company(data: CliData):
             console.print(f"[bold red]❌ {e}[/bold red]")
             return None
     
-    console.print(f"\n[yellow]Aanmaken: '{company_name}'...[/yellow]")
+    console.print(f"\n[yellow]Creating: '{company_name}'...[/yellow]")
 
     async def _run():
         builder = CompanyV2(
@@ -72,10 +72,10 @@ def action_create_new_company(data: CliData):
 
 
 def action_load_company(data: CliData):
-    console.print("\n[bold]Company laden[/bold]")
+    console.print("\n[bold]Load company[/bold]")
     company_name = console.input("[green]ESS reference: [/green]").strip()
     if not company_name:
-        console.print("[red]Geen naam ingegeven.[/red]")
+        console.print("[red]No name given.[/red]")
         return None
     
 
@@ -92,10 +92,10 @@ def action_load_company(data: CliData):
         result = _get_loop().run_until_complete(_run())
         if result:
             data.set_company(result)
-            console.print(f"[bold green]✅ Company geladen: {result.get('company_id')}[/bold green]")
+            console.print(f"[bold green]✅ Company loaded: {result.get('company_id')}[/bold green]")
         else:
-            console.print(f"[red]❌ Company '{company_name}' niet gevonden.[/red]")
+            console.print(f"[red]❌ Company '{company_name}' not found.[/red]")
         return result
     except Exception as e:
-        console.print(f"[bold red]❌ Fout: {e}[/bold red]")
+        console.print(f"[bold red]❌ Error: {e}[/bold red]")
         return None

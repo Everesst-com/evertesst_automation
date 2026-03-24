@@ -32,7 +32,7 @@ class MenuCategory:
     store_key: Optional[str] = None
 
     def add(self, label: str, action: Callable[[], None], description: str = "", result_display: Optional[Callable[[dict], None]] = None) -> MenuCategory:
-        """Fluent builder — lets you chain .add() calls."""
+        """Fluent builder lets you chain .add() calls."""
         self.items.append(MenuAction(label=label, action=action, description=description, result_display=result_display))
         return self
 
@@ -66,7 +66,7 @@ def _render_side_panel(store_key: Optional[str], read_logs: Callable[[], str]) -
     if store_key == "companies":
         items = session_store.get_companies()
         if not items:
-            return "Companies", "[dim]Nog geen companies aangemaakt...[/dim]"
+            return "Companies", "[dim]No companies made yet...[/dim]"
         text = ""
         for c in reversed(items[-10:]):
             text += f"[bold cyan]{c['ess_reference']}[/bold cyan]\n"
@@ -76,7 +76,7 @@ def _render_side_panel(store_key: Optional[str], read_logs: Callable[[], str]) -
     elif store_key == "employees":
         items = session_store.get_employees()
         if not items:
-            return "Employees", "[dim]Nog geen werknemers aangemaakt...[/dim]"
+            return "Employees", "[dim]No employees made yet...[/dim]"
         text = ""
         for e in reversed(items[-10:]):
             text += f"[bold cyan]{e['ess_reference']}[/bold cyan]\n"
@@ -86,7 +86,7 @@ def _render_side_panel(store_key: Optional[str], read_logs: Callable[[], str]) -
     elif store_key == "agreements":
         items = session_store.get_agreements()
         if not items:
-            return "Agreements", "[dim]Nog geen agreements aangemaakt...[/dim]"
+            return "Agreements", "[dim]No agreements made yet...[/dim]"
         text = ""
         for a in reversed(items[-10:]):
             text += f"[bold cyan]{a['ess_reference']}[/bold cyan]\n"
@@ -94,7 +94,7 @@ def _render_side_panel(store_key: Optional[str], read_logs: Callable[[], str]) -
         return "Agreements", text.strip()
 
     else:
-        return "Historiek", read_logs()
+        return "History", read_logs()
 
 
 def _render_top_level(menu: Menu) -> tuple[Text, dict[str, MenuCategory]]:
@@ -112,7 +112,7 @@ def _render_top_level(menu: Menu) -> tuple[Text, dict[str, MenuCategory]]:
         text.append("\n\n")
 
     text.append("[Q]", style="bold red")
-    text.append("  Afsluiten")
+    text.append("  Quit application")
     return text, key_map
 
 
@@ -129,7 +129,7 @@ def _render_category(cat: MenuCategory) -> tuple[Tree, dict[str, MenuAction]]:
             label += f"\n     [dim]{item.description}[/dim]"
         tree.add(label)
 
-    tree.add("[bold yellow]\\[B][/bold yellow]  Terug")
+    tree.add("[bold yellow]\\[B][/bold yellow]  Back")
     return tree, key_map
 
 
@@ -145,7 +145,7 @@ def _render_company_overview(data) -> Optional[Panel]:
         return None
 
     table = Table(show_header=True, header_style="bold", show_lines=False, box=None, padding=(0, 2))
-    table.add_column("Werknemer", style="cyan", no_wrap=True)
+    table.add_column("Employee", style="cyan", no_wrap=True)
     table.add_column("Agreement", style="white", no_wrap=True)
     table.add_column("Type", style="yellow", no_wrap=True)
 
@@ -164,11 +164,11 @@ def _render_company_overview(data) -> Optional[Panel]:
         else:
             table.add_row(person_ref, "[dim]—[/dim]", "[dim]—[/dim]")
 
-    orphans = [a for a in agreements if not a.get("person") or a.get("person") not in employee_refs]
+    orphans = [a for a in agreements if not a.get("person") or a.get("person") not in employee_refs] #Ik wil toch eens kijken als we niet kunnen voorkomen dat we ooit wezen gaan hebben
     for agr in orphans:
-        table.add_row("[dim]onbekend[/dim]", agr["ess_reference"], agr["type"])
+        table.add_row("[dim]unknown[/dim]", agr["ess_reference"], agr["type"])
 
-    return Panel(table, title=f"Overzicht — {company_ref}", style="magenta")
+    return Panel(table, title=f"Overview — {company_ref}", style="magenta")
 
 
 def _draw(menu_panel: Panel, side_title: str, side_content: str, title: str, active_company: str = "", active_employee: str = "", active_agreement: str = "", env: str = "", overview_panel: Optional[Panel] = None) -> None:
@@ -176,10 +176,10 @@ def _draw(menu_panel: Panel, side_title: str, side_content: str, title: str, act
     if active_company:
         parts.append(f"[dim]Company:[/dim] [bold cyan]{active_company}[/bold cyan]")
     if active_employee:
-        parts.append(f"[dim]Werknemer:[/dim] [bold cyan]{active_employee}[/bold cyan]")
+        parts.append(f"[dim]Employee:[/dim] [bold cyan]{active_employee}[/bold cyan]")
     if active_agreement:
         parts.append(f"[dim]Agreement:[/dim] [bold cyan]{active_agreement}[/bold cyan]")
-    active_text = "   |   ".join(parts) if parts else "[dim]Geen actieve sessie[/dim]"
+    active_text = "   |   ".join(parts) if parts else "[dim]No active session[/dim]"
 
     layout = Layout()
     if overview_panel:
@@ -204,12 +204,11 @@ def _draw(menu_panel: Panel, side_title: str, side_content: str, title: str, act
         )
         height = 25
 
-    subtitle = f"version 0.6  |  [bold yellow]env: {env}[/bold yellow]" if env else "version 0.4"
+    subtitle = f"version 0.7  |  [bold yellow]env: {env}[/bold yellow]" if env else "version 0.4"
     outer = Panel(layout, title=f"[bold green]{title}[/bold green]", subtitle=subtitle, height=height)
     console.print(outer)
 
 # Runner
-
 
 def run_menu(menu: Menu, read_logs: Callable[[], str], data) -> None:
     """
@@ -225,17 +224,16 @@ def run_menu(menu: Menu, read_logs: Callable[[], str], data) -> None:
         _draw(Panel(menu_text, title="Menu", style="green"), side_title, side_content, menu.title, _get_active_company(data), _get_active_employee(data), _get_active_agreement(data), data.env, overview_panel)
         
 
-        choice = console.input("\n[green]Selecteer een optie: [/green]").strip().lower()
+        choice = console.input("\n[green]Choose an option: [/green]").strip().lower()
 
         if choice == "q":
-            console.print("[dim]Tot ziens![/dim]")
+            console.print("[dim]Goodbye![/dim]")
             break
 
         if choice not in cat_map:
-            console.input("[red]Ongeldige keuze.[/red] Druk op Enter...")
+            console.input("[red]Invalid choice.[/red] Press Enter...")
             continue
 
-        # --- Category level ---
         selected_cat = cat_map[choice]
 
         while True:
@@ -244,13 +242,13 @@ def run_menu(menu: Menu, read_logs: Callable[[], str], data) -> None:
             side_title, side_content = _render_side_panel(selected_cat.store_key, read_logs)
             _draw(Panel(cat_tree, title=f"Menu › {selected_cat.label}", style="green"), side_title, side_content, menu.title, _get_active_company(data), _get_active_employee(data), _get_active_agreement(data), data.env)
 
-            sub_choice = console.input("\n[green]Selecteer een optie: [/green]").strip().lower()
+            sub_choice = console.input("\n[green]Choose an option: [/green]").strip().lower()
 
             if sub_choice == "b":
                 break
 
             if sub_choice not in action_map:
-                console.input("[red]Ongeldige keuze.[/red] Druk op Enter...")
+                console.input("[red]Invalid choice.[/red] Press Enter...")
                 continue
 
             action_item = action_map[sub_choice]
@@ -262,5 +260,5 @@ def run_menu(menu: Menu, read_logs: Callable[[], str], data) -> None:
             except Exception as e:
                 console.print(f"\n[bold red]Fout bij '{action_item.label}': {e}[/bold red]")
 
-            console.input("\n[dim]Druk op Enter om terug te gaan...[/dim]")
+            console.input("\n[dim]Press enter to continue...[/dim]")
 

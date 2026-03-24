@@ -22,12 +22,12 @@ def init(c):
 def action_add_performances(data: CliData):
     agreement = data.get_agreement()
     if not agreement:
-        console.print("[red]❌ Geen agreement gevonden. Maak eerst een agreement aan.[/red]")
+        console.print("[red]❌ No agreement found. Create an agreement first.[/red]")
         return None
 
     agreement_ess_ref = agreement.get("agreement_ess_reference")
     if not agreement_ess_ref:
-        console.print("[red]❌ Agreement ESS reference niet gevonden.[/red]")
+        console.print("[red]❌ Agreement ESS reference not found.[/red]")
         return None
 
     builder = PerformancesBuilder(
@@ -38,8 +38,8 @@ def action_add_performances(data: CliData):
     while True:
         console.print("\n[bold]Performance toevoegen[/bold]")
 
-        start_date_raw = console.input("[green]Start datum (DD-MM-YYYY): [/green]").strip()
-        end_date_raw = console.input("[green]Eind datum  (DD-MM-YYYY): [/green]").strip()
+        start_date_raw = console.input("[green]Start date (DD-MM-YYYY): [/green]").strip()
+        end_date_raw = console.input("[green]End date (DD-MM-YYYY): [/green]").strip()
         try:
             start_date = parse_date(start_date_raw)
             end_date = parse_date(end_date_raw)
@@ -48,10 +48,10 @@ def action_add_performances(data: CliData):
             continue
         code = console.input("[green]Code: [/green]").strip().upper()
 
-        hours_input = console.input("[green]Uren per dag (leeg = overslaan): [/green]").strip()
+        hours_input = console.input("[green]hours per day (empty = skip): [/green]").strip()
         hours = float(hours_input) if hours_input else None
 
-        skip_weekends = console.input("[green]Weekends overslaan? (j/n): [/green]").strip().lower() == "j"
+        skip_weekends = console.input("[green]Skip weekends? (j/n): [/green]").strip().lower() == "j"
 
         builder.add_performance(
             start_date=start_date,
@@ -64,12 +64,12 @@ def action_add_performances(data: CliData):
         log_performance_added(agreement_ess_ref, code, start_date, end_date)
 
         summary = builder.get_calendar_summary()
-        console.print(f"[dim]Huidig totaal: {summary['total_entries']} entries over {summary['total_days']} dagen.[/dim]")
+        console.print(f"[dim]Current total: {summary['total_entries']} entries over {summary['total_days']} dagen.[/dim]")
 
-        if console.input("\n[green]Nog een performance toevoegen? (j/n): [/green]").strip().lower() != "j":
+        if console.input("\n[green]Add another performance? (j/n): [/green]").strip().lower() != "j":
             break
 
-    console.print("\n[yellow]Registreren...[/yellow]")
+    console.print("\n[yellow]Registrating...[/yellow]")
 
     async def _run():
         return await builder.build()
@@ -79,5 +79,5 @@ def action_add_performances(data: CliData):
         console.print(f"[bold green]✅ {result['total_entries']} entries geregistreerd over {result['total_days']} dagen.[/bold green]")
         return result
     except Exception as e:
-        console.print(f"[bold red]❌ Fout: {e}[/bold red]")
+        console.print(f"[bold red]❌ Error: {e}[/bold red]")
         return None

@@ -60,10 +60,10 @@ def action_create_new_employee(data: CliData):
         session_store.add_employee(result.get("person_ess_reference", ""), result.get("person_id", ""), data.get_company().get("company_ess_reference", ""))
         log_employee_created(result.get("person_ess_reference", ""))
         data.set_person(result)
-        console.print(f"[bold green]✅ Werknemer aangemaakt: {result.get('person_id')}[/bold green]")
+        console.print(f"[bold green]✅ Employee created: {result.get('person_id')}[/bold green]")
         return result
     except Exception as e:
-        console.print(f"[bold red]❌ Fout: {e}[/bold red]")
+        console.print(f"[bold red]❌ Error: {e}[/bold red]")
         return None
 
 
@@ -71,13 +71,13 @@ def action_load_employee(data: CliData):
     """Laad een bestaande werknemer op via ESS reference."""
     company = data.get_company()
     if not company:
-        console.print("[bold red]❌ Geen actieve company. Laad eerst een company.[/bold red]")
+        console.print("[bold red]❌ No active company. Load a company first.[/bold red]")
         return None
     
     console.print("\n[bold]Werknemer laden[/bold]")
-    person_ess_reference = console.input("[green]ESS reference werknemer: [/green]").strip()
+    person_ess_reference = console.input("[green]ESS reference employee: [/green]").strip()
     if not person_ess_reference:
-        console.print("[red]Geen ESS reference ingegeven.[/red]")
+        console.print("[red]No ESS reference given.[/red]")
         return None
 
     async def _run():
@@ -94,10 +94,10 @@ def action_load_employee(data: CliData):
         result = _get_loop().run_until_complete(_run())
         if result:
             data.set_person(result)
-            console.print(f"[bold green]✅ Werknemer geladen: {result.get('person_id')}[/bold green]")
+            console.print(f"[bold green]✅ Employee loaded: {result.get('person_id')}[/bold green]")
         else:
-            console.print(f"[red]❌ Werknemer '{person_ess_reference}' niet gevonden.[/red]")
+            console.print(f"[red]❌ Employee '{person_ess_reference}' not found.[/red]")
         return result
     except Exception as e:
-        console.print(f"[bold red]❌ Fout: {e}[/bold red]")
+        console.print(f"[bold red]❌ Error: {e}[/bold red]")
         return None

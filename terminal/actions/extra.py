@@ -19,42 +19,42 @@ def init(c, env: str = None):
 def action_clear_logs():
     """Wis het logbestand."""
     if not os.path.exists(_LOG_FILE):
-        console.print("[dim]Geen logbestand gevonden.[/dim]")
+        console.print("[dim]No log file found.[/dim]")
         return None
-    confirm = console.input("[yellow]Logs wissen? (j/n): [/yellow]").strip().lower()
+    confirm = console.input("[yellow]Clear logs? (j/n): [/yellow]").strip().lower()
     if confirm != "j":
-        console.print("[dim]Geannuleerd.[/dim]")
+        console.print("[dim]Cancelled.[/dim]")
         return None
     open(_LOG_FILE, "w").close()
-    console.print("[bold green]✅ Logs gewist.[/bold green]")
+    console.print("[bold green]✅ Logs cleared.[/bold green]")
     return None
 
 
 def action_clear_session_store():
     """Wis de session store."""
     if not os.path.exists(_SESSION_FILE):
-        console.print("[dim]Geen session store gevonden.[/dim]")
+        console.print("[dim]No session store found.[/dim]")
         return None
-    confirm = console.input("[yellow]Session store wissen? (j/n): [/yellow]").strip().lower()
+    confirm = console.input("[yellow]Clear session store? (j/n): [/yellow]").strip().lower()
     if confirm != "j":
-        console.print("[dim]Geannuleerd.[/dim]")
+        console.print("[dim]Cancelled.[/dim]")
         return None
     with open(_SESSION_FILE, "w") as f:
         f.write("{}")
-    console.print("[bold green]✅ Session store gewist.[/bold green]")
+    console.print("[bold green]✅ Session store cleared.[/bold green]")
     return None
 
 
 def action_clear_all():
     """Wis zowel logs als session store."""
-    confirm = console.input("[yellow]Logs én session store wissen? (j/n): [/yellow]").strip().lower()
+    confirm = console.input("[yellow]Clear logs and session store? (j/n): [/yellow]").strip().lower()
     if confirm != "j":
-        console.print("[dim]Geannuleerd.[/dim]")
+        console.print("[dim]Cancelled.[/dim]")
         return None
     if os.path.exists(_LOG_FILE):
         open(_LOG_FILE, "w").close()
     if os.path.exists(_SESSION_FILE):
         with open(_SESSION_FILE, "w") as f:
             f.write("{}")
-    console.print("[bold green]✅ Logs en session store gewist.[/bold green]")
+    console.print("[bold green]✅ Logs en session cleared.[/bold green]")
     return None
