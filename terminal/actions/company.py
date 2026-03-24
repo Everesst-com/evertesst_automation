@@ -21,6 +21,7 @@ def init(c):
     console = c
 
 
+
 def action_create_new_company(data: CliData):
     console.print("\n[bold]Company aanmaken[/bold]")
     company_name = console.input("[green]Company ESS reference: [/green]").strip()

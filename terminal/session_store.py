@@ -52,13 +52,14 @@ def add_employee(ess_reference: str, person_id: str, company_ess_reference: str)
     _save(data)
 
 
-def add_agreement(ess_reference: str, agreement_id: str, agreement_type: str, company_ess_reference: str):
+def add_agreement(ess_reference: str, agreement_id: str, agreement_type: str, company_ess_reference: str, person_ess_reference: str = ""):
     data = _load()
     data["agreements"].append({
         "ess_reference": ess_reference,
         "agreement_id": agreement_id,
         "type": agreement_type,
         "company": company_ess_reference,
+        "person": person_ess_reference,
         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     })
     _save(data)

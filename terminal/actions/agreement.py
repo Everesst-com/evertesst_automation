@@ -78,7 +78,7 @@ def action_create_structural_agreement(data: CliData):
         agreement_id = result.get("agreement_id", "")
         if isinstance(agreement_id, dict):
             agreement_id = agreement_id.get("id", "")
-        session_store.add_agreement(agreement_ess_reference, agreement_id, "structureel", data.get_company().get("company_ess_reference", ""))
+        session_store.add_agreement(agreement_ess_reference, agreement_id, "structureel", data.get_company().get("company_ess_reference", ""), person["person_ess_reference"])
         log_agreement_created(agreement_ess_reference, "structureel")
         console.print(f"[bold green]✅ Agreement aangemaakt: {agreement_id}[/bold green]")
         return result
@@ -133,7 +133,7 @@ def action_create_managing_director_agreement(data: CliData):
         agreement_id = result.get("agreement_id", "")
         if isinstance(agreement_id, dict):
             agreement_id = agreement_id.get("id", "")
-        session_store.add_agreement(agreement_ess_reference, agreement_id, "bedrijfsleider", data.get_company().get("company_ess_reference", ""))
+        session_store.add_agreement(agreement_ess_reference, agreement_id, "bedrijfsleider", data.get_company().get("company_ess_reference", ""), person["person_ess_reference"])
         log_agreement_created(agreement_ess_reference, "managing director")
         console.print(f"[bold green]✅ Agreement aangemaakt: {agreement_id}[/bold green]")
         return result
@@ -200,7 +200,7 @@ def action_create_occasional_agreement(data: CliData):
         agreement_id = result.get("agreement_id", "")
         if isinstance(agreement_id, dict):
             agreement_id = agreement_id.get("id", "")
-        session_store.add_agreement(agreement_ess_reference, agreement_id, "occasioneel", data.get_company().get("company_ess_reference", ""))
+        session_store.add_agreement(agreement_ess_reference, agreement_id, "occasioneel", data.get_company().get("company_ess_reference", ""), person["person_ess_reference"])
         log_agreement_created(agreement_ess_reference, "occasioneel")
         console.print(f"[bold green]✅ Agreement aangemaakt: {agreement_id}[/bold green]")
         return result
