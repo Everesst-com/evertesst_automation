@@ -81,3 +81,29 @@ def convert_payload_to_dict(payload):
         return first
 
     raise ValueError(f"Unsupported payload type: {type(payload)!r}")
+
+
+def find_objects_by_key(obj, target_key):
+    """Recursively collect all values for a given key anywhere in a nested dict/list.
+
+    This complements find_object_by_key_value() which returns only the first match.
+
+    Args:
+        obj: The object to search (dict/list)
+        target_key: Key name to collect values for
+
+    Returns:
+        List of values found for target_key (could include dicts, lists, scalars)
+    """
+    found = []
+
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if key == target_key:
+                found.append(value)
+            found.extend(find_objects_by_key(value, target_key))
+    elif isinstance(obj, list):
+        for item in obj:
+            found.extend(find_objects_by_key(item, target_key))
+
+    return found
