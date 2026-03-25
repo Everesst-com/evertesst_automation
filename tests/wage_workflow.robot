@@ -98,6 +98,7 @@ The calculation results should reflect the working times correctly
     ${r}=  Wait For Wage Calculation   factory=${factory}   setup=${result}   wage_period_end_date=${wage_period_end_date}
     Log Dictionary   ${r}[1]
     Should Not Be Empty   ${r}[0] msg=The wage calculation results should not be empty.
+    Should Not Be Empty   ${r}[1][details]   msg=The wage calculation details List should not be empty.
     Should Not Be Empty   ${r}[1][details][0]   msg=The wage calculation details should not be empty.
     Log List   ${r}[0]
     Set Suite Variable  ${wage_calculation_id}  ${r}[0][0][wageCalculationId]
