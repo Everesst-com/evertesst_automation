@@ -3258,11 +3258,11 @@ class service:
                                 #     "orderGiftVouchersService": null,
                                 #     "orderConsumptionVouchersService": {
                                 #         "provider": "string",
-                                #         "orderAutomatically": true,
                                 #         "period": {
                                 #             "startDate": "string",
                                 #             "endDate": "string"
-                                #         }
+                                #         },
+                                #         "orderAutomatically": true
                                 #     },
                                 #     "orderSportAndCultureVouchersService": null
                                 # }
@@ -7236,11 +7236,11 @@ class service:
                                 #     "orderGiftVouchersService": null,
                                 #     "orderConsumptionVouchersService": {
                                 #         "provider": "string",
-                                #         "orderAutomatically": true,
                                 #         "period": {
                                 #             "startDate": "string",
                                 #             "endDate": "string"
-                                #         }
+                                #         },
+                                #         "orderAutomatically": true
                                 #     },
                                 #     "orderSportAndCultureVouchersService": null
                                 # }

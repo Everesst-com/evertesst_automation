@@ -271,7 +271,8 @@ class service:
                     #                 "period": null,
                     #                 "code": "string"
                     #             }
-                    #         ]
+                    #         ],
+                    #         "reasonRefusedOccasionalEmploymentPeriodByDimona": "string"
                     #     },
                     #     "establishmentUnits": [
                     #         {
@@ -1052,17 +1053,17 @@ class service:
                         )
 
             class employment:
-                class by_employment_id:
+                class by_employee_agreement_id:
                     @staticmethod
-                    async def get(client, employment_id, data=None) -> dict:
+                    async def get(client, employee_agreement_id, data=None) -> dict:
                         """
-                        GET /test-support/projections/employment/{employmentId}
-                        Path params: employmentId (required)
+                        GET /test-support/projections/employment/{employeeAgreementId}
+                        Path params: employeeAgreementId (required)
                         """
                         path_params = {
-                            'employmentId': employment_id,
+                            'employeeAgreementId': employee_agreement_id,
                         }
-                        url = (service.BASE_PATH + '/test-support/projections/employment/{employmentId}').format(**path_params)
+                        url = (service.BASE_PATH + '/test-support/projections/employment/{employeeAgreementId}').format(**path_params)
                         query_params = None
                         return await client.request(
                             'GET', url, json=data, params=query_params,
@@ -1231,199 +1232,6 @@ class service:
                     'GET', url, json=data, params=query_params,
                 )
 
-        class delta_target_group_deductions_prognosis_rectification_calculation:
-            class by_target_group_deductions_prognosis_rectification_id:
-                @staticmethod
-                async def get(client, target_group_deductions_prognosis_rectification_id, data=None) -> dict:
-                    """
-                    GET /test-support/delta-target-group-deductions-prognosis-rectification-calculation/{targetGroupDeductionsPrognosisRectificationId}
-                    Path params: targetGroupDeductionsPrognosisRectificationId (required)
-                    """
-                    path_params = {
-                        'targetGroupDeductionsPrognosisRectificationId': target_group_deductions_prognosis_rectification_id,
-                    }
-                    url = (service.BASE_PATH + '/test-support/delta-target-group-deductions-prognosis-rectification-calculation/{targetGroupDeductionsPrognosisRectificationId}').format(**path_params)
-                    query_params = None
-                    return await client.request(
-                        'GET', url, json=data, params=query_params,
-                    )
-
-            class employer:
-                class by_employer_id:
-                    class quarter:
-                        class by_quarter:
-                            @staticmethod
-                            async def get(client, employer_id, quarter, data=None) -> dict:
-                                """
-                                GET /test-support/delta-target-group-deductions-prognosis-rectification-calculation/employer/{employerId}/quarter/{quarter}
-                                Path params: employerId (required), quarter (required)
-                                """
-                                path_params = {
-                                    'employerId': employer_id,
-                                    'quarter': quarter,
-                                }
-                                url = (service.BASE_PATH + '/test-support/delta-target-group-deductions-prognosis-rectification-calculation/employer/{employerId}/quarter/{quarter}').format(**path_params)
-                                query_params = None
-                                return await client.request(
-                                    'GET', url, json=data, params=query_params,
-                                )
-
-        class delta_target_group_deductions_optimization_calculation:
-            class by_target_group_deductions_optimization_id:
-                @staticmethod
-                async def get(client, target_group_deductions_optimization_id, data=None) -> dict:
-                    """
-                    GET /test-support/delta-target-group-deductions-optimization-calculation/{targetGroupDeductionsOptimizationId}
-                    Path params: targetGroupDeductionsOptimizationId (required)
-                    """
-                    path_params = {
-                        'targetGroupDeductionsOptimizationId': target_group_deductions_optimization_id,
-                    }
-                    url = (service.BASE_PATH + '/test-support/delta-target-group-deductions-optimization-calculation/{targetGroupDeductionsOptimizationId}').format(**path_params)
-                    query_params = None
-                    return await client.request(
-                        'GET', url, json=data, params=query_params,
-                    )
-
-            class employer:
-                class by_employer_id:
-                    class quarter:
-                        class by_quarter:
-                            @staticmethod
-                            async def get(client, employer_id, quarter, data=None) -> dict:
-                                """
-                                GET /test-support/delta-target-group-deductions-optimization-calculation/employer/{employerId}/quarter/{quarter}
-                                Path params: employerId (required), quarter (required)
-                                """
-                                path_params = {
-                                    'employerId': employer_id,
-                                    'quarter': quarter,
-                                }
-                                url = (service.BASE_PATH + '/test-support/delta-target-group-deductions-optimization-calculation/employer/{employerId}/quarter/{quarter}').format(**path_params)
-                                query_params = None
-                                return await client.request(
-                                    'GET', url, json=data, params=query_params,
-                                )
-
-        class delta_social_security_calculation:
-            class employment:
-                class by_employment_id:
-                    class wage_period_start_date:
-                        class by_start_date:
-                            class wage_period_end_date:
-                                class by_end_date:
-                                    @staticmethod
-                                    async def get(client, employment_id, start_date, end_date, data=None) -> dict:
-                                        """
-                                        GET /test-support/delta-social-security-calculation/employment/{employmentId}/wagePeriodStartDate/{startDate}/wagePeriodEndDate/{endDate}
-                                        Path params: employmentId (required), startDate (required), endDate (required)
-                                        """
-                                        path_params = {
-                                            'employmentId': employment_id,
-                                            'startDate': start_date,
-                                            'endDate': end_date,
-                                        }
-                                        url = (service.BASE_PATH + '/test-support/delta-social-security-calculation/employment/{employmentId}/wagePeriodStartDate/{startDate}/wagePeriodEndDate/{endDate}').format(**path_params)
-                                        query_params = None
-                                        return await client.request(
-                                            'GET', url, json=data, params=query_params,
-                                        )
-
-            class employer_social_security_calculation:
-                class by_employer_social_security_calculation_id:
-                    @staticmethod
-                    async def get(client, employer_social_security_calculation_id, data=None) -> dict:
-                        """
-                        GET /test-support/delta-social-security-calculation/employer-social-security-calculation/{employerSocialSecurityCalculationId}
-                        Path params: employerSocialSecurityCalculationId (required)
-                        """
-                        path_params = {
-                            'employerSocialSecurityCalculationId': employer_social_security_calculation_id,
-                        }
-                        url = (service.BASE_PATH + '/test-support/delta-social-security-calculation/employer-social-security-calculation/{employerSocialSecurityCalculationId}').format(**path_params)
-                        query_params = None
-                        return await client.request(
-                            'GET', url, json=data, params=query_params,
-                        )
-
-        class delta_group_insurance_contribution_calculation:
-            class group_insurance_contribution_calculation:
-                class by_group_insurance_contribution_calculation_id:
-                    @staticmethod
-                    async def get(client, group_insurance_contribution_calculation_id, data=None) -> dict:
-                        """
-                        GET /test-support/delta-group-insurance-contribution-calculation/group-insurance-contribution-calculation/{groupInsuranceContributionCalculationId}
-                        Path params: groupInsuranceContributionCalculationId (required)
-                        """
-                        path_params = {
-                            'groupInsuranceContributionCalculationId': group_insurance_contribution_calculation_id,
-                        }
-                        url = (service.BASE_PATH + '/test-support/delta-group-insurance-contribution-calculation/group-insurance-contribution-calculation/{groupInsuranceContributionCalculationId}').format(**path_params)
-                        query_params = None
-                        return await client.request(
-                            'GET', url, json=data, params=query_params,
-                        )
-
-            class employer:
-                class by_employer_id:
-                    class quarter:
-                        class by_quarter:
-                            class employer_class:
-                                class by_employer_class_code:
-                                    @staticmethod
-                                    async def get(client, employer_id, quarter, employer_class_code, data=None) -> dict:
-                                        """
-                                        GET /test-support/delta-group-insurance-contribution-calculation/employer/{employerId}/quarter/{quarter}/employer-class/{employerClassCode}
-                                        Path params: employerId (required), quarter (required), employerClassCode (required)
-                                        """
-                                        path_params = {
-                                            'employerId': employer_id,
-                                            'quarter': quarter,
-                                            'employerClassCode': employer_class_code,
-                                        }
-                                        url = (service.BASE_PATH + '/test-support/delta-group-insurance-contribution-calculation/employer/{employerId}/quarter/{quarter}/employer-class/{employerClassCode}').format(**path_params)
-                                        query_params = None
-                                        return await client.request(
-                                            'GET', url, json=data, params=query_params,
-                                        )
-
-        class delta_employer_monthly_co2_contribution_calculation:
-            class by_employer_monthly_c_o2_contribution_calculation_id:
-                @staticmethod
-                async def get(client, employer_monthly_c_o2_contribution_calculation_id, data=None) -> dict:
-                    """
-                    GET /test-support/delta-employer-monthly-co2-contribution-calculation/{employerMonthlyCO2ContributionCalculationId}
-                    Path params: employerMonthlyCO2ContributionCalculationId (required)
-                    """
-                    path_params = {
-                        'employerMonthlyCO2ContributionCalculationId': employer_monthly_c_o2_contribution_calculation_id,
-                    }
-                    url = (service.BASE_PATH + '/test-support/delta-employer-monthly-co2-contribution-calculation/{employerMonthlyCO2ContributionCalculationId}').format(**path_params)
-                    query_params = None
-                    return await client.request(
-                        'GET', url, json=data, params=query_params,
-                    )
-
-            class employer:
-                class by_employer_id:
-                    class year_month:
-                        class by_year_month:
-                            @staticmethod
-                            async def get(client, employer_id, year_month, data=None) -> dict:
-                                """
-                                GET /test-support/delta-employer-monthly-co2-contribution-calculation/employer/{employerId}/year-month/{yearMonth}
-                                Path params: employerId (required), yearMonth (required)
-                                """
-                                path_params = {
-                                    'employerId': employer_id,
-                                    'yearMonth': year_month,
-                                }
-                                url = (service.BASE_PATH + '/test-support/delta-employer-monthly-co2-contribution-calculation/employer/{employerId}/year-month/{yearMonth}').format(**path_params)
-                                query_params = None
-                                return await client.request(
-                                    'GET', url, json=data, params=query_params,
-                                )
-
         class contribution_deduction_calculations:
             class employer:
                 class by_employer_id:
@@ -1447,20 +1255,20 @@ class service:
 
         class co2_contribution_calculations:
             @staticmethod
-            async def get(client, employment_id, year_month, data=None) -> dict:
+            async def get(client, employee_agreement_id, year_month, data=None) -> dict:
                 """
                 GET /test-support/co2-contribution-calculations
-                Query params: employmentId (required), yearMonth (required)
+                Query params: employeeAgreementId (required), yearMonth (required)
                 """
                 url = service.BASE_PATH + '/test-support/co2-contribution-calculations'
                 query_params = {
-                    'employmentId': employment_id,
+                    'employeeAgreementId': employee_agreement_id,
                     'yearMonth': year_month,
                 }
                 # Remove optional query params with None
                 query_params = {k: v for k, v in query_params.items() if v is not None} or None
-                if employment_id is None:
-                    raise ValueError('Query parameter "employmentId" is required')
+                if employee_agreement_id is None:
+                    raise ValueError('Query parameter "employeeAgreementId" is required')
                 if year_month is None:
                     raise ValueError('Query parameter "yearMonth" is required')
                 return await client.request(

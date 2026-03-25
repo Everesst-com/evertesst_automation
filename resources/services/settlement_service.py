@@ -109,6 +109,24 @@ class service:
                     #     "value": 100.0
                     # }
 
+        class wage_advance_settlements:
+            @staticmethod
+            async def post(client, data=None) -> dict:
+                """
+                POST /v1/wage-advance-settlements
+                """
+                url = service.BASE_PATH + '/v1/wage-advance-settlements'
+                query_params = None
+                return await client.request(
+                    'POST', url, json=data, params=query_params,
+                )
+                # Example request body:
+                # {
+                #     "wageCalculationIds": [
+                #         "string"
+                #     ]
+                # }
+
         class wages_ui:
             class net_amounts_to_recover:
                 class by_person_id:
@@ -140,6 +158,18 @@ class service:
                     return await client.request(
                         'POST', url, json=data, params=query_params,
                     )
+
+        class wage_advance_settlement_for_persons:
+            @staticmethod
+            async def get(client, data=None) -> dict:
+                """
+                GET /test-support/wage-advance-settlement-for-persons
+                """
+                url = service.BASE_PATH + '/test-support/wage-advance-settlement-for-persons'
+                query_params = None
+                return await client.request(
+                    'GET', url, json=data, params=query_params,
+                )
 
         class settlement_for_persons:
             @staticmethod

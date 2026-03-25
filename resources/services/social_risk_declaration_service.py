@@ -3,24 +3,24 @@ class service:
     class v1:
         class zima001:
             class by_declaration_to_link_id:
-                class link_invalid_illnesses:
+                class link_invalid_zima001s:
                     @staticmethod
                     async def post(client, declaration_to_link_id, data=None) -> dict:
                         """
-                        POST /v1/zima001/{declarationToLinkId}/link-invalid-illnesses
+                        POST /v1/zima001/{declarationToLinkId}/link-invalid-zima001s
                         Path params: declarationToLinkId (required)
                         """
                         path_params = {
                             'declarationToLinkId': declaration_to_link_id,
                         }
-                        url = (service.BASE_PATH + '/v1/zima001/{declarationToLinkId}/link-invalid-illnesses').format(**path_params)
+                        url = (service.BASE_PATH + '/v1/zima001/{declarationToLinkId}/link-invalid-zima001s').format(**path_params)
                         query_params = None
                         return await client.request(
                             'POST', url, json=data, params=query_params,
                         )
                         # Example request body:
                         # {
-                        #     "invalidIllnessIds": [
+                        #     "invalidZima001Ids": [
                         #         "string"
                         #     ]
                         # }

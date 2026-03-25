@@ -13,6 +13,8 @@ class service:
                     return await client.request(
                         'POST', url, json=data, params=query_params,
                     )
+                    # Example request body:
+                    # "string"
 
         class sftp:
             class by_filename:
