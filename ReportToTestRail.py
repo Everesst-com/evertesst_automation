@@ -37,9 +37,11 @@ class MyResultVisitor(ResultVisitor):
         
         return "0s"
 
-report_date = datetime.now().strftime("%Y%m%d")
+
 
 if __name__ == '__main__':
+    report_date = (datetime.now() - timedelta(days=1)).strftime("%Y%m%d")  # Use yesterday's date for testing
+    #report_date = datetime.now().strftime("%Y%m%d")
     report_dir = Path("results")
     matches = list(report_dir.glob(f'output-{report_date}-*.xml'))
     
@@ -61,15 +63,16 @@ if __name__ == '__main__':
         if case_id:
             case_ids.append(int(case_id[2:]))  # Remove "C_" prefix to get the numeric ID
             case['case_id'] = int(case_id[2:])
-    #print(f"Extracted cases {case_info_list}")
-    config = ConfigLoader().load('test')
-    testrail = TestRailAPI(
-        base_url=config["testrail_url"],
-        username=config["testrail_user"],
-        api_key=config["testrail_api"]
-    )
-    run = testrail.create_test_run(project_id=1, suite_id=31, name=f"Automated Run_{report_date}", include_all=False, case_ids=case_ids)
-    print(f"Created test run in TestRail with ID: {run}")
-    #Will report results to the created run, mapping test cases by their case_id
-    test_reported = testrail.add_result_for_case(run_id=run['id'], TestCaseInfo=case_info_list)
-    print(f"Reported test results to TestRail: {test_reported}")
+    print(f"Extracted cases {case_info_list}")
+    print(f"Extracted case IDs: {case_ids}")
+    # config = ConfigLoader().load('test')
+    # testrail = TestRailAPI(
+    #     base_url=config["testrail_url"],
+    #     username=config["testrail_user"],
+    #     api_key=config["testrail_api"]
+    # )
+    # run = testrail.create_test_run(project_id=1, suite_id=31, name=f"Automated Run_{report_date}", include_all=False, case_ids=case_ids)
+    # print(f"Created test run in TestRail with ID: {run}")
+    # #Will report results to the created run, mapping test cases by their case_id
+    # test_reported = testrail.add_result_for_case(run_id=run['id'], TestCaseInfo=case_info_list)
+    # print(f"Reported test results to TestRail: {test_reported}")

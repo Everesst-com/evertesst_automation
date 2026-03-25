@@ -308,6 +308,180 @@ class service:
                         'GET', url, json=data, params=query_params,
                     )
 
+            class sectoral_bonus:
+                class by_id:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v1/wage-concept/sectoral-bonus/{id}
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v1/wage-concept/sectoral-bonus/{id}').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "baseVersionId": {
+                        #         "value": "string"
+                        #     },
+                        #     "period": {
+                        #         "startDate": "string",
+                        #         "endDate": "string",
+                        #         "open": true,
+                        #         "closed": true,
+                        #         "openStarted": true,
+                        #         "openEnded": true
+                        #     },
+                        #     "seniority": {
+                        #         "minimumSeniorityMonths": 0,
+                        #         "includeNonContiguousEmployments": true
+                        #     },
+                        #     "terminationReasonRights": [
+                        #         {
+                        #             "terminationReason": "string",
+                        #             "minimumSeniorityMonths": 0,
+                        #             "readOnly": true
+                        #         }
+                        #     ],
+                        #     "dayLimitInService": 0,
+                        #     "dayLimitOutOfService": 0,
+                        #     "referencePeriodData": {
+                        #         "frequency": "YEARLY",
+                        #         "baseAmount": 0.0,
+                        #         "referencePeriods": [
+                        #             {
+                        #                 "payoutMonth": 0,
+                        #                 "referencePeriodStartMonthOffset": 0,
+                        #                 "referencePeriodLength": 0
+                        #             }
+                        #         ]
+                        #     },
+                        #     "activeWorkTimeElements": [
+                        #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                        #     ],
+                        #     "unlimitedAssimilatedWorkTimeElements": [
+                        #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                        #     ],
+                        #     "notAssimilatedWorkTimeElements": [
+                        #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                        #     ],
+                        #     "workTimeAssimilationLimits": [
+                        #         {
+                        #             "justificationIdentifier": "string",
+                        #             "workTimeElementDefinitions": [
+                        #                 "ADDITIONAL_HOURS_PARTTIME_WORK"
+                        #             ],
+                        #             "maxNumberOfDays": 0,
+                        #             "dayType": "WORK_DAY",
+                        #             "alsoAppliesOnContiguousPeriodsCrossingReferencePeriods": true
+                        #         }
+                        #     ]
+                        # }
+
+                    class deviate:
+                        @staticmethod
+                        async def post(client, id, data=None) -> dict:
+                            """
+                            POST /v1/wage-concept/sectoral-bonus/{id}/deviate
+                            Path params: id (required)
+                            """
+                            path_params = {
+                                'id': id,
+                            }
+                            url = (service.BASE_PATH + '/v1/wage-concept/sectoral-bonus/{id}/deviate').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'POST', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "baseVersionId": {
+                            #         "value": "string"
+                            #     },
+                            #     "configurationLevel": {
+                            #         "level": "string",
+                            #         "jointCommittee": "string",
+                            #         "companyId": "string"
+                            #     },
+                            #     "period": {
+                            #         "startDate": "string",
+                            #         "endDate": "string",
+                            #         "open": true,
+                            #         "closed": true,
+                            #         "openStarted": true,
+                            #         "openEnded": true
+                            #     },
+                            #     "seniority": {
+                            #         "minimumSeniorityMonths": 0,
+                            #         "includeNonContiguousEmployments": true
+                            #     },
+                            #     "terminationReasonRights": [
+                            #         {
+                            #             "terminationReason": "string",
+                            #             "minimumSeniorityMonths": 0,
+                            #             "readOnly": true
+                            #         }
+                            #     ],
+                            #     "dayLimitInService": 0,
+                            #     "dayLimitOutOfService": 0,
+                            #     "referencePeriodData": {
+                            #         "frequency": "YEARLY",
+                            #         "baseAmount": 0.0,
+                            #         "referencePeriods": [
+                            #             {
+                            #                 "payoutMonth": 0,
+                            #                 "referencePeriodStartMonthOffset": 0,
+                            #                 "referencePeriodLength": 0
+                            #             }
+                            #         ]
+                            #     },
+                            #     "activeWorkTimeElements": [
+                            #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                            #     ],
+                            #     "unlimitedAssimilatedWorkTimeElements": [
+                            #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                            #     ],
+                            #     "notAssimilatedWorkTimeElements": [
+                            #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                            #     ],
+                            #     "workTimeAssimilationLimits": [
+                            #         {
+                            #             "justificationIdentifier": "string",
+                            #             "workTimeElementDefinitions": [
+                            #                 "ADDITIONAL_HOURS_PARTTIME_WORK"
+                            #             ],
+                            #             "maxNumberOfDays": 0,
+                            #             "dayType": "WORK_DAY",
+                            #             "alsoAppliesOnContiguousPeriodsCrossingReferencePeriods": true
+                            #         }
+                            #     ]
+                            # }
+
+                @staticmethod
+                async def get(client, level, joint_committee=None, company_id=None, data=None) -> dict:
+                    """
+                    GET /v1/wage-concept/sectoral-bonus
+                    Query params: level (required), jointCommittee (optional), companyId (optional)
+                    """
+                    url = service.BASE_PATH + '/v1/wage-concept/sectoral-bonus'
+                    query_params = {
+                        'level': level,
+                        'jointCommittee': joint_committee,
+                        'companyId': company_id,
+                    }
+                    # Remove optional query params with None
+                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                    if level is None:
+                        raise ValueError('Query parameter "level" is required')
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
+
             class meal_voucher:
                 class by_id:
                     @staticmethod
@@ -655,27 +829,6 @@ class service:
                     Query params: level (required), jointCommittee (optional), companyId (optional)
                     """
                     url = service.BASE_PATH + '/v1/wage-concept/end-of-year-bonus'
-                    query_params = {
-                        'level': level,
-                        'jointCommittee': joint_committee,
-                        'companyId': company_id,
-                    }
-                    # Remove optional query params with None
-                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
-                    if level is None:
-                        raise ValueError('Query parameter "level" is required')
-                    return await client.request(
-                        'GET', url, json=data, params=query_params,
-                    )
-
-            class sectoral_bonus:
-                @staticmethod
-                async def get(client, level, joint_committee=None, company_id=None, data=None) -> dict:
-                    """
-                    GET /v1/wage-concept/sectoral-bonus
-                    Query params: level (required), jointCommittee (optional), companyId (optional)
-                    """
-                    url = service.BASE_PATH + '/v1/wage-concept/sectoral-bonus'
                     query_params = {
                         'level': level,
                         'jointCommittee': joint_committee,

@@ -2,81 +2,100 @@ class service:
     BASE_PATH = '/performances-component'
     class test_support:
         class vacation_credit_factor:
-            class vacation_right:
-                @staticmethod
-                async def post(client, data=None) -> dict:
-                    """
-                    POST /test-support/vacation-credit-factor/vacation-right
-                    """
-                    url = service.BASE_PATH + '/test-support/vacation-credit-factor/vacation-right'
-                    query_params = None
-                    return await client.request(
-                        'POST', url, json=data, params=query_params,
-                    )
-                    # Example request body:
-                    # {
-                    #     "employeeAgreementId": "string",
-                    #     "calculationDate": "string",
-                    #     "currentCompanyVacationCreditYearCertificates": [
-                    #         {
-                    #             "certificateId": "string",
-                    #             "natureOfWork": "string",
-                    #             "period": {
-                    #                 "startDate": "string",
-                    #                 "endDate": "string"
-                    #             },
-                    #             "subperiods": [
-                    #                 {
-                    #                     "period": null,
-                    #                     "employmentFraction": {
-                    #                         "numerator": 0.0,
-                    #                         "denominator": 0.0
-                    #                     },
-                    #                     "nonAssimilatedHours": 0.0,
-                    #                     "youthAndSeniorVacationHours": 0.0
-                    #                 }
-                    #             ]
-                    #         }
-                    #     ]
-                    # }
+            class structural:
+                class vacation_right:
+                    @staticmethod
+                    async def post(client, data=None) -> dict:
+                        """
+                        POST /test-support/vacation-credit-factor/structural/vacation-right
+                        """
+                        url = service.BASE_PATH + '/test-support/vacation-credit-factor/structural/vacation-right'
+                        query_params = None
+                        return await client.request(
+                            'POST', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "employeeAgreementId": "string",
+                        #     "calculationDate": "string",
+                        #     "currentCompanyVacationCreditYearCertificates": [
+                        #         {
+                        #             "certificateId": "string",
+                        #             "natureOfWork": "string",
+                        #             "period": {
+                        #                 "startDate": "string",
+                        #                 "endDate": "string"
+                        #             },
+                        #             "subperiods": [
+                        #                 {
+                        #                     "period": null,
+                        #                     "employmentFraction": {
+                        #                         "numerator": 0.0,
+                        #                         "denominator": 0.0
+                        #                     },
+                        #                     "nonAssimilatedHours": 0.0,
+                        #                     "youthAndSeniorVacationHours": 0.0
+                        #                 }
+                        #             ]
+                        #         }
+                        #     ]
+                        # }
 
-            class vacation_pay:
-                @staticmethod
-                async def post(client, data=None) -> dict:
-                    """
-                    POST /test-support/vacation-credit-factor/vacation-pay
-                    """
-                    url = service.BASE_PATH + '/test-support/vacation-credit-factor/vacation-pay'
-                    query_params = None
-                    return await client.request(
-                        'POST', url, json=data, params=query_params,
-                    )
-                    # Example request body:
-                    # {
-                    #     "employeeAgreementId": "string",
-                    #     "calculationDate": "string",
-                    #     "currentCompanyVacationCreditYearCertificates": [
-                    #         {
-                    #             "certificateId": "string",
-                    #             "natureOfWork": "string",
-                    #             "period": {
-                    #                 "startDate": "string",
-                    #                 "endDate": "string"
-                    #             },
-                    #             "subperiods": [
-                    #                 {
-                    #                     "period": null,
-                    #                     "employmentFraction": {
-                    #                         "numerator": 0.0,
-                    #                         "denominator": 0.0
-                    #                     },
-                    #                     "nonAssimilatedHours": 0.0,
-                    #                     "youthAndSeniorVacationHours": 0.0
-                    #                 }
-                    #             ]
-                    #         }
-                    #     ]
-                    # }
+                class vacation_pay:
+                    @staticmethod
+                    async def post(client, data=None) -> dict:
+                        """
+                        POST /test-support/vacation-credit-factor/structural/vacation-pay
+                        """
+                        url = service.BASE_PATH + '/test-support/vacation-credit-factor/structural/vacation-pay'
+                        query_params = None
+                        return await client.request(
+                            'POST', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "employeeAgreementId": "string",
+                        #     "calculationDate": "string",
+                        #     "currentCompanyVacationCreditYearCertificates": [
+                        #         {
+                        #             "certificateId": "string",
+                        #             "natureOfWork": "string",
+                        #             "period": {
+                        #                 "startDate": "string",
+                        #                 "endDate": "string"
+                        #             },
+                        #             "subperiods": [
+                        #                 {
+                        #                     "period": null,
+                        #                     "employmentFraction": {
+                        #                         "numerator": 0.0,
+                        #                         "denominator": 0.0
+                        #                     },
+                        #                     "nonAssimilatedHours": 0.0,
+                        #                     "youthAndSeniorVacationHours": 0.0
+                        #                 }
+                        #             ]
+                        #         }
+                        #     ]
+                        # }
+
+            class occasional:
+                class vacation_right:
+                    @staticmethod
+                    async def post(client, data=None) -> dict:
+                        """
+                        POST /test-support/vacation-credit-factor/occasional/vacation-right
+                        """
+                        url = service.BASE_PATH + '/test-support/vacation-credit-factor/occasional/vacation-right'
+                        query_params = None
+                        return await client.request(
+                            'POST', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "employeeAgreementId": "string",
+                        #     "calculationDate": "string"
+                        # }
 
         class vacation_balance_factor:
             @staticmethod
