@@ -559,15 +559,16 @@ async def add_performance(factory:BuilderFactory, agreement_ess_ref:str) -> Dict
 async def add_working_times(factory:BuilderFactory, agreement_ess_ref:str) -> Dict:
     # Add working time schedules
     wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
+
     wt_builder.add_simple_weekly_schedule(
-        start_date=get_date(month=1, day=1),
-        end_date=get_date(month=6, day=30),
+        start_date=get_date(month=1, day=1, years=-1),
+        end_date=get_date(month=6, day=30, years=-1),
         hours_per_day={1: 8.0, 2: 8.0, 3: 8.0, 4: 8.0, 5: 8.0, 6: None, 7: None},
         denominator=40.0,
     )
     wt_builder.add_simple_weekly_schedule(
-        start_date=get_date(month=7, day=1),
-        end_date=get_date(month=8, day=31),
+        start_date=get_date(month=7, day=1, years=-1),
+        end_date=get_date(month=8, day=31, years=-1),
         hours_per_day={1: 4.0, 2: 4.0, 3: None, 4: 4.0, 5: 4.0, 6: None, 7: None},
         denominator=40.0,
     )

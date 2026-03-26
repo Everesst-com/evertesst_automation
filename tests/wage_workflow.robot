@@ -78,8 +78,9 @@ The calculation results should reflect the performance additions correctly
     Log List   ${r}[0]
 
 I have created a company, an employee and an agreement with working times
-    ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${c}=  Create Base Setup   client=${client}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
+    ${start_date}=  test_helpers.Get Date   day=1  month=1   years=-1
+    ${wage_period_end_date}=    test_helpers.Get Date   months=2   day=31
+    ${c}=  Create Base Setup   client=${client}   start_date=${start_date}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}
@@ -94,7 +95,7 @@ I add working times to the agreement
     Should Not Be Empty   ${r}   msg=Performance addition result should not be empty.
 
 The calculation results should reflect the working times correctly
-    ${wage_period_end_date}=    test_helpers.Get Date   month=8   day=31
+    ${wage_period_end_date}=    test_helpers.Get Date   month=8   day=31  years=-1
     ${r}=  Wait For Wage Calculation   factory=${factory}   setup=${result}   wage_period_end_date=${wage_period_end_date}
     Log Dictionary   ${r}[1]
     Should Not Be Empty   ${r}[0] msg=The wage calculation results should not be empty.
