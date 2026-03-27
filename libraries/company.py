@@ -1,7 +1,7 @@
-import random
-from typing import Optional, Dict, Any
+from typing import Optional, Dict
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
+from resources.services.contributions_deductions_component import service as ContributionsDeductionsService
 import logging
 logger = logging.getLogger(__name__)
 
@@ -21,6 +21,7 @@ class CompanyBuilder:
     ):
         self.client = client
         self.service = EmployerEmployeeService
+        self.contributions_deductions_service = ContributionsDeductionsService
         self.faker = fake
         self.onboarding_id: Optional[str] = None
         self.company_id: Optional[str] = None
@@ -65,6 +66,13 @@ class CompanyBuilder:
             self.end_date = end_date
             self.end_year = int(end_date[:4]) if end_date else None
         return self
+    
+    def determine_quarter(self, date_str: str) -> str:
+        """Determine the quarter for a given date string."""
+        month = int(date_str[5:7])
+        year = date_str[:4]
+        quarter = (month - 1) // 3 + 1
+        return f"{year}{quarter}"
 
     def with_overrides(self, step: str, overrides: Dict) -> "CompanyBuilder":
         """Set field overrides for a specific step."""
@@ -444,6 +452,57 @@ class CompanyBuilder:
         self.contract_id = response.body
         return self
 
+    async def _check_target_group_deduction_rights_exist(self, quarter:str) -> bool:
+        """Check if target group deduction rights already exist."""
+        try:
+            response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.get(
+                client=self.client,
+                company_ess_reference=self.company_ess_reference,
+                quarter_year=quarter[:4],
+                quarter_ordinal=quarter[4:]
+            )
+            return response.body is not None and response.body != {}
+        except Exception:
+            return False
+
+    async def create_employer_target_group_deduction_rights(self) -> "CompanyBuilder":
+        """Create employer target group deduction rights."""
+        from resources.utils.date_helpers import convert_to_iso_format
+        quarter = self.determine_quarter(self.start_date)
+        if self.skip_if_exists and await self._check_target_group_deduction_rights_exist(quarter):
+            return self
+        else:
+            body = {
+                "quarter": quarter,
+                "essReference": self.company_ess_reference,
+                "editedRights": [
+                    {
+                        "rightType": 1,
+                        "actionRight": "APPLY",
+                        "startDate": convert_to_iso_format(self.start_date),
+                        "startQuarter": quarter,
+                        "endQuarter": "",
+                        "numberOfQuartersAppliedBeforeOnboarding": 0,
+                        "numberOfQuartersApplied": 0
+                    }
+                ]
+            }
+            logger.info(f"Creating employer target group deduction rights with body: {body}")
+            response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.put(
+                self.client, body
+            )
+            if self.validate_responses and response.status != 204:
+                raise Exception(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
+            
+        response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.get(
+            client=self.client,
+            ess_reference=self.company_ess_reference,
+            quarter_year=quarter[:4],
+            quarter_ordinal=quarter[4:]
+        )
+        self.employer_target_group_deduction_rights = response.body
+        return self
+
     async def build(self) -> Dict:
         """Execute all steps and return company data."""
         await self.create_onboarding()
@@ -453,6 +512,7 @@ class CompanyBuilder:
         await self.finish()
         await self.approve()
         await self.create_contract()
+        await self.create_employer_target_group_deduction_rights()
 
         return {
             "onboarding_id": self.onboarding_id,
@@ -462,5 +522,6 @@ class CompanyBuilder:
             "contract_ess_reference": f"CONT-{self.company_ess_reference}",
             "start_date": self.start_date,
             "end_date": self.end_date,
+            "employer_target_group_deduction_rights": self.employer_target_group_deduction_rights,
             "skipped": self.skipped_steps if self.skip_if_exists else [],
         }

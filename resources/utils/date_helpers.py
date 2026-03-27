@@ -88,6 +88,18 @@ def convert_to_datetime(date_str: str) -> datetime:
     """
     return datetime.fromisoformat(date_str.replace("Z", "+00:00"))
 
+def convert_to_iso_format(date_str: str) -> str:
+    """Convert a date string to ISO 8601 format in UTC.
+    
+    Args:
+        date_str: Date string in 'YYYY-MM-DD' format
+    Returns:
+        Date string in ISO 8601 format (e.g., '2024-01-01T00:00:00.000Z')
+    """
+    date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+    utc_date = date_obj.replace(tzinfo=timezone.utc)
+    return utc_date.strftime("%Y-%m-%dT%H:%M:%S.%fZ")[:-4] + "Z"
+
 def get_end_of_month(date_str: str) -> str:
     """Get the last day of the month for a given date."""
     date_obj = datetime.strptime(date_str, "%Y-%m-%d")
