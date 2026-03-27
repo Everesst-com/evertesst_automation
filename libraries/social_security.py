@@ -96,7 +96,7 @@ def check_employee_deduction_match(worker_calc:Dict, worker_event:Dict) -> bool:
     
 def check_redistributions_sum_matches(worker_calc:Dict) -> bool:
     """
-    This will check if the sum of redistributions in the worker calculation matches the sum of redistributions in the worker event, within a certain tolerance.
+    This will check if the sum of redistributions
     
     :param worker_calc: The worker calculation data
     :type worker_calc: Dict

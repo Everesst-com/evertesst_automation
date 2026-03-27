@@ -25,7 +25,9 @@ Verify that after the wage calculation is finalized, the social security event c
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
-    And The event should contain the correct data
+    And The calculation added event should contain the correct data
+    And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT_V1 should contain data for the company
+    And The finalized event should contain the correct data
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
@@ -35,7 +37,9 @@ Verify that after the wage calculation is finalized, the social security event c
     Then The wage calculation event should contain finalization data
     And The social security event CO2_CONTRIBUTIONS_CALCULATED_PUBLIC_EVENT_V1 should contain data for the company
     And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
-    And The event should contain the correct data
+    And The calculation added event should contain the correct data
+    And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT_V1 should contain data for the company
+    And The finalized event should contain the correct data
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a Wage Scale
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a employee with a Wage Scale
@@ -44,7 +48,9 @@ Verify that after the wage calculation is finalized, the social security event c
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
-    And The event should contain the correct data
+    And The calculation added event should contain the correct data
+    And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT_V1 should contain data for the company
+    And The finalized event should contain the correct data
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
@@ -53,7 +59,9 @@ Verify that after the wage calculation is finalized, the social security event c
     When I finalize the wage calculation for my flexi employee
     Then The wage calculation event should contain finalization data
     And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
-    And The event should contain the correct data
+    And The calculation added event should contain the correct data
+    And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT_V1 should contain data for the company
+    And The finalized event should contain the correct data
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a managing director with a company car
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a managing director with a company car
@@ -62,7 +70,8 @@ Verify that after the wage calculation is finalized, the social security event c
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
-    And The event should contain the correct data
+    And The calculation added event should contain the correct data
+
 
 *** Keywords ***
 I have created a company, an employee and a agreement
@@ -184,8 +193,9 @@ The social security event ${event_type} should contain data for the company
     Should Be True   ${length} > 0    msg=There should be at least one social security event for the company
     Set Suite Variable  ${dmfa_result}   ${r}[0]
 
-The event should contain the correct data
+The calculation added event should contain the correct data
     Log Dictionary  ${wage_result}
+    Log Dictionary   ${dmfa_result}
     Should Be Equal  ${wage_result}[finalizationId]   ${dmfa_result}[processId]  msg=The processId should be the same as the wage calculation finalizationId
     IF  """${agreement_type}""" == "WHITE_COLLAR"
         Log Dictionary   ${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
@@ -198,5 +208,15 @@ The event should contain the correct data
         Should Be True   ${check}    msg=The employee social security deduction in the event should match the wage calculation result
         ${check}=   Check Redistributions Sum Matches
         ...    worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]
-        Should Be True   ${check}    msg=The sum of the redistributions in the event should match the redistribution amount in the wage calculation result
+        Should Be True   ${check}    msg=The sum of the redistributions in the event 
+    END
+
+The finalized event should contain the correct data
+    Log Dictionary   ${wage_result}
+    Log Dictionary   ${dmfa_result}[workerRecord]
+    ${check}=   Check Redistributions Sum Matches  ${dmfa_result}[workerRecord]
+    Should Be True   ${check}    msg=The sum of all the amounts in the redistributions should match the amount of the contribution
+    FOR  ${contribution}  IN  @{dmfa_result}[workerRecord][contributions]
+        Log Dictionary   ${contribution}
+        Should Not Be Empty  ${contribution}[redistributions]   msg=No redistributions found for contribution
     END
