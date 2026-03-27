@@ -1,6 +1,7 @@
 from typing import Optional, Dict
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
+from resources.services.contributions_deductions_component import service as ContributionsDeductionsService
 import logging
 logger = logging.getLogger(__name__)
 
@@ -18,6 +19,7 @@ class CompanyV2:
     ):
         self.client = client
         self.service = EmployerEmployeeService
+        self.contributions_deductions_service = ContributionsDeductionsService
         self.faker = fake
         self.company_ess_reference = company_ess_reference
         self.skip_if_exists = skip_if_exists
@@ -394,6 +396,57 @@ class CompanyV2:
         response = await self.service.test_support.companies.by_ess_reference.get(self.client, ess_ref)
         logger.info(f"Updated company data: {response.body}")
         return response.body
+    
+    async def _check_target_group_deduction_rights_exist(self, quarter:str) -> bool:
+        """Check if target group deduction rights already exist."""
+        try:
+            response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.get(
+                client=self.client,
+                company_ess_reference=self.company_ess_reference,
+                quarter_year=quarter[:4],
+                quarter_ordinal=quarter[4:]
+            )
+            return response.body is not None and response.body != {}
+        except Exception:
+            return False
+
+    async def create_employer_target_group_deduction_rights(self) -> "CompanyV2":
+        """Create employer target group deduction rights."""
+        from resources.utils.date_helpers import convert_to_iso_format
+        quarter = self.determine_quarter(self.start_date)
+        if self.skip_if_exists and await self._check_target_group_deduction_rights_exist(quarter):
+            return self
+        else:
+            body = {
+                "quarter": quarter,
+                "essReference": self.company_ess_reference,
+                "editedRights": [
+                    {
+                        "rightType": 1,
+                        "actionRight": "APPLY",
+                        "startDate": convert_to_iso_format(self.start_date),
+                        "startQuarter": quarter,
+                        "endQuarter": "",
+                        "numberOfQuartersAppliedBeforeOnboarding": 0,
+                        "numberOfQuartersApplied": 0
+                    }
+                ]
+            }
+            logger.info(f"Creating employer target group deduction rights with body: {body}")
+            response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.put(
+                self.client, body
+            )
+            if self.validate_responses and response.status != 204:
+                raise Exception(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
+            
+        response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.get(
+            client=self.client,
+            ess_reference=self.company_ess_reference,
+            quarter_year=quarter[:4],
+            quarter_ordinal=quarter[4:]
+        )
+        self.employer_target_group_deduction_rights = response.body
+        return self
 
     async def build(self) -> Dict:
         await self.create_onboarding()
@@ -410,9 +463,8 @@ class CompanyV2:
             "contract_data": self.contract_data,
             "company_ess_reference": self.company_ess_reference,
             "contract_ess_reference": self.contract_ess_reference,
-            #"service_group_ess_reference": self.contract_data["serviceGroups"][0]["essReference"],
-            #"service_group_id": self.contract_data["serviceGroups"][0]["serviceGroupId"],
             "start_date": self.start_date,
             "end_date": self.end_date,
+            "employer_target_group_deduction_rights": self.employer_target_group_deduction_rights,
             "skipped": self.skipped_steps if self.skip_if_exists else [],
         }

@@ -94,14 +94,12 @@ def check_employee_deduction_match(worker_calc:Dict, worker_event:Dict) -> bool:
         actual_amount = calc_deductions[definition]
         return almost_equal(expected_amount, actual_amount)
     
-def check_redistributions_sum_matches(worker_calc:Dict, worker_event:Dict) -> bool:
+def check_redistributions_sum_matches(worker_calc:Dict) -> bool:
     """
     This will check if the sum of redistributions in the worker calculation matches the sum of redistributions in the worker event, within a certain tolerance.
     
     :param worker_calc: The worker calculation data
     :type worker_calc: Dict
-    :param worker_event: The worker event data
-    :type worker_event: Dict
     :return: True if the sums match within the tolerance, False otherwise
     :rtype: bool
     """
