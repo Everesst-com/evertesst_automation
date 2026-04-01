@@ -658,11 +658,15 @@ class WageProcessWorkflow:
                     response = await self.wf_service.v1.completewagefinalizations.automatic_corrections_finalize.post(
                         self.client, finalization_body
                     )
+                    if response.status != 200:
+                        raise Exception(f"Failed to finalize corrections for period {period_end}. Status: {response.status}, Body: {response.body}")
                 else:
                     finalization_body["currentWagePeriodEndDate"] = period_end
                     response = await self.wf_service.v1.completewagefinalizations.automatic_finalize.post(
                         self.client, finalization_body
                     )
+                    if response.status != 200:
+                        raise Exception(f"Failed to finalize managing director period {period_end}. Status: {response.status}, Body: {response.body}")
 
                 logger.info(f"Successfully finalized managing director period {period_end}")
 

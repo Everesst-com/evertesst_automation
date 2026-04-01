@@ -197,3 +197,41 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
         f"Expected field {expected_field}, got {test_event['validationErrors'][0]['valueByKey'][0]}"
 
     return test_event
+
+async def get_settlement_events_for_person(client, person_ess_ref: str, max_results: int = 15) -> List[Dict]:
+    events_workflow = EventsWorkflow(client=client)
+    events =  await events_workflow.get_settlement_public_events(max_results=max_results)
+    events_for_person: List[Dict] = []
+    for event in events:
+        if event["payload"].get("personEssReference") == person_ess_ref:
+            events_for_person.append(event["payload"])
+    return events_for_person
+
+def check_event_contains_flag(settlement_events: List[Dict], flag_value: bool) -> bool:
+    """
+    Check whether any settlement event contains a debt (or agreement) with
+    an `onHold` flag equal to `flag_value`.
+    """
+    for event in settlement_events:
+        sba = event.get("settlementByAgreement")
+        logger.info(f'Checking event: {sba}')
+        if not isinstance(sba, dict):
+            continue
+        for agreement_value in sba.values():
+            if not isinstance(agreement_value, dict):
+                continue
+            # Agreement-level onHold (if present)
+            if agreement_value.get("onHold") == flag_value:
+                logger.info(f'Found matching onHold at agreement level: {agreement_value}')
+                return True
+            # Check debts under this agreement (dynamic debt keys)
+            sbd = agreement_value.get("settlementByDebt")
+            if not isinstance(sbd, dict):
+                continue
+            for debt_value in sbd.values():
+                if not isinstance(debt_value, dict):
+                    continue
+                if debt_value.get("onHold") == flag_value:
+                    logger.info(f'Found matching onHold at debt level: {debt_value}')
+                    return True
+    return False
