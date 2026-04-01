@@ -456,6 +456,7 @@ class CompanyV2:
         await self.finish()
         await self.approve()
         await self.create_contract()
+        await self.create_employer_target_group_deduction_rights()
 
         return {
             "onboarding_id": self.onboarding_id,
