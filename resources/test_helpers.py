@@ -3,10 +3,10 @@ import secrets
 import logging
 import asyncio
 
-from typing import Optional, Dict, List
+from typing import Optional, Dict, List, Literal
 
 from resources.actions.wages import WageProcessWorkflow
-from resources.utils.date_helpers import get_date, convert_to_datetime, get_now
+from resources.utils.date_helpers import get_date, convert_to_datetime, get_now, subtract_days
 from resources.wage_codes import Reimbursements
 
 from services.todo_service import service as TodoService
@@ -14,6 +14,7 @@ from services.employer_employee_service import service as EmployerEmployeeServic
 from services.wage_document_component import service as WageDocumentComponentService
 
 from libraries.factory import BuilderFactory
+from libraries.debt import DebtBuilder
 from libraries.reimbursements import RegisterReimbursementsBuilder
 
 logger = logging.getLogger(__name__)
@@ -282,7 +283,14 @@ async def create_structural_agreement_reimbursement(client,structural_employee_a
 
     return result
 
-async def create_managing_director_reimbursement(client, employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
+async def create_managing_director_reimbursement(
+    client, 
+    employee_agreement:str, 
+    reimbursement_code:int, 
+    amount:int, 
+    start_date:str, 
+    end_date:str | None = None
+) -> Dict:
     """
     This will create a reimbursement for a managing director agreement.
     
@@ -349,6 +357,50 @@ async def create_student_reimbursement(client,
         code=Reimbursements(reimbursement_code)
     )
 
+    return result
+
+async def create_debt_for_person(
+    client,
+    person_ess_reference: str,
+    debt_ess_reference: str,
+    mannerOfCalculation: Literal['mannerOfCalculationWithScales', 'mannerOfCalculationWithFixedAmount', 'mannerOfCalculationWithFullSubjectToDebt'],
+    juridicalProcedure: Literal['wageConfiscation', 'activeWageDelegation', 'overdueWageDelegation', 'authenticWageTransfer', 'privateDeedWageTransfer'],
+    startDate: str,
+    wageConfiscationState:Literal["retaining","executive"]|None = None,
+    startAmount: int = 1500,
+    numberOfDependentChildren: int = 0,
+    objected: bool = False,
+    collective_debt: bool = False,
+    significationDate: Optional[str] = None
+) -> Dict:
+    """
+    Create a debt for the person using the DebtBuilder.
+    
+    :param client: The API Client
+    :param person_ess_reference: The ESS reference of the person
+    :param debt_ess_reference: The ESS reference for the debt
+    :param mannerOfCalculation: The manner of calculation for the debt
+    :param juridicalProcedure: The juridical procedure for the debt
+    :param startDate: The start date of the debt
+    :param startAmount: The start amount of the debt
+    :param numberOfDependentChildren: The number of dependent children for the debt
+    :param objected: Whether the debt is objected or not
+    :param collective_debt: Whether the debt is a collective debt settlement or not
+    :param significationDate: The date when the debt was signified
+    :return: The response from the debt creation
+    """
+    builder = DebtBuilder(client, person_ess_reference, debt_ess_reference)
+    result = await builder.create_debt(
+        mannerOfCalculation=mannerOfCalculation,
+        juridicalProcedure=juridicalProcedure,
+        startDate=startDate,
+        startAmount=startAmount,
+        numberOfDependentChildren=numberOfDependentChildren,
+        objected=objected,
+        collective_debt=collective_debt,
+        wageConfiscationState=wageConfiscationState,
+        significationDate=significationDate
+    )
     return result
 
 async def complete_wage_calculation(factory:BuilderFactory, end_date:str, start_date:str, cancel:bool = False, finalization_type:str = 'CURRENT_WAGE_PERIOD_AND_CORRECTIONS') -> Dict:

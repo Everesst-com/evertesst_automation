@@ -28,7 +28,7 @@ class EventsWorkflow:
         self.wage_doc_service = WageDocumentService
         self.todo_service = TodoService
         self.fd_service = FiscalDeclarationService
-        self.s_service = SettlementService
+        self.settlement_service = SettlementService
         self.employer_ssp_service = EmployerSocialSecurityPublicEventPublishingService
         self.employer_ssi_service = EmployerSocialSecurityIntegrationEventPublishingService
 
@@ -272,7 +272,7 @@ class EventsWorkflow:
         """Get settlement event data, optionally filtered by event type."""
         logger.info(f"Fetching settlement events")
 
-        response = await self.s_service.test_support.public_events.get(
+        response = await self.settlement_service.test_support.public_events.get(
             self.client, max_amount_of_results=max_results
         )
 

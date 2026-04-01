@@ -111,3 +111,9 @@ def get_end_of_month(date_str: str) -> str:
     # Subtract one day to get the last day of the current month
     end_of_month = next_month - relativedelta(days=1)
     return end_of_month.strftime("%Y-%m-%d")
+
+def subtract_days(date_str: str, days: int) -> str:
+    """Subtract a number of days from a given date."""
+    date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+    new_date = date_obj - relativedelta(days=days)
+    return new_date.strftime("%Y-%m-%d")
