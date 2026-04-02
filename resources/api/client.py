@@ -37,10 +37,10 @@ class AsyncClient:
         DYNAMIC_SEGMENT_PATTERN = re.compile(
             r'(?<=/)' # preceded by /
             r'('
-            r'(?:CONT-)?[a-z0-9]{0,3}tst[a-z0-9]+(?:-0)?(?:-car1)?'
-            r'|(?:CONT-)?[a-z0-9]{0,3}wech[a-z0-9]+(?:-0)?(?:-car1)?'
-            r'|(?:CONT-)?[a-z0-9]{0,3}dmfa[a-z0-9]+(?:-0)?(?:-car1)?'
-            r'|(?:CONT-)?[a-z0-9]{0,3}evt[a-z0-9]+(?:-0)?(?:-car1)?'
+            r'(?:CONT-)?[a-z0-9]{0,4}tst[a-z0-9]+(?:-0)?(?:-car1)?'
+            r'|(?:CONT-)?[a-z0-9]{0,4}wech[a-z0-9]+(?:-0)?(?:-car1)?'
+            r'|(?:CONT-)?[a-z0-9]{0,4}dmfa[a-z0-9]+(?:-0)?(?:-car1)?'
+            r'|(?:CONT-)?[a-z0-9]{0,4}evt[a-z0-9]+(?:-0)?(?:-car1)?'
             r'|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'  # UUID
             r')',
             re.IGNORECASE

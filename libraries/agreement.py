@@ -268,7 +268,8 @@ class AgreementBuilder:
                 self.wage_category_name = ""
         else:
             self.full_time_basic_wage = full_time_basic_wage or float(
-                self.faker.random_int(min=3000, max=8000)
+                # self.faker.random_int(min=3000, max=8000)
+                3000
             )
 
     def _build_structural_employment_period(self) -> Dict:

@@ -46,6 +46,13 @@ class CompanyV2:
         self.start_year = int(self.start_date[:4])
         self.end_year = int(self.end_date[:4]) if self.end_date else None
 
+    def determine_quarter(self, date_str: str) -> str:
+        """Determine the quarter for a given date string."""
+        month = int(date_str[5:7])
+        year = date_str[:4]
+        quarter = (month - 1) // 3 + 1
+        return f"{year}{quarter}"
+
     def _merge_overrides(self, body: Dict, step: str) -> Dict:
         """Deep merge overrides into the body."""
         if step not in self.overrides:
