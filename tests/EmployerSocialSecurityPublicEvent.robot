@@ -16,6 +16,7 @@ ${event_result}
 ${dmfa_result}
 ${worker_record}
 ${agreement_type}
+${wage_period_end_date}
 
 *** test cases ***
 Verify that after the wage calculation is finalized, the social security event contains the correct data
@@ -24,6 +25,7 @@ Verify that after the wage calculation is finalized, the social security event c
     Given I have created a company, an employee and a agreement
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
+    And The integration event contains the correct data
     And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
     And The calculation added event should contain the correct data
     And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT_V1 should contain data for the company
@@ -35,6 +37,7 @@ Verify that after the wage calculation is finalized, the social security event c
     Given I have created a company, an employee and a agreement with a company car
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
+    And The integration event contains the correct data
     And The social security event CO2_CONTRIBUTIONS_CALCULATED_PUBLIC_EVENT_V1 should contain data for the company
     And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
     And The calculation added event should contain the correct data
@@ -47,6 +50,7 @@ Verify that after the wage calculation is finalized, the social security event c
     Given I have created a company, an employee and a agreement with a wage scale
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
+    And The integration event contains the correct data
     And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
     And The calculation added event should contain the correct data
     And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT_V1 should contain data for the company
@@ -58,6 +62,7 @@ Verify that after the wage calculation is finalized, the social security event c
     Given I have created a company, a flexi employee and a agreement
     When I finalize the wage calculation for my flexi employee
     Then The wage calculation event should contain finalization data
+    And The integration event contains the correct data
     And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
     And The calculation added event should contain the correct data
     And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT_V1 should contain data for the company
@@ -69,10 +74,9 @@ Verify that after the wage calculation is finalized, the social security event c
     Given I have created a company, a managing director with a company car
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
+    And The integration event contains the correct data
     And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
     And The calculation added event should contain the correct data
-
-
 *** Keywords ***
 I have created a company, an employee and a agreement
     ${wage_period_end_date}=    Get Date   month=1   day=31
@@ -81,6 +85,7 @@ I have created a company, an employee and a agreement
     Set Suite Variable    ${start_date}   ${c}[2]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable   ${agreement_type}  WHITE_COLLAR
+    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -100,6 +105,7 @@ I have created a company, an employee and a agreement with a company car
     Set Suite Variable    ${start_date}   ${c}[2]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable   ${agreement_type}  WHITE_COLLAR
+    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -118,6 +124,7 @@ Given I have created a company, a flexi employee and a agreement
     Set Suite Variable    ${start_date}   ${c}[2]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable   ${agreement_type}   FLEXI
+    Set Suite Variable   ${wage_period_end_date}   ${end_date}
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -137,6 +144,7 @@ I have created a company, a managing director with a company car
     Set Suite Variable    ${start_date}   ${c}[2]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable   ${agreement_type}  MANAGING_DIRECTOR
+    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -152,6 +160,7 @@ I have created a company, an employee and a agreement with a wage scale
     Set Suite Variable    ${start_date}   ${c}[2]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable   ${agreement_type}  WHITE_COLLAR
+    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -161,14 +170,12 @@ I have created a company, an employee and a agreement with a wage scale
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I finalize the wage calculation
-    ${wage_period_end_date}=    Get Date   month=1   day=31
     ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${wage_period_end_date}   start_date=${start_date}
     Should Not Be Empty   ${r}   msg='Wage finalization failed'
     Log Dictionary   ${r}
     Set Suite Variable   ${event_result}   ${r}
 
 I finalize the wage calculation for my flexi employee
-    ${wage_period_end_date}=    Get Date   month=7   day=31
     ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${wage_period_end_date}   start_date=${start_date}
     Should Not Be Empty   ${r}   msg='Wage finalization failed'
     Log Dictionary   ${r}
@@ -185,6 +192,21 @@ The wage calculation event should contain finalization data
     Log Dictionary   ${r}
     Should Not Be Empty   ${r}
     Set Suite Variable  ${wage_result}   ${r}[payload]
+
+The integration event contains the correct data
+    ${r}=   Get Integration Event For Calculation   client=${client}  wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]
+    Log List   ${r}
+    Should Not Be Empty   ${r}
+    FOR  ${event}  IN  @{r}
+        Log List   ${event}[payload][employerSocialSecurityCalculations]
+        FOR  ${calculation}  IN  @{event}[payload][employerSocialSecurityCalculations]
+            Log List   ${calculation}[directlyAssignedDeductions]
+            FOR  ${deduction}  IN  @{calculation}[directlyAssignedDeductions]
+                ${deductions}=   Transpose  ${calculation}[directlyAssignedDeductions][0][justifications]
+                Log List   ${deductions}
+            END
+        END
+    END
 
 The social security event ${event_type} should contain data for the company
     ${r}=  Get Public Events For Company   client=${client}   company_ess_reference=${result}[company][company_ess_reference]  event_type=${event_type}

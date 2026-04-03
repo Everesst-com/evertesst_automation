@@ -1,5 +1,6 @@
 from typing import Dict, List
 from resources.services.employer_social_security_public_event_publishing_component import service as public_event_publishing_component_service
+from resources.services.employer_social_security_integration_event_publishing_component import service as integration_publishing_component_service
 import math
 import logging
 logger = logging.getLogger(__name__)
@@ -18,6 +19,12 @@ async def get_public_events_for_company(client, company_ess_reference:str, event
     
     logger.info(f"Retrieved public events for company {company_ess_reference}: {event_data}")
     return event_data
+
+async def get_integration_event_for_calculation(client, wage_calculation_id:str) -> Dict:
+    integration_events = await integration_publishing_component_service.test_support.integration_event.employer_social_security_calculated_for_employee_event.get(
+        client=client, wage_calculation_id=wage_calculation_id
+    )
+    return integration_events.body
 
 def almost_equal(a: float, b: float, tol: float = 0.01) -> bool:
     """Compare two floats with a symmetric tolerance."""
@@ -112,3 +119,14 @@ def check_redistributions_sum_matches(worker_calc:Dict) -> bool:
         total = float(ded['amount'])
         redistribution_sum = sum_redistributions_amount(ded['redistributions'])
         return almost_equal(total, redistribution_sum)
+    
+def transpose(data: List[Dict]) -> List[Dict]:
+    def to_number(s: str):
+        try:
+            return int(s)
+        except ValueError:
+            try:
+                return float(s)
+            except ValueError:
+                return s
+    return [{item['identifier']: to_number(item['value'])} for item in data]

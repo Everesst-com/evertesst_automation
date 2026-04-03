@@ -26,7 +26,7 @@ def test(c, tag_name=None, env_name="test"):
         filtered=''
 
     c.run(
-        f'robot -P ./libraries -P ./resources -P ./ -P ./tests {filtered} -d results -x junit-report.xml -T -v ENV:{env_name} --listener EndpointCoverageListener ./tests',
+        f'robot -P ./libraries -P ./resources -P ./ -P ./tests {filtered} -d results -x junit-report.xml -T -v ENV:{env_name} --listener EndpointCoverageListener --listener "ExceptionTracebackListener;ERROR" ./tests',
         env=env
     )
 
