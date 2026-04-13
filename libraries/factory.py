@@ -489,6 +489,7 @@ class BuilderFactory:
         agreement_end_date: Optional[str] = None,
         transferred_employer_target_group_deductions: Optional[Dict] = None,
         joint_committee: Optional[str] = None,
+        nsso_worker_code: Optional[str] = None,
     ) -> Dict:
         """Create a complete setup with company, person, agreement, and optionally a company car.
         
@@ -513,6 +514,8 @@ class BuilderFactory:
             agreement_start_date: Optional[str] - Override start date for agreement (default: uses global_start_date)
             agreement_end_date: Optional[str] - Override end date for agreement (default: uses global_end_date)
             transferred_employer_target_group_deductions: Optional[Dict] - Target group deductions configuration to include during company creation
+            joint_committee: Optional[str] - Joint committee code to use for agreement creation (default: None)
+            nsso_worker_code: Optional[str] - NSSO worker code to use for agreement creation (default: None)
         """
         _skip_if_exists = skip_if_exists if skip_if_exists is not None else self.skip_if_exists
 
@@ -550,7 +553,9 @@ class BuilderFactory:
             agreement_kwargs["end_date"] = agreement_end_date
         if joint_committee is not None:
             agreement_kwargs["joint_committee"] = joint_committee
-
+        if nsso_worker_code is not None:
+            agreement_kwargs["nsso_worker_code"] = nsso_worker_code
+            
         agreement = self.create_agreement(
             person_ess_reference=person_ess_reference,
             company_ess_reference=company_ess_reference,
@@ -560,7 +565,7 @@ class BuilderFactory:
             wage_category_name=wage_category_name,
             nature_of_work=nature_of_work,
             is_student=is_student,
-            **agreement_kwargs,
+            **agreement_kwargs
         )
         agreement_result = await agreement.build()
         self._created_resources["agreements"].append(agreement_result)
