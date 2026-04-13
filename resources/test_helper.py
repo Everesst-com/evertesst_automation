@@ -16,6 +16,21 @@ async def create_company(client,
         end_date: str|None = None, 
         generate_end_date: bool = True,
         ) -> Dict:
+    """
+    Creates a company with a unique reference using the provided prefix and random hash, with options for start and end dates.
+    :param client: The API client to use for making requests
+    :type client: Any
+    :param prefix: The prefix to use for generating a unique company reference
+    :type prefix: str
+    :param start_date: An optional start date for the company (if not provided, a default will be used)
+    :type start_date: str | None
+    :param end_date: An optional end date for the company (if not provided, a default will be used or generated based on configuration)
+    :type end_date: str | None
+    :param generate_end_date: Whether to generate an end date if one is not provided (default: True)
+    :type generate_end_date: bool
+    :return: A dictionary containing the created company data
+    :rtype: Dict
+    """
     random_hash = secrets.token_hex(2)
     company_lib = CompanyV2(client,
         company_ess_reference=f"{prefix}{random_hash}", 
@@ -33,6 +48,23 @@ async def create_company_car_for_company(client,
     fuel_type: str|None = None, 
     agreement_type: Literal["employee", "managing_director"] = "employee"
 ) -> Dict:
+    """
+    Creates a company car associated with a given company, with options for agreement association and fuel type.
+    :param client: The API client to use for making requests
+    :type client: Any
+    :param company_id: The ID of the company for which to create the company car
+    :type company_id: str
+    :param car_ref: The reference to use for generating a unique company car reference
+    :type car_ref: str
+    :param agreement_id: An optional agreement ID to associate with the company car (default: None)
+    :type agreement_id: str | None
+    :param fuel_type: The fuel type for the company car (e.g. 'DIESEL', 'PETROL', 'LPG', 'CNG', 'ELECTRIC', 'HYBRID') (default: None)
+    :type fuel_type: str | None
+    :param agreement_type: The type of agreement to associate with the company car (e.g. 'employee', 'managing_director') (default: 'employee')
+    :type agreement_type: Literal["employee", "managing_director"]
+    :return: A dictionary containing the created company car data
+    :rtype: Dict
+    """
     company_car_ref=f"{secrets.token_hex(2)}-{car_ref}"
     company_car_lib = CompanyCarV2(
         client,
@@ -59,6 +91,23 @@ async def create_person_for_company(
     age_category: Literal['youth', 'senior']|None = None,
     ssin: str|None = None,
 ) -> Dict:
+    """
+    Creates a person associated with a given company.
+    :param client: The API client to use for making requests
+    :type client: Any
+    :param company_id: The ID of the company for which to create the person
+    :type company_id: str
+    :param prefix: The prefix to use for generating unique references
+    :type prefix: str
+    :param with_partner: Whether to include a partner for the person (default: False)
+    :type with_partner: bool
+    :param age_category: The age category for the person (e.g. 'youth', 'senior') (default: None)
+    :type age_category: Literal['youth', 'senior'] | None
+    :param ssin: The SSIN for the person (default: None)
+    :type ssin: str | None
+    :return: A dictionary containing the created person data
+    :rtype: Dict
+    """
     random_hash = secrets.token_hex(2)
     person_lib = PersonV2(
         client,
@@ -90,7 +139,50 @@ async def create_agreement_for_person(
     imposed_wage_elements: List[Dict] | None = None,
     overwrite_imposed: bool = False,
     finalization_group: str|None = None,
+    nsso_worker_code: str|None = None,
+    joint_committee: str|None = None
 ) -> Dict:
+    """
+    Creates an agreement for a given person and company, with options for various agreement configurations.
+    :param client: The API client to use for making requests
+    :type client: Any
+    :param person_id: The ID of the person for whom to create the agreement
+    :type person_id: str
+    :param company_id: The ID of the company for which to create the agreement
+    :type company_id: str
+    :param service_group_id: The service group ID to associate with the agreement
+    :type service_group_id: str
+    :param prefix: The prefix to use for generating unique references
+    :type prefix: str
+    :param nature_of_work: The nature of work for the agreement (e.g. 'WHITE_COLLAR', 'BLUE_COLLAR')
+    :type nature_of_work: str | None
+    :param is_flexi: Whether the agreement is for a flexible worker
+    :type is_flexi: bool
+    :param is_student: Whether the agreement is for a student worker
+    :type is_student: bool
+    :param agreement_type: The type of agreement to create (e.g. 'employee', 'managing_director')
+    :type agreement_type: Literal["employee", "managing_director"]
+    :param skip_if_exists: Whether to skip creation if an agreement with the same reference already exists
+    :type skip_if_exists: bool
+    :param start_date: An optional start date for the agreement (if not provided, a default will be used)
+    :type start_date: str | None
+    :param end_date: An optional end date for the agreement (if not provided, a default will be used or generated based on configuration)
+    :type end_date: str | None
+    :param generate_end_date: Whether to generate an end date if one is not provided (default: True)
+    :type generate_end_date: bool
+    :param imposed_wage_elements: A list of wage elements to impose on the agreement (default: None)
+    :type imposed_wage_elements: List[Dict] | None
+    :param overwrite_imposed: Whether to overwrite existing imposed wage elements if they already exist (default: False)
+    :type overwrite_imposed: bool
+    :param finalization_group: An optional finalization group to associate with the agreement (default: None)
+    :type finalization_group: str | None
+    :param nsso_worker_code: An optional NSSO worker code to associate with the agreement (default: None)
+    :type nsso_worker_code: str | None
+    :param joint_committee: An optional joint committee to associate with the agreement (default: None)
+    :type joint_committee: str | None
+    :return: A dictionary containing the created agreement data
+    :rtype: Dict
+    """
     random_hash = secrets.token_hex(2)
     agreementV2 = AgreementV2(
         client,
@@ -108,7 +200,9 @@ async def create_agreement_for_person(
         generate_end_date=generate_end_date,
         imposed_wage_elements=imposed_wage_elements,
         overwrite_imposed=overwrite_imposed,
-        finalization_group=finalization_group
+        finalization_group=finalization_group,
+        nsso_worker_code=nsso_worker_code,
+        joint_committee=joint_committee
     )
     agreement_data = await agreementV2.build()
     logger.info(f"Created agreement with data: {agreement_data}")
@@ -156,6 +250,8 @@ async def create_test_data(
     fuel_type: Literal["DIESEL", "PETROL", "LPG", "CNG", "ELECTRIC", "HYBRID"]|None = None,
     imposed_wage_elements: List[Dict] | None = None,
     overwrite_imposed: bool = False,
+    nsso_employer_class_code: str|None = None,
+    joint_committee: str|None = None,
 ) -> Dict:
     """
     This will create a company, person, (optionally company car) and agreement for testing purposes.
@@ -216,6 +312,8 @@ async def create_test_data(
         is_student=is_student,
         imposed_wage_elements=imposed_wage_elements,
         overwrite_imposed=overwrite_imposed,
+        nsso_worker_code=nsso_employer_class_code,
+        joint_committee=joint_committee
     )
 
     if with_company_car:

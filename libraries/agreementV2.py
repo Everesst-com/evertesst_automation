@@ -161,7 +161,6 @@ class AgreementV2:
         nature_of_work: Optional[str] = None,
         is_student: bool = False,
         nsso_worker_code: Optional[str] = None,
-        nsso_employer_class_code: Optional[str] = None,
         joint_committee: Optional[str] = None,
         retired: bool = False,
         working_times_denominator: Optional[float] = None,
@@ -292,12 +291,22 @@ class AgreementV2:
                 self.nsso_worker_code = "450" if self.nature_of_work == "WHITE_COLLAR" else "050"
             else:
                 self.nsso_worker_code = "495" if self.nature_of_work == "WHITE_COLLAR" else "015"
-
-            self.nsso_employer_class_code = (
-                nsso_employer_class_code or 
-                ("010" if self.nature_of_work == "WHITE_COLLAR" and not self.is_flexi else "100")
-            )
+            
             self.joint_committee = joint_committee or "200"
+            match self.joint_committee:
+                case "341":
+                    self.nsso_employer_class_code = "007"
+                case "336":
+                    self.nsso_employer_class_code = "035"
+                case "315":
+                    self.nsso_employer_class_code = "135"
+                case "313":
+                    self.nsso_employer_class_code = "235"
+                case "307":
+                    self.nsso_employer_class_code = "530"
+                case _:
+                    self.nsso_employer_class_code = "010" if self.nature_of_work == "WHITE_COLLAR" and not self.is_flexi else "100"
+
             self.retired = retired
             self.working_times_denominator = working_times_denominator or 40.0
             self.employment_hours = employment_hours or 8.0
