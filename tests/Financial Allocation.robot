@@ -22,7 +22,7 @@ Verify that the financial allocation is happening for a managing director with s
     [Tags]  C_5871  FAS  StockOptions  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add stock options to the contract for the amount of 1000
-    When I add a cost allocation for the contract and 1 cost center
+    When I add a cost allocation for the contract with 1 cost center
     And I finalize the wages for the employee
     Then The financial allocation event should contain data
     And The event should contain the correct allocation
@@ -42,7 +42,7 @@ Verify that the financial allocation is happening for a managing director with a
     [Tags]  C_5873  FAS  Reimbursement  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add a reimbursement to the contract for the amount of 500
-    When I add a cost allocation for the contract and 1 cost center
+    When I add a cost allocation for the contract with 1 cost center
     And I finalize the wages for the employee
     Then The financial allocation event should contain data
     And The event should contain the correct allocation
@@ -72,7 +72,7 @@ Verify that the financial allocation is happening for a managing director with a
     [Documentation]  Checking that the financial allocation for a managing director with a company car and 1 cost center
     [Tags]  C_6379  FAS  CompanyCar  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee and I add a company car to the contract
-    When I add a cost allocation for the contract and 1 cost center
+    When I add a cost allocation for the contract with 1 cost center
     And I finalize the wages for the employee
     Then The financial allocation event should contain data
     And The event should contain the correct allocation
@@ -83,7 +83,7 @@ Verify that the financial allocation data is correct when I change the stock opt
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500
-    And I add a cost allocation for the contract and 1 cost center
+    And I add a cost allocation for the contract with 1 cost center
     And I finalize the wages for the employee
     And The financial allocation event should contain data
     And The event should contain the correct allocation
@@ -91,6 +91,28 @@ Verify that the financial allocation data is correct when I change the stock opt
     And I add a reimbursement to the contract for the amount of 1000
     And I finalize the wage calculation again
     Then The financial allocation event should contain data
+    And The event should contain the correct allocation
+
+Verify that when I enable the IPA for a company with 1 cost center the correct events are emitted
+    [Documentation]  Checking that when I enable the IPA for a company the correct events are emitted
+    [Tags]  C_7214  FAS  IPA  WhiteCollar  Regression
+    Given I create a company, an employee with a structural agreement
+    And I enable the IPA for the company
+    And I add a cost allocation for the contract with 1 cost center
+    When I finalize the wages for the employee
+    Then The fiscal relief allocation delta event should contain data
+    And The financial allocation event should contain data
+    And The event should contain the correct allocation
+
+Verify that when I enable the IPA for a company with 2 cost center the correct events are emitted
+    [Documentation]  Checking that when I enable the IPA for a company the correct events are emitted
+    [Tags]  C_7215  FAS  IPA  WhiteCollar  Regression
+    Given I create a company, an employee with a structural agreement
+    And I enable the IPA for the company
+    And I add a cost allocation for the contract and 2 cost centers
+    When I finalize the wages for the employee
+    Then The fiscal relief allocation delta event should contain data
+    And The financial allocation event should contain data
     And The event should contain the correct allocation
 
 *** Keywords ***
@@ -132,7 +154,7 @@ I add a reimbursement to the contract for the amount of ${value}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}   msg='Failed to create reimbursement'
 
-I add a cost allocation for the contract and 1 cost center
+I add a cost allocation for the contract with 1 cost center
     ${cost_center}=  Create Allocation   allocation_key=BlueColor   cost_center=A   fraction=1
     ${r}=   Set Cost Allocation  client=${client}  setup=${result}   allocation=${cost_center}
     Set Suite Variable    ${allocation_result}   ${cost_center}
@@ -192,3 +214,26 @@ The event should contain the correct allocation
     Log  ${fiscal_allocation}
     Log Dictionary  ${event_payload}[fiscalDueAllocationDelta]
     Log Dictionary  ${event_payload}[netDeductionsAllocationDelta]
+
+I create a company, an employee with a structural agreement
+    ${wage_period_end_date}=    Get Date   month=1   day=31
+    ${c}=    Create Base Setup  client=${client}  prefix=fctst   wage_validation_end_date=${wage_period_end_date}
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Set Suite Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Log Dictionary  ${result}[wage_validation]
+
+I enable the IPA for the company
+    ${r}=  Enable IPA For Company  client=${client}  setup=${result}  start_date=${start_date}
+    Log  ${r}
+    Should Be Equal As Integers  ${r.status}   204
+
+The fiscal relief allocation delta event should contain data
+    ${fas_event}=  Get Financial Allocation Event   client=${client}   filer=${result}[company][company_ess_reference]  topic_name=fiscal-relief-allocation-delta-calculated-v1
+    Log List   ${fas_event}
+    Should Not Be Empty   ${fas_event}
+    ${event_payload}=  Convert Payload To Dict  payload=${fas_event}[1][payload]
+    Log Dictionary  ${event_payload}

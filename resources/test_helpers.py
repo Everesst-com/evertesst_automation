@@ -698,6 +698,39 @@ async def finalize_employee_wages(factory: BuilderFactory, wage_period_end_date:
     assert finalization_result["success"]
     return finalization_result
 
+async def get_company_endpoint(endpoint_path: str):
+    """
+    Get the correct company endpoint.
+
+    :param endpoint_path: Path to endpoint (e.g., "basic_wages", "working_times")
+    """
+    service_path = EmployerEmployeeService.v1.companies
+    # Handle nested paths like "financial_products.stock_options"
+    endpoint_parts = endpoint_path.split('.')
+    endpoint = service_path.by_ess_reference
+    for part in endpoint_parts:
+        endpoint = getattr(endpoint, part)
+    logger.info(f"Using company endpoint: {endpoint}")
+    return endpoint
+
+async def put_company_data(client, setup: Dict, endpoint_path: str, data: Dict):
+    """
+    Helper to PUT data to a company endpoint.
+    :param client: Test client
+    :type client: APIClient
+    :param setup: Setup dict containing company reference
+    :type setup: Dict
+    :param endpoint_path: Path to endpoint (e.g., "basic_wages")
+    :type endpoint_path: str
+    :param data: Data to send
+    :type data: Dict
+    :return: Response object
+    :rtype: Dict
+    """
+    company_reference = setup["company"]["company_ess_reference"]
+    endpoint = await get_company_endpoint(endpoint_path)
+    return await endpoint.put(client, company_reference, data=data)
+
 async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     """
     Get the correct service endpoint based on agreement type.
@@ -856,3 +889,30 @@ async def recalculate_wage(factory: BuilderFactory, triggered_at:str, wage_perio
     )
     assert new_validation["valid"], "Wage validation failed"
     return new_results, new_validation
+
+async def enable_IPA_for_company(client, setup: Dict, start_date: str, end_date: Optional[str] = None) -> Dict:
+    """
+    Helper to enable IPA for a company.
+
+    :param client: Test client
+    :param setup: Setup dict containing company reference
+    :param start_date: The start date for IPA
+    :param end_date: The end date for IPA (optional)
+    :return: Response object from the PUT request
+    """
+    ipa_data = {
+        "impactedPeriod": {
+            "startDate": start_date,
+            "endDate": end_date or "",
+        },
+        "fiscalExemptionRightsKmoIpa":[
+            {
+                "period": {
+                    "startDate": start_date,
+                    "endDate": end_date or "",
+                }
+            }
+        ]
+    }
+    response = await put_company_data(client, setup, "fiscal_information.fiscal_exemption_rights.fiscal_exemption_rights_kmo_ipa",ipa_data)
+    return response
