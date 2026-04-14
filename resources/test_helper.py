@@ -250,7 +250,7 @@ async def create_test_data(
     fuel_type: Literal["DIESEL", "PETROL", "LPG", "CNG", "ELECTRIC", "HYBRID"]|None = None,
     imposed_wage_elements: List[Dict] | None = None,
     overwrite_imposed: bool = False,
-    nsso_employer_class_code: str|None = None,
+    nsso_worker_code: str|None = None,
     joint_committee: str|None = None,
 ) -> Dict:
     """
@@ -282,6 +282,10 @@ async def create_test_data(
     :type imposed_wage_elements: List[Dict] | None
     :param overwrite_imposed: Whether to overwrite existing imposed wage elements
     :type overwrite_imposed: bool
+    :param nsso_worker_code: An optional NSSO worker code to associate with the agreement
+    :type nsso_worker_code: str | None
+    :param joint_committee: An optional joint committee to associate with the agreement
+    :type joint_committee: str | None
     :return: A dictionary containing the created test data
     :rtype: Dict
     """
@@ -312,7 +316,7 @@ async def create_test_data(
         is_student=is_student,
         imposed_wage_elements=imposed_wage_elements,
         overwrite_imposed=overwrite_imposed,
-        nsso_worker_code=nsso_employer_class_code,
+        nsso_worker_code=nsso_worker_code,
         joint_committee=joint_committee
     )
 
