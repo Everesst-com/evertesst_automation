@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation     Tests for Career Break scenarios.
 Library    resources/test_helpers.py
+Library    resources/test_helpers_wages.py
 Library    Collections
 
 *** Variables ***

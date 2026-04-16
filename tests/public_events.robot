@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation     Tests for public events for different employment types.
 Library        resources/test_helpers.py
+Library        resources/test_helpers_wages.py
 Library        resources/test_helpers_events.py
 Library        actions/event_catalog.py
 Library        Collections
@@ -111,7 +112,7 @@ I create a company, an employee and an Managing Director contract for that emplo
     Set Suite Variable  ${start_date}  ${start_date}
 
 I finalize the wages for the employee
-    ${r}=  Complete Wage Calculation  factory=${factory}  end_date=${wage_validation_end_date}  start_date=${start_date}
+    ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}  end_date=${wage_validation_end_date}  start_date=${start_date}
     Should Not Be Empty  ${r}
     Set Suite Variable  ${wage_result}  ${r}
 

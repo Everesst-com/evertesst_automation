@@ -136,30 +136,6 @@ async def update_working_time_add_guaranteed_income(factory: BuilderFactory, per
     assert result["total_periods"] == 3, f"Expected 3 working time periods, got {result['total_periods']}"
     return result
 
-async def recalculate_wage(factory: BuilderFactory, triggered_at:str, wage_period_end_date:str):
-    wage_workflow = factory.get_wage_workflow()
-    triggered_at_dt = convert_to_datetime(triggered_at)
-    new_results = await wage_workflow.wait_for_new_calculation(
-        wage_period_end_date=wage_period_end_date,
-        triggered_at=triggered_at_dt,
-        timeout_seconds=60,
-        poll_interval_seconds=2,
-    )
-    assert len(new_results) > 0, "No new wage calculation results found after performance update"
-    new_validation = await wage_workflow.validate_wage_results(
-        wage_period_end_date=wage_period_end_date
-    )
-    assert new_validation["valid"], "Wage validation failed after performance update"
-    return new_results, new_validation
-
-async def get_wage_calculation_details(factory: BuilderFactory, calculation_id: str):
-    wage_workflow = factory.get_wage_workflow()
-    return await wage_workflow.get_wage_calculation_details(calculation_id)
-
-async def get_wage_element_details(factory: BuilderFactory, calculation_id: str, element_id: str):
-    wage_workflow = factory.get_wage_workflow()
-    return await wage_workflow.get_wage_calculation_element_details(calculation_id, element_id)
-
 async def get_declaration_result(client, person_ssin: str, company_ess_ref: str, scenario_subrisks: List[str]|None = None) -> Dict:
     """
     This function retrieves the social risk declaration results for a given person and company, filtered by scenario and subrisks if provided.
@@ -181,25 +157,6 @@ async def get_declaration_result(client, person_ssin: str, company_ess_ref: str,
         scenario_subrisks=scenario_subrisks,
     )
     return declarations.body
-
-async def finalize_employee_wages(factory: BuilderFactory, wage_period_end_date: str, start_date: str):
-    """
-    Will finalize the wages for the employee agreement in the setup.
-    
-    :param factory: The BuilderFactory instance used to create the setup
-    :type factory: BuilderFactory
-    :param wage_period_end_date: The end date of the wage period to finalize
-    :type wage_period_end_date: str
-    :param start_date: The start date of the wage period to finalize
-    :type start_date: str
-    """
-    wage_workflow = factory.get_wage_workflow()
-    finalization_result = await wage_workflow.finalize_employee_wages(
-        wage_period_end_date=wage_period_end_date,
-        start_date=start_date,
-    )
-    assert finalization_result["success"]
-    return finalization_result
 
 async def update_agreement_activation_allowance(factory: BuilderFactory, type_code:str, agreement_ess_ref:str):
     return await factory.update_agreement_activation_allowance(

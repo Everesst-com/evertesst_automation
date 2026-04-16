@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation    Testing for the ZIMA002 and ZIMA006 are triggered correctly in ASR.
 Library    resources/test_helpers_asr.py
+Library    resources/test_helpers_wages.py
 Library    utils/json_helpers.py
 Library    Collections
 

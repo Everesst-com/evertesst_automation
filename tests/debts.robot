@@ -2,6 +2,7 @@
 Documentation      Tests for debts with different manners of calculation
 Library            resources/test_helpers.py
 Library            resources/test_helpers_events.py
+Library            resources/test_helpers_wages.py
 Library            Collections
 
 
@@ -150,11 +151,11 @@ I create a debt for the person with ${mannerOfCalculation} and ${juridicalProced
 
 I finalize the wages for the employee
     ${wage_period_end_date}=    Get Date   month=1   day=31
-    ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${wage_period_end_date}   start_date=${start_date}
+    ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}   end_date=${wage_period_end_date}   start_date=${start_date}
     Should Not Be Empty   ${r}   msg='Wage finalization failed'
     Log Dictionary   ${r}
     Set Suite Variable   ${event_result}   ${r}
-    ${r1}=  Get Wage Calculation Details  factory=${factory}   wage_calculation_id=${event_result}[periods_processed][0][wageCalculationId]
+    ${r1}=  Get Wage Calculation Details   factory=${factory}   calculation_id=${event_result}[periods_processed][0][wageCalculationId]
     Log Dictionary  ${r1}
     Set Suite Variable  ${wage_result}  ${r1}
 

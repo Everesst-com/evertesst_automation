@@ -158,7 +158,7 @@ class RegisterReimbursementsBuilder:
         if not self._is_valid_uuid(agreement_id):
             response = await self.service.test_support.structural_employee_agreements.by_ess_reference.reimbursements.get(self.client, agreement_id)
         else:
-            raise Exception("v2 not supported yet")
+            response = await self.service.test_support.structural_employee_agreements.by_id.reimbursements.get(self.client, agreement_id)
         
         if self.validate_responses and response.status != 200:
             raise Exception(f"Failed to get reimbursements. Status: {response.status}, Body: {response.body}")
@@ -177,7 +177,7 @@ class RegisterReimbursementsBuilder:
         if not self._is_valid_uuid(agreement_id):
             response = await self.service.test_support.managing_director_agreements.by_ess_reference.reimbursements.get(self.client, agreement_id)
         else:
-            raise Exception("v2 not supported yet")
+            response = await self.service.test_support.managing_director_agreements.by_id.reimbursements.get(self.client, agreement_id)
         
         if self.validate_responses and response.status != 200:
             raise Exception(f"Failed to get reimbursements. Status: {response.status}, Body: {response.body}")
@@ -194,9 +194,9 @@ class RegisterReimbursementsBuilder:
         :rtype: dict
         """
         if not self._is_valid_uuid(agreement_id):
-            response = await self.service.test_support.occasional_employee_agreements.reimbursements.get(self.client, agreement_id)
+            response = await self.service.test_support.occasional_employee_agreements.by_ess_reference.reimbursements.get(self.client, agreement_id)
         else:
-            raise Exception("v2 not supported yet")
+            response = await self.service.test_support.occasional_employee_agreements.by_id.reimbursements.get(self.client, agreement_id)
         
         if self.validate_responses and response.status != 200:
             raise Exception(f"Failed to get reimbursements. Status: {response.status}, Body: {response.body}")

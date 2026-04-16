@@ -123,47 +123,6 @@ async def create_secondary_person_and_agreement(factory: BuilderFactory, company
     )
     return setup
 
-async def wait_for_calculation_and_validate(
-    wage_workflow: WageProcessWorkflow,
-    wage_period_end_date: str,
-    triggered_at,
-    timeout_seconds: int = DEFAULT_WAIT_TIMEOUT,
-) -> tuple[List[Dict], Dict]:
-    """
-    Wait for new wage calculation and validate results.
-    
-    Returns:
-        Tuple of (new_results, validation)
-    """
-    new_results = await wage_workflow.wait_for_new_calculation(
-        wage_period_end_date=wage_period_end_date,
-        triggered_at=triggered_at,
-        timeout_seconds=timeout_seconds,
-        poll_interval_seconds=2,
-    )
-
-    validation = await wage_workflow.validate_wage_results(
-        wage_period_end_date=wage_period_end_date
-    )
-    
-    return new_results, validation
-
-async def finalize_wages(
-    wage_workflow: WageProcessWorkflow,
-    wage_period_end_date: str,
-    start_date: str,
-    finalization_type: Optional[str] = None,
-    cancel: bool = False
-) -> Dict:
-    """Finalize wages and return result."""
-    finalization_result = await wage_workflow.finalize_employee_wages(
-        wage_period_end_date=wage_period_end_date,
-        start_date=start_date,
-        finalization_type=finalization_type,
-        cancel=cancel,
-    )
-    return finalization_result
-
 async def verify_events(events_workflow, **kwargs) -> List[Dict]:
     """Get events - caller should verify them."""
     if 'wage_calculation_id' in kwargs:
@@ -403,21 +362,6 @@ async def create_debt_for_person(
     )
     return result
 
-async def complete_wage_calculation(factory:BuilderFactory, end_date:str, start_date:str, cancel:bool = False, finalization_type:str = 'CURRENT_WAGE_PERIOD_AND_CORRECTIONS') -> Dict:
-    """Finalize wage calculation using the factory's wage workflow."""
-    wage_workflow = factory.get_wage_workflow()
-    finalization_result = await finalize_wages(wage_workflow,wage_period_end_date=end_date,start_date=start_date, cancel=cancel, finalization_type=finalization_type)
-    await asyncio.sleep(5)
-    return finalization_result
-
-async def wait_for_wage_calculation(factory:BuilderFactory, setup:Dict, wage_period_end_date:str) -> tuple[List[Dict], Dict]:
-    """Wait for wage finalization using the factory's wage workflow."""
-    triggered_at = get_triggered_at(setup)
-    wage_workflow = factory.get_wage_workflow()
-    return await wait_for_calculation_and_validate(
-        wage_workflow, wage_period_end_date, triggered_at
-    )
-
 async def create_invalid_setup(client, start_date:str, company_ess_ref: str, person_ess_ref: str) -> tuple[BuilderFactory, Dict, str]:
     """
     This will create a base setup with an invalid imposed wage element.
@@ -471,28 +415,6 @@ async def create_invalid_setup(client, start_date:str, company_ess_ref: str, per
         "agreement": agreement,
     }
     return factory, result, start_date
-
-async def validate_wage_results(factory:BuilderFactory, agreement_ess_reference:str | None, company_ess_reference:str | None, wage_validation_end_date:str) -> Dict:
-    """
-    This will validate wage results using the factory's validation method.
-    
-    :param factory: The BuilderFactory instance
-    :type factory: BuilderFactory
-    :param agreement_ess_reference: The agreement ESS reference
-    :type agreement_ess_reference: str
-    :param company_ess_reference: The company ESS reference
-    :type company_ess_reference: str
-    :param wage_validation_end_date: The wage validation end date
-    :type wage_validation_end_date: str
-    :return: The validation result
-    :rtype: Dict
-    """
-    initial_validation = await factory.validate_wage_results(
-        agreement_ess_reference=agreement_ess_reference,
-        company_ess_reference=company_ess_reference,
-        wage_validation_end_date=wage_validation_end_date
-    )
-    return initial_validation
 
 async def add_career_break(factory:BuilderFactory, agreement_ess_ref:str) -> Dict:
     wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
@@ -644,32 +566,6 @@ async def change_imposed_wage_advances(factory:BuilderFactory, agreement_ess_ref
     result = await factory.update_agreement_imposed_gross_wage_elements()
     return{}
 
-async def get_wage_calculation_details(factory:BuilderFactory, wage_calculation_id:str) -> Dict:
-    wage_workflow = factory.get_wage_workflow()
-    wage_details = await wage_workflow.get_wage_calculation_details(wage_calculation_id)
-    return wage_details
-
-async def get_wage_calculation_element_details(factory:BuilderFactory, wage_calculation_id:str, wage_element_id:str) -> Dict:
-    wage_workflow = factory.get_wage_workflow()
-    element_detail = await wage_workflow.get_wage_calculation_element_details(wage_calculation_id,wage_element_id)
-    return element_detail
-
-async def finalize_wage_calculation_group(factory: BuilderFactory, company_ess_reference: str, wage_period_end_date: str, start_date: str, excluded_ess_contract:str|None) -> Dict:
-    """Finalize wage calculation for a company using the factory's wage workflow."""
-    wage_workflow = factory.get_wage_workflow(company_ess_reference=company_ess_reference)
-    if excluded_ess_contract:
-        finalization_result = await wage_workflow.finalize_group_wages(
-            wage_period_end_date=wage_period_end_date,
-            start_date=start_date,
-            excluded_ess_agreements=[excluded_ess_contract]
-        )
-    else:
-        finalization_result = await wage_workflow.finalize_group_wages(
-            wage_period_end_date=wage_period_end_date,
-            start_date=start_date,
-        )
-    return finalization_result
-
 async def trigger_individual_account(client, calendar_year:str|None = None) -> Dict:
     """Trigger individual account for a calendar year."""
     if calendar_year is None:
@@ -678,25 +574,6 @@ async def trigger_individual_account(client, calendar_year:str|None = None) -> D
     assert response.status == 200, f"Failed to trigger individual account for calendar year {calendar_year}: {response.body}"
     await asyncio.sleep(5)
     return response
-
-async def finalize_employee_wages(factory: BuilderFactory, wage_period_end_date: str, start_date: str):
-    """
-    Will finalize the wages for the employee agreement in the setup.
-    
-    :param factory: The BuilderFactory instance used to create the setup
-    :type factory: BuilderFactory
-    :param wage_period_end_date: The end date of the wage period to finalize
-    :type wage_period_end_date: str
-    :param start_date: The start date of the wage period to finalize
-    :type start_date: str
-    """
-    wage_workflow = factory.get_wage_workflow()
-    finalization_result = await wage_workflow.finalize_employee_wages(
-        wage_period_end_date=wage_period_end_date,
-        start_date=start_date,
-    )
-    assert finalization_result["success"]
-    return finalization_result
 
 async def get_company_endpoint(endpoint_path: str):
     """
@@ -873,22 +750,6 @@ async def set_accounting_division(client,
         ]
     })
     return response
-
-async def recalculate_wage(factory: BuilderFactory, triggered_at:str, wage_period_end_date:str):
-    wage_workflow = factory.get_wage_workflow()
-    triggered_at_dt = convert_to_datetime(triggered_at)
-    new_results = await wage_workflow.wait_for_new_calculation(
-        wage_period_end_date=wage_period_end_date,
-        triggered_at=triggered_at_dt,
-        timeout_seconds=60,
-        poll_interval_seconds=2,
-    )
-    assert len(new_results) > 0, "No new wage calculation results found"
-    new_validation = await wage_workflow.validate_wage_results(
-        wage_period_end_date=wage_period_end_date
-    )
-    assert new_validation["valid"], "Wage validation failed"
-    return new_results, new_validation
 
 async def enable_IPA_for_company(client, setup: Dict, start_date: str, end_date: Optional[str] = None) -> Dict:
     """
