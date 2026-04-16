@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation     Tests for Payment Slip.
 Library    resources/test_helpers.py
+Library    resources/test_helpers_wages.py
 Library    libraries/wage-document.py
 Library    Collections
 
@@ -83,14 +84,14 @@ I have created a company, an employee and a agreement with a company car for tha
     Set Suite Variable  ${start_date}  ${start_date}
 
 I finalize the wages for the employee
-    ${r}=  Complete Wage Calculation  factory=${factory}  end_date=${wage_validation_end_date}  start_date=${start_date}
+    ${r}=  Complete Wage Calculation  factory=${factory}  setup=${result}  end_date=${wage_validation_end_date}  start_date=${start_date}
     Should Not Be Empty  ${r}   msg=Finalizing of the wage failed
     Log List  ${r}[periods_processed]
     Set Suite Variable  ${wage_result}  ${r}
 
 The payment slip should be generated for the employee
     ${events}=  Get Public Event For Reference  client=${client}
-    ...    event_name=payslip-v1  reference=${result}[person][ssin]  finalizationId=${wage_result}[periods_processed][0][finalization_id]
+    ...    event_name=payslip-v3  reference=${result}[person][ssin]  finalizationId=${wage_result}[periods_processed][0][finalization_id]
     Should Not Be Empty  ${events}  msg=The public event for the payment slip should be generated
     FOR    ${event}    IN    @{events}
         Log Dictionary  ${event}[calendar]

@@ -2,6 +2,7 @@
 Documentation     Tests for wage calculation for different employee types and the result in the social security event
 Library    resources/test_helpers.py
 Library    resources/test_helpers_events.py
+Library    resources/test_helpers_wages.py
 Library    libraries/social_security.py
 Library    Collections
 
@@ -60,7 +61,7 @@ Verify that after the wage calculation is finalized, the social security event c
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
     [Tags]  C_5801  EmployerSocialSecurityPublicEvent   Finalization   Flexi  Regression
     Given I have created a company, a flexi employee and a agreement
-    When I finalize the wage calculation for my flexi employee
+    When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The integration event contains the correct data
     And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
@@ -170,13 +171,8 @@ I have created a company, an employee and a agreement with a wage scale
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I finalize the wage calculation
-    ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${wage_period_end_date}   start_date=${start_date}
-    Should Not Be Empty   ${r}   msg='Wage finalization failed'
-    Log Dictionary   ${r}
-    Set Suite Variable   ${event_result}   ${r}
-
-I finalize the wage calculation for my flexi employee
-    ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${wage_period_end_date}   start_date=${start_date}
+    ${r}=  Complete Wage Calculation   factory=${factory}
+    ...    setup=${result}   end_date=${wage_period_end_date}   start_date=${start_date}
     Should Not Be Empty   ${r}   msg='Wage finalization failed'
     Log Dictionary   ${r}
     Set Suite Variable   ${event_result}   ${r}

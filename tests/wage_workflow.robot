@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation     Tests for wage workflow.
 Library    resources/test_helpers.py
+Library    resources/test_helpers_wages.py
 Library    utils/json_helpers.py
 Library    Collections
 
@@ -105,7 +106,7 @@ The calculation results should reflect the working times correctly
     Set Suite Variable  ${wage_calculation_id}  ${r}[0][0][wageCalculationId]
 
 The employment fraction should be correct
-    ${wage_element}=  Get Wage Calculation details   factory=${factory}   wage_calculation_id=${wage_calculation_id}
+    ${wage_element}=  Get Wage Calculation details   factory=${factory}   calculation_id=${wage_calculation_id}
     Should Not Be Empty   ${wage_element}   msg=The wage calculation details should not be empty.
     ${wage_element_id}=  json_helpers.Find Object By Key Value   obj=${wage_element}   target_key=wageCode  target_value=0100
     Should Not Be Empty   ${wage_element_id}   msg=The wage element with wage code 0100 should be present.
@@ -133,7 +134,8 @@ I have created a company, an employee and an agreement
 
 Cancel the wage calculation
     ${wage_period_end_date}=  Get Date   month=1   day=31
-    ${r}=  Complete Wage Calculation   factory=${factory}   start_date=${start_date}   end_date=${wage_period_end_date}   cancel=True
+    ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}
+    ...    start_date=${start_date}   end_date=${wage_period_end_date}   cancel=True
     Log Dictionary   ${r}
     Set Suite Variable  ${finalization_result}  ${r}
 

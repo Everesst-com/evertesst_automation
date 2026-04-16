@@ -2,6 +2,7 @@
 Documentation     Tests for reimbursement calculations for different employee types.
 Library    resources/utils/date_helpers.py
 Library    resources/test_helpers.py
+Library    resources/test_helpers_wages.py
 Library    Collections
 Library    String
 
@@ -72,7 +73,10 @@ I have created a company, an employee with a student agreement
     ${start_date}  date_helpers.Get Date  month=7  day=1
     ${end_date}    date_helpers.Get Date  month=7  day=31
     ${company_start_date}=    date_helpers.Get Date  month=1  day=1
-    ${c}=   Create Base Setup  client=${client}  prefix=wstst    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}    company_start_date=${company_start_date}    company_end_date=${EMPTY}  is_student=True
+    ${c}=   Create Base Setup  client=${client}  prefix=wstst
+    ...    start_date=${start_date}  end_date=${end_date}
+    ...    wage_validation_end_date=${end_date}    company_start_date=${company_start_date}
+    ...    company_end_date=${EMPTY}   is_student=True
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Should Not Be Empty   ${result}[wage_validation][results][0]  msg=The wage validation results should not be empty
@@ -85,17 +89,23 @@ I have created a company, an employee with a student agreement
 
 I add the reimbursement with code ${code} and amount ${amount}
     ${start_date}  date_helpers.Get Date  month=1  day=1
-    ${reimbursement_result}=    Create Structural Agreement Reimbursement   client=${client}  structural_employee_agreement=${agreement}[agreement_ess_reference]  reimbursement_code=${code}    amount=${amount}  start_date=${start_date}   end_date=${None}
+    ${reimbursement_result}=    Create Structural Agreement Reimbursement   client=${client}
+    ...    structural_employee_agreement=${agreement}[agreement_ess_reference]
+    ...    reimbursement_code=${code}    amount=${amount}  start_date=${start_date}   end_date=${None}
     Should Not Be Empty   ${reimbursement_result}  msg=Failed to create reimbursement with code ${code} for the agreement
 
 I add the reimbursement for managing director with code ${code} and amount ${amount}
     ${start_date}  date_helpers.Get Date  month=1  day=1
-    ${reimbursement_result}=    Create Managing Director Reimbursement   client=${client}   employee_agreement=${agreement}[agreement_ess_reference]   reimbursement_code=${code}    amount=${amount}  start_date=${start_date}   end_date=${None}
+    ${reimbursement_result}=    Create Managing Director Reimbursement   client=${client}
+    ...    employee_agreement=${agreement}[agreement_ess_reference]
+    ...    reimbursement_code=${code}    amount=${amount}  start_date=${start_date}   end_date=${None}
     Should Not Be Empty   ${reimbursement_result}  msg=Failed to create reimbursement with code ${code} for the managing director agreement
 
 I add the reimbursement for the student with code ${code} and amount ${amount}
     ${start_date}  date_helpers.Get Date  month=1  day=1
-    ${reimbursement_result}=    Create Student Reimbursement   client=${client}   employee_agreement=${agreement}[agreement_ess_reference]   reimbursement_code=${code}    amount=${amount}  start_date=${start_date}   end_date=${None}
+    ${reimbursement_result}=    Create Student Reimbursement   client=${client}
+    ...    employee_agreement=${agreement}[agreement_ess_reference]   reimbursement_code=${code}
+    ...    amount=${amount}  start_date=${start_date}   end_date=${None}
     Should Not Be Empty   ${reimbursement_result}  msg=Failed to create reimbursement with code ${code} for the student agreement
 
 The wage calculation is done

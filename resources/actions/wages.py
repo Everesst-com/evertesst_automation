@@ -671,10 +671,13 @@ class WageProcessWorkflow:
                 logger.info(f"Successfully finalized managing director period {period_end}")
 
                 finalized_status = await self.get_finalization_status(period_end)
+                finalized_details = await self.get_finalization_details(period_end)
+                logger.info(f"Finalization details for period {period_end}: {finalized_details}")
 
                 results["periods_processed"].append({
                     "period_end": period_end,
                     "status": "success",
+                    "wageCalculationId": finalized_details.get("wageCalculationId"),
                     "response": response.body,
                     "initial_status": initial_status,
                     "finalized_status": finalized_status,

@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation    Testing for the WECH009 and WECH010 are triggered correctly in ASR.
 Library    resources/test_helpers_asr.py
+Library    resources/test_helpers_wages.py
 Library    utils/json_helpers.py
 Library    Collections
 

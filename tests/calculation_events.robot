@@ -2,6 +2,7 @@
 Documentation     Tests for Wage Calculation Events.
 Library    resources/test_helpers.py
 Library    resources/test_helpers_events.py
+Library    resources/test_helpers_wages.py
 Library    resources/utils/json_helpers.py
 Library    Collections
 
@@ -81,7 +82,7 @@ I have created a company, an employee and a agreement with an end date
     Log Dictionary  ${result}[agreement]
 
 I finalize the wage calculation
-    ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${end_date}   start_date=${start_date}
+    ${r}=  test_helpers_wages.Complete Wage Calculation   factory=${factory}  setup=${result}   end_date=${end_date}   start_date=${start_date}
     Should Not Be Empty   ${r}
     Log Dictionary   ${r}
     Set Suite Variable   ${event_result}   ${r}
@@ -133,7 +134,7 @@ I change the basic wage of the agreement
     Should Not Be Empty   ${r}
 
 A new wage calculation event should be triggered
-    ${r}=  Recalculate Wage   factory=${factory}   
+    ${r}=  test_helpers_wages.Recalculate Wage   factory=${factory}   
     ...    triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${end_date}
     Should Not Be Empty  ${r}[0]
     Should Not Be Empty  ${r}[1]
@@ -143,7 +144,8 @@ A new wage calculation event should be triggered
     Log Dictionary   ${result}
 
 I finalize the wage calculation again
-    ${r}=  Complete Wage Calculation   factory=${factory}   end_date=${end_date}   start_date=${start_date}  finalization_type=CORRECTIONS_ONLY
+    ${r}=  test_helpers_wages.Complete Wage Calculation   factory=${factory}
+    ...    setup=${result}   end_date=${end_date}   start_date=${start_date}  finalization_type=CORRECTIONS_ONLY
     Should Not Be Empty   ${r}
     Log Dictionary   ${r}
     Set Suite Variable   ${event_result}   ${r}

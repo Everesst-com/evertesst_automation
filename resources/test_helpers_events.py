@@ -133,13 +133,11 @@ def find_todo_event(todo_events: List[Dict], event_type: str, entity_id: str, id
     """
     Find a specific TODO event in a list of events.
     
-    Args:
-        todo_events: List of TODO events
-        event_type: Type of event to find
-        entity_id: ID of the entity
-        
-    Returns:
-        The found event or None
+    :param todo_events: List of TODO events
+    :param event_type: Type of event to find
+    :param entity_id: ID of the entity
+    :param id_field: The field name for the entity ID (optional)
+    :return: The found event or None
     """
     # Determine the ID field name based on event type
     if id_field is None:
@@ -162,17 +160,16 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
     """
     Find and verify a TODO validation event.
     
-    Args:
-        client: Test client
-        event_type: Type of event (e.g., "PersonValidatedPublicEvent")
-        entity_id: ID of the entity (person_id, company_id, agreement_ess_reference, etc.)
-        expected_field: Expected valueByKey in validation error
-        
-    Returns:
-        The found event
-        
-    Raises:
-        AssertionError if event not found or field doesn't match
+    :param client: Test client
+    :type client: APIClient
+    :param event_type: Type of event (e.g., "PersonValidatedPublicEvent")
+    :type event_type: str
+    :param entity_id: ID of the entity (person_id, company_id, agreement_ess_reference, etc.)
+    :type entity_id: str
+    :param expected_field: Expected valueByKey in validation error
+    :type expected_field: str
+    :return: The found event matching the criteria
+    :rtype: Dict
     """
     todo_events = await TodoService.test_support.public_events.get(client)
     
