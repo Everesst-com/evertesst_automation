@@ -29,13 +29,21 @@ def find_object_by_key_value(obj, target_key, target_value):
 
 def find_object_by_key(obj, target_key):
     """
-    Look for the key in the dictionary.
-    If it's an array, return the first element.
+    Recursively search obj (dict/list) for the first occurrence of target_key
+    and return its value. Returns None if not found.
     """
-    if isinstance(obj, dict) and target_key in obj:
-        records = obj[target_key]
-        if isinstance(records, list) and len(records) > 0:
-            return records[0]
+    if isinstance(obj, dict):
+        if target_key in obj:
+            return obj[target_key]
+        for value in obj.values():
+            result = find_object_by_key(value, target_key)
+            if result is not None:
+                return result
+    elif isinstance(obj, list):
+        for item in obj:
+            result = find_object_by_key(item, target_key)
+            if result is not None:
+                return result
     return None
 
 def convert_payload_to_dict(payload):

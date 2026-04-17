@@ -63,7 +63,7 @@
 - WDOC
 	- [ ] payment file
 	- [x] payslip (employees)
-	- [ ] renumeration slip (managing directors)
+	- [x] renumeration slip (managing directors)
 	- [ ] individual account
 	- [ ] fiscal slip
 	- [ ] vacation cert current year
