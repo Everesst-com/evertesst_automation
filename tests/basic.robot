@@ -67,6 +67,46 @@ Verify that the wages calculation for a Flexi contract employee is happening
     Then The calculation results should contain values
     And The result should contains the correct elements for flexi contract
 
+Verify that the wage calculation for the Joint committee 341 is happening
+    Skip  msg="Joint committee 341 is currently not implemented in the wage calculator"
+    [Documentation]    Verify that the wage calculation for the Joint committee 341 is happening.
+    [Tags]  C_7244  JC341
+    Given I have created a company, an employee and an agreement for the Joint committee 341
+    When The calculation is done
+    Then The calculation results should contain values
+
+Verify that the wage calculation for the Joint committee 336 is happening
+    Skip  msg="Joint committee 336 is currently not implemented in the wage calculator"
+    [Documentation]    Verify that the wage calculation for the Joint committee 336 is happening.
+    [Tags]  C_7245  JC336
+    Given I have created a company, an employee and an agreement for the Joint committee 336
+    When The calculation is done
+    Then The calculation results should contain values
+
+Verify that the wage calculation for the Joint committee 315 is happening
+    Skip  msg="Joint committee 315 is currently not implemented in the wage calculator"
+    [Documentation]    Verify that the wage calculation for the Joint committee 315 is happening.
+    [Tags]  C_7246  JC315
+    Given I have created a company, an employee and an agreement for the Joint committee 315
+    When The calculation is done
+    Then The calculation results should contain values
+
+Verify that the wage calculation for the Joint committee 313 is happening
+    Skip  msg="Joint committee 313 is currently not implemented in the wage calculator"
+    [Documentation]    Verify that the wage calculation for the Joint committee 313 is happening.
+    [Tags]  C_7247  JC313
+    Given I have created a company, an employee and an agreement for the Joint committee 313
+    When The calculation is done
+    Then The calculation results should contain values
+
+Verify that the wage calculation for the Joint committee 307 is happening
+    Skip  msg="Joint committee 307 is currently not implemented in the wage calculator"
+    [Documentation]    Verify that the wage calculation for the Joint committee 307 is happening.
+    [Tags]  C_7248  JC307
+    Given I have created a company, an employee and an agreement for the Joint committee 307
+    When The calculation is done
+    Then The calculation results should contain values
+
 *** Keywords ***
 I have created a company, an employee and a agreement with a company car
     ${random_car_reference}=    Random Car Reference
@@ -145,6 +185,16 @@ I have created a company, an employee and a flexi agreement
     ...    wage_validation_end_date=${end_date}  company_end_date=${EMPTY}  is_flexi=True
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty   ${result}[company][contract_ess_reference]
+    Should Not Be Empty   ${result}[company][contract_id]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+
+I have created a company, an employee and an agreement for the Joint committee ${joint_committee}
+    ${c}=   Create Base Setup  client=${client}  prefix=tst   joint_committee=${joint_committee}
+    Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
