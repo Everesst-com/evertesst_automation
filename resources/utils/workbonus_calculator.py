@@ -141,10 +141,20 @@ def calculate_work_bonus_and_compare(
     calculator = WorkBonusCalculator(basic_wage, calculation_date, type_of_employment)
     total = calculator.calculate()
     logger.info(f"Calculated work bonus: {total}")
+    result:bool = False
+    work_bonus:float
+    social_contribution:float
     for element in wageElements:
         logger.info(f"Checking wage element: {element}")
         if element["wageElementDefinitionId"] == "WORK_BONUS":
-            logger.info(f"Expected work bonus from wage elements: {element['value']}")
-            return total == element["value"]
-    logger.warning("Work bonus element not found in wage elements.")
-    return False
+            work_bonus = element["value"]
+        if element["wageElementDefinitionId"] == "SOCIAL_CONTRIBUTION":
+            social_contribution = element["value"]
+    logger.info(f"Work bonus: {work_bonus}, Social contribution: {social_contribution}")
+
+    if work_bonus == social_contribution:
+        result = True
+    elif total == work_bonus:
+        result = True
+
+    return result

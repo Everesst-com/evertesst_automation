@@ -27,9 +27,9 @@ Verify that after the wage calculation is finalized, the social security event c
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The integration event contains the correct data
-    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
+    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT should contain data for the company
     And The calculation added event should contain the correct data
-    And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT_V1 should contain data for the company
+    And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT should contain data for the company
     And The finalized event should contain the correct data
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
@@ -40,9 +40,9 @@ Verify that after the wage calculation is finalized, the social security event c
     Then The wage calculation event should contain finalization data
     And The integration event contains the correct data
     And The social security event CO2_CONTRIBUTIONS_CALCULATED_PUBLIC_EVENT_V1 should contain data for the company
-    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
+    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT should contain data for the company
     And The calculation added event should contain the correct data
-    And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT_V1 should contain data for the company
+    And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT should contain data for the company
     And The finalized event should contain the correct data
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a Wage Scale
@@ -52,9 +52,9 @@ Verify that after the wage calculation is finalized, the social security event c
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The integration event contains the correct data
-    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
+    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT should contain data for the company
     And The calculation added event should contain the correct data
-    And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT_V1 should contain data for the company
+    And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT should contain data for the company
     And The finalized event should contain the correct data
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
@@ -64,9 +64,9 @@ Verify that after the wage calculation is finalized, the social security event c
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The integration event contains the correct data
-    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
+    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT should contain data for the company
     And The calculation added event should contain the correct data
-    And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT_V1 should contain data for the company
+    And The social security event EMPLOYER_SOCIAL_SECURITY_CALCULATION_FINALIZED_PUBLIC_EVENT should contain data for the company
     And The finalized event should contain the correct data
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a managing director with a company car
@@ -76,7 +76,7 @@ Verify that after the wage calculation is finalized, the social security event c
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The integration event contains the correct data
-    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT_V1 should contain data for the company
+    And The social security event SOCIAL_SECURITY_CALCULATIONS_ADDED_TO_DMFA_DECLARATIONS_PUBLIC_EVENT should contain data for the company
     And The calculation added event should contain the correct data
 *** Keywords ***
 I have created a company, an employee and a agreement

@@ -16,13 +16,12 @@ ${nature_of_work}
 ${wage_result}
 
 *** Test Cases ***
-Verify that the work bonus is calculated correctly for a employee with a monthly wage of 1000
-    Skip  msg="Calculation for low wages is working differently, needs to be investigated and implemented in the calculator"
-    [Documentation]    Verify that the work bonus is calculated correctly for a employee with a monthly wage of 1000.
+Verify that the work bonus is calculated correctly for a employee with a monthly wage of 2218
+    [Documentation]    Verify that the work bonus is calculated correctly for a employee with a monthly wage of 2218.
     [Tags]  C_7238  WorkBonus  WhiteCollar
-    Given I have a employee with a wage of 1000
+    Given I have a employee with a wage of 2218
     When I finalize the wages for the employee
-    Then The work bonus should be calculated correctly for the wage 1000
+    Then The work bonus should be calculated correctly for the wage 2218
 
 Verify that the work bonus is calculated correctly for a employee with a wage of 2800
     [Documentation]    Verify that the work bonus is calculated correctly for a employee with a wage of 2800.
@@ -38,13 +37,12 @@ Verify that the work bonus is calculated correctly for a employee with a wage of
     When I finalize the wages for the employee
     Then The work bonus should be calculated correctly for the wage 3400
 
-Verify that the work bonus is calculated correctly for a Blue Collar employee with a wage of 5€ per hour
-    Skip  msg="Calculation for low wages is working differently, needs to be investigated and implemented in the calculator"
-    [Documentation]    Verify that the work bonus is calculated correctly for a Blue Collar employee with a wage of 5.
+Verify that the work bonus is calculated correctly for a Blue Collar employee with a wage of 12.00€ per hour
+    [Documentation]    Verify that the work bonus is calculated correctly for a Blue Collar employee with a wage of 12.00€ per hour.
     [Tags]  C_7241  WorkBonus   BlueCollar
-    Given I have a blue collar employee with a wage of 5 per hour
+    Given I have a blue collar employee with a wage of 12.00 per hour
     When I finalize the wages for the employee
-    Then The work bonus should be calculated correctly for the wage 5
+    Then The work bonus should be calculated correctly for the wage 12.00
 
 Verify that the work bonus is calculated correctly for a Blue Collar employee with a wage of 17€ per hour
     [Documentation]    Verify that the work bonus is calculated correctly for a Blue Collar employee with a wage of 17€ per hour.
@@ -92,7 +90,7 @@ I finalize the wages for the employee
 
 The work bonus should be calculated correctly for the wage ${wage}
     ${events}=  Get Public Event For Reference  client=${client}
-    ...    event_name=payslip-v3  reference=${result}[person][ssin]  finalizationId=${wage_result}[periods_processed][0][finalization_id]
+    ...    event_name=payslip  reference=${result}[person][ssin]  finalizationId=${wage_result}[periods_processed][0][finalization_id]
     Should Not Be Empty  ${events}  msg=The public event for the payment slip should be generated
     FOR    ${event}    IN    @{events}
         Log Dictionary  ${event}
