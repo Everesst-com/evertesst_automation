@@ -1,26 +1,73 @@
 from pathlib import Path
 from typing import List, Dict
 from datetime import datetime,timedelta
+from rich import logging
 from robot.api import ExecutionResult, ResultVisitor
+from robot.result.model import TestCase, Keyword
 from resources.api.testrailAPI import TestRailAPI
 from resources.config.loader import ConfigLoader
 from rich.prompt import Prompt
 from rich.console import Console
 from rich.theme import Theme
 
+def collect_fail_details(item, depth: int = 0) -> List[str]:
+    """Recursively collect ERROR log messages and failing keyword names."""
+    details = []
+
+    # Actual keyword with messages
+    if isinstance(item, Keyword):
+        for msg in item.messages:
+            if msg.level == "ERROR":
+                details.append(f"[{item.full_name}] {msg.message}")
+
+    # Recurse into body for any item that has one (keywords, for loops, if branches, etc.)
+    if hasattr(item, "body"):
+        for child in item.body:
+            details.extend(collect_fail_details(child, depth + 1))
+
+    # If/For/While have branches or body items — also walk those
+    if hasattr(item, "branches"):
+        for branch in item.branches:
+            details.extend(collect_fail_details(branch, depth + 1))
+
+    return details
 class MyResultVisitor(ResultVisitor):
     def __init__(self):
         super().__init__()
         self.test_cases = []
 
-    def visit_test(self, test):
-        self.test_cases.append({
-            'name': test.name,
-            'status': test.status,
-            'message': test.message,
-            'tags': test.tags,
-            'elapsed_time': self.format_timedelta(test.elapsed_time),
-        })
+    def visit_test(self, test: TestCase):
+        if test.status == "FAIL":
+            fail_lines = []
+
+            for item in test.body:
+                if hasattr(item, "status"):  # top-level keywords
+                    fail_lines.extend(collect_fail_details(item))
+
+            # Build a structured message: top-level failure + keyword detail
+            message_parts = []
+            if test.message:
+                message_parts.append(f"Test failure message:\n{test.message}")
+            if fail_lines:
+                message_parts.append("Keyword error details:\n" + "\n".join(fail_lines))
+
+            full_message = "\n\n".join(message_parts) if message_parts else "No details available"
+
+            self.test_cases.append({
+                "name": test.name,
+                "status": test.status,
+                "message": full_message,
+                "tags": test.tags,
+                "elapsed_time": self.format_timedelta(test.elapsed_time),
+            })
+        else:
+            self.test_cases.append({
+                "name": test.name,
+                "status": test.status,
+                "message": test.message,
+                "tags": test.tags,
+                "elapsed_time": self.format_timedelta(test.elapsed_time),
+            })
 
     def get_all_test_cases(self) -> List[Dict]:
         return self.test_cases
@@ -48,6 +95,7 @@ if __name__ == '__main__':
     )
     console = Console(width=100, theme=custom_theme)
     choice = Prompt.ask("Enter the amount of days to go back",default="0")
+    choice = "0"
     report_date = (datetime.now() - timedelta(days=int(choice))).strftime("%Y%m%d")  # Use the specified number of days ago for testing
     report_dir = Path("results")
     matches = list(report_dir.glob(f'output-{report_date}-*.xml'))
@@ -65,6 +113,7 @@ if __name__ == '__main__':
     result.visit(visitor)
     case_ids: List[int] = []
     case_info_list = visitor.get_all_test_cases()
+    #print(f"Extracted test cases: {case_info_list}")
     for case in case_info_list:
         case_id = next((tag for tag in case['tags'] if tag.startswith('C_')), None)
         if case_id:
