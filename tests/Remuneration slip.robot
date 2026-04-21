@@ -62,7 +62,7 @@ I finalize the wages for the managing director
 
 The remuneration slip event should be generated
     ${events}=  Get Public Event For Reference  client=${client}
-    ...    event_name=remuneration-slip-v2  reference=${result}[person][ssin]
+    ...    event_name=remuneration-slip  reference=${result}[person][ssin]
     Should Not Be Empty  ${events}  msg=The public event for the payment slip should be generated
     FOR    ${event}    IN    @{events}
         Log Dictionary  ${event}
