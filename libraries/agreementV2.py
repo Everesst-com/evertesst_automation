@@ -293,17 +293,27 @@ class AgreementV2:
                 self.nsso_worker_code = "495" if self.nature_of_work == "WHITE_COLLAR" else "015"
             
             self.joint_committee = joint_committee or "200"
+            # List of JOINT_COMMITTEE codes:
+            # 200: General joint committee for employees in the private sector
+            # 306: Joint committee for insurance
+            # 307: Joint committee for RealEstate
+            # 310: Joint committee for financial services
+            # 313: Joint committee for pharmacies
+            # 336: Joint committee for Liberal professions
+            # 341: Joint committee for Mediation of banking and investment services
             match self.joint_committee:
-                case "341":
-                    self.nsso_employer_class_code = "007"
-                case "336":
-                    self.nsso_employer_class_code = "035"
-                case "315":
-                    self.nsso_employer_class_code = "135"
-                case "313":
-                    self.nsso_employer_class_code = "235"
+                case "306":
+                    self.nsso_employer_class_code = "130"
                 case "307":
                     self.nsso_employer_class_code = "530"
+                case "310":
+                    self.nsso_employer_class_code = "030"
+                case "313":
+                    self.nsso_employer_class_code = "335" if self.nature_of_work == "BLUE_COLLAR" else "235"
+                case "336":
+                    self.nsso_employer_class_code = "035"
+                case "341":
+                    self.nsso_employer_class_code = "007"
                 case _:
                     self.nsso_employer_class_code = "010" if self.nature_of_work == "WHITE_COLLAR" and not self.is_flexi else "100"
 

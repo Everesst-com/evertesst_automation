@@ -32,7 +32,7 @@ class service:
                         #         "openEnded": true
                         #     },
                         #     "doubleVacationPay": {
-                        #         "payoutMonth": 0,
+                        #         "calculationMonth": 0,
                         #         "singleVacationPayPreviousYearFlatRatePercentage": 0,
                         #         "activeWorkTimeElements": [
                         #             "ADDITIONAL_HOURS_PARTTIME_WORK"
@@ -56,19 +56,19 @@ class service:
                         #             "ADDITIONAL_HOURS_PARTTIME_WORK"
                         #         ],
                         #         "variableWageBaseAndFictWageElements": [
-                        #             "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT"
+                        #             "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                         #         ],
                         #         "variableWageOnlyBaseWageElements": [
-                        #             "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT"
+                        #             "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                         #         ],
                         #         "fixedWageBaseFullTimeWageElements": [
-                        #             "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT"
+                        #             "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                         #         ],
                         #         "fixedWageBaseConvertToFullTimeWageElements": [
-                        #             "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT"
+                        #             "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                         #         ],
                         #         "wageElements": [
-                        #             "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT"
+                        #             "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                         #         ]
                         #     }
                         # }
@@ -107,7 +107,7 @@ class service:
                             #         "openEnded": true
                             #     },
                             #     "doubleVacationPay": {
-                            #         "payoutMonth": 0,
+                            #         "calculationMonth": 0,
                             #         "singleVacationPayPreviousYearFlatRatePercentage": 0,
                             #         "activeWorkTimeElements": [
                             #             "ADDITIONAL_HOURS_PARTTIME_WORK"
@@ -131,19 +131,19 @@ class service:
                             #             "ADDITIONAL_HOURS_PARTTIME_WORK"
                             #         ],
                             #         "variableWageBaseAndFictWageElements": [
-                            #             "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT"
+                            #             "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                             #         ],
                             #         "variableWageOnlyBaseWageElements": [
-                            #             "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT"
+                            #             "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                             #         ],
                             #         "fixedWageBaseFullTimeWageElements": [
-                            #             "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT"
+                            #             "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                             #         ],
                             #         "fixedWageBaseConvertToFullTimeWageElements": [
-                            #             "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT"
+                            #             "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                             #         ],
                             #         "wageElements": [
-                            #             "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT"
+                            #             "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                             #         ]
                             #     }
                             # }
@@ -199,7 +199,7 @@ class service:
                         #     },
                         #     "privateTransport": {
                         #         "minimumDistanceInKm": 0.0,
-                        #         "percentage": 0.0,
+                        #         "transportTablePercentage": 0.0,
                         #         "table": "string",
                         #         "defaultRateType": "string",
                         #         "defaultCalculationMethod": "string"
@@ -216,7 +216,7 @@ class service:
                         #             {
                         #                 "publicTransportType": "string",
                         #                 "table": "string",
-                        #                 "percentage": 0.0,
+                        #                 "transportTablePercentage": 0.0,
                         #                 "maxValue": "string"
                         #             }
                         #         ]
@@ -261,7 +261,7 @@ class service:
                             #     },
                             #     "privateTransport": {
                             #         "minimumDistanceInKm": 0.0,
-                            #         "percentage": 0.0,
+                            #         "transportTablePercentage": 0.0,
                             #         "table": "string",
                             #         "defaultRateType": "string",
                             #         "defaultCalculationMethod": "string"
@@ -278,7 +278,7 @@ class service:
                             #             {
                             #                 "publicTransportType": "string",
                             #                 "table": "string",
-                            #                 "percentage": 0.0,
+                            #                 "transportTablePercentage": 0.0,
                             #                 "maxValue": "string"
                             #             }
                             #         ]
@@ -355,9 +355,9 @@ class service:
                         #         "baseAmount": 0.0,
                         #         "referencePeriods": [
                         #             {
-                        #                 "payoutMonth": 0,
-                        #                 "referencePeriodStartMonthOffset": 0,
-                        #                 "referencePeriodLength": 0
+                        #                 "calculationMonth": 0,
+                        #                 "referencePeriodLength": 0,
+                        #                 "referencePeriodStartMonthOffset": 0
                         #             }
                         #         ]
                         #     },
@@ -434,9 +434,9 @@ class service:
                             #         "baseAmount": 0.0,
                             #         "referencePeriods": [
                             #             {
-                            #                 "payoutMonth": 0,
-                            #                 "referencePeriodStartMonthOffset": 0,
-                            #                 "referencePeriodLength": 0
+                            #                 "calculationMonth": 0,
+                            #                 "referencePeriodLength": 0,
+                            #                 "referencePeriodStartMonthOffset": 0
                             #             }
                             #         ]
                             #     },
@@ -514,6 +514,7 @@ class service:
                         #     "prorateAlgorithm": "BASIC_WAGE_PRORATE",
                         #     "mealVoucherEmployerContributionAmount": 0.0,
                         #     "mealVoucherEmployeeContributionAmount": 0.0,
+                        #     "calculateAutomatically": true,
                         #     "fullyApplicableWorkTimeElementDefinitions": [
                         #         {
                         #             "definition": "string",
@@ -558,6 +559,7 @@ class service:
                             #     "prorateAlgorithm": "BASIC_WAGE_PRORATE",
                             #     "mealVoucherEmployerContributionAmount": 0.0,
                             #     "mealVoucherEmployeeContributionAmount": 0.0,
+                            #     "calculateAutomatically": true,
                             #     "fullyApplicableWorkTimeElementDefinitions": [
                             #         {
                             #             "definition": "string",
@@ -719,7 +721,7 @@ class service:
                         #     "referencePeriodData": {
                         #         "referencePeriodStartMonthOffset": 0,
                         #         "referencePeriodLength": 0,
-                        #         "payoutMonth": 0
+                        #         "calculationMonth": 0
                         #     },
                         #     "activeWorkTimeElements": [
                         #         "ADDITIONAL_HOURS_PARTTIME_WORK"
@@ -731,7 +733,7 @@ class service:
                         #         "ADDITIONAL_HOURS_PARTTIME_WORK"
                         #     ],
                         #     "basicWageFullTimeWageElements": [
-                        #         "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT"
+                        #         "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                         #     ],
                         #     "workTimeAssimilationLimits": [
                         #         {
@@ -795,7 +797,7 @@ class service:
                             #     "referencePeriodData": {
                             #         "referencePeriodStartMonthOffset": 0,
                             #         "referencePeriodLength": 0,
-                            #         "payoutMonth": 0
+                            #         "calculationMonth": 0
                             #     },
                             #     "activeWorkTimeElements": [
                             #         "ADDITIONAL_HOURS_PARTTIME_WORK"
@@ -807,7 +809,7 @@ class service:
                             #         "ADDITIONAL_HOURS_PARTTIME_WORK"
                             #     ],
                             #     "basicWageFullTimeWageElements": [
-                            #         "ADDITIONAL_SUPPLEMENT_TEMPORARY_UNEMPLOYMENT"
+                            #         "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                             #     ],
                             #     "workTimeAssimilationLimits": [
                             #         {

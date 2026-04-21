@@ -3299,24 +3299,27 @@ class service:
                         #     "orderSportAndCultureVouchersService": null
                         # }
 
-                class end_date:
+                class end_information:
                     @staticmethod
                     async def put(client, id, data=None) -> dict:
                         """
-                        PUT /v2/contracts/{id}/end-date
+                        PUT /v2/contracts/{id}/end-information
                         Path params: id (required)
                         """
                         path_params = {
                             'id': id,
                         }
-                        url = (service.BASE_PATH + '/v2/contracts/{id}/end-date').format(**path_params)
+                        url = (service.BASE_PATH + '/v2/contracts/{id}/end-information').format(**path_params)
                         query_params = None
                         return await client.request(
                             'PUT', url, json=data, params=query_params,
                         )
                         # Example request body:
                         # {
-                        #     "endDate": "2025-12-31"
+                        #     "contractEndInformation": {
+                        #         "endDate": "2021-01-01",
+                        #         "bankruptcy": true
+                        #     }
                         # }
 
             @staticmethod
@@ -3332,14 +3335,18 @@ class service:
                 # Example request body:
                 # {
                 #     "essReference": "CONTRACT_1",
-                #     "contractPeriod": {
-                #         "startDate": "2021-01-01",
-                #         "endDate": "2025-01-01"
+                #     "startDate": "string",
+                #     "contractEndInformation": {
+                #         "endDate": "2021-01-01",
+                #         "bankruptcy": true
                 #     },
                 #     "serviceGroups": [
                 #         {
                 #             "essReference": "SERVICE_GROUP_1",
-                #             "wageCalculationServicePeriod": null,
+                #             "wageCalculationServicePeriod": {
+                #                 "startDate": "2021-01-01",
+                #                 "endDate": "2025-01-01"
+                #             },
                 #             "orderMealVouchersService": {
                 #                 "period": null,
                 #                 "provider": "SODEXO",
@@ -7277,24 +7284,27 @@ class service:
                         #     "orderSportAndCultureVouchersService": null
                         # }
 
-                class end_date:
+                class end_information:
                     @staticmethod
                     async def put(client, contract_ess_reference, data=None) -> dict:
                         """
-                        PUT /v1/contracts/{contractEssReference}/end-date
+                        PUT /v1/contracts/{contractEssReference}/end-information
                         Path params: contractEssReference (required)
                         """
                         path_params = {
                             'contractEssReference': contract_ess_reference,
                         }
-                        url = (service.BASE_PATH + '/v1/contracts/{contractEssReference}/end-date').format(**path_params)
+                        url = (service.BASE_PATH + '/v1/contracts/{contractEssReference}/end-information').format(**path_params)
                         query_params = None
                         return await client.request(
                             'PUT', url, json=data, params=query_params,
                         )
                         # Example request body:
                         # {
-                        #     "endDate": "2025-12-31"
+                        #     "contractEndInformation": {
+                        #         "endDate": "2021-01-01",
+                        #         "bankruptcy": true
+                        #     }
                         # }
 
             @staticmethod
@@ -7310,14 +7320,18 @@ class service:
                 # Example request body:
                 # {
                 #     "essReference": "CONTRACT_1",
-                #     "contractPeriod": {
-                #         "startDate": "2021-01-01",
-                #         "endDate": "2025-01-01"
+                #     "startDate": "string",
+                #     "contractEndInformation": {
+                #         "endDate": "2021-01-01",
+                #         "bankruptcy": true
                 #     },
                 #     "serviceGroups": [
                 #         {
                 #             "essReference": "SERVICE_GROUP_1",
-                #             "wageCalculationServicePeriod": null,
+                #             "wageCalculationServicePeriod": {
+                #                 "startDate": "2021-01-01",
+                #                 "endDate": "2025-01-01"
+                #             },
                 #             "orderMealVouchersService": {
                 #                 "period": null,
                 #                 "provider": "SODEXO",
@@ -7558,9 +7572,7 @@ class service:
                 # {
                 #     "companyEssReference": "COMPANY_1",
                 #     "expectedOnboardedPersonEssReferences": [
-                #         "PERSON_1",
-                #         "PERSON_2",
-                #         "PERSON_3"
+                #         "string"
                 #     ]
                 # }
 
@@ -8451,6 +8463,22 @@ class service:
                             'GET', url, json=data, params=query_params,
                         )
 
+                class id:
+                    @staticmethod
+                    async def get(client, ess_reference, data=None) -> dict:
+                        """
+                        GET /test-support/structural-employee-agreements/{essReference}/id
+                        Path params: essReference (required)
+                        """
+                        path_params = {
+                            'essReference': ess_reference,
+                        }
+                        url = (service.BASE_PATH + '/test-support/structural-employee-agreements/{essReference}/id').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
+
                 class fiscal_exemptions_scientific_research:
                     @staticmethod
                     async def get(client, ess_reference, data=None) -> dict:
@@ -8808,6 +8836,22 @@ class service:
                             'GET', url, json=data, params=query_params,
                         )
 
+                class id:
+                    @staticmethod
+                    async def get(client, ess_reference, data=None) -> dict:
+                        """
+                        GET /test-support/persons/{essReference}/id
+                        Path params: essReference (required)
+                        """
+                        path_params = {
+                            'essReference': ess_reference,
+                        }
+                        url = (service.BASE_PATH + '/test-support/persons/{essReference}/id').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
+
                 class fiscal_volunteerisms:
                     @staticmethod
                     async def get(client, ess_reference, data=None) -> dict:
@@ -8967,6 +9011,22 @@ class service:
                             'essReference': ess_reference,
                         }
                         url = (service.BASE_PATH + '/test-support/occasional-employee-agreements/{essReference}/imposed-gross-wage-elements').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
+
+                class id:
+                    @staticmethod
+                    async def get(client, ess_reference, data=None) -> dict:
+                        """
+                        GET /test-support/occasional-employee-agreements/{essReference}/id
+                        Path params: essReference (required)
+                        """
+                        path_params = {
+                            'essReference': ess_reference,
+                        }
+                        url = (service.BASE_PATH + '/test-support/occasional-employee-agreements/{essReference}/id').format(**path_params)
                         query_params = None
                         return await client.request(
                             'GET', url, json=data, params=query_params,
@@ -9256,6 +9316,22 @@ class service:
                             'GET', url, json=data, params=query_params,
                         )
 
+                class id:
+                    @staticmethod
+                    async def get(client, ess_reference, data=None) -> dict:
+                        """
+                        GET /test-support/managing-director-agreements/{essReference}/id
+                        Path params: essReference (required)
+                        """
+                        path_params = {
+                            'essReference': ess_reference,
+                        }
+                        url = (service.BASE_PATH + '/test-support/managing-director-agreements/{essReference}/id').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
+
                 class financial_products:
                     @staticmethod
                     async def get(client, ess_reference, data=None) -> dict:
@@ -9376,6 +9452,58 @@ class service:
                         'GET', url, json=data, params=query_params,
                     )
 
+                class id:
+                    @staticmethod
+                    async def get(client, ess_reference, data=None) -> dict:
+                        """
+                        GET /test-support/debt-files/{essReference}/id
+                        Path params: essReference (required)
+                        """
+                        path_params = {
+                            'essReference': ess_reference,
+                        }
+                        url = (service.BASE_PATH + '/test-support/debt-files/{essReference}/id').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
+
+            class debts:
+                class by_ess_reference:
+                    class id:
+                        @staticmethod
+                        async def get(client, ess_reference, data=None) -> dict:
+                            """
+                            GET /test-support/debt-files/debts/{essReference}/id
+                            Path params: essReference (required)
+                            """
+                            path_params = {
+                                'essReference': ess_reference,
+                            }
+                            url = (service.BASE_PATH + '/test-support/debt-files/debts/{essReference}/id').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'GET', url, json=data, params=query_params,
+                            )
+
+            class collective_debt_settlements:
+                class by_ess_reference:
+                    class id:
+                        @staticmethod
+                        async def get(client, ess_reference, data=None) -> dict:
+                            """
+                            GET /test-support/debt-files/collective-debt-settlements/{essReference}/id
+                            Path params: essReference (required)
+                            """
+                            path_params = {
+                                'essReference': ess_reference,
+                            }
+                            url = (service.BASE_PATH + '/test-support/debt-files/collective-debt-settlements/{essReference}/id').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'GET', url, json=data, params=query_params,
+                            )
+
         class contracts:
             @staticmethod
             async def get(client, data=None) -> dict:
@@ -9404,6 +9532,40 @@ class service:
                         'GET', url, json=data, params=query_params,
                     )
 
+                class id:
+                    @staticmethod
+                    async def get(client, ess_reference, data=None) -> dict:
+                        """
+                        GET /test-support/contracts/{essReference}/id
+                        Path params: essReference (required)
+                        """
+                        path_params = {
+                            'essReference': ess_reference,
+                        }
+                        url = (service.BASE_PATH + '/test-support/contracts/{essReference}/id').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
+
+            class service_groups:
+                class by_ess_reference:
+                    class id:
+                        @staticmethod
+                        async def get(client, ess_reference, data=None) -> dict:
+                            """
+                            GET /test-support/contracts/service-groups/{essReference}/id
+                            Path params: essReference (required)
+                            """
+                            path_params = {
+                                'essReference': ess_reference,
+                            }
+                            url = (service.BASE_PATH + '/test-support/contracts/service-groups/{essReference}/id').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'GET', url, json=data, params=query_params,
+                            )
+
         class companycars:
             @staticmethod
             async def get(client, data=None) -> dict:
@@ -9416,6 +9578,23 @@ class service:
                     'GET', url, json=data, params=query_params,
                 )
 
+            class by_ess_reference:
+                class id:
+                    @staticmethod
+                    async def get(client, ess_reference, data=None) -> dict:
+                        """
+                        GET /test-support/companycars/{essReference}/id
+                        Path params: essReference (required)
+                        """
+                        path_params = {
+                            'essReference': ess_reference,
+                        }
+                        url = (service.BASE_PATH + '/test-support/companycars/{essReference}/id').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
+
         class company_onboardings:
             @staticmethod
             async def get(client, data=None) -> dict:
@@ -9427,6 +9606,41 @@ class service:
                 return await client.request(
                     'GET', url, json=data, params=query_params,
                 )
+
+            class by_company_ess_reference:
+                class id:
+                    @staticmethod
+                    async def get(client, company_ess_reference, data=None) -> dict:
+                        """
+                        GET /test-support/company-onboardings/{companyEssReference}/id
+                        Path params: companyEssReference (required)
+                        """
+                        path_params = {
+                            'companyEssReference': company_ess_reference,
+                        }
+                        url = (service.BASE_PATH + '/test-support/company-onboardings/{companyEssReference}/id').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
+
+            class person_onboardings:
+                class by_person_ess_reference:
+                    class id:
+                        @staticmethod
+                        async def get(client, person_ess_reference, data=None) -> dict:
+                            """
+                            GET /test-support/company-onboardings/personOnboardings/{personEssReference}/id
+                            Path params: personEssReference (required)
+                            """
+                            path_params = {
+                                'personEssReference': person_ess_reference,
+                            }
+                            url = (service.BASE_PATH + '/test-support/company-onboardings/personOnboardings/{personEssReference}/id').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'GET', url, json=data, params=query_params,
+                            )
 
         class companies:
             @staticmethod
@@ -9483,6 +9697,40 @@ class service:
                             'essReference': ess_reference,
                         }
                         url = (service.BASE_PATH + '/test-support/companies/{essReference}/social-security').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
+
+                class id:
+                    @staticmethod
+                    async def get(client, ess_reference, data=None) -> dict:
+                        """
+                        GET /test-support/companies/{essReference}/id
+                        Path params: essReference (required)
+                        """
+                        path_params = {
+                            'essReference': ess_reference,
+                        }
+                        url = (service.BASE_PATH + '/test-support/companies/{essReference}/id').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
+
+        class agreements:
+            class by_ess_reference:
+                class id:
+                    @staticmethod
+                    async def get(client, ess_reference, data=None) -> dict:
+                        """
+                        GET /test-support/agreements/{essReference}/id
+                        Path params: essReference (required)
+                        """
+                        path_params = {
+                            'essReference': ess_reference,
+                        }
+                        url = (service.BASE_PATH + '/test-support/agreements/{essReference}/id').format(**path_params)
                         query_params = None
                         return await client.request(
                             'GET', url, json=data, params=query_params,

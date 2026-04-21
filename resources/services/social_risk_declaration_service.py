@@ -715,6 +715,10 @@ class service:
                             return await client.request(
                                 'POST', url, json=data, params=query_params,
                             )
+                            # Example request body:
+                            # {
+                            #     "declarationStartDate": "2024-01-01"
+                            # }
 
                     class validate:
                         @staticmethod

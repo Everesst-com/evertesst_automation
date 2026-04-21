@@ -427,7 +427,8 @@ class CompanyBuilder:
         body = {
             "companyEssReference": self.company_ess_reference,
             "essReference": contract_ess_reference,
-            "contractPeriod": {"startDate": self.start_date, "endDate": self.end_date},
+            # "contractPeriod": {"startDate": self.start_date, "endDate": self.end_date},
+            "startDate": self.start_date,
             "serviceGroups": [
                 {
                     "essReference": service_group,

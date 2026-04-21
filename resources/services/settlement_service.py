@@ -124,7 +124,8 @@ class service:
                 # {
                 #     "wageCalculationIds": [
                 #         "string"
-                #     ]
+                #     ],
+                #     "paymentExecutionDate": "string"
                 # }
 
         class wages_ui:

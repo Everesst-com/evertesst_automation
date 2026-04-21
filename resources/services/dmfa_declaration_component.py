@@ -1052,6 +1052,24 @@ class service:
             #     "essReference": "string"
             # }
 
+        class manual_creation:
+            @staticmethod
+            async def post_manually_create_a_new_declaration_in_progress___for_operator_ui_(client, data=None) -> dict:
+                """
+                POST /dmfa-declarations-in-progress/manual-creation
+                Summary: Manually create a new declaration in progress. For operator-ui.
+                """
+                url = service.BASE_PATH + '/dmfa-declarations-in-progress/manual-creation'
+                query_params = None
+                return await client.request(
+                    'POST', url, json=data, params=query_params,
+                )
+                # Example request body:
+                # {
+                #     "quarter": "string",
+                #     "essReference": "string"
+                # }
+
         class worker_record_details:
             @staticmethod
             async def get(client, declaration_employee_id, employer_class, worker_code, data=None) -> dict:
