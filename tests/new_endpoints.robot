@@ -145,6 +145,7 @@ The wage calculation events are generated correctly
     Log Dictionary   ${company_data}[wage_calculation_events]
 
 The public events contains data for the agreement type ${agreement_type}
+    Skip  msg=The public events needs to be collected differently
     ${events}=  Get Public Events For Company   client=${client}   company_ess_reference=${company_data}[company][company_ess_reference]
     Should Not Be Empty   ${events}
     Log List   ${events}

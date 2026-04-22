@@ -18,6 +18,7 @@ class CompanyBuilder:
         skip_if_exists: bool = False,
         validate_responses: bool = True,
         transferred_employer_target_group_deductions: Optional[Dict] = None,
+        order_automatically: bool = False,
     ):
         self.client = client
         self.service = EmployerEmployeeService
@@ -29,7 +30,7 @@ class CompanyBuilder:
         self.overrides: Dict = {}
         self.skip_if_exists = skip_if_exists
         self.skipped_steps: list[str] = []
-
+        self.order_automatically = order_automatically
         self.company_ess_reference = company_ess_reference
         self.start_date = (
             start_date
@@ -427,7 +428,6 @@ class CompanyBuilder:
         body = {
             "companyEssReference": self.company_ess_reference,
             "essReference": contract_ess_reference,
-            # "contractPeriod": {"startDate": self.start_date, "endDate": self.end_date},
             "startDate": self.start_date,
             "serviceGroups": [
                 {
@@ -436,12 +436,12 @@ class CompanyBuilder:
                     "orderMealVouchersService": {
                         "period": {"startDate": self.start_date},
                         "provider": "EDENRED",
-                        "orderAutomatically": False,
+                        "orderAutomatically": self.order_automatically,
                     },
                     "orderEcoVouchersService": {
                         "period": {"startDate": self.start_date},
                         "provider": "EDENRED",
-                        "orderAutomatically": False,
+                        "orderAutomatically": self.order_automatically,
                     },
                 }
             ],

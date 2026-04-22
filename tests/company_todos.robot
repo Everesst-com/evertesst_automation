@@ -10,6 +10,7 @@ ${setup}
 ${factory}
 ${company_id}
 ${company_ess_ref}
+${events}
 
 *** test cases ***
 Verify that there will be a TODO when a company has an invalid company number
@@ -17,28 +18,32 @@ Verify that there will be a TODO when a company has an invalid company number
     [Tags]  C_5794   TODO    EmployerEmployeeService
     Given I have created a company
     When I set an invalid company number
-    Then A TODO event is created  event_type=CompanyValidatedPublicEvent   entity_id=${company_id}  key_to_check=COMPANY_NUMBER  id_field=${None}
+    Then A TODO event is created
+    And The TODO event contains the correct error company number
 
 Verify that there will be a TODO when the company name is missing
     [Documentation]    Verify that a TODO is created when the company name is missing.
     [Tags]  C_5795   TODO    EmployerEmployeeService
     Given I have created a company
     When I set an invalid company name
-    Then A TODO event is created  event_type=CompanyValidatedPublicEvent   entity_id=${company_id}  key_to_check=NAME  id_field=${None}
-
+    Then A TODO event is created
+    And The TODO event contains the correct error name
+    
 Verify that there will be a TODO when the official language is missing
     [Documentation]    Verify that a TODO is created when the official language is missing.
     [Tags]  C_5796   TODO    EmployerEmployeeService
     Given I have created a company
     When I set an invalid official language for the company
-    Then A TODO event is created  event_type=CompanyValidatedPublicEvent   entity_id=${company_id}  key_to_check=OFFICIAL_LANGUAGE  id_field=${None}
+    Then A TODO event is created
+    And The TODO event contains the correct error official language
 
 Verify that there will be a TODO when the company will change address
     [Documentation]   Verify that a TODO is created when the company will have an invalid country code.
     [Tags]  C_5797   TODO    EmployerEmployeeService
     Given I have created a company
     When I change the company address with an invalid country code
-    Then A TODO event is created  event_type=CompanyValidatedPublicEvent   entity_id=${company_id}  key_to_check=ADDRESS_COUNTRY_CODE  id_field=${None}
+    Then A TODO event is created
+    And The TODO event contains the correct error address country code
 
 *** Keywords ***
 I have created a company
@@ -66,8 +71,12 @@ I change the company address with an invalid country code
     Should Be Equal As Integers   ${r.status}   204
 
 A TODO event is created
-    [Arguments]   ${event_type}   ${key_to_check}   ${entity_id}    ${id_field}
-    ${event}=  Get Todo Events   client=${client}   event_type=${event_type}   entity_id=${entity_id}   id_field=${id_field}
-    Should Not Be Empty   ${event}   msg=TODO event not found
+    ${event}=   Get Todo event For Company   client=${client}   company_id=${company_id}
+    Log List   ${event}
+    Should not be empty   ${event}  msg=TODO event not found for the company
+    Set Suite Variable    ${events}   ${event}
+
+The TODO event contains the correct error ${error_to_check}
+    ${event}=  Find Todo Event For Company  todo_events=${events}   company_ess_reference=${company_ess_ref}   error_to_check=${error_to_check}
+    Should Not Be Empty   ${event}  msg=TODO event with the expected error ${error_to_check} not found
     Log Dictionary   ${event}
-    Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}  msg=The TODO event does not contain the expected key ${key_to_check} in the validation errors

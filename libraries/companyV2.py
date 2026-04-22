@@ -16,6 +16,7 @@ class CompanyV2:
         generate_end_date: bool = True,
         validate_responses: bool = True,
         transferred_employer_target_group_deductions: Optional[Dict] = None,
+        order_automatically: bool = False,
     ):
         self.client = client
         self.service = EmployerEmployeeService
@@ -27,7 +28,8 @@ class CompanyV2:
         self.transferred_employer_target_group_deductions = transferred_employer_target_group_deductions
         self.overrides: Dict = {}
         self.skipped_steps: list[str] = []
-        
+        self.order_automatically = order_automatically
+        self.contract_ess_reference = f"CONT-{self.company_ess_reference}"
         self.start_date = (
             start_date
             or self.faker.date_between(start_date="-2y", end_date="today").isoformat()
@@ -315,9 +317,8 @@ class CompanyV2:
     async def _check_contract_exists(self) -> bool:
         """Check if contract already exists."""
         try:
-            contract_ess_reference = f"CONT-{self.company_ess_reference}"
             response = await self.service.test_support.contracts.by_ess_reference.get(
-                self.client, contract_ess_reference
+                self.client, self.contract_ess_reference
             )
             return response.body is not None and response.body != {}
         except Exception:
@@ -327,20 +328,17 @@ class CompanyV2:
         """Create a contract for the company."""
         if self.skip_if_exists and await self._check_contract_exists():
             self.skipped_steps.append("contract")
-            contract_ess_reference = f"CONT-{self.company_ess_reference}"
             response = await self.service.test_support.contracts.by_ess_reference.get(
-                self.client, contract_ess_reference
+                self.client, self.contract_ess_reference
             )
             self.contract_id = response.body.get("contractId") if response.body else None
             return self
-
-        self.contract_ess_reference = f"CONT-{self.company_ess_reference}"
+        
         self.service_group = f"SG-{self.company_ess_reference}"
 
         body = {
             "companyEssReference": self.company_ess_reference,
-            "essReference": contract_ess_reference,
-            # "contractPeriod": {"startDate": self.start_date, "endDate": self.end_date},
+            "essReference": self.contract_ess_reference,
             "startDate": self.start_date,
             "serviceGroups": [
                 {
@@ -349,12 +347,12 @@ class CompanyV2:
                     "orderMealVouchersService": {
                         "period": {"startDate": self.start_date},
                         "provider": "EDENRED",
-                        "orderAutomatically": False,
+                        "orderAutomatically": self.order_automatically,
                     },
                     "orderEcoVouchersService": {
                         "period": {"startDate": self.start_date},
                         "provider": "EDENRED",
-                        "orderAutomatically": False,
+                        "orderAutomatically": self.order_automatically,
                     },
                 }
             ],

@@ -1,9 +1,10 @@
 import asyncio
 from typing import Dict, Optional, List
 
-from utils.date_helpers import convert_to_datetime
+from utils.date_helpers import convert_to_datetime, get_now
 from libraries.factory import BuilderFactory
 from resources.actions.wages import WageProcessWorkflow
+from services.wage_document_component import service as WageDocumentComponentService
 
 import logging
 logger = logging.getLogger(__name__)
@@ -217,3 +218,12 @@ async def validate_wage_results(factory:BuilderFactory, agreement_ess_reference:
         wage_validation_end_date=wage_validation_end_date
     )
     return initial_validation
+
+async def trigger_individual_account(client, calendar_year:str|None = None) -> Dict:
+    """Trigger individual account for a calendar year."""
+    if calendar_year is None:
+        calendar_year = get_now().year
+    response = await WageDocumentComponentService.individual_account.post(client, calendar_year=calendar_year)
+    assert response.status == 200, f"Failed to trigger individual account for calendar year {calendar_year}: {response.body}"
+    await asyncio.sleep(5)
+    return response
