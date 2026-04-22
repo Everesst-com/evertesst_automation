@@ -95,7 +95,6 @@ if __name__ == '__main__':
     )
     console = Console(width=100, theme=custom_theme)
     choice = Prompt.ask("Enter the amount of days to go back",default="0")
-    choice = "0"
     report_date = (datetime.now() - timedelta(days=int(choice))).strftime("%Y%m%d")  # Use the specified number of days ago for testing
     report_dir = Path("results")
     matches = list(report_dir.glob(f'output-{report_date}-*.xml'))
