@@ -2,6 +2,7 @@ import math
 from typing import Dict, List
 from resources.services.financial_allocation_service import service as fas_service
 from resources.utils.json_helpers import convert_payload_to_dict
+from config import static
 import logging
 logger = logging.getLogger(__name__)
 
@@ -17,8 +18,15 @@ async def get_financial_allocation_event(client, topic_name:str|None=None, filer
     :param filer: The filer to filter the events by.
     :return: A list of financial allocation events.
     """
-    response = await fas_service.test_support.public_events.get(client=client, topic_name=topic_name, payload_filter=filer)
-    return response.body
+    events: list[dict] = []
+    saved_event_type = topic_name
+    for i in range(1, static.event_versions):
+        topic_name = f"{saved_event_type}-v{i}"
+        response = await fas_service.test_support.public_events.get(client=client, topic_name=topic_name, payload_filter=filer)
+        events.extend(response.body)
+        if len(response.body) > 0:
+            break
+    return events
 
 def check_allocation_event_contains_correct_allocation(event:Dict, input:Dict, cost_allocation:Dict) -> bool:
     """

@@ -196,7 +196,7 @@ The wage Calculation should have data
     Set Suite Variable  ${wage_result}  ${r1}
 
 The financial allocation event should contain data
-    ${fas_event}=  Get Financial Allocation Event   client=${client}   filer=${result}[company][company_ess_reference]  topic_name=finalized-wage-calculation-allocation-delta-v2
+    ${fas_event}=  Get Financial Allocation Event   client=${client}   filer=${result}[company][company_ess_reference]  topic_name=finalized-wage-calculation-allocation-delta
     Log List   ${fas_event}
     Should Not Be Empty   ${fas_event}
     Set Suite Variable    ${event_result}   ${fas_event}[0]
