@@ -53,7 +53,7 @@ async def create_basic_person(client) -> Dict:
         skip_if_exists=True,
     )
     
-    return factory, person
+    return factory, person, company
 
 async def create_basic_agreement_setup(client, agreement_type: str = "employee", is_flexi: bool = False) -> Dict:
     """
@@ -80,7 +80,7 @@ async def create_basic_agreement_setup(client, agreement_type: str = "employee",
         skip_if_exists=True,
     )
 
-    prefix = "fwtst" if is_flexi else "mdtst" if agreement_type == "managing_director" else "wtst"
+    prefix = "fltst" if is_flexi else "mdtst" if agreement_type == "managing_director" else "wtst"
     fuel_type = "DIESEL" if agreement_type == "managing_director" else "ELECTRIC"
     logger.info(f'Will create agreement setup with Agreement Type: {agreement_type}, Is Flexi: {is_flexi}')
     setup = await factory.create_full_setup(

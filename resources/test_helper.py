@@ -1,5 +1,5 @@
 import secrets
-from typing import Dict, Literal, List
+from typing import Dict, Literal, List, Optional
 
 from libraries.companyV2 import CompanyV2
 from libraries.company_carV2 import CompanyCarV2
@@ -9,6 +9,96 @@ from resources.actions.wages import WageProcessWorkflow
 
 import logging
 logger = logging.getLogger(__name__)
+
+def _get_wage_workflow_params(
+    self,
+    agreement_ess_reference: Optional[str] = None,
+    company_ess_reference: Optional[str] = None,
+) -> Dict:
+    """Extract parameters needed for WageProcessWorkflow from tracked resources."""
+    # Get agreement reference
+    if not agreement_ess_reference and self._created_resources["agreements"]:
+        agreement_data = self._created_resources["agreements"][-1]
+        agreement_ess_reference = agreement_data["agreement_ess_reference"]
+    
+    # Get company reference
+    if not company_ess_reference:
+        if self._created_resources["companies"]:
+            company_ess_reference = self._created_resources["companies"][-1]["company_ess_reference"]
+        elif agreement_ess_reference and self._created_resources["agreements"]:
+            agreement_data = next(
+                (agr for agr in self._created_resources["agreements"]
+                    if agr["agreement_ess_reference"] == agreement_ess_reference),
+                None,
+            )
+            if agreement_data and "service_group" in agreement_data:
+                company_ess_reference = agreement_data["service_group"].replace("SG-", "")
+    
+    if not company_ess_reference:
+        tracked_companies = len(self._created_resources["companies"])
+        tracked_agreements = len(self._created_resources["agreements"])
+        raise ValueError(
+            f"Cannot determine company_ess_reference. "
+            f"Tracked resources: {tracked_companies} companies, {tracked_agreements} agreements. "
+            f"Either provide company_ess_reference explicitly or create a company/agreement first."
+        )
+    
+    # Get ess_agreement and finalization_group
+    ess_agreement = None
+    finalization_group = self.finalization_group
+    
+    if agreement_ess_reference and self._created_resources["agreements"]:
+        agreement_data = next(
+            (agr for agr in self._created_resources["agreements"]
+                if agr["agreement_ess_reference"] == agreement_ess_reference),
+            None,
+        )
+        if agreement_data:
+            ess_agreement = agreement_data.get("ess_agreement")
+            if finalization_group is None:
+                finalization_group = agreement_data.get("finalization_group")
+    
+    return {
+        "company_ess_reference": company_ess_reference,
+        "ess_agreement": ess_agreement,
+        "finalization_group_code": finalization_group,
+    }
+
+def get_wage_workflow(
+    self,
+    agreement_ess_reference: Optional[str] = None,
+    company_ess_reference: Optional[str] = None,
+) -> WageProcessWorkflow:
+    """Get a configured WageProcessWorkflow instance.
+    
+    Creates a workflow with parameters extracted from tracked resources.
+    This allows direct access to all wage workflow methods while still
+    benefiting from automatic parameter extraction.
+    
+    Parameters:
+        agreement_ess_reference: Agreement ESS reference (uses last created if not provided)
+        company_ess_reference: Company ESS reference (uses last created if not provided)
+        
+    Returns:
+        Configured WageProcessWorkflow instance
+        
+    Example:
+        ```python
+        # Create setup
+        setup = await factory.create_full_setup(...)
+        
+        # Get workflow and use directly
+        workflow = factory.get_wage_workflow()
+        results = await workflow.get_wage_results("2024-01-31")
+        await workflow.finalize_employee_wages("2024-01-31")
+        ```
+    """
+    params = self._get_wage_workflow_params(agreement_ess_reference, company_ess_reference)
+    
+    return WageProcessWorkflow(
+        client=self.client,
+        **params,
+    )
 
 async def create_company(client,
         prefix:str,
@@ -216,9 +306,9 @@ async def validate_wage_results(
         timeout_seconds: int = 60,
         poll_interval_seconds: int = 2,
     ) -> Dict:
-    
-    wagesV2 = WageProcessWorkflow(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
-    events = await wagesV2.validate_wage_results(
+    wage_workflow = get_wage_workflow(agreement_ess_reference, company_ess_reference)
+    #wagesV2 = WageProcessWorkflow(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
+    events = await wage_workflow.validate_wage_results(
         wage_period_end_date=wage_validation_end_date,
         timeout_seconds=timeout_seconds,
         poll_interval_seconds=poll_interval_seconds,)
@@ -329,6 +419,7 @@ async def create_test_data(
             agreement_type=agreement_type)
     
     wage_validation_end_date = get_date(months=1, day=31)
+    
     events = await validate_wage_results(client, 
         agreement_ess_reference=agreement_data["ess_agreement"], 
         company_ess_reference=company_data["company_ess_reference"],

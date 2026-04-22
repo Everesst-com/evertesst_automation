@@ -101,19 +101,19 @@ async def get_settlement_events(client) -> List[Dict]:
     workflow =  EventsWorkflow(client=client)
     return await workflow.get_settlement_public_events()
 
-async def get_todo_events(client, event_type: str, entity_id: str, id_field: str | None) -> Dict:
-    """
-    This will check the events for a TODO validation and return the triggered event.
-    :param client: The API Client
-    :param event_type: The event type to filter by (e.g., "PersonValidatedPublicEvent")
-    :type event_type: str
-    :param entity_id: The ID of the entity to filter by (person_id, company
-    """
-    events_workflow = EventsWorkflow(client)
-    todo_events = await events_workflow.get_input_validation_public_event_payloads()
-    logger.info(f'The todo events payloads are: {todo_events}')
-    event = find_event_in_payloads(todo_events, event_type, entity_id, id_field)
-    return event
+# async def get_todo_events(client, event_type: str, entity_id: str, id_field: str | None) -> Dict:
+#     """
+#     This will check the events for a TODO validation and return the triggered event.
+#     :param client: The API Client
+#     :param event_type: The event type to filter by (e.g., "PersonValidatedPublicEvent")
+#     :type event_type: str
+#     :param entity_id: The ID of the entity to filter by (person_id, company
+#     """
+#     events_workflow = EventsWorkflow(client)
+#     todo_events = await events_workflow.get_input_validation_public_event_payloads()
+#     logger.info(f'The todo events payloads are: {todo_events}')
+#     event = find_event_in_payloads(todo_events, event_type, entity_id, id_field)
+#     return event
 
 async def get_todo_event_for_company(client, company_id: str) -> List[Dict]:
     """
@@ -128,6 +128,21 @@ async def get_todo_event_for_company(client, company_id: str) -> List[Dict]:
     todo_events = await events_workflow.get_all_todo_events(company_id)
     logger.info(f'The todo events payloads are: {todo_events}')
     return todo_events
+
+def find_todo_event_for_company(todo_events: List[Dict], company_ess_reference: str, error_to_check: str) -> Dict:
+    """
+    Find a specific TODO event in a list
+    Args:
+        - todo_events: List of TODO events
+        - company_ess_reference: The company ESS reference to filter by
+        - error_to_check: The expected error in validation error
+    Returns:
+        - The found event or None
+    """
+    for event in todo_events:
+        if event.get('companyEssReference') == company_ess_reference:
+            return event
+    return None
 
 def find_todo_event(todo_events: List[Dict], event_type: str, entity_id: str, id_field: Optional[str] = None) -> Dict:
     """

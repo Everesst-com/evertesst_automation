@@ -175,39 +175,39 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
 
     return test_event
 
-async def get_todo_events(client) -> List[Dict]:
-    """Get all TODO events from the service."""
-    response = await EmployerEmployeeService.test_support.public_events.payload.get(client)
-    return response.body
+# async def get_todo_events(client) -> List[Dict]:
+#     """Get all TODO events from the service."""
+#     response = await EmployerEmployeeService.test_support.public_events.payload.get(client)
+#     return response.body
 
-def find_todo_event(todo_events: List[Dict], event_type: str, entity_id: str, id_field: Optional[str] = None) -> Dict:
-    """
-    Find a specific TODO event in a list of events.
+# def find_todo_event(todo_events: List[Dict], event_type: str, entity_id: str, id_field: Optional[str] = None) -> Dict:
+#     """
+#     Find a specific TODO event in a list of events.
     
-    Args:
-        todo_events: List of TODO events
-        event_type: Type of event to find
-        entity_id: ID of the entity
+#     Args:
+#         todo_events: List of TODO events
+#         event_type: Type of event to find
+#         entity_id: ID of the entity
         
-    Returns:
-        The found event or None
-    """
-    # Determine the ID field name based on event type
-    if id_field is None:
-        if "Person" in event_type:
-            id_field = "personId"
-        elif "Company" in event_type and "CompanyCar" not in event_type:
-            id_field = "companyId"
-        elif "CompanyCar" in event_type:
-            id_field = "companyCarId"
-        elif "Agreement" in event_type or "agreement" in event_type.lower():
-            id_field = "agreementEssReference"
-        else:
-            raise ValueError(f"Cannot deduce id_field for event_type '{event_type}'. Please provide id_field parameter.")
+#     Returns:
+#         The found event or None
+#     """
+#     # Determine the ID field name based on event type
+#     if id_field is None:
+#         if "Person" in event_type:
+#             id_field = "personId"
+#         elif "Company" in event_type and "CompanyCar" not in event_type:
+#             id_field = "companyId"
+#         elif "CompanyCar" in event_type:
+#             id_field = "companyCarId"
+#         elif "Agreement" in event_type or "agreement" in event_type.lower():
+#             id_field = "agreementEssReference"
+#         else:
+#             raise ValueError(f"Cannot deduce id_field for event_type '{event_type}'. Please provide id_field parameter.")
     
-    return next((e for e in todo_events 
-                if e["@type"] == event_type 
-                and e.get(id_field) == entity_id), None)
+#     return next((e for e in todo_events 
+#                 if e["@type"] == event_type 
+#                 and e.get(id_field) == entity_id), None)
 
 async def create_structural_agreement_reimbursement(client,structural_employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
     """
@@ -560,19 +560,19 @@ async def change_basic_wage_for_agreement(factory:BuilderFactory, agreement_ess_
         full_time_basic_wage=new_wage
     )
 
-async def change_imposed_wage_advances(factory:BuilderFactory, agreement_ess_ref:str, value:float) -> Dict:
+# async def change_imposed_wage_advances(factory:BuilderFactory, agreement_ess_ref:str, value:float) -> Dict:
     
-    result = await factory.update_agreement_imposed_gross_wage_elements()
-    return{}
+#     result = await factory.update_agreement_imposed_gross_wage_elements()
+#     return result
 
-async def trigger_individual_account(client, calendar_year:str|None = None) -> Dict:
-    """Trigger individual account for a calendar year."""
-    if calendar_year is None:
-        calendar_year = get_now().year
-    response = await WageDocumentComponentService.individual_account.post(client, calendar_year=calendar_year)
-    assert response.status == 200, f"Failed to trigger individual account for calendar year {calendar_year}: {response.body}"
-    await asyncio.sleep(5)
-    return response
+# async def trigger_individual_account(client, calendar_year:str|None = None) -> Dict:
+#     """Trigger individual account for a calendar year."""
+#     if calendar_year is None:
+#         calendar_year = get_now().year
+#     response = await WageDocumentComponentService.individual_account.post(client, calendar_year=calendar_year)
+#     assert response.status == 200, f"Failed to trigger individual account for calendar year {calendar_year}: {response.body}"
+#     await asyncio.sleep(5)
+#     return response
 
 async def get_company_endpoint(endpoint_path: str):
     """
