@@ -3,6 +3,7 @@ Documentation     Test for using the V2 end point in EmployerEmployeeService
 Library   Collections
 Library   resources/test_helper.py
 Library   resources/utils/date_helpers.py
+Library   resources/test_helpers_events.py
 
 *** Variables ***
 ${client}
@@ -145,8 +146,8 @@ The wage calculation events are generated correctly
     Log Dictionary   ${company_data}[wage_calculation_events]
 
 The public events contains data for the agreement type ${agreement_type}
-    Skip  msg=The public events needs to be collected differently
     ${events}=  Get Public Events For Company   client=${client}   company_ess_reference=${company_data}[company][company_ess_reference]
     Should Not Be Empty   ${events}
     Log List   ${events}
-    Should Contain Any  @{events}   ${agreement_type}   msg=Agreement type ${agreement_type} not found in public events
+    ${result}=  Check Wages Calculation Event For Agreement Type   events=${events}   agreement_type=${agreement_type}
+    Should Be True   ${result}  msg="No wage calculation event found with agreement type ${agreement_type}"

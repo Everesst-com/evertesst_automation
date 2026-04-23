@@ -124,7 +124,7 @@ I check the wage calculation results
 The wage calculation results should contain an invalid wage calculation entry
     ${r}=   Get Wage Calculation Event   client=${client}
     ...    wage_calculation_id=${event_result}[results][0][wageCalculationId]
-    ...    event_type=InvalidWageCalculationCalculatedPublicEvent   event_name=${None}
+    ...    event_type=InvalidWageCalculationCalculatedPublicEvent
     Should Not Be Empty   ${r}   msg=The InvalidWageCalculationCalculatedPublicEvent should be generated when there is an invalid wage element
     Log List   ${r}
     

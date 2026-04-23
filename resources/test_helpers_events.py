@@ -233,3 +233,12 @@ def check_event_contains_flag(settlement_events: List[Dict], flag_value: bool) -
                     logger.info(f'Found matching onHold at debt level: {debt_value}')
                     return True
     return False
+
+def check_wages_calculation_event_for_agreement_type(events: List[Dict], agreement_type: str) -> bool:
+    """
+    Check whether any wage calculation event contains an agreement of the specified type.
+    """
+    for event in events:
+        if event.get('agreementType') == agreement_type:
+            return True
+    return False

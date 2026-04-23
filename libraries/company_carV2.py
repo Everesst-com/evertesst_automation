@@ -215,7 +215,7 @@ class CompanyCarV2:
 
         body["period"]["startDate"] = self.start_date
         body["period"]["endDate"] = self.end_date
-        body["assignCompanyCars"][self.company_car_ess_reference] = [
+        body["assignCompanyCars"][self.company_car_id] = [
             {
                 "period": {"startDate": self.start_date, "endDate": self.end_date},
                 "essReference": self.company_car_ess_reference,
