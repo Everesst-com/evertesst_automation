@@ -198,7 +198,8 @@ The wage Calculation should have data
 The financial allocation event should contain data
     ${fas_event}=  Get Financial Allocation Event   client=${client}   filer=${result}[company][company_ess_reference]  topic_name=finalized-wage-calculation-allocation-delta
     Log List   ${fas_event}
-    Should Not Be Empty   ${fas_event}
+    ${length}=  Get Length   ${fas_event}
+    Should Be True   ${length} > 0    msg=There should be at least one financial allocation event
     Set Suite Variable    ${event_result}   ${fas_event}[0]
 
 The event should contain the correct allocation
@@ -236,6 +237,7 @@ I enable the IPA for the company
 The fiscal relief allocation delta event should contain data
     ${fas_event}=  Get Financial Allocation Event   client=${client}   filer=${result}[company][company_ess_reference]  topic_name=fiscal-relief-allocation-delta-calculated-v1
     Log List   ${fas_event}
-    Should Not Be Empty   ${fas_event}
+    ${length}=  Get Length   ${fas_event}
+    Should Be True   ${length} > 0    msg=There should be at least one financial allocation event
     ${event_payload}=  Convert Payload To Dict  payload=${fas_event}[1][payload]
     Log Dictionary  ${event_payload}

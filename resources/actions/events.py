@@ -12,6 +12,7 @@ from resources.services.fiscal_declaration_service import service as FiscalDecla
 from resources.services.settlement_service import service as SettlementService
 from resources.services.employer_social_security_public_event_publishing_component import service as EmployerSocialSecurityPublicEventPublishingService
 from resources.services.employer_social_security_integration_event_publishing_component import service as EmployerSocialSecurityIntegrationEventPublishingService
+from api.decode_payload import decode_payload
 
 logger = logging.getLogger(__name__)
 
@@ -46,10 +47,19 @@ class EventsWorkflow:
         response = await self.wd_service.test_support.events.publicevents.get(
             self.client, max_amount_of_results=max_results
         )
-
+        if response.status != 200:
+            logger.error(f"Failed to fetch wage document events: {response.status} - {response.body}")
+            return []
+        
         events = []
         for obj in response.body:
-            payload = self._parse_json_field(obj["payload"])
+            try:
+                payload = decode_payload(obj["payload"])
+            except Exception as e:
+                logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
+                payload = self._parse_json_field(obj["payload"])
+            
+            logger.info(f"Parsed payload: {payload}")
             if wage_calculation_id and payload.get("wageCalculationId") != wage_calculation_id:
                 continue
             if event_type and payload.get("@type") != event_type:
@@ -118,19 +128,35 @@ class EventsWorkflow:
         self, topic_name: Optional[str] = None, max_results: Optional[int] = None
     ) -> List[Dict]:
         """Get wage document event data, optionally filtered by event type."""
+        
         logger.info(f"Fetching wage document events for topic: {topic_name}")
 
         response = await self.wage_doc_service.test_support.public_events.get(
             self.client, topic_name=topic_name, max_amount_of_results=max_results
         )
-
+        if response.status != 200:
+            logger.error(f"Failed to fetch wage document events: {response.status} - {response.body}")
+            return []
+        
         events = []
         for obj in response.body:
+            logger.info(f"Processing event: {obj}")
+            try:
+                payload = decode_payload(obj["payload"])
+            except KeyError as e:
+                logger.error(f"Missing expected key in event object: {str(e)} - Event data: {obj}")
+                payload = None
+            except Exception as e:
+                logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
+                payload = self._parse_json_field(obj["payload"])
+            
+            logger.info(f"Parsed payload: {payload}")
+
             events.append({
                 "sequence": obj["sequence"],
                 "id": obj["id"],
                 "metadata": self._parse_json_field(obj["metadata"]),
-                "payload": self._parse_json_field(obj["payload"]),
+                "payload": payload,
                 "messageKey": obj["messageKey"],
                 "topic": obj["topic"],
             })
@@ -150,11 +176,21 @@ class EventsWorkflow:
 
         events = []
         for obj in response.body:
+            try:
+                payload = decode_payload(obj["payload"])
+            except KeyError as e:
+                logger.error(f"Missing expected key in event object: {str(e)} - Event data: {obj}")
+                payload = None
+            except Exception as e:
+                logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
+                payload = self._parse_json_field(obj["payload"])
+            
+            logger.info(f"Parsed payload: {payload}")
             events.append({
                 "sequence": obj["sequence"],
                 "id": obj["id"],
                 "metadata": self._parse_json_field(obj["metadata"]),
-                "payload": self._parse_json_field(obj["payload"]),
+                "payload": payload,
                 "messageKey": obj["messageKey"],
                 "topic": obj["topic"],
             })

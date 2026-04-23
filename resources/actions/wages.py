@@ -1,5 +1,4 @@
 import asyncio
-import json
 import logging
 from typing import Dict, Optional, List, Literal
 from datetime import datetime, timedelta, timezone
@@ -936,14 +935,21 @@ class WageProcessWorkflow:
 
     async def get_wage_determination_events(self, company_ess_reference: str) -> List[Dict]:
         """Get wage determination events for a company."""
+        from api.decode_payload import decode_payload
         logger.info(f"Fetching wage determination events for company {company_ess_reference}")
         response = await self.wd_service.test_support.events.publicevents.get(self.client, max_amount_of_results=15)
         body = response.body
         logger.debug(f"Retrieved {body} public events")
         events: List[Dict] = []
         for event in body:
-            payload = convert_payload_to_dict(event['payload'])
+            try:
+                payload = decode_payload(event['payload'])
+            except Exception as e:
+                logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
+                payload = convert_payload_to_dict(event['payload'])
+            
+            logger.info(f"Decoded payload for event {event['id']}: {payload}")
             logger.debug(f"Got companyEssReference: {payload.get('companyEssReference')}") 
             if payload.get('companyEssReference') == company_ess_reference:
-                events.append(event['payload'])
+                events.append(payload)
         return events
