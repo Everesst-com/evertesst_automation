@@ -11,18 +11,23 @@ class AgreementBuilder:
     """Builder for creating employee and managing director agreements."""
 
     EMPLOYEE_AGREEMENT_TEMPLATE = {
-        "employmentInformation": {
-            "natureOfWork": "",
-            "nssoWorkerCode": "",
-            "nssoEmployerClassCode": "",
-            "jointCommittee": "",
-            "retired": False,
-        },
+        "structuralEmployeeAgreementEssReference": "",
+        "essAgreement": "",
+        "structuralEmploymentPeriod": {},
+        "payFrequency": "MONTH",
+        "establishmentUnits": [
+            {
+                "period": {},
+                "establishmentUnitNumber": "2194823651",
+                "region": "FLANDERS",
+            }
+        ],
         "paymentInformation": {
             "paymentType": "BANK_TRANSFER",
             "companyBankAccount": {"iban": "", "bic": ""},
             "personBankAccount": {"iban": "", "bic": ""},
         },
+        "finalizationGroup": "",
         "skipGuaranteedWageConditions": False,
         "workingTimes": [
             {
@@ -40,20 +45,14 @@ class AgreementBuilder:
                 ],
             }
         ],
-        "structuralEmployeeAgreementEssReference": "",
-        "essAgreement": "",
-        "personEssReference": "",
-        "serviceGroupEssReference": "",
-        "structuralEmploymentPeriod": {},
-        "payFrequency": "MONTH",
-        "establishmentUnits": [
-            {
-                "period": {},
-                "establishmentUnitNumber": "2194823651",
-                "region": "FLANDERS",
-            }
-        ],
-        "finalizationGroup": "",
+        "employmentInformation": {
+            "natureOfWork": "",
+            "nssoWorkerCode": "",
+            "nssoEmployerClassCode": "",
+            "jointCommittee": "",
+            "retired": False,
+        },
+        "forceMajeureLegalVacationTransferByCalendarYear": {}
     }
     
     FLEXI_AGREEMENT_TEMPLATE = {
@@ -236,13 +235,15 @@ class AgreementBuilder:
             self.joint_committee = joint_committee or "200"
             # List of JOINT_COMMITTEE codes:
             # 200: General joint committee for employees in the private sector
+            # 227: Joint committee for Audiovisual sector
             # 306: Joint committee for insurance
             # 307: Joint committee for RealEstate
             # 310: Joint committee for financial services
             # 313: Joint committee for pharmacies
             # 336: Joint committee for Liberal professions
-            # 341: Joint committee for Mediation of banking and investment services
             match self.joint_committee:
+                case "227":
+                    self.nsso_employer_class_code = "423"
                 case "306":
                     self.nsso_employer_class_code = "130"
                 case "307":
@@ -250,11 +251,9 @@ class AgreementBuilder:
                 case "310":
                     self.nsso_employer_class_code = "030"
                 case "313":
-                    self.nsso_employer_class_code = "335" if self.nature_of_work == "BLUE_COLLAR" else "235"
+                    self.nsso_employer_class_code = self.faker.random_element(elements=["135", "235", "335"])
                 case "336":
                     self.nsso_employer_class_code = "035"
-                case "341":
-                    self.nsso_employer_class_code = "007"
                 case _:
                     self.nsso_employer_class_code = "010" if self.nature_of_work == "WHITE_COLLAR" and not self.is_flexi else "100"
             
@@ -287,10 +286,7 @@ class AgreementBuilder:
                     self.wage_type = wage_type or "HOURLY_WAGE"
                 self.wage_category_name = ""
         else:
-            self.full_time_basic_wage = full_time_basic_wage or float(
-                # self.faker.random_int(min=3000, max=8000)
-                3000
-            )
+            self.full_time_basic_wage = full_time_basic_wage or float(2500)
 
     def _build_structural_employment_period(self) -> Dict:
         if not self.end_date:
