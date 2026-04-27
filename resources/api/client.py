@@ -3,6 +3,7 @@ import time
 import httpx
 import logging
 import re
+import json
 from resources.api.auth import AuthManager
 from resources.api.response_wrapper import ResponseWrapper
 from collections import defaultdict
@@ -56,9 +57,20 @@ class AsyncClient:
         """Wrap the raw HTTP response into a ResponseWrapper."""
         try:
             body = resp.json() if resp.content else None
-        except Exception:
-            logger.debug("Response body is not valid JSON, returning raw text")
-            body = resp.text
+        except Exception as e:
+            logger.debug(f"resp.json() failed with: {e}")
+            try:
+                # Quote the unquoted base64 payload values
+                fixed_text = re.sub(
+                    r'("payload":)(eJ[A-Za-z0-9+/=]+)',
+                    r'\1"\2"',
+                    resp.text
+                )
+                body = json.loads(fixed_text)
+                logger.debug(f"Successfully parsed after fixing payload fields, type: {type(body)}")
+            except Exception as e2:
+                logger.error(f"json.loads also failed with: {e2}")
+                body = resp.text  # only truly non-JSON responses end up here
 
         return ResponseWrapper(
             status=resp.status_code,
@@ -120,7 +132,7 @@ class AsyncClient:
                 resp_body = None
                 if resp.content:
                     try:
-                        resp_body = resp.json()
+                        resp_body = json.loads(resp.content)
                     except Exception:
                         resp_body = resp.text
                 

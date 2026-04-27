@@ -257,7 +257,6 @@ class AgreementBuilder:
                 case _:
                     self.nsso_employer_class_code = "010" if self.nature_of_work == "WHITE_COLLAR" and not self.is_flexi else "100"
             
-
             self.retired = retired
             self.working_times_denominator = working_times_denominator or 40.0
             self.employment_hours = employment_hours or 8.0

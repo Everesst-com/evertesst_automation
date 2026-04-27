@@ -105,7 +105,7 @@ class CompanyCarBuilder:
 
         self.first_registration_date = (
             first_registration_date
-            or self.faker.date_between(start_date="-5y", end_date="-1y").isoformat()
+            or self.faker.date_between(start_date="-5y", end_date="-5y").isoformat()
         )
 
         if purchase_date:
