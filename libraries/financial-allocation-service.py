@@ -1,8 +1,7 @@
 import math
 from typing import Dict, List
-from resources.services.financial_allocation_service import service as fas_service
-from resources.utils.json_helpers import convert_payload_to_dict
 from config import static
+from resources.actions.events import EventsWorkflow
 import logging
 logger = logging.getLogger(__name__)
 
@@ -10,7 +9,28 @@ def almost_equal(a: float, b: float, tol: float = 0.01) -> bool:
     """Compare two floats with a symmetric tolerance."""
     return math.isclose(a, b, abs_tol=tol)
 
-async def get_financial_allocation_event(client, topic_name:str|None=None, filer:str|None=None) -> list[dict]:
+def matchingKeys(dictionary, searchString) -> List:
+    """
+    Recursively search for keys in a dictionary whose values contain the searchString.
+    :param dictionary: The dictionary to search.
+    :param searchString: The string to search for.
+    :return: A list of keys where the searchString is found.
+    """
+    found_keys = []
+
+    for key, val in dictionary.items():
+        if isinstance(val, dict):  # If the value is a dictionary, search recursively
+            found_keys.extend(matchingKeys(val, searchString))
+        elif isinstance(val, list):  # If the value is a list, check each element
+            if any(searchString in str(item) for item in val):
+                found_keys.append(key)
+        elif isinstance(val, str):  # If the value is a string, check directly
+            if searchString in val:
+                found_keys.append(key)
+
+    return found_keys
+
+async def get_financial_allocation_event(client, topic_name:str|None=None, filter:str|None=None) -> list[dict]:
     """
     Get financial allocation events from the financial allocation service.
     :param client: The client to use for making the request.
@@ -20,12 +40,21 @@ async def get_financial_allocation_event(client, topic_name:str|None=None, filer
     """
     events: list[dict] = []
     saved_event_type = topic_name
+    event_workflow = EventsWorkflow(client)
     for i in range(1, static.event_versions):
         topic_name = f"{saved_event_type}-v{i}"
-        response = await fas_service.test_support.public_events.get(client=client, topic_name=topic_name, payload_filter=filer)
-        events.extend(response.body)
-        if len(response.body) > 0:
+        fas_events = await event_workflow.get_financial_allocation_services_events(topic_name=topic_name)
+        for fas_event in fas_events:
+            logger.info(f'Event: {fas_event}')
+            if filter and isinstance(filter, str):
+                if len(matchingKeys(fas_event,filter)) >0:
+                    events.append(fas_event)
+            else:
+                events.append(fas_event)
+        
+        if len(events)>1:
             break
+
     return events
 
 def check_allocation_event_contains_correct_allocation(event:Dict, input:Dict, cost_allocation:Dict) -> bool:
