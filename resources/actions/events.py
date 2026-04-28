@@ -9,6 +9,7 @@ from resources.services.wage_determination_testsupport_component import service 
 from resources.services.wage_document_component import service as WageDocumentService
 from resources.services.todo_service import service as TodoService
 from resources.services.fiscal_declaration_service import service as FiscalDeclarationService
+from resources.services.financial_allocation_service import service as fas_service
 from resources.services.settlement_service import service as SettlementService
 from resources.services.employer_social_security_public_event_publishing_component import service as EmployerSocialSecurityPublicEventPublishingService
 from resources.services.employer_social_security_integration_event_publishing_component import service as EmployerSocialSecurityIntegrationEventPublishingService
@@ -29,6 +30,7 @@ class EventsWorkflow:
         self.wage_doc_service = WageDocumentService
         self.todo_service = TodoService
         self.fd_service = FiscalDeclarationService
+        self.fa_service = fas_service
         self.settlement_service = SettlementService
         self.employer_ssp_service = EmployerSocialSecurityPublicEventPublishingService
         self.employer_ssi_service = EmployerSocialSecurityIntegrationEventPublishingService
@@ -88,11 +90,17 @@ class EventsWorkflow:
 
         events = []
         for obj in response.body:
+            try:
+                payload = decode_payload(obj["payload"])
+            except Exception as e:
+                logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
+                payload = self._parse_json_field(obj["payload"])
+
             events.append({
                 "sequence": obj["sequence"],
                 "id": obj["id"],
                 "metadata": self._parse_json_field(obj["metadata"]),
-                "payload": self._parse_json_field(obj["payload"]),
+                "payload": payload,
                 "messageKey": obj["messageKey"],
                 "topic": obj["topic"],
             })
@@ -112,11 +120,17 @@ class EventsWorkflow:
 
         events = []
         for obj in response.body:
+            try:
+                payload = decode_payload(obj["payload"])
+            except Exception as e:
+                logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
+                payload = self._parse_json_field(obj["payload"])
+                
             events.append({
                 "sequence": obj["sequence"],
                 "id": obj["id"],
                 "metadata": self._parse_json_field(obj["metadata"]),
-                "payload": self._parse_json_field(obj["payload"]),
+                "payload": payload,
                 "messageKey": obj["messageKey"],
                 "topic": obj["topic"],
             })
@@ -241,14 +255,20 @@ class EventsWorkflow:
         """Get fiscal declaration event data, optionally filtered by event type."""
         logger.info(f"Fetching fiscal declaration events")
 
-        response = await self.fd_service.test_support.events.public.get_get_all_public_events(self.client)
+        response = await self.fd_service.test_support.events.public.public_events.get(client=self.client)
 
         events = []
         for obj in response.body:
+            try:
+                payload = decode_payload(obj["payload"])
+            except Exception as e:
+                logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
+                payload = self._parse_json_field(obj["payload"])
+
             events.append({
                 "id": obj["id"],
                 "metadata": self._parse_json_field(obj["metadata"]),
-                "payload": self._parse_json_field(obj["payload"]),
+                "payload": payload,
                 "messageKey": obj["messageKey"],
                 "topic": obj["topic"],
             })
@@ -256,6 +276,30 @@ class EventsWorkflow:
         logger.info(f"Found {len(events)} fiscal declaration events")
         return events
     
+    async def get_financial_allocation_services_events(self, topic_name: Optional[str]= None):
+        """
+        Get financial allocation events
+        """
+        response = await fas_service.test_support.public_events.get(client=self.client, topic_name=topic_name)
+        events = []
+        for obj in response.body:
+            try:
+                payload = decode_payload(obj["payload"])
+            except Exception as e:
+                logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
+                payload = self._parse_json_field(obj["payload"])
+
+            events.append({
+                "id": obj["id"],
+                "metadata": self._parse_json_field(obj["metadata"]),
+                "payload": payload,
+                "messageKey": obj["messageKey"],
+                "topic": obj["topic"],
+            })
+
+        logger.info(f"Found {len(events)} fiscal allocation events")
+        return events
+
     async def get_input_validation_public_events(
         self, topic: Optional[str] = None, max_results: Optional[int] = None
     ) -> List[Dict]:
@@ -273,11 +317,17 @@ class EventsWorkflow:
 
         events = []
         for obj in response.body:
+            try:
+                payload = decode_payload(obj["payload"])
+            except Exception as e:
+                logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
+                payload = self._parse_json_field(obj["payload"])
+
             events.append({
                 "id": obj["id"],
                 "sequence": obj["sequence"],
                 "metadata": self._parse_json_field(obj["metadata"]),
-                "payload": self._parse_json_field(obj["payload"]),
+                "payload": payload,
                 "messageKey": obj["messageKey"],
                 "topic": obj["topic"],
             })
@@ -314,11 +364,17 @@ class EventsWorkflow:
 
         events = []
         for obj in response.body:
+            try:
+                payload = decode_payload(obj["payload"])
+            except Exception as e:
+                logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
+                payload = self._parse_json_field(obj["payload"])
+
             events.append({
                 "sequence": obj["sequence"],
                 "id": obj["id"],
                 "metadata": self._parse_json_field(obj["metadata"]),
-                "payload": self._parse_json_field(obj["payload"]),
+                "payload": payload,
                 "messageKey": obj["messageKey"],
                 "topic": obj["topic"],
             })

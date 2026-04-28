@@ -196,27 +196,26 @@ The wage Calculation should have data
     Set Suite Variable  ${wage_result}  ${r1}
 
 The financial allocation event should contain data
-    ${fas_event}=  Get Financial Allocation Event   client=${client}   filer=${result}[company][company_ess_reference]  topic_name=finalized-wage-calculation-allocation-delta
+    ${fas_event}=  Get Financial Allocation Event   client=${client}   filter=${result}[company][company_ess_reference]  topic_name=finalized-wage-calculation-allocation-delta
     Log List   ${fas_event}
     ${length}=  Get Length   ${fas_event}
     Should Be True   ${length} > 0    msg=There should be at least one financial allocation event
     Set Suite Variable    ${event_result}   ${fas_event}[0]
 
 The event should contain the correct allocation
-    ${event_payload}=  Convert Payload To Dict  payload=${event_result}[payload]
-    Log Dictionary  ${event_payload}
-    Should Be Equal   ${event_payload}[personEssReference]   ${result}[person][person_ess_reference]   msg='The event does not contain the correct person reference'
-    Log List  ${event_payload}[wageElementAllocationDeltas]
-    FOR    ${delta}    IN    @{event_payload}[wageElementAllocationDeltas]
+    Log Dictionary  ${event_result}[payload]
+    Should Be Equal   ${event_result}[payload][personEssReference]   ${result}[person][person_ess_reference]   msg='The event does not contain the correct person reference'
+    Log List  ${event_result}[payload][wageElementAllocationDeltas]
+    FOR    ${delta}    IN    @{event_result}[payload][wageElementAllocationDeltas]
         Log Dictionary  ${delta}
         Log List  ${delta}[allocationResult]
         ${check}=  Check Allocation Event Contains Correct Allocation  event=${delta}  input=${wage_result}  cost_allocation=${allocation_result}
         Should Be True  ${check}   msg=f'Allocation event does not contain the correct values or calculation results.'
     END
-    ${fiscal_allocation}=   Convert JSON To String  ${event_payload}[fiscalDueAllocationDelta]
+    ${fiscal_allocation}=   Convert JSON To String  ${event_result}[payload][fiscalDueAllocationDelta]
     Log  ${fiscal_allocation}
-    Log Dictionary  ${event_payload}[fiscalDueAllocationDelta]
-    Log Dictionary  ${event_payload}[netDeductionsAllocationDelta]
+    Log Dictionary  ${event_result}[payload][fiscalDueAllocationDelta]
+    Log Dictionary  ${event_result}[payload][netDeductionsAllocationDelta]
 
 I create a company, an employee with a structural agreement
     ${wage_period_end_date}=    Get Date   month=1   day=31
@@ -235,9 +234,8 @@ I enable the IPA for the company
     Should Be Equal As Integers  ${r.status}   204
 
 The fiscal relief allocation delta event should contain data
-    ${fas_event}=  Get Financial Allocation Event   client=${client}   filer=${result}[company][company_ess_reference]  topic_name=fiscal-relief-allocation-delta-calculated-v1
+    ${fas_event}=  Get Financial Allocation Event   client=${client}   filter=${result}[company][company_ess_reference]  topic_name=fiscal-relief-allocation-delta-calculated
     Log List   ${fas_event}
     ${length}=  Get Length   ${fas_event}
     Should Be True   ${length} > 0    msg=There should be at least one financial allocation event
-    ${event_payload}=  Convert Payload To Dict  payload=${fas_event}[1][payload]
-    Log Dictionary  ${event_payload}
+    Log Dictionary  ${event_result}[payload]

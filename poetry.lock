@@ -498,6 +498,54 @@ dev = ["pre-commit", "tox"]
 testing = ["coverage", "pytest", "pytest-benchmark"]
 
 [[package]]
+name = "pulsar-client"
+version = "3.11.0"
+description = "Apache Pulsar Python client library"
+optional = false
+python-versions = "*"
+groups = ["main"]
+files = [
+    {file = "pulsar_client-3.11.0-cp310-cp310-macosx_13_0_universal2.whl", hash = "sha256:92d782b5d5e26a28c969cb4ff9ceae5432c086c9ef220bea552c9be52641c5cb"},
+    {file = "pulsar_client-3.11.0-cp310-cp310-manylinux_2_28_aarch64.whl", hash = "sha256:04be408f2a50c878282c34b164af3bc93dfd0d21c7a1d776a8785f5da1f2901d"},
+    {file = "pulsar_client-3.11.0-cp310-cp310-manylinux_2_28_x86_64.whl", hash = "sha256:ba297aab119b25eb953029208e769b82d47f71f88b83731d2ccc55987c4b261d"},
+    {file = "pulsar_client-3.11.0-cp310-cp310-musllinux_1_2_aarch64.whl", hash = "sha256:49700eebf2d74713dd6c999f871b06109cad528d219a91f785dd217739674136"},
+    {file = "pulsar_client-3.11.0-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:88275d2ee3d2e8e067bc58514ba8736a7c88f9acaead202af2af60ca1275559c"},
+    {file = "pulsar_client-3.11.0-cp310-cp310-win_amd64.whl", hash = "sha256:9d8127f7699303d46fa87df19fbf4c5ae57935e0a6dc097e25c3d49b9e3ec45e"},
+    {file = "pulsar_client-3.11.0-cp311-cp311-macosx_13_0_universal2.whl", hash = "sha256:d6404c13f1e3bfac7ca63c2ba6073a0cd8e1ddd6c10db4c29c440d711e9dd8bf"},
+    {file = "pulsar_client-3.11.0-cp311-cp311-manylinux_2_28_aarch64.whl", hash = "sha256:bb6750fae66ed5600f33ac6dffa432ad3d9ff711aeaa66427b2aae7b0e72609e"},
+    {file = "pulsar_client-3.11.0-cp311-cp311-manylinux_2_28_x86_64.whl", hash = "sha256:50b6441d56e520e3e4cf2e208d118e3f1071c990dc05fb3e4c7748045ccae46f"},
+    {file = "pulsar_client-3.11.0-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:4453413b768142272147a50fd7ccd1e7688d05b7485f72960041e1a1f472cb82"},
+    {file = "pulsar_client-3.11.0-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:94d6348dd33d67358f1c6d5f5da506816d5fdfff92ba93efe5d253a4a65b385c"},
+    {file = "pulsar_client-3.11.0-cp311-cp311-win_amd64.whl", hash = "sha256:222c8bc247accb6b4f84311e20f0aa4f58abfa76cdf252507d9cce6f6ecd2d15"},
+    {file = "pulsar_client-3.11.0-cp312-cp312-macosx_13_0_universal2.whl", hash = "sha256:5c36e5b6bcd6b9e78e0f87fae4661500d5cf5bdc46b8d7d7dc144040c52cc8cf"},
+    {file = "pulsar_client-3.11.0-cp312-cp312-manylinux_2_28_aarch64.whl", hash = "sha256:d89a31e5eb0bc97441b2ea44575f1726f1c8db47e6800e542c9d043abeb9c0d9"},
+    {file = "pulsar_client-3.11.0-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:c5b09e834f45e320ffc433a2af944304b3ad7b55e2703cadd3c6f5792e115f2f"},
+    {file = "pulsar_client-3.11.0-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:268fc6e0302f623af8d5960b40718df943c8703c0ea92c063cbf5315d1fc845c"},
+    {file = "pulsar_client-3.11.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:a9e4bb24e852fdb0452765620ee782a5da21ce89ff400b42e570084279657add"},
+    {file = "pulsar_client-3.11.0-cp312-cp312-win_amd64.whl", hash = "sha256:a46ee827083023b5d9a559173d91f8b1baabedfa36a4d67a039da40d4b659652"},
+    {file = "pulsar_client-3.11.0-cp313-cp313-macosx_13_0_universal2.whl", hash = "sha256:2b1d5f00f4727627f225b9b46368ad33f33d39b2ecacb505338f7de248551938"},
+    {file = "pulsar_client-3.11.0-cp313-cp313-manylinux_2_28_aarch64.whl", hash = "sha256:1bf3fedfb845fbe8c3ea375883a45e977f94b7c13f913444bf570ea70cd5c3ce"},
+    {file = "pulsar_client-3.11.0-cp313-cp313-manylinux_2_28_x86_64.whl", hash = "sha256:44c60088293b6547fa37a6ca1569c509299ac1b8c8aab3bfed4f2df25e45a609"},
+    {file = "pulsar_client-3.11.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:ad6dfe31de3ea20f54182d1d82f9492bd8b31c3df416cd8521e5070efce7c91c"},
+    {file = "pulsar_client-3.11.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:5986d40b100a2026f04411db69d8dc6c7d852b2c1725d7f5e94f1219567b267c"},
+    {file = "pulsar_client-3.11.0-cp313-cp313-win_amd64.whl", hash = "sha256:a45992b8741bccbb5bb1cedd4fbea10fb176845fc2bd32d6c6922daf1913e662"},
+    {file = "pulsar_client-3.11.0-cp314-cp314-macosx_13_0_universal2.whl", hash = "sha256:8909318ce5041615629d60c835833b7e2ffd432ba00924dd0868f8615492e45e"},
+    {file = "pulsar_client-3.11.0-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:15542bf646cd9770fd002af4848bf3c18cc95f6a8ceb2587afe6e28d21dbc871"},
+    {file = "pulsar_client-3.11.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:d9027896b612cadfe8652128369e3ad279f7d00f4be940bdef82f1130561b323"},
+    {file = "pulsar_client-3.11.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:042c8c0603eb3f609e8330209ca6d689b69f8f28811d2b38e0bb12606118f03c"},
+    {file = "pulsar_client-3.11.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:71974440ed0bff27b17d61783a163d5ae58d626f06d4785672d7151ccabd4469"},
+    {file = "pulsar_client-3.11.0-cp314-cp314-win_amd64.whl", hash = "sha256:93da96f2c7a37a57bbcac60085690659ebfaff185637befc5ff1424a7ed08e03"},
+]
+
+[package.dependencies]
+certifi = "*"
+
+[package.extras]
+all = ["apache-bookkeeper-client (>=4.16.1)", "fastavro (>=1.9.2)", "grpcio (>=1.59.3)", "prometheus-client", "protobuf (>=3.6.1)", "ratelimit"]
+avro = ["fastavro (>=1.9.2)"]
+functions = ["apache-bookkeeper-client (>=4.16.1)", "grpcio (>=1.59.3)", "prometheus-client", "protobuf (>=3.6.1)", "ratelimit"]
+
+[[package]]
 name = "pygments"
 version = "2.19.2"
 description = "Pygments is a syntax highlighting package written in Python."
@@ -917,4 +965,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<4.0"
-content-hash = "6ec89e717556d3609317e1585dc0658448c0aa5e9d276e72a2e9fa85a844006b"
+content-hash = "f939f12f3b5796e1e9bd5d859cfbe00fccfeaaa5ee21ad5654a11c42e7db31bc"
