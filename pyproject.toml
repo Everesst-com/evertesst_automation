@@ -2,7 +2,6 @@
 name = "everesstTestAutomation"
 version = "0.1.0"
 description = "The test automation for Everesst"
-package-mode = false
 authors = [
     {name = "Hans Colman, Joren Molenaers"}
 ]
