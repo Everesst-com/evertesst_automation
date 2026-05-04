@@ -3,10 +3,13 @@ Documentation     Tests for Payment Slip.
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
 Library    libraries/wage-document.py
+Library    api/pulsar/pulsar_cleanup.py
+Library    api/pulsar/pulsar_client.py
 Library    Collections
 
 *** Variables ***
 ${client}
+${ENV}
 ${result}
 ${factory}
 ${start_date}
@@ -15,28 +18,50 @@ ${wage_validation_end_date}
 
 
 *** test cases ***
-Verify that the payment slip is generated with for a WITE COLLAR employee
+Verify that the payment slip is generated for a WITE COLLAR employee
     [Documentation]    Verify that the payment slip is generated with for a WHITE COLLAR employee.
     [Tags]  C_6130   PaymentSlip   WhiteCollar
+    [Setup] 
+    Pulsar cleanup
     Given I have created a company, an employee and a agreement
     When I finalize the wages for the employee
     Then The payment slip should be generated for the employee
-    
+    And The pulsar payment slip event should be generated for the employee
+
 Verify that the payment slip is generated for a BLUE COLLAR employee
     [Documentation]    Verify that the payment slip is generated for a BLUE COLLAR employee.
     [Tags]  C_6131   PaymentSlip   BlueCollar
+    [Setup] 
+    Pulsar cleanup
     Given I have created a company, an employee and a agreement for a blue collar employee
     When I finalize the wages for the employee
     Then The payment slip should be generated for the employee
+    And The pulsar payment slip event should be generated for the employee
 
 Verify that the payment slip is generated for a employee with a company car
     [Documentation]    Verify that the payment slip is generated for a employee with a company car.
     [Tags]  C_6132   PaymentSlip   WhiteCollar  CompanyCar
+    [Setup] 
+    Pulsar cleanup
     Given I have created a company, an employee and a agreement with a company car for that employee
     When I finalize the wages for the employee
     Then The payment slip should be generated for the employee
+    And The pulsar payment slip event should be generated for the employee
+
+Verify that the payment slip is generated for a FLEXI employee
+    [Documentation]  Verify that the payment slip is generated for a FLEXI employee
+    [Tags]  PaymentSlip  Flexi
+    [Setup]
+    Pulsar cleanup
+    Given I have created a company, an employee and a FLEXI agreement
+    When I finalize the wages for the employee
+    Then The payment slip should be generated for the employee
+    And The pulsar payment slip event should be generated for the employee
 
 *** Keywords ***
+Pulsar cleanup
+    Clean up  env=${ENV}
+
 I have created a company, an employee and a agreement
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
@@ -83,6 +108,21 @@ I have created a company, an employee and a agreement with a company car for tha
     Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
     Set Suite Variable  ${start_date}  ${start_date}
 
+I have created a company, an employee and a FLEXI agreement
+    ${start_date}  Get Date  month=7  day=1
+    ${end_date}    Get Date  month=7  day=31
+    ${c}=   Create Base Setup  client=${client}  prefix=fltst  
+    ...    start_date=${start_date}  end_date=${end_date}  
+    ...    wage_validation_end_date=${end_date}  company_end_date=${EMPTY}  is_flexi=True
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
+    Set Suite Variable  ${start_date}  ${start_date}
+
 I finalize the wages for the employee
     ${r}=  Complete Wage Calculation  factory=${factory}  setup=${result}  end_date=${wage_validation_end_date}  start_date=${start_date}
     Should Not Be Empty  ${r}   msg=Finalizing of the wage failed
@@ -101,3 +141,9 @@ The payment slip should be generated for the employee
         Log Dictionary  ${event}[personInformation]
     END
     
+The pulsar payment slip event should be generated for the employee
+    Sleep  5s
+    ${pulsar_events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event=payslip-created  ess_reference=${result}[person][ssin]
+    ${length}=  Get Length  ${pulsar_events}
+    Should Be True   ${length} > 0  msg=f"No public event found for person ssin: ${result}[person][ssin]"
+    Log List  ${pulsar_events}

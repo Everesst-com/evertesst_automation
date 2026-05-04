@@ -5,9 +5,13 @@ Library        resources/test_helpers_wages.py
 Library        resources/test_helpers_events.py
 Library        actions/event_catalog.py
 Library        Collections
+Library        utils/json_helpers.py
+Library        api/pulsar/pulsar_cleanup.py
+Library        api/pulsar/pulsar_client.py
 
 *** Variables ***
 ${result}
+${ENV}
 ${client}
 ${factory} 
 ${wage_result}
@@ -16,7 +20,10 @@ ${start_date}
 
 *** Test Cases ***
 Verify that the different public events are generated for a basic white collar employee after wage finalization
+    [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6003  WhiteCollar   PublicEvents  Regression
+    [Setup]
+    Pulsar cleanup
     Given I create a company, an employee and an white collar contract for that employee
     When I finalize the wages for the employee
     And I trigger the individual account for the calendar year 2024
@@ -24,9 +31,17 @@ Verify that the different public events are generated for a basic white collar e
     And The Wage document public events should contain data
     And The financial declaration event should contain data
     And The settlements event should contain data
+    And The pulsar individual-account-created event should contain data for the employee
+    And The pulsar payslip-created event should contain data for the employee
+    And The pulsar settlement-for-person event should contain data for the employee
+    And The pulsar finalized-wage-calculation events should contain data for the company
+    And The pulsar finalized-wage events should contain data for the company
 
 Verify that the different public events are generated for a basic Blue collar employee after wage finalization
+    [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6004  BlueCollar   PublicEvents  Regression
+    [Setup]
+    Pulsar cleanup
     Given I create a company, an employee and a blue collar contract for that employee
     When I finalize the wages for the employee
     And I trigger the individual account for the calendar year 2024
@@ -34,23 +49,42 @@ Verify that the different public events are generated for a basic Blue collar em
     And The Wage document public events should contain data
     And The financial declaration event should contain data
     And The settlements event should contain data
+    And The pulsar individual-account-created event should contain data for the employee
+    And The pulsar payslip-created event should contain data for the employee
+    And The pulsar settlement-for-person event should contain data for the employee
 
 Verify that the different public events are generated for a Flexi employee after wage finalization
+    [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6005  Flexi   PublicEvents  Regression
+    [Setup]
+    Pulsar cleanup
     Given I create a company, an employee and a flexi contract for that employee
     When I finalize the wages for the employee
     And I trigger the individual account for the calendar year ${None}
     Then The wage calculation event should contain data
     And The Wage document public events should contain data
+    And The pulsar individual-account-created event should contain data for the employee
+    And The pulsar payslip-created event should contain data for the employee
+    And The pulsar settlement-for-person event should contain data for the employee
+
 
 Verify that the different public events are generated for a Managing Director after wage finalization
+    [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6006  ManagingDirector   PublicEvents  Regression
+    [Setup]
+    Pulsar cleanup
     Given I create a company, an employee and an Managing Director contract for that employee
     When I finalize the wages for the employee
     Then The wage calculation event should contain data
     And The Wage document public events should contain data
+    And The pulsar individual-account-created event should contain data for the employee
+    And The pulsar payslip-created event should contain data for the employee
+    And The pulsar settlement-for-person event should contain data for the employee
 
 *** Keywords ***
+Pulsar cleanup
+    Clean up  env=${ENV}
+
 I create a company, an employee and an white collar contract for that employee
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
@@ -147,3 +181,15 @@ The settlements event should contain data
     ${unique_events}=   Get Unique Events  events=${settlement_events}  reference=${result}[company][company_ess_reference]  reference_type=company
     Should Not Be Empty  ${unique_events}
     Log List  ${unique_events}
+
+The pulsar ${event} events should contain data for the company
+    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event=${event}  ess_reference=${result}[company][company_ess_reference]
+    ${length}=  Get Length  ${events}
+    Should Be True  ${length}>0  msg="No wage calculation event found for person with ssn: ${result}[company][company_ess_reference]"
+    Log List  ${events}
+
+The pulsar ${event} event should contain data for the employee
+    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event=${event}  ess_reference=${result}[person][ssin]
+    ${length}=  Get Length  ${events}
+    Should Be True  ${length}>0  msg="No wage calculation event found for person with ssn: ${result}[person][ssin]"
+    Log List  ${events}

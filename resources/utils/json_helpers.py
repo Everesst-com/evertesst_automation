@@ -1,4 +1,5 @@
 import json
+from typing import List
 
 
 def find_object_by_key_value(obj, target_key, target_value):
@@ -26,6 +27,25 @@ def find_object_by_key_value(obj, target_key, target_value):
 
     return None
 
+def find_in_dictionary(dictionary, searchString) -> List:
+    """
+    Recursively search for keys in a dictionary whose values contain the searchString.
+    :param dictionary: The dictionary to search.
+    :param searchString: The string to search for.
+    :return: A list of keys where the searchString is found.
+    """
+    found_keys = []
+    for key, val in dictionary.items():
+        if isinstance(val, dict):  # If the value is a dictionary, search recursively
+            found_keys.extend(find_in_dictionary(val, searchString))
+        elif isinstance(val, list):  # If the value is a list, check each element
+            if any(searchString in str(item) for item in val):
+                found_keys.append(key)
+        elif isinstance(val, str):  # If the value is a string, check directly
+            if searchString in val:
+                found_keys.append(key)
+
+    return found_keys
 
 def find_object_by_key(obj, target_key):
     """

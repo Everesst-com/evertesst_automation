@@ -3,9 +3,13 @@ Documentation     Test for the todos functionality regarding company.
 Library    Collections
 Library    resources/test_helpers_todos.py
 Library    resources/test_helpers_events.py
+Library    utils/json_helpers.py
+Library    api/pulsar/pulsar_cleanup.py
+Library    api/pulsar/pulsar_client.py
 
 *** Variables ***
 ${client}
+${ENV}
 ${setup}
 ${factory}
 ${company_id}
@@ -16,36 +20,51 @@ ${events}
 Verify that there will be a TODO when a company has an invalid company number
     [Documentation]    Verify that a TODO is created when a company has an invalid company number.
     [Tags]  C_5794   TODO    EmployerEmployeeService
+    [Setup]
+    Pulsar cleanup
     Given I have created a company
     When I set an invalid company number
     Then A TODO event is created
     And The TODO event contains the correct error company number
+    And The pulsar TODO event is created for CompanyValidatedPublicEvent and ${company_id} checking COMPANY_NUMBER
 
 Verify that there will be a TODO when the company name is missing
     [Documentation]    Verify that a TODO is created when the company name is missing.
     [Tags]  C_5795   TODO    EmployerEmployeeService
+    [Setup]
+    Pulsar cleanup
     Given I have created a company
     When I set an invalid company name
     Then A TODO event is created
     And The TODO event contains the correct error name
+    And The pulsar TODO event is created for CompanyValidatedPublicEvent and ${company_id} checking NAME
     
 Verify that there will be a TODO when the official language is missing
     [Documentation]    Verify that a TODO is created when the official language is missing.
     [Tags]  C_5796   TODO    EmployerEmployeeService
+    [Setup]
+    Pulsar cleanup
     Given I have created a company
     When I set an invalid official language for the company
     Then A TODO event is created
     And The TODO event contains the correct error official language
+    And The pulsar TODO event is created for CompanyValidatedPublicEvent and ${company_id} checking OFFICIAL_LANGUAGE
 
 Verify that there will be a TODO when the company will change address
     [Documentation]   Verify that a TODO is created when the company will have an invalid country code.
     [Tags]  C_5797   TODO    EmployerEmployeeService
+    [Setup]
+    Pulsar cleanup
     Given I have created a company
     When I change the company address with an invalid country code
     Then A TODO event is created
     And The TODO event contains the correct error address country code
+    And The pulsar TODO event is created for CompanyValidatedPublicEvent and ${company_id} checking ADDRESS_COUNTRY_CODE
 
 *** Keywords ***
+Pulsar cleanup
+    Clean up  env=${ENV}
+
 I have created a company
     ${c}=  Create Basic Company  client=${client}
     Set Suite Variable    ${factory}  ${c}[0]
@@ -80,3 +99,15 @@ The TODO event contains the correct error ${error_to_check}
     ${event}=  Find Todo Event For Company  todo_events=${events}   company_ess_reference=${company_ess_ref}   error_to_check=${error_to_check}
     Should Not Be Empty   ${event}  msg=TODO event with the expected error ${error_to_check} not found
     Log Dictionary   ${event}
+
+The pulsar TODO event is created for ${event_type} and ${entity_id} checking ${key_to_check}
+    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}
+    ${length}=  Get Length  ${events}
+    Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
+    FOR    ${event}    IN    @{events}
+        Log Dictionary  ${event}
+        ${result}=  Find In Dictionary  dictionary=${event}  searchString=${event_type}
+        ${length}=  Get Length  ${result}
+        Should Be True  ${length}>0  msg="No message found with type: ${event_type}"
+        Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}   msg=The TODO event does not contain the expected key ${key_to_check} in the validation errors
+    END

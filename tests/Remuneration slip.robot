@@ -3,10 +3,13 @@ Documentation     Tests for Remuneration slip.
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
 Library    libraries/wage-document.py
+Library    api/pulsar/pulsar_cleanup.py
+Library    api/pulsar/pulsar_client.py
 Library    Collections
 
 *** Variables ***
 ${client}
+${ENV}
 ${result}
 ${factory}
 ${start_date}
@@ -17,18 +20,26 @@ ${wage_validation_end_date}
 Verify that when I have a contract for a managing director the Remuneration slip event is generated
     [Documentation]  We want to check if the Remuneration slip is generated for a Managing director contract
     [Tags]  C_7236  ManagingDirector  RemunerationSlip
+    [Setup]
+    Pulsar cleanup
     Given I have a company and an employee with a managing director contract
     When I finalize the wages for the managing director
     Then The remuneration slip event should be generated
-
+    And The pulsar remuneration slip event should be generated for the employee
 Verify that when I have a contract for a managing director with a company car the Remuneration slip event is generated
     [Documentation]  We want to check if the Remuneration slip is generated for a Managing director contract with a company car
     [Tags]  C_7237  ManagingDirector  RemunerationSlip
+    [Setup]
+    Pulsar cleanup
     Given I have a company and an employee with a managing director contract with a company car
     When I finalize the wages for the managing director
     Then The remuneration slip event should be generated
+    And The pulsar remuneration slip event should be generated for the employee
 
 *** Keywords ***
+Pulsar cleanup
+    Clean up  env=${ENV}
+
 I have a company and an employee with a managing director contract
     ${c}=    Create Base Setup  client=${client}  prefix=mdtst   agreement_type=managing_director
     Set Suite Variable    ${result}   ${c}[1]
@@ -71,3 +82,8 @@ The remuneration slip event should be generated
         Log Dictionary  ${event}[paymentInformation]
         Log Dictionary  ${event}[personInformation]
     END
+
+The pulsar remuneration slip event should be generated for the employee
+    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event=remuneration-slip-created  ess_reference=${result}[person][ssin]
+    ${length}=  Get Length  ${events}
+    Should Be True  ${length}>0  msg="No remuneration slip is generated for person with ssin: ${result}[person][ssin]"
