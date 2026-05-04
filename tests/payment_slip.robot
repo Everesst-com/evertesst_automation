@@ -142,8 +142,7 @@ The payment slip should be generated for the employee
     END
     
 The pulsar payment slip event should be generated for the employee
-    Sleep  5s
-    ${pulsar_events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event=payslip-created  ess_reference=${result}[person][ssin]
+    ${pulsar_events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=PayslipCreatedPublicEvent  ess_reference=${result}[person][ssin]
     ${length}=  Get Length  ${pulsar_events}
     Should Be True   ${length} > 0  msg=f"No public event found for person ssin: ${result}[person][ssin]"
     Log List  ${pulsar_events}
