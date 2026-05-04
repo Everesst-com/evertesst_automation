@@ -255,7 +255,7 @@ class EventsWorkflow:
         """Get fiscal declaration event data, optionally filtered by event type."""
         logger.info(f"Fetching fiscal declaration events")
 
-        response = await self.fd_service.test_support.events.public.public_events.get(client=self.client)
+        response = await self.fd_service.test_support.events.public.get_get_all_public_events(client=self.client)
 
         events = []
         for obj in response.body:

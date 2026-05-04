@@ -84,6 +84,6 @@ The remuneration slip event should be generated
     END
 
 The pulsar remuneration slip event should be generated for the employee
-    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event=remuneration-slip-created  ess_reference=${result}[person][ssin]
+    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=RemunerationSlipCreatedPublicEvent  ess_reference=${result}[person][ssin]
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No remuneration slip is generated for person with ssin: ${result}[person][ssin]"

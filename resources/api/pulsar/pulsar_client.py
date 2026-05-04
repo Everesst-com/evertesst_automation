@@ -120,7 +120,7 @@ def pulsar_event_reader_for_ess_ref(env: str, event_name: str, ess_reference: st
         try:
             start_time = time.time()
             while time.time() - start_time < timeout_seconds:                
-                msg = consumer.receive(timeout_millis=500)
+                msg = consumer.receive(timeout_millis=1000)
                 if msg is None:
                     logger.error("No more messages available.")
                     break 
