@@ -30,7 +30,7 @@ class pulsar_events :
         "MessageResumedPublicEvent":"everesst-error",
         "OrderKeyUnblockedPublicEvent":"everesst-error",
         "EmployerSocialSecurityAllocationDeltaCalculatedV1PublicEvent": "employer-social-security-allocation-delta-v1",
-        "EmployerSocialSecurityCalculationFinalizedPublicEvent": "employersocialsecuritycalculationfinalized",
+        "EmployerSocialSecurityCalculationFinalizedPublicEvent": "employersocialsecuritycalculationfinalized-topic-v1",
         "EmployerSocialSecurityCalculationPublicEvent":"employersocialsecuritycalculation-topic-v1",
         "EmployerSocialSecurityRecalculationsResultCreatedPublicEvent":"employersocialsecurityrecalculationsresultcreated-topic-v1",
         "EmploymentCertificateCreatedPublicEvent":"employment-certificate-v1",

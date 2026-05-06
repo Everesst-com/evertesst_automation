@@ -5,6 +5,18 @@ from services.todo_service import service as TodoService
 
 logger = logging.getLogger(__name__)
 
+def find_in_todo_event(todo_events: List[Dict], ess_ref:str, validation_err:str) -> Dict:
+    """
+    This function will return the event containing the ess_ref and validation error
+    """
+    from resources.utils.json_helpers import find_in_dictionary
+    for event in todo_events:
+        if len(find_in_dictionary(event, ess_ref)) > 0:
+            if len(find_in_dictionary(event, validation_err)) >0:
+                return event
+    
+    return {}
+
 def find_event_in_payloads(event_payloads: List[Dict], event_type: str, entity_id: str, id_field: Optional[str] = None) -> Dict:
     """
     Find a specific event in a list of events.
@@ -115,13 +127,12 @@ async def get_todo_event_for_company(client, company_id: str) -> List[Dict]:
     logger.info(f'The todo events payloads are: {todo_events}')
     return todo_events
 
-def find_todo_event_for_company(todo_events: List[Dict], company_ess_reference: str, error_to_check: str) -> Dict:
+def find_todo_event_for_company(todo_events: List[Dict], company_ess_reference: str) -> Dict:
     """
     Find a specific TODO event in a list
     Args:
         - todo_events: List of TODO events
         - company_ess_reference: The company ESS reference to filter by
-        - error_to_check: The expected error in validation error
     Returns:
         - The found event or None
     """

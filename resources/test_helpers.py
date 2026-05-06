@@ -175,40 +175,6 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
 
     return test_event
 
-# async def get_todo_events(client) -> List[Dict]:
-#     """Get all TODO events from the service."""
-#     response = await EmployerEmployeeService.test_support.public_events.payload.get(client)
-#     return response.body
-
-# def find_todo_event(todo_events: List[Dict], event_type: str, entity_id: str, id_field: Optional[str] = None) -> Dict:
-#     """
-#     Find a specific TODO event in a list of events.
-    
-#     Args:
-#         todo_events: List of TODO events
-#         event_type: Type of event to find
-#         entity_id: ID of the entity
-        
-#     Returns:
-#         The found event or None
-#     """
-#     # Determine the ID field name based on event type
-#     if id_field is None:
-#         if "Person" in event_type:
-#             id_field = "personId"
-#         elif "Company" in event_type and "CompanyCar" not in event_type:
-#             id_field = "companyId"
-#         elif "CompanyCar" in event_type:
-#             id_field = "companyCarId"
-#         elif "Agreement" in event_type or "agreement" in event_type.lower():
-#             id_field = "agreementEssReference"
-#         else:
-#             raise ValueError(f"Cannot deduce id_field for event_type '{event_type}'. Please provide id_field parameter.")
-    
-#     return next((e for e in todo_events 
-#                 if e["@type"] == event_type 
-#                 and e.get(id_field) == entity_id), None)
-
 async def create_structural_agreement_reimbursement(client,structural_employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
     """
     This will create a reimbursement for a structural employee agreement.
@@ -766,4 +732,31 @@ async def enable_IPA_for_company(client, setup: Dict, start_date: str, end_date:
         ]
     }
     response = await put_company_data(client, setup, "fiscal_information.fiscal_exemption_rights.fiscal_exemption_rights_kmo_ipa",ipa_data)
+    return response
+
+async def add_commute_to_contract(client, setup: Dict, commute:str, start_date: str, end_date: Optional[str] = None, distance:int= 15):
+    """
+    Helper for adding commute to contract
+    """
+    commute_data={
+        "impactedPeriod": {
+            "startDate": start_date,
+            "endDate": end_date or "",
+        },
+        "commutes":[
+            {
+                "distance": distance,
+                "payoutRate": 100,
+                "frequency": "WORKING_DAYS",
+                "period": {
+                    "startDate": start_date,
+                    "endDate": end_date or ""
+                },
+                "rateType": "MONTH",
+                "calculationMethod": "NO_CONVERSION",
+                "transportType": commute
+            }
+        ]
+    }
+    response = await put_agreement_data(client, setup, "commutes", commute_data)
     return response

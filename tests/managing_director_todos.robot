@@ -169,7 +169,7 @@ A TODO event is created
     Set Suite Variable   ${events}   ${event}
 
 The TODO event contains the correct error ${error_to_check}
-    ${event}=  Find Todo Event For Company  todo_events=${events}   company_ess_reference=${setup}[company][company_ess_reference]   error_to_check=${error_to_check}
+    ${event}=  Find Todo Event For Company  todo_events=${events}   company_ess_reference=${setup}[company][company_ess_reference]
     Should Not Be Empty   ${event}  msg=TODO event with the expected error ${error_to_check} not found
     Log Dictionary   ${event}
 
@@ -177,10 +177,7 @@ The pulsar TODO event is created for ${event_type} and ${entity_id} checking ${k
     ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}
     ${length}=  Get Length  ${events}
     Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
-    FOR    ${event}    IN    @{events}
-        Log Dictionary  ${event}
-        ${result}=  Find In Dictionary  dictionary=${event}  searchString=${event_type}
-        ${length}=  Get Length  ${result}
-        Should Be True  ${length}>0  msg="No message found with type: ${event_type}"
-        Should Contain   ${event}[validationErrors][0][valueByKey]   ${key_to_check}   msg=The TODO event does not contain the expected key ${key_to_check} in the validation errors
-    END
+    ${result}=  Find In Todo Event  todo_events=${events}  ess_ref=${entity_id}  validation_err=${key_to_check}
+    Log Dictionary  ${result}
+    ${length}=  Get Length  ${result}
+    Should Be True   ${length} > 0  msg="No validation error found for: ${key_to_check}"

@@ -1,13 +1,12 @@
+import logging
 import time
 import json
-
-from pulsar import Client, AuthenticationTLS, ConsumerType, InitialPosition, Timeout
+from pulsar import Client, AuthenticationTLS, ConsumerType, InitialPosition, ConsoleLogger, LoggerLevel
 from pulsar_events import pulsar_events
 from pathlib import Path
 from typing import List, Dict
-import logging
-logger = logging.getLogger(__name__)
 
+logger = logging.getLogger(__name__)
 BASE = Path(__file__).parent
 
 def matchingKeys(dictionary, searchString) -> List:
@@ -32,6 +31,8 @@ def matchingKeys(dictionary, searchString) -> List:
     return found_keys
 
 def auth() -> Client:
+    pulsar_logger = logging.getLogger("pulsar")
+    pulsar_logger.setLevel(logging.DEBUG)
     auth = AuthenticationTLS(
         str(BASE / "my-role.cert.pem"),
         str(BASE / "my-role.key-pk8.pem")
@@ -40,6 +41,7 @@ def auth() -> Client:
         "pulsar+ssl://pulsar-tst02-sni.everesst.cegeka.com:443",
         tls_trust_certs_file_path=str(BASE / "ca.cert_full.pem"),
         tls_allow_insecure_connection=False,
+        #logger=pulsar_logger,
         authentication=auth)
     
 def pulsar_event_reader(env:str, event:str, amount_of_messages:int=15) -> List[Dict]:
@@ -89,7 +91,7 @@ def pulsar_event_reader(env:str, event:str, amount_of_messages:int=15) -> List[D
     else:
         logger.error(f'No version found for event: {event}')
 
-def pulsar_event_reader_for_ess_ref(env: str, event_name: str, ess_reference: str, timeout_seconds: int = 1) -> List[Dict]:
+def pulsar_event_reader_for_ess_ref(env: str, event_name: str, ess_reference: str, timeout_seconds: int = 2, timeout_milliseconds:int = 500) -> List[Dict]:
     """
     Reads Pulsar events for a specific event type and stops when a message with the given ess_reference is found.
 
@@ -120,7 +122,7 @@ def pulsar_event_reader_for_ess_ref(env: str, event_name: str, ess_reference: st
         try:
             start_time = time.time()
             while time.time() - start_time < timeout_seconds:                
-                msg = consumer.receive(timeout_millis=1000)
+                msg = consumer.receive(timeout_milliseconds)
                 if msg is None:
                     logger.error("No more messages available.")
                     break 
@@ -130,7 +132,8 @@ def pulsar_event_reader_for_ess_ref(env: str, event_name: str, ess_reference: st
                         events.append(json_data)
                         consumer.acknowledge(msg)
                         logger.info(f"Message: {json_data} acknowledged.")
-                        break
+                    else:
+                        consumer.negative_acknowledge(msg)
                 except Exception:
                     consumer.negative_acknowledge(msg)
             else:

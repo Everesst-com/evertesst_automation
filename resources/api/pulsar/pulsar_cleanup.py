@@ -1,5 +1,6 @@
-import time
 import logging
+
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pulsar import ConsumerType, InitialPosition, Timeout
 from pulsar_events import pulsar_events
