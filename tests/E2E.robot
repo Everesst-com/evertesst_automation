@@ -25,6 +25,8 @@ Verify that the different public events are generated for a basic white collar e
     [Setup]
     Pulsar cleanup
     Given I create a company, an employee and an white collar contract for that employee
+    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
+    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     When I finalize the wages for the employee
     And I trigger the individual account for the calendar year 2024
     Then The wage calculation event should contain data
@@ -41,6 +43,8 @@ Verify that the different public events are generated for a basic Blue collar em
     [Setup]
     Pulsar cleanup
     Given I create a company, an employee and a blue collar contract for that employee
+    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
+    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     When I finalize the wages for the employee
     And I trigger the individual account for the calendar year 2024
     Then The wage calculation event should contain data
@@ -58,6 +62,8 @@ Verify that the different public events are generated for a Flexi employee after
     [Setup]
     Pulsar cleanup
     Given I create a company, an employee and a flexi contract for that employee
+    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
+    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     When I finalize the wages for the employee
     And I trigger the individual account for the calendar year ${None}
     Then The wage calculation event should contain data
@@ -74,11 +80,12 @@ Verify that the different public events are generated for a Managing Director af
     [Setup]
     Pulsar cleanup
     Given I create a company, an employee and an Managing Director contract for that employee
+    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
+    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     When I finalize the wages for the employee
     Then The wage calculation event should contain data
     And The Wage document public events should contain data
-    And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
-    And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
+    And The pulsar RemunerationSlipCreatedPublicEvent event should contain data for the employee
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent events should contain data for the company
 

@@ -1,4 +1,3 @@
-import asyncio
 import json
 import logging
 from typing import Any, Dict, Optional, List
@@ -66,6 +65,8 @@ class EventsWorkflow:
                 continue
             if event_type and payload.get("@type") != event_type:
                 continue
+
+            logger.debug(f"Parsed payload: {payload}")
             events.append({
                 "sequence": obj["sequence"],
                 "id": obj["id"],
@@ -96,6 +97,7 @@ class EventsWorkflow:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = self._parse_json_field(obj["payload"])
 
+            logger.debug(f"Parsed payload: {payload}")
             events.append({
                 "sequence": obj["sequence"],
                 "id": obj["id"],
@@ -125,7 +127,8 @@ class EventsWorkflow:
             except Exception as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = self._parse_json_field(obj["payload"])
-                
+            
+            logger.debug(f"Parsed payload: {payload}")
             events.append({
                 "sequence": obj["sequence"],
                 "id": obj["id"],
@@ -164,8 +167,7 @@ class EventsWorkflow:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = self._parse_json_field(obj["payload"])
             
-            logger.info(f"Parsed payload: {payload}")
-
+            logger.debug(f"Parsed payload: {payload}")
             events.append({
                 "sequence": obj["sequence"],
                 "id": obj["id"],
@@ -199,7 +201,7 @@ class EventsWorkflow:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = self._parse_json_field(obj["payload"])
             
-            logger.info(f"Parsed payload: {payload}")
+            logger.debug(f"Parsed payload: {payload}")
             events.append({
                 "sequence": obj["sequence"],
                 "id": obj["id"],
@@ -264,7 +266,8 @@ class EventsWorkflow:
             except Exception as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = self._parse_json_field(obj["payload"])
-
+            
+            logger.debug(f"Parsed payload: {payload}")
             events.append({
                 "id": obj["id"],
                 "metadata": self._parse_json_field(obj["metadata"]),
@@ -289,6 +292,7 @@ class EventsWorkflow:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = self._parse_json_field(obj["payload"])
 
+            logger.debug(f"Parsed payload: {payload}")
             events.append({
                 "id": obj["id"],
                 "metadata": self._parse_json_field(obj["metadata"]),
@@ -323,6 +327,7 @@ class EventsWorkflow:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = self._parse_json_field(obj["payload"])
 
+            logger.debug(f"Parsed payload: {payload}")
             events.append({
                 "id": obj["id"],
                 "sequence": obj["sequence"],
@@ -334,23 +339,6 @@ class EventsWorkflow:
 
         logger.info(f"Found {len(events)} input validation events for topic: {topic}")
         return events
-    
-    async def get_input_validation_public_event_payloads(
-        self, topic: Optional[str] = None, max_results: Optional[int] = None
-    ) -> List[Dict]:
-        """Get input validation event data, optionally filtered by event type."""
-        logger.info(f"Fetching input validation events")
-
-        if topic:
-            response = await self.ee_service.test_support.public_events.payload.get(
-                self.client, topic=topic, max_amount_of_results=max_results
-            )
-        else:
-            response = await self.ee_service.test_support.public_events.payload.get(
-                self.client, max_amount_of_results=max_results
-            )
-
-        return response.body
     
     async def get_settlement_public_events(
         self, max_results: Optional[int] = None
@@ -369,7 +357,8 @@ class EventsWorkflow:
             except Exception as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = self._parse_json_field(obj["payload"])
-
+            
+            logger.debug(f"Parsed payload: {payload}")
             events.append({
                 "sequence": obj["sequence"],
                 "id": obj["id"],

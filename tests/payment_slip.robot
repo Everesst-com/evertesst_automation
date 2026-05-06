@@ -3,6 +3,7 @@ Documentation     Tests for Payment Slip.
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
 Library    libraries/wage-document.py
+Library    resources/utils/json_helpers.py
 Library    api/pulsar/pulsar_cleanup.py
 Library    api/pulsar/pulsar_client.py
 Library    Collections
@@ -15,6 +16,7 @@ ${factory}
 ${start_date}
 ${wage_result}
 ${wage_validation_end_date}
+${events}
 
 
 *** test cases ***
@@ -27,6 +29,17 @@ Verify that the payment slip is generated for a WITE COLLAR employee
     When I finalize the wages for the employee
     Then The payment slip should be generated for the employee
     And The pulsar payment slip event should be generated for the employee
+
+Verify that the payment slip contains the otherTransportCommutingExemption
+    [Documentation]    Verify that the payment slip is generated otherTransportCommutingExemption.
+    [Tags]  C_7813  PaymentSlip  otherTransportCommutingExemption
+    [Setup]
+    Pulsar cleanup
+    Given I have created a company, an employee and a agreement
+    When I add the commute of the OtherTransport
+    And I finalize the wages for the employee
+    Then The pulsar payment slip event should be generated for the employee
+    And The payment slip contains the otherTransportCommutingExemption
 
 Verify that the payment slip is generated for a BLUE COLLAR employee
     [Documentation]    Verify that the payment slip is generated for a BLUE COLLAR employee.
@@ -123,6 +136,10 @@ I have created a company, an employee and a FLEXI agreement
     Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
     Set Suite Variable  ${start_date}  ${start_date}
 
+I add the commute of the OtherTransport
+    ${result}=  Add Commute To Contract  client=${client}  setup=${result}  commute=PRIVATE  start_date=${start_date}
+    Should Be Equal As Integers  ${result.status}  204
+
 I finalize the wages for the employee
     ${r}=  Complete Wage Calculation  factory=${factory}  setup=${result}  end_date=${wage_validation_end_date}  start_date=${start_date}
     Should Not Be Empty  ${r}   msg=Finalizing of the wage failed
@@ -146,3 +163,12 @@ The pulsar payment slip event should be generated for the employee
     ${length}=  Get Length  ${pulsar_events}
     Should Be True   ${length} > 0  msg=f"No public event found for person ssin: ${result}[person][ssin]"
     Log List  ${pulsar_events}
+    Set Suite Variable  ${events}  ${pulsar_events}
+
+The payment slip contains the ${commute}
+    FOR    ${event}    IN    @{events}
+        Log Dictionary  ${event}
+        ${result}=  Find Object By Key  obj=${event}  target_key=${commute}
+        Should Not Be Empty  ${result}  msg="The ${commute} can not be found in the public event"
+    END
+    

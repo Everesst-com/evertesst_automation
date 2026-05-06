@@ -35,6 +35,13 @@ def find_in_dictionary(dictionary, searchString) -> List:
     :return: A list of keys where the searchString is found.
     """
     found_keys = []
+    # Handle list: search each element that is a dict
+    if isinstance(dictionary, list):
+        for item in dictionary:
+            if isinstance(item, dict):
+                found_keys.extend(find_in_dictionary(item, searchString))
+        return found_keys
+    
     for key, val in dictionary.items():
         if isinstance(val, dict):  # If the value is a dictionary, search recursively
             found_keys.extend(find_in_dictionary(val, searchString))
