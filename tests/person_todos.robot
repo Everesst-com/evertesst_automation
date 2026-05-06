@@ -11,6 +11,7 @@ Library    api/pulsar/pulsar_client.py
 ${client}
 ${ENV}
 ${person}
+${person_ess_ref}
 ${factory}
 ${company}
 ${events}
@@ -25,7 +26,7 @@ Verify that there will be a TODO when an employee changes address to an incorrec
     When I change the employee's address
     Then A TODO event is created
     And The TODO event contains the correct error address
-    And The pulsar TODO event is created for PersonValidatedPublicEvent and ${person} checking ADDRESS_COUNTRY_CODE
+    And The pulsar TODO event is created for PersonValidatedPublicEvent and ${person_ess_ref} checking ADDRESS_COUNTRY_CODE
 
 Verify that there will be no TODO when an employee changes civil state to a correct value
     [Documentation]    Verify that no TODO is created when an employee changes their civil state to a correct value.
@@ -36,7 +37,7 @@ Verify that there will be no TODO when an employee changes civil state to a corr
     When I change the employee's civil state to an incorrect value
     Then A TODO event is created
     And The TODO event contains the correct error civil state
-    And The pulsar TODO event is created for PersonValidatedPublicEvent and ${person} checking CIVIL_STATE
+    And The pulsar TODO event is created for PersonValidatedPublicEvent and ${person_ess_ref} checking CIVIL_STATE
 
 Verify that there will be a TODO when there is an invalid involuntary part time
     [Documentation]    Verify that a TODO is created when there is an invalid involuntary part time.
@@ -47,7 +48,7 @@ Verify that there will be a TODO when there is an invalid involuntary part time
     When I create an invalid involuntary part time for the employee
     Then A TODO event is created
     And The TODO event contains the correct error involuntary part time
-    And The pulsar TODO event is created for InvoluntaryPartTimesValidatedPublicEvent and ${person} checking CODE
+    And The pulsar TODO event is created for InvoluntaryPartTimesValidatedPublicEvent and ${person_ess_ref} checking CODE
 
 Verify that there will be a TODO when there is an fiscal volunteerism amount validation
     [Documentation]    Verify that a TODO is created when there is an fiscal volunteerism amount validation.
@@ -58,7 +59,7 @@ Verify that there will be a TODO when there is an fiscal volunteerism amount val
     When I create an invalid fiscal volunteerism amount for the employee
     Then A TODO event is created
     And The TODO event contains the correct error fiscal volunteerism amount
-    And The pulsar TODO event is created for FiscalVolunteerismsValidatedPublicEvent and ${person} checking AMOUNT
+    And The pulsar TODO event is created for FiscalVolunteerismsValidatedPublicEvent and ${person_ess_ref} checking AMOUNT
 
 Verify that there will be a TODO when an employee changes regions to an incorrect region
     Skip   Feature flag disabled
@@ -70,7 +71,7 @@ Verify that there will be a TODO when an employee changes regions to an incorrec
     When I change the employee's region to an incorrect region
     Then A TODO event is created
     And The TODO event contains the correct error region
-    And The pulsar TODO event is created for BelgianRegionsValidatedPublicEvent and ${person} checking BELGIAN_REGION
+    And The pulsar TODO event is created for BelgianRegionsValidatedPublicEvent and ${person_ess_ref} checking BELGIAN_REGION
 
 Verify that there will be a TODO per error when multiple errors are present
     [Documentation]    Verify that multiple TODOs are created when multiple errors are present.
@@ -89,6 +90,7 @@ I have a created an employee
     Set Suite Variable    ${person}   ${c}[1]
     Set Suite Variable    ${factory}  ${c}[0]
     Set Suite Variable    ${company}  ${c}[2]
+    Set Suite Variable    ${person_ess_ref}  ${person}[person_ess_reference]
 
 I change the employee's address
     ${r}=  Set Incorrect Address For Employee   client=${client}   person_ess_ref=${person["person_ess_reference"]}

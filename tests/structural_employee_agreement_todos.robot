@@ -33,6 +33,7 @@ Verify that a TODO is created when there is an invalid working time configuratio
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for a structural employee
+    When I set an invalid working time configuration for the structural employee agreement
     Then A TODO event is created
     And The TODO event contains the correct error working_time_configuration
     And The pulsar TODO event is created for StructuralEmployeeAgreementValidatedPublicEvent and ${agreement_reference} checking WORKING_TIME_DAYS
