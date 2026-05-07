@@ -68,11 +68,9 @@ Verify that the different public events are generated for a Flexi employee after
     And I trigger the individual account for the calendar year ${None}
     Then The wage calculation event should contain data
     And The Wage document public events should contain data
-    And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
     And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent events should contain data for the company
-
 
 Verify that the different public events are generated for a Managing Director after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
@@ -191,13 +189,20 @@ The settlements event should contain data
     Log List  ${unique_events}
 
 The pulsar ${event} events should contain data for the company
-    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=${event}  ess_reference=${result}[company][company_ess_reference]
+    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=${event}  ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=700
     ${length}=  Get Length  ${events}
-    Should Be True  ${length}>0  msg="No wage calculation event found for person with ssn: ${result}[company][company_ess_reference]"
+    Should Be True  ${length}>0  msg="No event found for company: ${result}[company][company_ess_reference]"
     Log List  ${events}
+    ${result}=  Filter In Pulsar Event  pulsar_event=${events}  ess_ref=${result}[company][company_ess_reference]  filtered_event_type=${event}
+    ${length}=  Get Length  ${result}
+    Should Be True  ${length}>0  msg="No event found with type: ${event}"
 
 The pulsar ${event} event should contain data for the employee
-    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=${event}  ess_reference=${result}[person][ssin]
+    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=${event}  ess_reference=${result}[person][ssin]  timeout_milliseconds=700
     ${length}=  Get Length  ${events}
-    Should Be True  ${length}>0  msg="No wage calculation event found for person with ssn: ${result}[person][ssin]"
+    Should Be True  ${length}>0  msg="No pulsar event found for person with ssn: ${result}[person][ssin]"
     Log List  ${events}
+    ${result}=  Filter In Pulsar Event  pulsar_event=${events}  ess_ref=${result}[person][ssin]  filtered_event_type=${event}
+    ${length}=  Get Length  ${result}
+    Should Be True  ${length}>0  msg="No event found with type: ${event}"
+

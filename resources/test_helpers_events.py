@@ -17,6 +17,18 @@ def find_in_todo_event(todo_events: List[Dict], ess_ref:str, validation_err:str)
     
     return {}
 
+def filter_in_pulsar_event(pulsar_event: List[Dict], ess_ref:str, filtered_event_type:str) -> Dict:
+    """
+    Will return the pulsar event that is matching the ess_ref and event_type
+    """
+    from resources.utils.json_helpers import find_in_dictionary
+    for event in pulsar_event:
+        if find_in_dictionary(event, ess_ref):
+            if find_in_dictionary(event, filtered_event_type):
+                return event
+    
+    return {}
+
 def find_event_in_payloads(event_payloads: List[Dict], event_type: str, entity_id: str, id_field: Optional[str] = None) -> Dict:
     """
     Find a specific event in a list of events.

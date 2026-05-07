@@ -796,6 +796,43 @@ class service:
                                     'GET', url, json=data, params=query_params,
                                 )
 
+    class pid_feedback_with_status_parked:
+        class process:
+            class by_declaration_for_nsso_reference:
+                @staticmethod
+                async def put(client, declaration_for_nsso_reference, data=None) -> dict:
+                    """
+                    PUT /pid-feedback-with-status-parked/process/{declarationForNssoReference}
+                    Path params: declarationForNssoReference (required)
+                    """
+                    path_params = {
+                        'declarationForNssoReference': declaration_for_nsso_reference,
+                    }
+                    url = (service.BASE_PATH + '/pid-feedback-with-status-parked/process/{declarationForNssoReference}').format(**path_params)
+                    query_params = None
+                    return await client.request(
+                        'PUT', url, json=data, params=query_params,
+                    )
+
+        class declarations:
+            @staticmethod
+            async def get(client, pageable, data=None) -> dict:
+                """
+                GET /pid-feedback-with-status-parked/declarations
+                Query params: pageable (required)
+                """
+                url = service.BASE_PATH + '/pid-feedback-with-status-parked/declarations'
+                query_params = {
+                    'pageable': pageable,
+                }
+                # Remove optional query params with None
+                query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                if pageable is None:
+                    raise ValueError('Query parameter "pageable" is required')
+                return await client.request(
+                    'GET', url, json=data, params=query_params,
+                )
+
     class exclude_from_bundling:
         class by_id:
             @staticmethod

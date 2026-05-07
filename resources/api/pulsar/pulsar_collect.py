@@ -5,7 +5,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pulsar import ConsumerType, InitialPosition, Timeout
 from pulsar_events import pulsar_events
-from pulsar_client import create_client
+from pulsar_client import create_client, Client
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +14,7 @@ MAX_WORKERS = 10
 DRAIN_TIMEOUT_SECONDS = 5
 
 
-def collect_event(env: str, pulsar_event: str, search_ref:str | None = None,acknowledge: bool = False) -> list[dict]:
+def collect_event(client: Client,env: str, pulsar_event: str, search_ref:str | None = None,acknowledge: bool = False) -> list[dict]:
     """
     Collect all pending messages for a single event topic.
 
@@ -35,7 +35,6 @@ def collect_event(env: str, pulsar_event: str, search_ref:str | None = None,ackn
             - acknowledged (bool) Whether the message was acknowledged during collection.
     """
     from resources.utils.json_helpers import find_in_dictionary
-    client = create_client()
     topic = f"persistent://serviceBrokerPublic/{env}.pulsar-public-instance/{pulsar_event}"
     subscription = f"{env}-{pulsar_event}-{COLLECT_SUBSCRIPTION_SUFFIX}"
     collected: list[dict] = []
@@ -93,11 +92,8 @@ def collect_event(env: str, pulsar_event: str, search_ref:str | None = None,ackn
                 logger.warning(f"[{pulsar_event}] Timed out after {DRAIN_TIMEOUT_SECONDS}s — some messages may remain")
         finally:
             consumer.unsubscribe()
-            consumer.close()
     except Exception as e:
         logger.error(f"[{pulsar_event}] FAILED to connect: {e}")
-    finally:
-        client.close()
 
     logger.info(f"[{pulsar_event}] Collected {len(collected)} message(s) (acknowledged={acknowledge})")
     return collected
@@ -126,20 +122,24 @@ def collect_all_events(env: str, search_ref:str | None = None,acknowledge: bool 
 
     all_messages: list[dict] = []
     start = time.time()
+    client = create_client(allow_log=True)
+    try:
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+            futures = {
+                executor.submit(collect_event, client, env, topic, search_ref,acknowledge): topic
+                for topic in unique_topics
+            }
+            for future in as_completed(futures):
+                try:
+                    messages = future.result()
+                    all_messages.extend(messages)
+                except Exception as e:
+                    topic = futures[future]
+                    logger.error(f"[{topic}] Unexpected error during collection: {e}")
 
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        futures = {
-            executor.submit(collect_event, env, topic, search_ref,acknowledge): topic
-            for topic in unique_topics
-        }
-        for future in as_completed(futures):
-            try:
-                messages = future.result()
-                all_messages.extend(messages)
-            except Exception as e:
-                topic = futures[future]
-                logger.error(f"[{topic}] Unexpected error during collection: {e}")
-
-    elapsed = time.time() - start
-    logger.info(f"Collection done in {elapsed:.1f}s — {len(all_messages)} total message(s) collected")
+        elapsed = time.time() - start
+        logger.info(f"Collection done in {elapsed:.1f}s — {len(all_messages)} total message(s) collected")
+    finally:
+        client.close()
+    
     return all_messages
