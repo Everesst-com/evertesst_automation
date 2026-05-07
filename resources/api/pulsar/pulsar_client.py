@@ -1,7 +1,7 @@
 import logging
 import time
 import json
-from pulsar import Client, AuthenticationTLS, ConsumerType, InitialPosition, ConsoleLogger, LoggerLevel
+from pulsar import Client, AuthenticationTLS, ConsumerType, InitialPosition, Timeout
 from pulsar_events import pulsar_events
 from pathlib import Path
 from typing import List, Dict
@@ -30,13 +30,21 @@ def matchingKeys(dictionary, searchString) -> List:
 
     return found_keys
 
-def auth() -> Client:
+def create_client() -> Client:
     pulsar_logger = logging.getLogger("pulsar")
-    pulsar_logger.setLevel(logging.DEBUG)
+    pulsar_logger.setLevel(logging.INFO)
     auth = AuthenticationTLS(
         str(BASE / "my-role.cert.pem"),
         str(BASE / "my-role.key-pk8.pem")
     )
+    # if allow_log:
+    #     return Client(
+    #     "pulsar+ssl://pulsar-tst02-sni.everesst.cegeka.com:443",
+    #     tls_trust_certs_file_path=str(BASE / "ca.cert_full.pem"),
+    #     tls_allow_insecure_connection=False,
+    #     logger=pulsar_logger,
+    #     authentication=auth)
+        
     return Client(
         "pulsar+ssl://pulsar-tst02-sni.everesst.cegeka.com:443",
         tls_trust_certs_file_path=str(BASE / "ca.cert_full.pem"),
@@ -54,7 +62,7 @@ def pulsar_event_reader(env:str, event:str, amount_of_messages:int=15) -> List[D
         amount_of_messages: number of messages you want to see. Default 15
     """
     supported_events = pulsar_events()
-    pulsar_client = auth()
+    pulsar_client = create_client()
     logger.debug(f'Trying to connect to pulsar of env: {env} and event:{event}')
     pulsar_event = supported_events.get_event_version(event=event)
     if pulsar_event:
@@ -105,12 +113,12 @@ def pulsar_event_reader_for_ess_ref(env: str, event_name: str, ess_reference: st
         A list containing the matched message data, or an empty list if no match is found.
     """
     supported_events = pulsar_events()
-    pulsar_client = auth()
+    pulsar_client = create_client()
     pulsar_event = supported_events.get_event_version(event=event_name)
 
     if pulsar_event:
         logger.info(f'Trying to connect to Pulsar for env: {env} and event: {pulsar_event} for ref: {ess_reference}')
-        subscription =f"test-automation-{env}-{pulsar_event}-{int(time.time())}"
+        subscription = f"test-automation-{env}-{pulsar_event}-{int(time.time())}"
         consumer = pulsar_client.subscribe(
             f"persistent://serviceBrokerPublic/{env}.pulsar-public-instance/{pulsar_event}",
             subscription,
@@ -121,25 +129,25 @@ def pulsar_event_reader_for_ess_ref(env: str, event_name: str, ess_reference: st
         events: List[Dict] = []
         try:
             start_time = time.time()
-            while time.time() - start_time < timeout_seconds:                
-                msg = consumer.receive(timeout_milliseconds)
-                if msg is None:
-                    logger.error("No more messages available.")
-                    break 
+            while time.time() - start_time < timeout_seconds:
+                try:
+                    msg = consumer.receive(timeout_milliseconds)
+                except Timeout:
+                    logger.debug(f"No more messages available within timeout of {timeout_milliseconds}ms window.")
+                    break
                 try:
                     json_data = json.loads(msg.data().decode('utf-8'))
-                    if len(matchingKeys(json_data,ess_reference)) >0:
+                    if matchingKeys(json_data, ess_reference):
                         events.append(json_data)
                         consumer.acknowledge(msg)
                         logger.info(f"Message: {json_data} acknowledged.")
                     else:
                         consumer.negative_acknowledge(msg)
-                except Exception:
+                except Exception as e:
+                    logger.error(f"Error processing message: {e}")
                     consumer.negative_acknowledge(msg)
-            else:
-                logger.warning(f"Timeout reached: No message with ess_reference '{ess_reference}' received within {timeout_seconds} seconds.")
         except Exception as e:
-            logger.error(f"Error during message consumption: {e}")
+            logger.error(f"Unexpected error during message consumption: {e}")
         finally:
             consumer.unsubscribe()
             consumer.close()

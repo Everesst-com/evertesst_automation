@@ -5,8 +5,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pulsar import ConsumerType, InitialPosition, Timeout
 from pulsar_events import pulsar_events
-from pulsar_client import auth
-from pulsar_logger import setup_logging
+from pulsar_client import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +35,7 @@ def collect_event(env: str, pulsar_event: str, search_ref:str | None = None,ackn
             - acknowledged (bool) Whether the message was acknowledged during collection.
     """
     from resources.utils.json_helpers import find_in_dictionary
-    client = auth()
+    client = create_client()
     topic = f"persistent://serviceBrokerPublic/{env}.pulsar-public-instance/{pulsar_event}"
     subscription = f"{env}-{pulsar_event}-{COLLECT_SUBSCRIPTION_SUFFIX}"
     collected: list[dict] = []

@@ -4,7 +4,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pulsar import ConsumerType, InitialPosition, Timeout
 from pulsar_events import pulsar_events
-from pulsar_client import auth
+from pulsar_client import create_client, Client
 
 logger = logging.getLogger(__name__)
 
@@ -13,9 +13,8 @@ MAX_WORKERS = 10                          # how many events to drain in parallel
 DRAIN_TIMEOUT_SECONDS = 5                # per event: how long to wait for messages
 
 
-def drain_event(env: str, pulsar_event: str) -> str:
+def drain_event(client: Client, env: str, pulsar_event: str) -> str:
     """Drain all pending messages for a single event. Returns a summary string."""
-    client = auth()
     subscription = f"{env}-{pulsar_event}-{CLEANUP_SUBSCRIPTION_SUFFIX}"
     acked = 0
 
@@ -45,9 +44,7 @@ def drain_event(env: str, pulsar_event: str) -> str:
             consumer.close()
     except Exception as e:
         return f"[{pulsar_event}] FAILED to connect: {e}"
-    finally:
-        client.close()
-
+    
     return f"[{pulsar_event}] OK — {acked} messages acknowledged"
 
 
@@ -57,15 +54,18 @@ def cleanup(env: str):
     # deduplicate: pulsar_events has aliases (e.g. "basic_wages" and "basic-wages" → same topic)
     unique_topics = set(supported_events.supported_events.values())
     logger.info(f"Starting cleanup for env='{env}' — {len(unique_topics)} unique topics, {MAX_WORKERS} workers")
+    client = create_client()
+    try:
+        start = time.time()
+        with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+            futures = {
+                executor.submit(drain_event, client, env, topic): topic
+                for topic in unique_topics
+            }
+            for future in as_completed(futures):
+                logger.info(future.result())
 
-    start = time.time()
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        futures = {
-            executor.submit(drain_event, env, topic): topic
-            for topic in unique_topics
-        }
-        for future in as_completed(futures):
-            logger.info(future.result())
-
-    elapsed = time.time() - start
-    logger.info(f"Cleanup done in {elapsed:.1f}s")
+        elapsed = time.time() - start
+        logger.info(f"Cleanup done in {elapsed:.1f}s")
+    finally:
+        client.close()
