@@ -54,7 +54,7 @@ def cleanup(env: str):
     # deduplicate: pulsar_events has aliases (e.g. "basic_wages" and "basic-wages" → same topic)
     unique_topics = set(supported_events.supported_events.values())
     logger.info(f"Starting cleanup for env='{env}' — {len(unique_topics)} unique topics, {MAX_WORKERS} workers")
-    client = create_client()
+    client = create_client(True)
     try:
         start = time.time()
         with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:

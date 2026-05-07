@@ -30,27 +30,28 @@ def matchingKeys(dictionary, searchString) -> List:
 
     return found_keys
 
-def create_client() -> Client:
-    pulsar_logger = logging.getLogger("pulsar")
-    pulsar_logger.setLevel(logging.INFO)
+def create_client(allow_log: bool = False) -> Client:
     auth = AuthenticationTLS(
         str(BASE / "my-role.cert.pem"),
         str(BASE / "my-role.key-pk8.pem")
     )
-    # if allow_log:
-    #     return Client(
-    #     "pulsar+ssl://pulsar-tst02-sni.everesst.cegeka.com:443",
-    #     tls_trust_certs_file_path=str(BASE / "ca.cert_full.pem"),
-    #     tls_allow_insecure_connection=False,
-    #     logger=pulsar_logger,
-    #     authentication=auth)
-        
-    return Client(
-        "pulsar+ssl://pulsar-tst02-sni.everesst.cegeka.com:443",
+    common_kwargs = dict(
         tls_trust_certs_file_path=str(BASE / "ca.cert_full.pem"),
         tls_allow_insecure_connection=False,
-        #logger=pulsar_logger,
-        authentication=auth)
+        authentication=auth,
+    )
+    if allow_log:
+        pulsar_logger = logging.getLogger("pulsar")
+        pulsar_logger.setLevel(logging.INFO)
+        return Client(
+            "pulsar+ssl://pulsar-tst02-sni.everesst.cegeka.com:443",
+            logger=pulsar_logger,
+            **common_kwargs,
+        )
+    return Client(
+        "pulsar+ssl://pulsar-tst02-sni.everesst.cegeka.com:443",
+        **common_kwargs,
+    )
     
 def pulsar_event_reader(env:str, event:str, amount_of_messages:int=15) -> List[Dict]:
     """
