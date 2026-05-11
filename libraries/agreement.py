@@ -1,5 +1,5 @@
 import json
-from typing import Any, Dict, Optional, Literal, List
+from typing import Dict, Optional, Literal, List
 import copy
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
@@ -393,6 +393,9 @@ class AgreementBuilder:
             return False
 
     async def create_agreement(self) -> "AgreementBuilder":
+        """
+        This will create the agreement
+        """
         if self.skip_if_exists and await self._check_agreement_exists():
             self.was_skipped = True
             if self.agreement_type == "employee":
@@ -569,6 +572,9 @@ class AgreementBuilder:
         imposed_wage_elements: Optional[List[Dict]] = None,
         overwrite_imposed: bool = False,
     ) -> Dict:
+        """
+        This function will add the imposed gross wage element(s)
+        """
         if imposed_wage_elements and overwrite_imposed:
             self.imposed_wage_elements = imposed_wage_elements
             self.overwrite_imposed = overwrite_imposed

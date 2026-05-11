@@ -355,13 +355,14 @@ async def create_invalid_setup(client, start_date:str, company_ess_ref: str, per
         skip_if_exists=True,
     )
     person = await factory.build_and_track_person(
-        company_ess_reference=company["company_ess_reference"],
+        company_id=company["company_id"],
         person_ess_reference=person_ess_ref,
         skip_if_exists=True,
     )
     agreement = await factory.build_and_track_agreement(
-        person_ess_reference=person["person_ess_reference"],
-        company_ess_reference=company["company_ess_reference"],
+        person_id=person["person_id"],
+        company_id=company["company_id"],
+        service_group_id=company["contract_data"]["serviceGroupIds"][f"SG-{company["company_ess_reference"]}"],
         agreement_type="employee",
         nature_of_work="WHITE_COLLAR",
         imposed_wage_elements=[

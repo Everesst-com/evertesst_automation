@@ -87,6 +87,7 @@ class PersonV2:
         client,
         person_ess_reference: str,
         company_id: str,
+        person_id: Optional[str] = None,
         with_partner: bool = False,
         date_of_birth: Optional[str] = None,
         ssin: Optional[str] = None,
@@ -107,7 +108,7 @@ class PersonV2:
         self.involuntary_part_times: Optional[List[Dict]] = None
         self.progressive_work_resumption_permissions: Optional[List[Dict]] = None
         self.validate_responses = validate_responses
-
+        self.person_id = person_id
         self.person_ess_reference = person_ess_reference
 
         if date_of_birth:
@@ -180,6 +181,29 @@ class PersonV2:
             self.faker.random_int(min=0, max=1)
         )
         self.body["companyId"] = self.company_id
+
+    def with_global_attributes(
+        self,
+        person_ess_reference: Optional[str] = None,
+        date_of_birth: Optional[str] = None,
+        ssin: Optional[str] = None,
+    ) -> "PersonV2":
+        """Override global attributes."""
+        if person_ess_reference:
+            self.person_ess_reference = person_ess_reference
+            self.body["essReference"] = person_ess_reference
+        if date_of_birth:
+            self.date_of_birth = date_of_birth
+            self.body["birthDate"] = date_of_birth
+        if ssin:
+            self.ssin = ssin
+            self.body["ssin"] = ssin
+        return self
+
+    def with_overrides(self, overrides: Dict) -> "PersonV2":
+        """Set field overrides for the person body."""
+        self.overrides = overrides
+        return self
 
     def _merge_overrides(self, body: Dict) -> Dict:
         """Deep merge overrides into the body."""
@@ -276,6 +300,7 @@ class PersonV2:
         return {"status": response.status, "body": response.body}
 
     async def build(self) -> Dict:
+        """Create the person using EmployerEmployeeService V2."""
         if self.skip_if_exists and await self._check_person_exists():
             self.was_skipped = True
             response = await self.service.test_support.persons.by_ess_reference.get(
@@ -314,3 +339,7 @@ class PersonV2:
             "company_id": self.company_id,
             "skipped": False,
         }
+
+    def get_body(self) -> Dict:
+        """Get the current body without creating the person."""
+        return self._merge_overrides(self.body)

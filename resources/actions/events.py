@@ -114,9 +114,9 @@ class EventsWorkflow:
         self, event_type: Optional[str] = "DEFAULT", max_results: Optional[int] = None
     ) -> List[Dict]:
         """Get employer social security integration event data, optionally filtered by event type."""
-        logger.info(f"Fetching employer social security integration events")
+        logger.info("Fetching employer social security integration events")
 
-        response = await self.employer_ssi_service.test_support.events.publicevents.get(
+        response = await self.employer_ssi_service.test_support.integration_event.get(
             self.client, event_type=event_type, max_amount_of_results=max_results
         )
 

@@ -9,7 +9,7 @@ from typing import List, Dict
 logger = logging.getLogger(__name__)
 BASE = Path(__file__).parent
 
-def matchingKeys(dictionary, searchString) -> List:
+def matching_keys(dictionary, search_string) -> List:
     """
     Recursively search for keys in a dictionary whose values contain the searchString.
     :param dictionary: The dictionary to search.
@@ -20,17 +20,20 @@ def matchingKeys(dictionary, searchString) -> List:
     logger.debug(f'items: {dictionary.items()}')
     for key, val in dictionary.items():
         if isinstance(val, dict):  # If the value is a dictionary, search recursively
-            found_keys.extend(matchingKeys(val, searchString))
+            found_keys.extend(matching_keys(val, search_string))
         elif isinstance(val, list):  # If the value is a list, check each element
-            if any(searchString in str(item) for item in val):
+            if any(search_string in str(item) for item in val):
                 found_keys.append(key)
         elif isinstance(val, str):  # If the value is a string, check directly
-            if searchString in val:
+            if search_string in val:
                 found_keys.append(key)
 
     return found_keys
 
 def create_client(allow_log: bool = False) -> Client:
+    """
+    This function will return a Pulsar client
+    """
     auth = AuthenticationTLS(
         str(BASE / "my-role.cert.pem"),
         str(BASE / "my-role.key-pk8.pem")
@@ -40,8 +43,8 @@ def create_client(allow_log: bool = False) -> Client:
         tls_allow_insecure_connection=False,
         authentication=auth,
     )
+    pulsar_logger = logging.getLogger("pulsar")
     if allow_log:
-        pulsar_logger = logging.getLogger("pulsar")
         pulsar_logger.setLevel(logging.WARNING)
         return Client(
             "pulsar+ssl://pulsar-tst02-sni.everesst.cegeka.com:443",
@@ -52,7 +55,7 @@ def create_client(allow_log: bool = False) -> Client:
         "pulsar+ssl://pulsar-tst02-sni.everesst.cegeka.com:443",
         **common_kwargs,
     )
-    
+
 def pulsar_event_reader(env:str, event:str, amount_of_messages:int=15) -> List[Dict]:
     """
     This function will get the pulsar events for a given event type
@@ -69,7 +72,7 @@ def pulsar_event_reader(env:str, event:str, amount_of_messages:int=15) -> List[D
     if not pulsar_event:
         logger.error(f'No version found for event: {event}')
         return []
-    
+
     logger.debug(f'Getting event: {pulsar_event}')
     subscription =f"test-automation-{env}-{pulsar_event}-{int(time.time())}"
     consumer = pulsar_client.subscribe(
@@ -98,14 +101,14 @@ def pulsar_event_reader(env:str, event:str, amount_of_messages:int=15) -> List[D
         consumer.unsubscribe()
         consumer.close()
         pulsar_client.close()
-    
+
     return events
-        
+
 def pulsar_event_reader_for_ess_ref(
-    env: str, 
-    event_name: str, 
-    ess_reference: str, 
-    timeout_seconds: int = 2, 
+    env: str,
+    event_name: str,
+    ess_reference: str,
+    timeout_seconds: int = 2,
     timeout_milliseconds:int = 500,
     allow_log:bool = False
 ) -> List[Dict]:
@@ -149,7 +152,7 @@ def pulsar_event_reader_for_ess_ref(
                 break
             try:
                 json_data = json.loads(msg.data().decode('utf-8'))
-                if matchingKeys(json_data, ess_reference):
+                if matching_keys(json_data, ess_reference):
                     events.append(json_data)
                     consumer.acknowledge(msg)
                     logger.info(f"Message: {json_data} acknowledged.")

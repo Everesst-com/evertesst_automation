@@ -38,7 +38,7 @@ class pulsar_events :
         "ExtendedWageCalculationEndDateValidatedPublicEvent":"extended-wage-calculation-end-date-v1",
         "FictitiousSeniorityDatesValidatedPublicEvent":"fictitious-seniority-dates-v1",
         "FinalizationResultCreatedPublicEvent":"finalization-result-v1",
-        "FinalizedWageCalculationAllocationDeltaV2PublicEvent":"finalized-wage-calculation-allocation-delta-v2",
+        "FinalizedWageCalculationAllocationDeltaPublicEvent":"finalized-wage-calculation-allocation-delta-v2",
         "WageCalculationFinalizedPublicEvent":"finalized-wage-calculation-v5",
         "FinancialAllocationDeltaResultCreatedV1PublicEvent":"financial-allocation-delta-result-v1",
         "FinancialAllocationDeltaResultCreatedPublicEvent":"financial-allocation-delta-result-v1",

@@ -1,7 +1,7 @@
 import base64
 import json
 import httpx
-
+from typing import List, Dict
 import logging
 logger = logging.getLogger(__name__)
 
@@ -19,7 +19,9 @@ class TestRailAPI:
         uri = f"get_cases/{project_id}&suite_id={suite_id}"
         return self.send_get(uri)
 
-    def create_test_case(self, section_id: int, title: str,
+    def create_test_case(self,
+        section_id: int,
+        title: str,
         template_id: int = 2,
         priority_id: int = 2,
         type_id: int = 1,
@@ -41,8 +43,8 @@ class TestRailAPI:
             payload["refs"] = refs
         return self.send_post(uri, payload)
 
-    def create_test_run(self, 
-        project_id: int, 
+    def create_test_run(self,
+        project_id: int,
         suite_id: int,
         name: str,
         description: str | None = None,
@@ -64,11 +66,16 @@ class TestRailAPI:
             payload["case_ids"] = case_ids
 
         return self.send_post(uri, payload)
-    
-    def add_result_for_case(self, run_id: int, TestCaseInfo: list[dict]) -> dict:
+
+    def add_result_for_case(
+        self,
+        run_id: int,
+        test_case_info: List[Dict]
+    ) -> Dict:
+        """This will add the test result to the case"""
         uri = f"add_results_for_cases/{run_id}"
         payload: dict = {"results": []}
-        for case_info in TestCaseInfo:
+        for case_info in test_case_info:
             if case_info['status'] == 'PASS':
                 status_id = 1
             elif case_info['status'] == 'FAIL':
@@ -148,8 +155,6 @@ class TestRailAPI:
             return response.json()
         except Exception:
             return {}
-
-
 
 class APIError(Exception):
     pass

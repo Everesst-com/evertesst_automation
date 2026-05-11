@@ -42,7 +42,8 @@ I gave the person a guaranteed income
     ${r}=  Update Working Time Add Guaranteed Income   factory=${factory}  
     ...    person_ess_ref=${result}[person][person_ess_reference] 
     ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]
-    Should Not Be Empty  ${r}
+    ${length}=  Get Length  ${r}
+    Should Be True  ${length}>0  msg="Unable to add working time"
     Log Dictionary  ${r}
 
 I recalculate the wage

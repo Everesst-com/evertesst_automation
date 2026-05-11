@@ -36,5 +36,5 @@ I check all the pulsar events
     Log List  ${events}
 
 I get a list of all pulsar events
-    ${events}=  Collect All Events  env=${ENV}  search_ref=tst3d2f
+    ${events}=  Collect All Events  env=${ENV}  search_ref=wevt9dc5
     Log List  ${events}

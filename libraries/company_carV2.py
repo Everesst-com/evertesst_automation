@@ -50,7 +50,8 @@ class CompanyCarV2:
         fake_hybrid: Optional[bool] = None,
         not_hybrid_co2: Optional[int] = None,
         skip_if_exists: bool = False,
-        validate_responses: bool = True
+        validate_responses: bool = True,
+        is_flexi: bool = False,
     ):
         self.client = client
         self.service = EmployerEmployeeService
@@ -59,6 +60,7 @@ class CompanyCarV2:
         self.overrides: Dict= {}
         self.skip_if_exists = skip_if_exists
         self.was_skipped: bool = False
+        self.is_flexi = is_flexi
         self.company_car_ess_reference = company_car_ess_reference
         self.company_id = company_id
 
@@ -102,7 +104,7 @@ class CompanyCarV2:
 
         self.first_registration_date = (
             first_registration_date
-            or self.faker.date_between(start_date="-5y", end_date="-1y").isoformat()
+            or self.faker.date_between(start_date="-5y", end_date="-5y").isoformat()
         )
 
         if purchase_date:
@@ -121,6 +123,25 @@ class CompanyCarV2:
         )
         self.validate_responses = validate_responses
 
+    def with_global_attributes(
+        self,
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None,
+    ) -> "CompanyCarV2":
+        """Override global attributes."""
+        if start_date:
+            self.start_date = start_date
+        if end_date:
+            self.end_date = end_date
+        return self
+
+    def with_overrides(
+        self, step: str, overrides: Dict
+    ) -> "CompanyCarV2":
+        """Set field overrides for a specific step."""
+        self.overrides[step] = overrides
+        return self
+    
     def _merge_overrides(self, body: Dict, step: str) -> Dict:
         """Deep merge overrides into the body."""
         if step not in self.overrides:
@@ -140,7 +161,7 @@ class CompanyCarV2:
             return result
 
         return deep_merge(body, self.overrides[step])
-    
+
     async def _check_company_car_exists(self) -> bool:
         """Check if company car already exists."""
         try:
@@ -197,7 +218,7 @@ class CompanyCarV2:
                         self.company_car_id = car.get("companyCarId")
                         break
         return self
-    
+
     async def assign_to_agreement(
         self,
         agreement_id: str,
@@ -234,14 +255,6 @@ class CompanyCarV2:
             response = await self.service.v2.structural_employee_agreements.by_id.company_cars.put(
                 self.client, agreement_id, body
             )
-        elif agreement_type == "employee":
-            response = await self.service.v2.structural_employee_agreements.by_id.company_cars.put(
-                self.client, agreement_id, body
-            )
-        elif agreement_type == "employee":
-            response = await self.service.v2.structural_employee_agreements.by_id.company_cars.put(
-                self.client, agreement_id, body
-            )
         else:
             response = await self.service.v2.managing_director_agreements.by_id.company_cars.put(
                 self.client, agreement_id, body
@@ -254,7 +267,8 @@ class CompanyCarV2:
     
     async def build(self,
             agreement_id: str,
-            agreement_type: Literal["employee", "managing_director"] = "employee",        
+            agreement_type: Literal["employee", "managing_director"] = "employee",
+            is_flexi: bool = False
         ) -> Dict:
         """Execute all steps and return company car data."""
         await self.create_company_car()
@@ -266,5 +280,5 @@ class CompanyCarV2:
         return {
             "company_car_id": self.company_car_id,
             "company_car_ess_reference": self.company_car_ess_reference,
-            "was_skipped": self.was_skipped
+            "skipped": self.was_skipped
         }

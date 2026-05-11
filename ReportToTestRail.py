@@ -129,5 +129,5 @@ if __name__ == '__main__':
     run = testrail.create_test_run(project_id=1, suite_id=31, name=f"Automated Run_{report_date}", include_all=False, case_ids=case_ids)
     print(f"Created test run in TestRail with ID: {run}")
     #Will report results to the created run, mapping test cases by their case_id
-    test_reported = testrail.add_result_for_case(run_id=run['id'], TestCaseInfo=case_info_list)
+    test_reported = testrail.add_result_for_case(run_id=run['id'], test_case_info=case_info_list)
     print(f"Reported test results to TestRail: {test_reported}")

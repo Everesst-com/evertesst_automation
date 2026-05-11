@@ -102,8 +102,10 @@ I have created a company, an employee and a agreement
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[company][contract_ess_reference]
-    Should Not Be Empty   ${result}[company][contract_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, an employee and a agreement with a company car
@@ -122,8 +124,9 @@ I have created a company, an employee and a agreement with a company car
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
-    Should Not Be Empty   ${result}[company][contract_ess_reference]
-    Should Not Be Empty   ${result}[company][contract_id]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, a flexi employee and a agreement
@@ -141,8 +144,9 @@ I have created a company, a flexi employee and a agreement
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
-    Should Not Be Empty   ${result}[company][contract_ess_reference]
-    Should Not Be Empty   ${result}[company][contract_id]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, a managing director with a company car
@@ -161,8 +165,9 @@ I have created a company, a managing director with a company car
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
-    Should Not Be Empty   ${result}[company][contract_ess_reference]
-    Should Not Be Empty   ${result}[company][contract_id]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, an employee and a agreement with a wage scale
@@ -177,8 +182,9 @@ I have created a company, an employee and a agreement with a wage scale
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
-    Should Not Be Empty   ${result}[company][contract_ess_reference]
-    Should Not Be Empty   ${result}[company][contract_id]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I finalize the wage calculation

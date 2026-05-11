@@ -19,7 +19,7 @@ ${wage_validation_end_date}
 ${start_date}
 
 *** Test Cases ***
-Verify that the different public events are generated for a basic white collar employee after wage finalization
+Verify that all the public events are generated for a basic white collar employee after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6003  WhiteCollar   PublicEvents  Regression
     [Setup]
@@ -27,17 +27,24 @@ Verify that the different public events are generated for a basic white collar e
     Given I create a company, an employee and an white collar contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
+    And The pulsar PersonValidatedPublicEvent event should contain data for the employee
+    And The pulsar CalendarPrioritizedPublicEvent event should contain data for the employee
+    And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company
+    And The pulsar BasicWagesValidatedPublicEvent event should contain data for the employee
+    And The pulsar ImposedGrossWageElementsValidatedPublicEvent event should contain data for the employee
     When I finalize the wages for the employee
     And I trigger the individual account for the calendar year 2024
     Then The wage calculation event should contain data
     And The Wage document public events should contain data
     And The settlements event should contain data
-    And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
     And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
+    And The pulsar VacationCertificateCurrentServiceYearCreatedPublicEvent event should contain data for the employee
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent events should contain data for the company
+    And The pulsar EmployerSocialSecurityCalculationFinalizedPublicEvent events should contain data for the company
+    And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
 
-Verify that the different public events are generated for a basic Blue collar employee after wage finalization
+Verify that all the public events are generated for a basic Blue collar employee after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6004  BlueCollar   PublicEvents  Regression
     [Setup]
@@ -45,16 +52,23 @@ Verify that the different public events are generated for a basic Blue collar em
     Given I create a company, an employee and a blue collar contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
+    And The pulsar PersonValidatedPublicEvent event should contain data for the employee
+    And The pulsar CalendarPrioritizedPublicEvent event should contain data for the employee
+    And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company
+    And The pulsar BasicWagesValidatedPublicEvent event should contain data for the employee
+    And The pulsar ImposedGrossWageElementsValidatedPublicEvent event should contain data for the employee
     When I finalize the wages for the employee
     And I trigger the individual account for the calendar year 2024
     Then The wage calculation event should contain data
     And The Wage document public events should contain data
     And The financial declaration event should contain data
     And The settlements event should contain data
-    And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
     And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
+    And The pulsar VacationCertificateCurrentServiceYearCreatedPublicEvent event should contain data for the employee
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent events should contain data for the company
+    And The pulsar EmployerSocialSecurityCalculationFinalizedPublicEvent events should contain data for the company
+    And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
 
 Verify that the different public events are generated for a Flexi employee after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
@@ -64,6 +78,7 @@ Verify that the different public events are generated for a Flexi employee after
     Given I create a company, an employee and a flexi contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
+    And The pulsar ManagingDirectorAgreementValidatedPublicEvent events should contain data for the company
     When I finalize the wages for the employee
     And I trigger the individual account for the calendar year ${None}
     Then The wage calculation event should contain data
@@ -80,6 +95,8 @@ Verify that the different public events are generated for a Managing Director af
     Given I create a company, an employee and an Managing Director contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
+    And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company
+    And The pulsar BasicWagesValidatedPublicEvent event should contain data for the employee
     When I finalize the wages for the employee
     Then The wage calculation event should contain data
     And The Wage document public events should contain data
@@ -103,6 +120,9 @@ I create a company, an employee and an white collar contract for that employee
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
     Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
     Set Suite Variable  ${start_date}  ${start_date}
 
@@ -119,6 +139,9 @@ I create a company, an employee and a blue collar contract for that employee
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
     Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
     Set Suite Variable  ${start_date}  ${start_date}
 
@@ -134,6 +157,9 @@ I create a company, an employee and a flexi contract for that employee
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
     Set Suite Variable  ${wage_validation_end_date}  ${end_date}
     Set Suite Variable  ${start_date}  ${start_date}
 
@@ -148,6 +174,9 @@ I create a company, an employee and an Managing Director contract for that emplo
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
     Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
     Set Suite Variable  ${start_date}  ${start_date}
 
@@ -198,11 +227,11 @@ The pulsar ${event} events should contain data for the company
     Should Be True  ${length}>0  msg="No event found with type: ${event}"
 
 The pulsar ${event} event should contain data for the employee
-    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=${event}  ess_reference=${result}[person][ssin]  timeout_milliseconds=700
+    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=${event}  ess_reference=${result}[person][person_ess_reference]  timeout_milliseconds=700
     ${length}=  Get Length  ${events}
-    Should Be True  ${length}>0  msg="No pulsar event found for person with ssn: ${result}[person][ssin]"
+    Should Be True  ${length}>0  msg="No pulsar event found for person with person ess_ref: ${result}[person][person_ess_reference]"
     Log List  ${events}
-    ${result}=  Filter In Pulsar Event  pulsar_event=${events}  ess_ref=${result}[person][ssin]  filtered_event_type=${event}
+    ${result}=  Filter In Pulsar Event  pulsar_event=${events}  ess_ref=${result}[person][person_ess_reference]  filtered_event_type=${event}
     ${length}=  Get Length  ${result}
     Should Be True  ${length}>0  msg="No event found with type: ${event}"
 
