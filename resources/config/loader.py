@@ -28,6 +28,7 @@ class ConfigLoader:
         self.environments = raw.get("environments", {})
 
     def load(self, env=None):
+        """loads the settings"""
         env = env or self.default_env
         conf = self.environments.get(env, {})
         conf = _substitute_env_vars(conf)

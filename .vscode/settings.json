@@ -23,6 +23,7 @@
         "companycars",
         "completewagefinalizations",
         "contributionscalculated",
+        "dotenv",
         "dateutil",
         "dmfa",
         "dmfadeclaration",

@@ -75,6 +75,7 @@ class MockAsyncClient:
         )
 
     async def request(self, method: str, url: str, **kwargs):
+        """Request"""
         method = method.upper()
         full_url = (
             url if url.startswith("http") else f"{self.base_url}/{url.lstrip('/')}"
@@ -124,21 +125,27 @@ class MockAsyncClient:
 
     # Convenience methods (mirror AsyncClient)
     async def get(self, url, **kwargs):
+        """mock get"""
         return await self.request("GET", url, **kwargs)
 
     async def post(self, url, **kwargs):
+        """mock post"""
         return await self.request("POST", url, **kwargs)
 
     async def put(self, url, **kwargs):
+        """mock put"""
         return await self.request("PUT", url, **kwargs)
 
     async def delete(self, url, **kwargs):
+        """mock delete"""
         return await self.request("DELETE", url, **kwargs)
 
     async def patch(self, url, **kwargs):
+        """mock patch"""
         return await self.request("PATCH", url, **kwargs)
 
     async def close(self):
+        """mock close"""
         logger.debug("Mock client closed")
 
     def get_calls(self):

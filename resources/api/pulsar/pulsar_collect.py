@@ -14,7 +14,13 @@ MAX_WORKERS = 10
 DRAIN_TIMEOUT_SECONDS = 5
 
 
-def collect_event(client: Client,env: str, pulsar_event: str, search_ref:str | None = None,acknowledge: bool = False) -> list[dict]:
+def collect_event(
+    client: Client,
+    env: str,
+    pulsar_event: str,
+    search_ref:str | None = None,
+    acknowledge: bool = False
+) -> list[dict]:
     """
     Collect all pending messages for a single event topic.
 
@@ -67,7 +73,7 @@ def collect_event(client: Client,env: str, pulsar_event: str, search_ref:str | N
                                 "properties": msg.properties(),
                                 "acknowledged": acknowledge,
                             })
-                    else: 
+                    else:
                         collected.append({
                             "topic": topic,
                             "event": pulsar_event,
@@ -92,6 +98,7 @@ def collect_event(client: Client,env: str, pulsar_event: str, search_ref:str | N
                 logger.warning(f"[{pulsar_event}] Timed out after {DRAIN_TIMEOUT_SECONDS}s — some messages may remain")
         finally:
             consumer.unsubscribe()
+            consumer.close()
     except Exception as e:
         logger.error(f"[{pulsar_event}] FAILED to connect: {e}")
 
@@ -141,5 +148,5 @@ def collect_all_events(env: str, search_ref:str | None = None,acknowledge: bool 
         logger.info(f"Collection done in {elapsed:.1f}s — {len(all_messages)} total message(s) collected")
     finally:
         client.close()
-    
+
     return all_messages

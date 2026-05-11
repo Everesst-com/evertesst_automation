@@ -1,19 +1,19 @@
-import asyncio
-from typing import Optional, Dict, Any, Literal, List
+from typing import Optional, Dict, Literal, List
 
-from libraries.company import CompanyBuilder
-from libraries.person import PersonBuilder
-from libraries.agreement import AgreementBuilder
-from libraries.company_car import CompanyCarBuilder
+# from libraries.company import CompanyBuilder
+# from libraries.person import PersonBuilder
+# from libraries.agreement import AgreementBuilder
+# from libraries.company_car import CompanyCarBuilder
+from libraries.companyV2 import CompanyV2
+from libraries.personV2 import PersonV2
+from libraries.agreementV2 import AgreementV2
+from libraries.company_carV2 import CompanyCarV2
 from libraries.performances import PerformancesBuilder
 from libraries.working_times import WorkingTimesBuilder
 
 from resources.utils.date_helpers import get_date
 from resources.actions.wages import WageProcessWorkflow
 from resources.actions.events import EventsWorkflow
-from resources.services.employer_employee_service import service as EmployerEmployeeService
-from resources.services.wage_finalization_component import service as WageFinalizationService
-from resources.services.wage_determination_testsupport_component import service as WageDeterminationService
 import logging
 logger = logging.getLogger(__name__)
 
@@ -66,9 +66,9 @@ class BuilderFactory:
             "working_times": [],
         }
 
-    def create_company(self, company_ess_reference: str, **kwargs) -> CompanyBuilder:
+    def create_company(self, company_ess_reference: str, **kwargs) -> CompanyV2:
         """Create a CompanyBuilder with global configuration."""
-        return CompanyBuilder(
+        return CompanyV2(
             self.client,
             company_ess_reference=company_ess_reference,
             start_date=kwargs.pop("start_date", self.global_start_date),
@@ -81,12 +81,12 @@ class BuilderFactory:
         )
 
     def create_person(
-        self, company_ess_reference: str, person_ess_reference: str, **kwargs
-    ) -> PersonBuilder:
+        self, company_id:str, person_ess_reference: str, **kwargs
+    ) -> PersonV2:
         """Create a PersonBuilder with global configuration."""
-        return PersonBuilder(
+        return PersonV2(
             self.client,
-            company_ess_reference=company_ess_reference,
+            company_id=company_id,
             person_ess_reference=person_ess_reference,
             skip_if_exists=kwargs.pop("skip_if_exists", self.skip_if_exists),
             validate_responses=kwargs.pop("validate_responses", self.validate_responses),
@@ -95,8 +95,9 @@ class BuilderFactory:
 
     def create_agreement(
         self,
-        person_ess_reference: str,
-        company_ess_reference: str,
+        person_id: str,
+        company_id: str,
+        service_group_id:str,
         agreement_type: Literal["employee", "managing_director"] = "employee",
         is_flexi: bool = False,
         is_student: bool = False,
@@ -106,17 +107,18 @@ class BuilderFactory:
         agreement_ess_reference: Optional[str] = None,
         termination_reason: Optional[str] = None,
         **kwargs,
-    ) -> AgreementBuilder:
+    ) -> AgreementV2:
         """Create an AgreementBuilder with global configuration."""
         # Validate that flexi agreements have an end_date
         end_date = kwargs.get("end_date", self.global_end_date)
         if is_flexi and not end_date:
             raise ValueError("Flexi agreements require an end_date to be specified")
         
-        return AgreementBuilder(
+        return AgreementV2(
             self.client,
-            person_ess_reference=person_ess_reference,
-            service_group=f"SG-{company_ess_reference}",
+            person_id=person_id,
+            company_id=company_id,
+            service_group_id=service_group_id,
             agreement_type=agreement_type,
             is_flexi=is_flexi,
             is_student=is_student,
@@ -138,14 +140,14 @@ class BuilderFactory:
 
     def create_company_car(
         self,
-        company_ess_reference: str,
+        company_id:str,
         company_car_ess_reference: Optional[str] = None,
         **kwargs,
-    ) -> CompanyCarBuilder:
+    ) -> CompanyCarV2:
         """Create a CompanyCarBuilder with global configuration."""
-        return CompanyCarBuilder(
+        return CompanyCarV2(
             self.client,
-            company_ess_reference=company_ess_reference,
+            company_id=company_id,
             company_car_ess_reference=company_car_ess_reference,
             start_date=kwargs.pop("start_date", self.global_start_date),
             end_date=kwargs.pop("end_date", self.global_end_date),
@@ -202,7 +204,9 @@ class BuilderFactory:
         )
 
     async def build_and_track_company(
-        self, company_ess_reference: str, **kwargs
+        self, 
+        company_ess_reference: str, 
+        **kwargs
     ) -> Dict:
         """Create and build a company, tracking the result."""
         company = self.create_company(company_ess_reference, **kwargs)
@@ -211,26 +215,30 @@ class BuilderFactory:
         return result
 
     async def build_and_track_person(
-        self, company_ess_reference: str, person_ess_reference: str, **kwargs
+        self, 
+        company_id: str, 
+        person_ess_reference: str, 
+        **kwargs
     ) -> Dict:
         """Create and build a person, tracking the result."""
-        person = self.create_person(company_ess_reference, person_ess_reference, **kwargs)
+        person = self.create_person(company_id=company_id, person_ess_reference=person_ess_reference, **kwargs)
         result = await person.build()
         self._created_resources["persons"].append(result)
         return result
 
     async def build_and_track_agreement(
         self,
-        person_ess_reference: str,
-        company_ess_reference: str,
+        person_id: str,
+        company_id: str,
+        service_group_id:str,
         agreement_type: Literal["employee", "managing_director"] = "employee",
         is_flexi: bool = False,
         is_student: bool = False,
         **kwargs,
     ) -> Dict:
         """Create and build an agreement, tracking the result."""
-        if not company_ess_reference:
-            raise ValueError("company_ess_reference must be provided")
+        if not company_id:
+            raise ValueError("company_id must be provided")
 
         # Validate that flexi agreements have an end_date
         end_date = kwargs.get("end_date", self.global_end_date)
@@ -238,8 +246,9 @@ class BuilderFactory:
             raise ValueError("Flexi agreements require an end_date to be specified")
 
         agreement = self.create_agreement(
-            person_ess_reference=person_ess_reference,
-            company_ess_reference=company_ess_reference,
+            person_id=person_id,
+            company_id=company_id,
+            service_group_id=service_group_id,
             agreement_type=agreement_type,
             is_flexi=is_flexi,
             is_student=is_student,
@@ -535,9 +544,10 @@ class BuilderFactory:
         company = self.create_company(company_ess_reference, **company_kwargs)
         company_result = await company.build()
         self._created_resources["companies"].append(company_result)
+        self.service_group_id= company_result["contract_data"]["serviceGroupIds"][f"SG-{company_result["company_ess_reference"]}"]
 
         person = self.create_person(
-            company_ess_reference=company_ess_reference,
+            company_id=company_result["company_id"],
             person_ess_reference=person_ess_reference,
             with_partner=with_partner,
             age_category=age_category,
@@ -557,8 +567,10 @@ class BuilderFactory:
             agreement_kwargs["nsso_worker_code"] = nsso_worker_code
             
         agreement = self.create_agreement(
-            person_ess_reference=person_ess_reference,
-            company_ess_reference=company_ess_reference,
+            person_id=person_result["person_id"],
+            company_id=company_result["company_id"],
+            service_group_id=self.service_group_id,
+            ess_agreement=f"{person_ess_reference}",
             agreement_type=agreement_type,
             is_flexi=is_flexi,
             full_time_basic_wage=full_time_basic_wage,
@@ -582,12 +594,12 @@ class BuilderFactory:
                 car_kwargs["fuel_type"] = fuel_type
 
             car = self.create_company_car(
-                company_ess_reference=company_ess_reference,
+                company_id=company_result["company_id"],
                 company_car_ess_reference=company_car_ess_reference,
                 **car_kwargs,
             )
             car_result = await car.build(
-                agreement_ess_reference=agreement_result["agreement_ess_reference"],
+                agreement_id=agreement_result["agreement_id"],
                 agreement_type=agreement_type,
                 is_flexi=is_flexi,
             )
@@ -657,13 +669,15 @@ class BuilderFactory:
     ) -> Dict:
         """Update basic wages for an existing agreement."""
         agreement_data = self._get_tracked_agreement(agreement_ess_reference)
+        logger.info(f"Found agreement data: {agreement_data}")
+        from .agreementV2 import AgreementV2
 
-        from .agreement import AgreementBuilder
-
-        builder = AgreementBuilder(
+        builder = AgreementV2(
             client=self.client,
-            person_ess_reference=agreement_data["person_ess_reference"],
-            service_group=agreement_data["service_group"],
+            agreement_id=agreement_data["agreement_id"],
+            company_id=agreement_data["company_id"],
+            person_id=agreement_data["person_id"],
+            service_group_id=agreement_data["service_group_id"],
             agreement_type=agreement_data["agreement_type"],
             is_flexi=agreement_data["is_flexi"],
             agreement_ess_reference=agreement_ess_reference,
@@ -696,13 +710,15 @@ class BuilderFactory:
     ) -> Dict:
         """Update imposed gross wage elements for an existing agreement."""
         agreement_data = self._get_tracked_agreement(agreement_ess_reference)
+        logger.info(f"Found agreement data: {agreement_data}")
+        from .agreementV2 import AgreementV2
 
-        from .agreement import AgreementBuilder
-
-        builder = AgreementBuilder(
+        builder = AgreementV2(
             client=self.client,
-            person_ess_reference=agreement_data["person_ess_reference"],
-            service_group=agreement_data["service_group"],
+            agreement_id=agreement_data["agreement_id"],
+            person_id=agreement_data["person_id"],
+            company_id=agreement_data["company_id"],
+            service_group_id=agreement_data["service_group_id"],
             agreement_type=agreement_data["agreement_type"],
             is_flexi=agreement_data["is_flexi"],
             is_student=agreement_data["is_student"],
@@ -742,17 +758,19 @@ class BuilderFactory:
         if agreement_data.get("is_flexi"):
             raise ValueError("Activation allowances cannot be added to flexi agreements")
 
-        from .agreement import AgreementBuilder
+        from .agreementV2 import AgreementV2
         # Fail save: Ensure is_student key exists
         try:
             agreement_data["is_student"]
         except KeyError:
             agreement_data["is_student"] = False
 
-        builder = AgreementBuilder(
+        builder = AgreementV2(
             client=self.client,
-            person_ess_reference=agreement_data["person_ess_reference"],
-            service_group=agreement_data["service_group"],
+            person_id=agreement_data["person_id"],
+            service_group_id=agreement_data["service_group_id"],
+            company_id=agreement_data["company_id"],
+            agreement_id=agreement_data["agreement_id"],
             agreement_type=agreement_data["agreement_type"],
             is_flexi=agreement_data["is_flexi"],
             is_student=agreement_data["is_student"],
@@ -782,13 +800,14 @@ class BuilderFactory:
     ) -> Dict:
         """Update involuntary part-time status for a person."""
         person_data = self._get_tracked_person(person_ess_reference)
+        logger.info(f"Person info found: {person_data}")
+        from .personV2 import PersonV2
 
-        from .person import PersonBuilder
-
-        builder = PersonBuilder(
+        builder = PersonV2(
             client=self.client,
+            person_id= person_data["person_id"],
             person_ess_reference=person_data["person_ess_reference"],
-            company_ess_reference=person_data["company_ess_reference"],
+            company_id=person_data["company_id"],
             validate_responses=self.validate_responses,
         )
 
@@ -808,13 +827,14 @@ class BuilderFactory:
     ) -> Dict:
         """Update progressive work resumption permissions for a person."""
         person_data = self._get_tracked_person(person_ess_reference)
+        logger.info(f"Found person info: {person_data}")
+        from .personV2 import PersonV2
 
-        from .person import PersonBuilder
-
-        builder = PersonBuilder(
+        builder = PersonV2(
             client=self.client,
             person_ess_reference=person_data["person_ess_reference"],
-            company_ess_reference=person_data["company_ess_reference"],
+            company_id=person_data["company_id"],
+            person_id=person_data["person_id"],
             validate_responses=self.validate_responses,
         )
 

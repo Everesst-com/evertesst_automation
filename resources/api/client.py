@@ -35,6 +35,9 @@ class AsyncClient:
         )
 
     def normalize_url(self, url):
+        """
+        This function will replace the references
+        """
         DYNAMIC_SEGMENT_PATTERN = re.compile(
             r'(?<=/)' # preceded by /
             r'('
@@ -49,6 +52,9 @@ class AsyncClient:
         return DYNAMIC_SEGMENT_PATTERN.sub("{reference}", url)
 
     def track(self,method, url, passed=True):
+        """
+        Tracks the url
+        """
         key = f"{method.upper()} {self.normalize_url(url)}"
         endpoint_hits[key]["count"] += 1
         endpoint_hits[key]["status"].append("PASS" if passed else "FAIL")
@@ -103,7 +109,7 @@ class AsyncClient:
 
     def get_base_url(self) -> str:
         return self.base_url
-    
+
     async def request(self, method, url, **kwargs):
         max_retries = 3
         backoff = 1
@@ -127,7 +133,7 @@ class AsyncClient:
                     req_body = resp.request.content
                     if isinstance(req_body, bytes):
                         req_body = req_body.decode('utf-8', errors='replace')
-                
+
                 # Log response body for debugging
                 resp_body = None
                 if resp.content:
@@ -135,11 +141,11 @@ class AsyncClient:
                         resp_body = json.loads(resp.content)
                     except Exception:
                         resp_body = resp.text
-                
+
                 # Log request body before making the request
                 if req_body:
                     logger.debug("Request body: %s", req_body)
-                
+
                 logger.debug(
                     "HTTP %s %s completed in %.2fs → %d",
                     method.upper(),
@@ -147,7 +153,7 @@ class AsyncClient:
                     elapsed,
                     resp.status_code,
                 )
-                
+
                 # Log response body after the request
                 if resp_body:
                     logger.debug("Response body: %s", resp_body)
@@ -197,20 +203,26 @@ class AsyncClient:
                     raise
 
     async def get(self, url, **kwargs):
+        """The get"""
         return await self.request("GET", url, **kwargs)
 
     async def post(self, url, **kwargs):
+        """The post"""
         return await self.request("POST", url, **kwargs)
 
     async def put(self, url, **kwargs):
+        """The put"""
         return await self.request("PUT", url, **kwargs)
 
     async def delete(self, url, **kwargs):
+        """The delete"""
         return await self.request("DELETE", url, **kwargs)
 
     async def patch(self, url, **kwargs):
+        """The patch"""
         return await self.request("PATCH", url, **kwargs)
 
     async def close(self):
+        """The close function"""
         logger.debug("Closing HTTP client")
         await self.client.aclose()

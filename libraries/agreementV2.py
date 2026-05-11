@@ -151,6 +151,7 @@ class AgreementV2:
         person_id: str,
         service_group_id: str,
         company_id: str,
+        agreement_id: Optional[str] = None,
         agreement_type: Literal["employee", "managing_director"] = "employee",
         is_flexi: bool = False,
         ess_agreement: Optional[str] = None,
@@ -252,7 +253,7 @@ class AgreementV2:
         self.imposed_wage_elements = imposed_wage_elements
         self.overwrite_imposed = overwrite_imposed
         self.validate_responses = validate_responses
-
+        self.agreement_id = agreement_id
         self.person_id = person_id
         self.service_group_id = service_group_id
         self.ess_agreement = ess_agreement or person_id
@@ -434,7 +435,7 @@ class AgreementV2:
             return result
 
         return deep_merge(body, self.overrides[step])
-    
+
     async def _check_agreement_exists(self) -> bool:
         try:
             if self.agreement_type == "employee":
@@ -583,12 +584,12 @@ class AgreementV2:
         body = self._merge_overrides(body, "basic_wages")
         logger.info(f"Adding basic wages with body: {json.dumps(body)}")
         if self.is_flexi:
-            response = await self.service.v1.occasional_employee_agreements.by_ess_reference.basic_wages.put(
-                self.client, self.agreement_ess_reference, body
+            response = await self.service.v2.occasional_employee_agreements.by_id.basic_wages.put(
+                self.client, self.agreement_id, body
             )
         else:
-            response = await self.service.v1.structural_employee_agreements.by_ess_reference.basic_wages.put(
-                self.client, self.agreement_ess_reference, body
+            response = await self.service.v2.structural_employee_agreements.by_id.basic_wages.put(
+                self.client, self.agreement_id, body
             )
         
         if self.validate_responses and response.status not in [200, 204]:
@@ -691,7 +692,7 @@ class AgreementV2:
                 "type": type_code,
             }
         }
-
+        
         response = await self.service.v2.structural_employee_agreements.by_id.activation_allowance.put(
             self.client, self.agreement_id, body
         )
@@ -713,6 +714,7 @@ class AgreementV2:
 
         return {
             "agreement_id": self.agreement_id,
+            "company_id": self.company_id,
             "agreement_ess_reference": self.agreement_ess_reference,
             "ess_agreement": self.ess_agreement,
             "agreement_type": self.agreement_type,
