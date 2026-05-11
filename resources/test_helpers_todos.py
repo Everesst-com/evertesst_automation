@@ -1,5 +1,5 @@
 import secrets
-from typing import Dict, Any
+from typing import Dict
 
 from libraries.factory import BuilderFactory
 from resources.test_helpers_events import find_event_in_payloads
@@ -26,7 +26,7 @@ async def create_basic_company(client) -> Dict:
         company_ess_reference=f"tstodos{random_hash}",
         skip_if_exists=True,
     )
-    
+
     return factory, company
 
 async def create_basic_person(client) -> Dict:
@@ -46,9 +46,9 @@ async def create_basic_person(client) -> Dict:
         company_ess_reference=f"tstodos{random_hash}",
         skip_if_exists=True,
     )
-    
+
     person = await factory.build_and_track_person(
-        company_ess_reference=company["company_ess_reference"],
+        company_id=company["company_id"],
         person_ess_reference=f"wtstodos{random_hash}",
         skip_if_exists=True,
     )

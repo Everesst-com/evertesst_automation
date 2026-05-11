@@ -47,7 +47,7 @@ class BuilderFactory:
                 Default: True. Set to False for negative testing scenarios
         """
         self.client = client
-
+        self.service_group_id = None
         # Shared configuration
         self.global_start_date = global_start_date
         self.global_end_date = global_end_date
@@ -215,9 +215,9 @@ class BuilderFactory:
         return result
 
     async def build_and_track_person(
-        self, 
-        company_id: str, 
-        person_ess_reference: str, 
+        self,
+        company_id: str,
+        person_ess_reference: str,
         **kwargs
     ) -> Dict:
         """Create and build a person, tracking the result."""
@@ -261,22 +261,20 @@ class BuilderFactory:
 
     async def build_and_track_company_car(
         self,
-        company_ess_reference: str,
+        company_id: str,
         company_car_ess_reference: Optional[str] = None,
-        company_car_sequence: Optional[int] = None,
-        agreement_ess_reference: Optional[str] = None,
+        agreement_id: Optional[str] = None,
         agreement_type: Literal["employee", "managing_director"] = "employee",
         **kwargs,
     ) -> Dict:
         """Create and build a company car, tracking the result."""
         car = self.create_company_car(
-            company_ess_reference,
-            company_car_ess_reference,
-            company_car_sequence,
+            company_id=company_id,
+            company_car_ess_reference=company_car_ess_reference,
             **kwargs,
         )
         result = await car.build(
-            agreement_ess_reference=agreement_ess_reference,
+            agreement_id=agreement_id,
             agreement_type=agreement_type,
         )
         self._created_resources["company_cars"].append(result)
@@ -347,7 +345,7 @@ class BuilderFactory:
         if not agreement_ess_reference and self._created_resources["agreements"]:
             agreement_data = self._created_resources["agreements"][-1]
             agreement_ess_reference = agreement_data["agreement_ess_reference"]
-        
+
         # Get company reference
         if not company_ess_reference:
             if self._created_resources["companies"]:
@@ -360,7 +358,7 @@ class BuilderFactory:
                 )
                 if agreement_data and "service_group" in agreement_data:
                     company_ess_reference = agreement_data["service_group"].replace("SG-", "")
-        
+
         if not company_ess_reference:
             tracked_companies = len(self._created_resources["companies"])
             tracked_agreements = len(self._created_resources["agreements"])
@@ -369,11 +367,11 @@ class BuilderFactory:
                 f"Tracked resources: {tracked_companies} companies, {tracked_agreements} agreements. "
                 f"Either provide company_ess_reference explicitly or create a company/agreement first."
             )
-        
+
         # Get ess_agreement and finalization_group
         ess_agreement = None
         finalization_group = self.finalization_group
-        
+
         if agreement_ess_reference and self._created_resources["agreements"]:
             agreement_data = next(
                 (agr for agr in self._created_resources["agreements"]
@@ -384,7 +382,7 @@ class BuilderFactory:
                 ess_agreement = agreement_data.get("ess_agreement")
                 if finalization_group is None:
                     finalization_group = agreement_data.get("finalization_group")
-        
+
         return {
             "company_ess_reference": company_ess_reference,
             "ess_agreement": ess_agreement,
@@ -421,12 +419,12 @@ class BuilderFactory:
             ```
         """
         params = self._get_wage_workflow_params(agreement_ess_reference, company_ess_reference)
-        
+
         return WageProcessWorkflow(
             client=self.client,
             **params,
         )
-    
+
     def get_events_workflow(self) -> EventsWorkflow:
         """Get a configured EventsWorkflow instance.
         
@@ -465,9 +463,9 @@ class BuilderFactory:
         """
         if wage_validation_end_date is None or wage_validation_end_date == "":
             wage_validation_end_date = get_date(months=2, day=31)
-        
+
         wage_workflow = self.get_wage_workflow(agreement_ess_reference, company_ess_reference)
-        
+
         return await wage_workflow.validate_wage_results(
             wage_period_end_date=wage_validation_end_date,
             timeout_seconds=timeout_seconds,

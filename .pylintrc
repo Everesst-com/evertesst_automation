@@ -1,5 +1,5 @@
 [FORMAT]
-max-line-length = 120      # Robot Framework lines tend to be longer
+max-line-length = 130      # Robot Framework lines tend to be longer
 indent-string = '    '     # 4 spaces
 [MESSAGES CONTROL]
 disable =

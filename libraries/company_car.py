@@ -276,7 +276,7 @@ class CompanyCarBuilder:
         await self.create_company_car()
         if agreement_ess_reference:
             await self.assign_to_agreement(agreement_ess_reference, agreement_type, is_flexi=is_flexi)
-            
+
         return {
             "company_car_id": self.company_car_id,
             "company_car_ess_reference": self.company_car_ess_reference,

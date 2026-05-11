@@ -261,10 +261,10 @@ class CompanyCarV2:
             )
 
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to assign company car. Status: {response.status}, Body: {response.body}")
+            raise RuntimeError(f"Failed to assign company car. Status: {response.status}, Body: {response.body}")
 
         return {"status": response.status, "body": response.body}
-    
+
     async def build(self,
             agreement_id: str,
             agreement_type: Literal["employee", "managing_director"] = "employee",
@@ -275,7 +275,8 @@ class CompanyCarV2:
         if agreement_id:
             await self.assign_to_agreement(
                 agreement_id=agreement_id,
-                agreement_type=agreement_type
+                agreement_type=agreement_type,
+                is_flexi=is_flexi
             )
         return {
             "company_car_id": self.company_car_id,
