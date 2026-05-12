@@ -21,7 +21,7 @@ ${start_date}
 *** Test Cases ***
 Verify that all the public events are generated for a basic white collar employee after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
-    [Tags]  C_6003  WhiteCollar   PublicEvents  Regression
+    [Tags]  C_6003  WhiteCollar   PublicEvents  Regression  Pulsar
     [Setup]
     Pulsar cleanup
     Given I create a company, an employee and an white collar contract for that employee
@@ -46,7 +46,7 @@ Verify that all the public events are generated for a basic white collar employe
 
 Verify that all the public events are generated for a basic Blue collar employee after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
-    [Tags]  C_6004  BlueCollar   PublicEvents  Regression
+    [Tags]  C_6004  BlueCollar   PublicEvents  Regression  Pulsar
     [Setup]
     Pulsar cleanup
     Given I create a company, an employee and a blue collar contract for that employee
@@ -72,7 +72,7 @@ Verify that all the public events are generated for a basic Blue collar employee
 
 Verify that the different public events are generated for a Flexi employee after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
-    [Tags]  C_6005  Flexi   PublicEvents  Regression
+    [Tags]  C_6005  Flexi   PublicEvents  Regression  Pulsar
     [Setup]
     Pulsar cleanup
     Given I create a company, an employee and a flexi contract for that employee

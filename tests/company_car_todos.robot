@@ -20,7 +20,7 @@ ${events}
 *** test cases ***
 Verify that there will be a TODO when a company car has an invalid license plate
     [Documentation]    Verify that a TODO is created when a company car has an invalid license plate.
-    [Tags]  C_5790  TODO   EmployerEmployeeService  Regression
+    [Tags]  C_5790  TODO   EmployerEmployeeService  Regression  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement
@@ -31,7 +31,7 @@ Verify that there will be a TODO when a company car has an invalid license plate
 
 Verify that there will be a TODO when there is an incorrect car usage
     [Documentation]    Verify that a TODO is created when there is an incorrect car usage.
-    [Tags]  C_5791    TODO   EmployerEmployeeService
+    [Tags]  C_5791    TODO   EmployerEmployeeService  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement
@@ -42,7 +42,7 @@ Verify that there will be a TODO when there is an incorrect car usage
 
 Verify that there will be a TODO when there is an incorrect car type for managing director
     [Documentation]    Verify that a TODO is created when there is an incorrect car type assigned for managing director.
-    [Tags]  C_5792    TODO   EmployerEmployeeService
+    [Tags]  C_5792    TODO   EmployerEmployeeService  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for a managing director
@@ -53,7 +53,7 @@ Verify that there will be a TODO when there is an incorrect car type for managin
 
 Verify that there will be a TODO when there is an company car assigned to a flexi worker
     [Documentation]    Verify that a TODO is created when there is an company car assigned to a flexi worker.
-    [Tags]  C_5793   TODO   EmployerEmployeeService  Regression
+    [Tags]  C_5793   TODO   EmployerEmployeeService  Regression  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for a flexi worker

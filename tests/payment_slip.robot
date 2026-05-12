@@ -22,7 +22,7 @@ ${events}
 *** test cases ***
 Verify that the payment slip is generated for a WITE COLLAR employee
     [Documentation]    Verify that the payment slip is generated with for a WHITE COLLAR employee.
-    [Tags]  C_6130   PaymentSlip   WhiteCollar
+    [Tags]  C_6130   PaymentSlip   WhiteCollar  Pulsar
     [Setup] 
     Pulsar cleanup
     Given I have created a company, an employee and a agreement
@@ -32,7 +32,7 @@ Verify that the payment slip is generated for a WITE COLLAR employee
 
 Verify that the payment slip contains the otherTransportCommutingExemption
     [Documentation]    Verify that the payment slip is generated otherTransportCommutingExemption.
-    [Tags]  C_7813  PaymentSlip  otherTransportCommutingExemption
+    [Tags]  C_7813  PaymentSlip  otherTransportCommutingExemption  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company, an employee and a agreement
@@ -43,7 +43,7 @@ Verify that the payment slip contains the otherTransportCommutingExemption
 
 Verify that the payment slip is generated for a BLUE COLLAR employee
     [Documentation]    Verify that the payment slip is generated for a BLUE COLLAR employee.
-    [Tags]  C_6131   PaymentSlip   BlueCollar
+    [Tags]  C_6131   PaymentSlip   BlueCollar  Pulsar
     [Setup] 
     Pulsar cleanup
     Given I have created a company, an employee and a agreement for a blue collar employee
@@ -53,7 +53,7 @@ Verify that the payment slip is generated for a BLUE COLLAR employee
 
 Verify that the payment slip is generated for a employee with a company car
     [Documentation]    Verify that the payment slip is generated for a employee with a company car.
-    [Tags]  C_6132   PaymentSlip   WhiteCollar  CompanyCar
+    [Tags]  C_6132   PaymentSlip   WhiteCollar  CompanyCar  Pulsar
     [Setup] 
     Pulsar cleanup
     Given I have created a company, an employee and a agreement with a company car for that employee
@@ -63,7 +63,7 @@ Verify that the payment slip is generated for a employee with a company car
 
 Verify that the payment slip is generated for a FLEXI employee
     [Documentation]  Verify that the payment slip is generated for a FLEXI employee
-    [Tags]  PaymentSlip  Flexi
+    [Tags]  PaymentSlip  Flexi  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company, an employee and a FLEXI agreement

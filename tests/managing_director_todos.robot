@@ -17,7 +17,7 @@ ${events}
 *** test cases ***
 Verify that there will be a TODO when there is an invalid paid expense definition
     [Documentation]    Verify that a TODO is created when there is an invalid paid expense definition.
-    [Tags]  C_5803  TODO   EmployerEmployeeService    ManagingDirector
+    [Tags]  C_5803  TODO   EmployerEmployeeService    ManagingDirector  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for a managing director
@@ -28,7 +28,7 @@ Verify that there will be a TODO when there is an invalid paid expense definitio
 
 Verify that there will be a TODO when there is an invalid imposed wage element base amount
     [Documentation]    Verify that a TODO is created when there is an invalid imposed wage element.
-    [Tags]    C_5804  TODO   EmployerEmployeeService    ManagingDirector  Regression
+    [Tags]    C_5804  TODO   EmployerEmployeeService    ManagingDirector  Regression  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for a managing director
@@ -39,7 +39,7 @@ Verify that there will be a TODO when there is an invalid imposed wage element b
 
 Verify that there will be a TODO when there is an invalid stock option definition
     [Documentation]    Verify that a TODO is created when there is an invalid stock option definition.
-    [Tags]  C_5805   TODO   EmployerEmployeeService    ManagingDirector
+    [Tags]  C_5805   TODO   EmployerEmployeeService    ManagingDirector  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for a managing director
@@ -50,7 +50,7 @@ Verify that there will be a TODO when there is an invalid stock option definitio
 
 Verify that there will be a TODO when there is an invalid wage advances amount
     [Documentation]    Verify that a TODO is created when there is an invalid stock option definition.
-    [Tags]  C_5806   TODO   EmployerEmployeeService    ManagingDirector
+    [Tags]  C_5806   TODO   EmployerEmployeeService    ManagingDirector  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for a managing director
@@ -61,7 +61,7 @@ Verify that there will be a TODO when there is an invalid wage advances amount
 
 Verify that there will be a TODO when there is an invalid reimbursement definition
     [Documentation]    Verify that a TODO is created when there is an invalid reimbursement definition.
-    [Tags]  C_5807   TODO   EmployerEmployeeService    ManagingDirector
+    [Tags]  C_5807   TODO   EmployerEmployeeService    ManagingDirector  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for a managing director
@@ -72,7 +72,7 @@ Verify that there will be a TODO when there is an invalid reimbursement definiti
 
 Verify that there will be a TODO when there is an invalid payment information
     [Documentation]    Verify that a TODO is created when there is an invalid payment information.
-    [Tags]  C_5808  TODO   EmployerEmployeeService    ManagingDirector
+    [Tags]  C_5808  TODO   EmployerEmployeeService    ManagingDirector  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for a managing director
@@ -83,7 +83,7 @@ Verify that there will be a TODO when there is an invalid payment information
 
 Verify that there will be a TODO when there is an invalid imposed net amount
     [Documentation]    Verify that a TODO is created when there is an invalid imposed net amount.
-    [Tags]  C_5809   TODO   EmployerEmployeeService    ManagingDirector
+    [Tags]  C_5809   TODO   EmployerEmployeeService    ManagingDirector  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for a managing director
@@ -93,7 +93,7 @@ Verify that there will be a TODO when there is an invalid imposed net amount
     And The pulsar TODO event is created for ImposedNetAmountsValidatedPublicEvent and ${agreement_reference} checking AMOUNT
 Verify that there will be a TODO when there is an invalid imposed tax withholdings amount
     [Documentation]    Verify that a TODO is created when there is an invalid imposed tax withholdings amount.
-    [Tags]   C_5810   TODO   EmployerEmployeeService    ManagingDirector
+    [Tags]   C_5810   TODO   EmployerEmployeeService    ManagingDirector  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for a managing director
@@ -104,7 +104,7 @@ Verify that there will be a TODO when there is an invalid imposed tax withholdin
 
 Verify that there will be a TODO when there is an invalid extended wage calculation end date
     [Documentation]    Verify that a TODO is created when there is an invalid extended wage calculation end date.
-    [Tags]  C_5811   TODO   EmployerEmployeeService    ManagingDirector
+    [Tags]  C_5811   TODO   EmployerEmployeeService    ManagingDirector  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for a managing director

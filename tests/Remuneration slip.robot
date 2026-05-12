@@ -19,7 +19,7 @@ ${wage_validation_end_date}
 *** Test Cases ***
 Verify that when I have a contract for a managing director the Remuneration slip event is generated
     [Documentation]  We want to check if the Remuneration slip is generated for a Managing director contract
-    [Tags]  C_7236  ManagingDirector  RemunerationSlip
+    [Tags]  C_7236  ManagingDirector  RemunerationSlip  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have a company and an employee with a managing director contract
@@ -28,7 +28,7 @@ Verify that when I have a contract for a managing director the Remuneration slip
     And The pulsar remuneration slip event should be generated for the employee
 Verify that when I have a contract for a managing director with a company car the Remuneration slip event is generated
     [Documentation]  We want to check if the Remuneration slip is generated for a Managing director contract with a company car
-    [Tags]  C_7237  ManagingDirector  RemunerationSlip
+    [Tags]  C_7237  ManagingDirector  RemunerationSlip  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have a company and an employee with a managing director contract with a company car

@@ -19,7 +19,7 @@ ${events}
 *** test cases ***
 Verify that there will be a TODO when a company has an invalid company number
     [Documentation]    Verify that a TODO is created when a company has an invalid company number.
-    [Tags]  C_5794   TODO    EmployerEmployeeService
+    [Tags]  C_5794   TODO    EmployerEmployeeService  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company
@@ -30,7 +30,7 @@ Verify that there will be a TODO when a company has an invalid company number
 
 Verify that there will be a TODO when the company name is missing
     [Documentation]    Verify that a TODO is created when the company name is missing.
-    [Tags]  C_5795   TODO    EmployerEmployeeService
+    [Tags]  C_5795   TODO    EmployerEmployeeService  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company
@@ -41,7 +41,7 @@ Verify that there will be a TODO when the company name is missing
     
 Verify that there will be a TODO when the official language is missing
     [Documentation]    Verify that a TODO is created when the official language is missing.
-    [Tags]  C_5796   TODO    EmployerEmployeeService
+    [Tags]  C_5796   TODO    EmployerEmployeeService  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company
@@ -52,7 +52,7 @@ Verify that there will be a TODO when the official language is missing
 
 Verify that there will be a TODO when the company will change address
     [Documentation]   Verify that a TODO is created when the company will have an invalid country code.
-    [Tags]  C_5797   TODO    EmployerEmployeeService
+    [Tags]  C_5797   TODO    EmployerEmployeeService  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company

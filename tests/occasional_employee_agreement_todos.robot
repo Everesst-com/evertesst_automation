@@ -18,7 +18,7 @@ ${events}
 *** test cases ***
 Verify that there will be a TODO when there is an invalid basic wage type
     [Documentation]    Verify that a TODO is created when there is an invalid basic wage type.
-    [Tags]  C_5820  TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5820  TODO   EmployerEmployeeService    OccasionalEmployee  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
@@ -29,7 +29,7 @@ Verify that there will be a TODO when there is an invalid basic wage type
 
 Verify that there will be a TODO when there is an invalid working time
     [Documentation]    Verify that a TODO is created when there is an invalid working time.
-    [Tags]  C_5821   TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5821   TODO   EmployerEmployeeService    OccasionalEmployee  Pulsar  Regression
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
@@ -40,7 +40,7 @@ Verify that there will be a TODO when there is an invalid working time
 
 Verify that there will be a TODO when there is an incorrect reimbursement amount
     [Documentation]    Verify that a TODO is created when there is an incorrect reimbursement amount.
-    [Tags]  C_5822   TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5822   TODO   EmployerEmployeeService    OccasionalEmployee  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
@@ -50,7 +50,7 @@ Verify that there will be a TODO when there is an incorrect reimbursement amount
     And The pulsar TODO event is created for ReimbursementsValidatedPublicEvent and ${agreement_reference} checking AMOUNT
 Verify that there will be a TODO when there is an invalid paid expenses amount
     [Documentation]    Verify that a TODO is created when there is an invalid paid expenses amount.
-    [Tags]  C_5823   TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5823   TODO   EmployerEmployeeService    OccasionalEmployee  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
@@ -61,7 +61,7 @@ Verify that there will be a TODO when there is an invalid paid expenses amount
 
 Verify that there will be a TODO when there is an invalid payment type
     [Documentation]    Verify that a TODO is created when there is an invalid payment type.
-    [Tags]  C_5824   TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5824   TODO   EmployerEmployeeService    OccasionalEmployee  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
@@ -72,7 +72,7 @@ Verify that there will be a TODO when there is an invalid payment type
 
 Verify that there will be a TODO when there is an non-recurrent definition for an occasional employee
     [Documentation]    Verify that a TODO is created when there is an non-recurrent definition for an occasional employee.
-    [Tags]  C_5825   TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5825   TODO   EmployerEmployeeService    OccasionalEmployee  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
@@ -101,7 +101,7 @@ Verify that there will be a TODO when there is an invalid joint committee
 
 Verify that there will be a TODO when there is an invalid imposed gross wage
     [Documentation]    Verify that a TODO is created when there is an invalid imposed gross wage.
-    [Tags]  C_5828   TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5828   TODO   EmployerEmployeeService    OccasionalEmployee  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
@@ -112,18 +112,18 @@ Verify that there will be a TODO when there is an invalid imposed gross wage
 
 Verify that there will be a TODO when there is invalid wage advance amount
     [Documentation]    Verify that a TODO is created when there is invalid wage advance amount.
-    [Tags]  C_5829   TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5829   TODO   EmployerEmployeeService    OccasionalEmployee  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid wage advance amount for the occasional employee
     Then A TODO event is created
     And The TODO event contains the correct error wage advance amount
-    And The pulsar TODO event is created for ImposedWageAdvancessValidatedPublicEvent and ${agreement_reference} checking AMOUNT
+    And The pulsar TODO event is created for ImposedWageAdvancesValidatedPublicEvent and ${agreement_reference} checking AMOUNT
 
 Verify that a TODO event is created when there are stock options for an occasional employee
     [Documentation]    Verify that a TODO is created when there are stock options for an occasional employee.
-    [Tags]  C_5830  TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5830  TODO   EmployerEmployeeService    OccasionalEmployee  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
@@ -134,7 +134,9 @@ Verify that a TODO event is created when there are stock options for an occasion
 
 Verify that a TODO event is created when there is an invalid distance configuration
     [Documentation]    Verify that a TODO is created when there is an invalid distance configuration.
-    [Tags]  C_5831   TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5831   TODO   EmployerEmployeeService    OccasionalEmployee  Pulsar
+    [Setup]
+    Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid distance configuration for the occasional employee
     Then A TODO event is created
@@ -143,12 +145,14 @@ Verify that a TODO event is created when there is an invalid distance configurat
 
 Verify that a TODO event is created for an incorrect bicycle allowance configuration
     [Documentation]    Verify that a TODO is created when there is an incorrect bicycle allowance configuration.
-    [Tags]  C_5832   TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5832   TODO   EmployerEmployeeService    OccasionalEmployee   Pulsar
+    [Setup]
+    Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
     When I set an incorrect bicycle allowance configuration for the occasional employee
     Then A TODO event is created
     And The TODO event contains the correct error bicycle allowance configuration
-    And The pulsar TODO event is created for BicyleAllowancesValidatedPublicEvent and ${agreement_reference} checking DISTANCE
+    And The pulsar TODO event is created for BicycleAllowancesValidatedPublicEvent and ${agreement_reference} checking DISTANCE
 
 Verify that a TODO event is created for an incorrect fiscal exemption configuration
     Skip  msg="Feature flagged"
@@ -161,7 +165,7 @@ Verify that a TODO event is created for an incorrect fiscal exemption configurat
 
 Verify that a TODO event is created for an incorrect work time element configuration
     [Documentation]    Verify that a TODO is created when there is an incorrect work time element configuration.
-    [Tags]  C_5834   TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5834   TODO   EmployerEmployeeService    OccasionalEmployee  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
@@ -172,7 +176,7 @@ Verify that a TODO event is created for an incorrect work time element configura
 
 Verify that a TODO event is created when there is an invalid seniority date configuration
     [Documentation]    Verify that a TODO is created when there is an invalid seniority date configuration.
-    [Tags]  C_5835   TODO   EmployerEmployeeService    OccasionalEmployee
+    [Tags]  C_5835   TODO   EmployerEmployeeService    OccasionalEmployee  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have created a company and a agreement for an occasional employee
@@ -195,7 +199,7 @@ I have created a company and a agreement for an occasional employee
     Set Suite Variable    ${agreement_reference}   ${setup}[agreement][agreement_ess_reference]
 
 I set an invalid basic wage type for the occasional employee
-    ${r}=  Set Incorrect Basic Wage For Agreement  client=${client}   setup=${setup}
+    ${r}=  Set Incorrect Basic Wage For Agreement  client=${client}   setup=${setup}  basic_wage=-1
     Should Be Equal As Integers  ${r.status}   204 
 
 I set an invalid working time type for the occasional employee

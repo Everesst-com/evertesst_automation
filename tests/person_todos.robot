@@ -19,7 +19,7 @@ ${events}
 *** test cases ***
 Verify that there will be a TODO when an employee changes address to an incorrect address
     [Documentation]    Verify that a TODO is created when an employee changes their address to an incorrect address.
-    [Tags]  C_5836  TODO    EmployerEmployeeService
+    [Tags]  C_5836  TODO    EmployerEmployeeService   Pulsar
     [Setup]
     Pulsar cleanup
     Given I have a created an employee
@@ -30,7 +30,7 @@ Verify that there will be a TODO when an employee changes address to an incorrec
 
 Verify that there will be no TODO when an employee changes civil state to a correct value
     [Documentation]    Verify that no TODO is created when an employee changes their civil state to a correct value.
-    [Tags]  C_5837  TODO   EmployerEmployeeService
+    [Tags]  C_5837  TODO   EmployerEmployeeService  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have a created an employee
@@ -41,7 +41,7 @@ Verify that there will be no TODO when an employee changes civil state to a corr
 
 Verify that there will be a TODO when there is an invalid involuntary part time
     [Documentation]    Verify that a TODO is created when there is an invalid involuntary part time.
-    [Tags]  C_5838  TODO   EmployerEmployeeService
+    [Tags]  C_5838  TODO   EmployerEmployeeService  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have a created an employee
@@ -52,7 +52,7 @@ Verify that there will be a TODO when there is an invalid involuntary part time
 
 Verify that there will be a TODO when there is an fiscal volunteerism amount validation
     [Documentation]    Verify that a TODO is created when there is an fiscal volunteerism amount validation.
-    [Tags]  C_5839   TODO   EmployerEmployeeService
+    [Tags]  C_5839   TODO   EmployerEmployeeService  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have a created an employee
@@ -64,7 +64,7 @@ Verify that there will be a TODO when there is an fiscal volunteerism amount val
 Verify that there will be a TODO when an employee changes regions to an incorrect region
     Skip   Feature flag disabled
     [Documentation]    Verify that a TODO is created when an employee changes their region to an incorrect region.
-    [Tags]   C_5840  TODO   EmployerEmployeeService
+    [Tags]   C_5840  TODO   EmployerEmployeeService  Pulsar
     [Setup]
     Pulsar cleanup
     Given I have a created an employee
