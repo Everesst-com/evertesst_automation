@@ -1,7 +1,6 @@
 *** Settings ***
 Suite Setup   Setup Client
 Library    resources/robot_client.py
-Library    DateTime
 
 *** Variables ***
 ${ENV}    test

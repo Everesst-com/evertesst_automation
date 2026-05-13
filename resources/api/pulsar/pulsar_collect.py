@@ -5,7 +5,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pulsar import ConsumerType, InitialPosition, Timeout
 from pulsar_events import pulsar_events
-from pulsar_client import create_client, Client
+from pulsar_client import PulsarClient
 
 logger = logging.getLogger(__name__)
 
@@ -15,7 +15,7 @@ DRAIN_TIMEOUT_SECONDS = 5
 
 
 def collect_event(
-    client: Client,
+    client: PulsarClient,
     env: str,
     pulsar_event: str,
     search_ref:str | None = None,
@@ -105,8 +105,10 @@ def collect_event(
     logger.info(f"[{pulsar_event}] Collected {len(collected)} message(s) (acknowledged={acknowledge})")
     return collected
 
-
-def collect_all_events(env: str, search_ref:str | None = None,acknowledge: bool = False) -> list[dict]:
+def collect_all_events(env: str,
+    search_ref:str|None = None,
+    acknowledge:bool = False
+) -> list[dict]:
     """
     Collect all pending messages across every unique Pulsar topic for the given environment.
 
@@ -129,7 +131,11 @@ def collect_all_events(env: str, search_ref:str | None = None,acknowledge: bool 
 
     all_messages: list[dict] = []
     start = time.time()
-    client = create_client(allow_log=True)
+    client = PulsarClient()
+    if not client.is_open:
+        logger.info("Client was not open opening client")
+        client.open()
+
     try:
         with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
             futures = {

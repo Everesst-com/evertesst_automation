@@ -204,8 +204,8 @@ class BuilderFactory:
         )
 
     async def build_and_track_company(
-        self, 
-        company_ess_reference: str, 
+        self,
+        company_ess_reference: str,
         **kwargs
     ) -> Dict:
         """Create and build a company, tracking the result."""
@@ -538,7 +538,7 @@ class BuilderFactory:
             company_kwargs["end_date"] = company_end_date
         if transferred_employer_target_group_deductions is not None:
             company_kwargs["transferred_employer_target_group_deductions"] = transferred_employer_target_group_deductions
-            
+
         company = self.create_company(company_ess_reference, **company_kwargs)
         company_result = await company.build()
         self._created_resources["companies"].append(company_result)
@@ -563,7 +563,7 @@ class BuilderFactory:
             agreement_kwargs["joint_committee"] = joint_committee
         if nsso_worker_code is not None:
             agreement_kwargs["nsso_worker_code"] = nsso_worker_code
-            
+
         agreement = self.create_agreement(
             person_id=person_result["person_id"],
             company_id=company_result["company_id"],
@@ -631,15 +631,15 @@ class BuilderFactory:
                 if agr["agreement_ess_reference"] == agreement_ess_reference),
             None,
         )
-        
+
         if not agreement_data:
             raise ValueError(
                 f"Agreement {agreement_ess_reference} not found in tracked resources. "
                 "Use build_and_track_agreement() to track agreements."
             )
-        
+
         return agreement_data
-    
+
     def _get_tracked_person(self, person_ess_reference: str) -> Dict:
         """Get tracked person data by ESS reference."""
         person_data = next(
@@ -647,13 +647,13 @@ class BuilderFactory:
                 if person["person_ess_reference"] == person_ess_reference),
             None,
         )
-        
+
         if not person_data:
             raise ValueError(
                 f"Person {person_ess_reference} not found in tracked resources. "
                 "Use build_and_track_person() to track persons."
             )
-        
+
         return person_data
 
     async def update_agreement_basic_wages(
@@ -668,8 +668,7 @@ class BuilderFactory:
         """Update basic wages for an existing agreement."""
         agreement_data = self._get_tracked_agreement(agreement_ess_reference)
         logger.info(f"Found agreement data: {agreement_data}")
-        from .agreementV2 import AgreementV2
-
+        
         builder = AgreementV2(
             client=self.client,
             agreement_id=agreement_data["agreement_id"],
@@ -752,11 +751,10 @@ class BuilderFactory:
         logger.info(f'found agreement data for {agreement_ess_reference}: {agreement_data}')
         if agreement_data["agreement_type"] != "employee":
             raise ValueError("Activation allowances can only be added to employee agreements")
-        
+
         if agreement_data.get("is_flexi"):
             raise ValueError("Activation allowances cannot be added to flexi agreements")
 
-        from .agreementV2 import AgreementV2
         # Fail save: Ensure is_student key exists
         try:
             agreement_data["is_student"]
@@ -837,7 +835,7 @@ class BuilderFactory:
         )
 
         response = await builder.add_progressive_work_resumption_permissions(progressive_work_resumption_permissions)
-        
+
         return {
             "person_ess_reference": person_ess_reference,
             "updated_progressive_work_resumption_permissions": progressive_work_resumption_permissions,

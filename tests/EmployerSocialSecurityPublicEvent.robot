@@ -1,17 +1,21 @@
 *** Settings ***
 Documentation     Tests for wage calculation for different employee types and the result in the social security event
+Test Setup  Pulsar cleanup
+Test Teardown  Close Pulsar Client  ${pulsar_client}
+
 Library    resources/test_helpers.py
 Library    resources/test_helpers_events.py
 Library    resources/test_helpers_wages.py
+Library    resources/test_helper_pulsar.py
 Library    libraries/social_security.py
 Library    api/pulsar/pulsar_cleanup.py
-Library    api/pulsar/pulsar_client.py
 Library    Collections
 
 *** Variables ***
 ${result}
 ${ENV}
 ${client}
+${pulsar_client}
 ${factory}
 ${start_date}
 ${end_date}
@@ -26,8 +30,6 @@ ${wage_period_end_date}
 Verify that after the wage calculation is finalized, the social security event contains the correct data
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event
     [Tags]   C_5798   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  Regression  Pulsar
-    [Setup]
-    Pulsar cleanup
     Given I have created a company, an employee and a agreement
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
@@ -39,8 +41,6 @@ Verify that after the wage calculation is finalized, the social security event c
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
     [Tags]    C_5799   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  CompanyCar  Regression  Pulsar
-    [Setup]
-    Pulsar cleanup
     Given I have created a company, an employee and a agreement with a company car
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
@@ -53,8 +53,6 @@ Verify that after the wage calculation is finalized, the social security event c
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a Wage Scale
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a employee with a Wage Scale
     [Tags]  C_5800   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  WageScale  Regression  Pulsar
-    [Setup]
-    Pulsar cleanup
     Given I have created a company, an employee and a agreement with a wage scale
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
@@ -66,8 +64,6 @@ Verify that after the wage calculation is finalized, the social security event c
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
     [Tags]  C_5801  EmployerSocialSecurityPublicEvent   Finalization   Flexi  Regression  Pulsar
-    [Setup]
-    Pulsar cleanup
     Given I have created a company, a flexi employee and a agreement
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
@@ -79,8 +75,6 @@ Verify that after the wage calculation is finalized, the social security event c
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a managing director with a company car
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a managing director with a company car
     [Tags]  C_5802   EmployerSocialSecurityPublicEvent   Finalization   ManagingDirector   CompanyCar  Regression  Pulsar
-    [Setup]
-    Pulsar cleanup
     Given I have created a company, a managing director with a company car
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
@@ -88,7 +82,10 @@ Verify that after the wage calculation is finalized, the social security event c
     And The calculation added event should contain the correct data
 *** Keywords ***
 Pulsar cleanup
-    Clean up  env=${ENV}
+    ${pulsar_client}=  Open Pulsar Client  allow_log=True
+    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
+    ${pulsar_client}=  Open Pulsar Client
+    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
 
 I have created a company, an employee and a agreement
     ${wage_period_end_date}=    Get Date   month=1   day=31
@@ -223,7 +220,7 @@ The integration event contains the correct data
     END
 
 The social security event ${event_type} should contain data for the company
-    ${r}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=${event_type}  ess_reference=${result}[company][company_id]
+    ${r}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${result}[company][company_id]
     ${length}=  Get Length  ${r}
     Should Be True  ${length}>0  msg= No Pulsar message found found for companyId: ${result}[company][company_id]
     Log List  ${r}

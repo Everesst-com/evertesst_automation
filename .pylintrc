@@ -1,16 +1,19 @@
 [FORMAT]
-max-line-length = 130      # Robot Framework lines tend to be longer
+max-line-length = 130      # Max amount of char in a single line
 indent-string = '    '     # 4 spaces
+max-args = 6               # max amount of arguments
+
 [MESSAGES CONTROL]
 disable =
     C0114,  # missing-module-docstring (not always needed in RF projects)
     C0115,  # missing-class-docstring
-    W1203  #logging format
+    W1203   # logging format
 
 enable =
     W0611,  # unused-import
     W0612,  # unused-variable
     W0613   # unused-argument
+
 [BASIC]
 # Match Python files in your keywords/resources layers
 function-naming-style = snake_case
@@ -19,4 +22,4 @@ argument-naming-style = snake_case
 class-naming-style = PascalCase
 
 # Allow short names common in test automation (e.g. "db", "url")
-good-names = i,j,k,ex,Run,_,db,url,api
+good-names = Run,_,db,url,api

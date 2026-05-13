@@ -1,14 +1,18 @@
 *** Settings ***
 Documentation     Tests for Remuneration slip.
+Test Setup  Pulsar cleanup
+Test Teardown  Close Pulsar Client  ${pulsar_client}
+
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
+Library    resources/test_helper_pulsar.py
 Library    libraries/wage-document.py
 Library    api/pulsar/pulsar_cleanup.py
-Library    api/pulsar/pulsar_client.py
 Library    Collections
 
 *** Variables ***
 ${client}
+${pulsar_client}
 ${ENV}
 ${result}
 ${factory}
@@ -20,8 +24,6 @@ ${wage_validation_end_date}
 Verify that when I have a contract for a managing director the Remuneration slip event is generated
     [Documentation]  We want to check if the Remuneration slip is generated for a Managing director contract
     [Tags]  C_7236  ManagingDirector  RemunerationSlip  Pulsar
-    [Setup]
-    Pulsar cleanup
     Given I have a company and an employee with a managing director contract
     When I finalize the wages for the managing director
     Then The remuneration slip event should be generated
@@ -29,8 +31,6 @@ Verify that when I have a contract for a managing director the Remuneration slip
 Verify that when I have a contract for a managing director with a company car the Remuneration slip event is generated
     [Documentation]  We want to check if the Remuneration slip is generated for a Managing director contract with a company car
     [Tags]  C_7237  ManagingDirector  RemunerationSlip  Pulsar
-    [Setup]
-    Pulsar cleanup
     Given I have a company and an employee with a managing director contract with a company car
     When I finalize the wages for the managing director
     Then The remuneration slip event should be generated
@@ -38,7 +38,10 @@ Verify that when I have a contract for a managing director with a company car th
 
 *** Keywords ***
 Pulsar cleanup
-    Clean up  env=${ENV}
+    ${pulsar_client}=  Open Pulsar Client  allow_log=True
+    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
+    ${pulsar_client}=  Open Pulsar Client
+    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
 
 I have a company and an employee with a managing director contract
     ${c}=    Create Base Setup  client=${client}  prefix=mdtst   agreement_type=managing_director
@@ -84,6 +87,6 @@ The remuneration slip event should be generated
     END
 
 The pulsar remuneration slip event should be generated for the employee
-    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=RemunerationSlipCreatedPublicEvent  ess_reference=${result}[person][ssin]
+    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=RemunerationSlipCreatedPublicEvent  ess_reference=${result}[person][ssin]
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No remuneration slip is generated for person with ssin: ${result}[person][ssin]"

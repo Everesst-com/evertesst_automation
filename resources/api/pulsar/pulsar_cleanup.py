@@ -4,7 +4,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pulsar import ConsumerType, InitialPosition, Timeout
 from pulsar_events import pulsar_events
-from pulsar_client import create_client, Client
+from pulsar_client import PulsarClient
+from pulsar import Client
 
 logger = logging.getLogger(__name__)
 
@@ -44,22 +45,31 @@ def drain_event(client: Client, env: str, pulsar_event: str) -> str:
             consumer.close()
     except Exception as e:
         return f"[{pulsar_event}] FAILED to connect: {e}"
-    
+
     return f"[{pulsar_event}] OK — {acked} messages acknowledged"
 
 
-def cleanup(env: str):
-    supported_events = pulsar_events()
+def cleanup(env: str, pulsar_client:PulsarClient):
+    """
+    This will clean all messages from all queues
+    Args:
+        env The environment where the tests will run
+        client the PulsarClient instance to work with
+    """
 
-    # deduplicate: pulsar_events has aliases (e.g. "basic_wages" and "basic-wages" → same topic)
+    if not pulsar_client.is_open:
+        logger.info("Client was not open opening client")
+        pulsar_client.open()
+
+    supported_events = pulsar_events()
     unique_topics = set(supported_events.supported_events.values())
     logger.info(f"Starting cleanup for env='{env}' — {len(unique_topics)} unique topics, {MAX_WORKERS} workers")
-    client = create_client(allow_log=False)
+
     try:
         start = time.time()
         with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
             futures = {
-                executor.submit(drain_event, client, env, topic): topic
+                executor.submit(drain_event, pulsar_client.client, env, topic): topic
                 for topic in unique_topics
             }
             for future in as_completed(futures):
@@ -69,4 +79,4 @@ def cleanup(env: str):
         logger.info(f"Cleanup done in {elapsed:.1f}s")
     finally:
         logger.info("Closing client")
-        client.close()
+        pulsar_client.close()

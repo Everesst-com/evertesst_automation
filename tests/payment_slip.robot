@@ -1,15 +1,19 @@
 *** Settings ***
 Documentation     Tests for Payment Slip.
+Test Setup  Pulsar cleanup
+Test Teardown  Close Pulsar Client  ${pulsar_client}
+
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
-Library    libraries/wage-document.py
+Library    resources/test_helper_pulsar.py
 Library    resources/utils/json_helpers.py
+Library    libraries/wage-document.py
 Library    api/pulsar/pulsar_cleanup.py
-Library    api/pulsar/pulsar_client.py
 Library    Collections
 
 *** Variables ***
 ${client}
+${pulsar_client}
 ${ENV}
 ${result}
 ${factory}
@@ -23,8 +27,6 @@ ${events}
 Verify that the payment slip is generated for a WITE COLLAR employee
     [Documentation]    Verify that the payment slip is generated with for a WHITE COLLAR employee.
     [Tags]  C_6130   PaymentSlip   WhiteCollar  Pulsar
-    [Setup] 
-    Pulsar cleanup
     Given I have created a company, an employee and a agreement
     When I finalize the wages for the employee
     Then The payment slip should be generated for the employee
@@ -33,8 +35,6 @@ Verify that the payment slip is generated for a WITE COLLAR employee
 Verify that the payment slip contains the otherTransportCommutingExemption
     [Documentation]    Verify that the payment slip is generated otherTransportCommutingExemption.
     [Tags]  C_7813  PaymentSlip  otherTransportCommutingExemption  Pulsar
-    [Setup]
-    Pulsar cleanup
     Given I have created a company, an employee and a agreement
     When I add the commute of the OtherTransport
     And I finalize the wages for the employee
@@ -44,8 +44,6 @@ Verify that the payment slip contains the otherTransportCommutingExemption
 Verify that the payment slip is generated for a BLUE COLLAR employee
     [Documentation]    Verify that the payment slip is generated for a BLUE COLLAR employee.
     [Tags]  C_6131   PaymentSlip   BlueCollar  Pulsar
-    [Setup] 
-    Pulsar cleanup
     Given I have created a company, an employee and a agreement for a blue collar employee
     When I finalize the wages for the employee
     Then The payment slip should be generated for the employee
@@ -54,8 +52,6 @@ Verify that the payment slip is generated for a BLUE COLLAR employee
 Verify that the payment slip is generated for a employee with a company car
     [Documentation]    Verify that the payment slip is generated for a employee with a company car.
     [Tags]  C_6132   PaymentSlip   WhiteCollar  CompanyCar  Pulsar
-    [Setup] 
-    Pulsar cleanup
     Given I have created a company, an employee and a agreement with a company car for that employee
     When I finalize the wages for the employee
     Then The payment slip should be generated for the employee
@@ -63,9 +59,7 @@ Verify that the payment slip is generated for a employee with a company car
 
 Verify that the payment slip is generated for a FLEXI employee
     [Documentation]  Verify that the payment slip is generated for a FLEXI employee
-    [Tags]  PaymentSlip  Flexi  Pulsar
-    [Setup]
-    Pulsar cleanup
+    [Tags]  C_8353   PaymentSlip  Flexi  Pulsar
     Given I have created a company, an employee and a FLEXI agreement
     When I finalize the wages for the employee
     Then The payment slip should be generated for the employee
@@ -73,7 +67,10 @@ Verify that the payment slip is generated for a FLEXI employee
 
 *** Keywords ***
 Pulsar cleanup
-    Clean up  env=${ENV}
+    ${pulsar_client}=  Open Pulsar Client  allow_log=True
+    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
+    ${pulsar_client}=  Open Pulsar Client
+    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
 
 I have created a company, an employee and a agreement
     ${start_date}=  Get Date  year=2024   month=1   day=1
@@ -159,7 +156,7 @@ The payment slip should be generated for the employee
     END
     
 The pulsar payment slip event should be generated for the employee
-    ${pulsar_events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=PayslipCreatedPublicEvent  ess_reference=${result}[person][ssin]
+    ${pulsar_events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=PayslipCreatedPublicEvent  ess_reference=${result}[person][ssin]
     ${length}=  Get Length  ${pulsar_events}
     Should Be True   ${length} > 0  msg=f"No public event found for person ssin: ${result}[person][ssin]"
     Log List  ${pulsar_events}
