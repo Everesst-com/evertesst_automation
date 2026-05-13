@@ -33,13 +33,21 @@ def random_reference(prefix: str) -> str:
     return f"{prefix}{secrets.token_hex(2)}"
 
 def create_allocation(allocation_key: str, cost_center: str, fraction: float) -> Dict:
+    """This will create an allocation"""
     return {
         allocation_key: {
             cost_center: fraction
         }
     }
 
-def create_multiple_allocation(allocation_key: str, cost_center: str, fraction: float, cost_centers1:str, fraction1:float) -> Dict:
+def create_multiple_allocation(
+    allocation_key: str,
+    cost_center: str,
+    fraction: float,
+    cost_centers1:str,
+    fraction1:float
+) -> Dict:
+    """This will create multiple allocation"""
     return {
         allocation_key: {
             cost_center: fraction,
@@ -48,6 +56,7 @@ def create_multiple_allocation(allocation_key: str, cost_center: str, fraction: 
     }
 
 def create_costCenter(cost_center:str, fraction:float) -> Dict:
+    """This will create a cost center"""
     return {
         "value": cost_center,
         "decimalFraction": fraction
@@ -78,7 +87,7 @@ async def create_base_setup(
     """
     start_date = start_date or get_date(month=1, day=1)
     wage_validation_end_date = wage_validation_end_date or get_date(months=2, day=31)
-    
+
     factory = BuilderFactory(
         client=client,
         finalization_group=kwargs.pop('finalization_group', DEFAULT_FINALIZATION_GROUP),
@@ -86,9 +95,9 @@ async def create_base_setup(
         global_end_date=end_date,
         skip_if_exists=True,
     )
-    
+
     random_hash = secrets.token_hex(2)
-    
+
     setup_kwargs = {
         'company_ess_reference': f"{prefix}{random_hash}",
         'person_ess_reference': f"w{prefix}{random_hash}",
@@ -97,7 +106,7 @@ async def create_base_setup(
         'wage_validation_end_date': wage_validation_end_date,
         **kwargs
     }
-    
+
     # Add company date overrides if provided
     if company_start_date is not None:
         setup_kwargs['company_start_date'] = company_start_date
@@ -105,13 +114,17 @@ async def create_base_setup(
         setup_kwargs['company_end_date'] = company_end_date
     logging.info(f"Creating base setup with arguments: {setup_kwargs}")
     setup = await factory.create_full_setup(**setup_kwargs)
-    
+
     return factory, setup, start_date
 
-async def create_secondary_person_and_agreement(factory: BuilderFactory, company_ess_reference: str, wage_validation_end_date: str,
-        person_ess_reference: str | None, 
+async def create_secondary_person_and_agreement(
+        factory: BuilderFactory,
+        company_ess_reference: str,
+        wage_validation_end_date: str,
+        person_ess_reference: str | None,
         agreement_type: str = "employee",
-        nature_of_work: str = "WHITE_COLLAR") -> Dict:
+        nature_of_work: str = "WHITE_COLLAR"
+) -> Dict:
     """Create a secondary person and agreement under the given company."""
     setup = await factory.create_full_setup(
         company_ess_reference=company_ess_reference,
@@ -128,7 +141,7 @@ async def verify_events(events_workflow, **kwargs) -> List[Dict]:
         events = await events_workflow.get_wage_calculation_public_events(**kwargs)
     else:
         events = await events_workflow.get_employer_social_security_public_events(**kwargs)
-    
+
     return events
 
 def get_triggered_at(setup: Dict):
@@ -152,7 +165,7 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
         AssertionError if event not found or field doesn't match
     """
     todo_events = await TodoService.test_support.public_events.get(client)
-    
+
     # Determine the ID field name based on event type
     if "Person" in event_type:
         id_field = "personId"
@@ -163,11 +176,11 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
     else:
         # Most agreement-related events use agreementEssReference
         id_field = "agreementEssReference"
-    
+
     test_event = next((e for e in todo_events 
             if e["@type"] == event_type 
             and e.get(id_field) == entity_id), None)
-    
+
     assert test_event, f"Event {event_type} not found for {id_field}={entity_id}"
     assert test_event["validationErrors"], "No validation errors in event"
     assert expected_field in test_event["validationErrors"][0]["valueByKey"], \
@@ -175,7 +188,14 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
 
     return test_event
 
-async def create_structural_agreement_reimbursement(client,structural_employee_agreement:str, reimbursement_code:int, amount:int, start_date:str, end_date:str | None = None) -> Dict:
+async def create_structural_agreement_reimbursement(
+    client,
+    structural_employee_agreement:str,
+    reimbursement_code:int,
+    amount:int,
+    start_date:str,
+    end_date:str | None = None
+) -> Dict:
     """
     This will create a reimbursement for a structural employee agreement.
     
@@ -196,7 +216,7 @@ async def create_structural_agreement_reimbursement(client,structural_employee_a
     builder = RegisterReimbursementsBuilder(client)
     result = await builder.get_structural_employee_agreements_reimbursement(structural_employee_agreement)
     logger.info(f"Existing reimbursements: {result}")
-    
+
     result = await builder.set_structural_employee_agreements_reimbursement(
         agreement_id=structural_employee_agreement,
         start_date=start_date,
@@ -208,11 +228,11 @@ async def create_structural_agreement_reimbursement(client,structural_employee_a
     return result
 
 async def create_managing_director_reimbursement(
-    client, 
-    employee_agreement:str, 
-    reimbursement_code:int, 
-    amount:int, 
-    start_date:str, 
+    client,
+    employee_agreement:str,
+    reimbursement_code:int,
+    amount:int,
+    start_date:str,
     end_date:str | None = None
 ) -> Dict:
     """
@@ -246,12 +266,14 @@ async def create_managing_director_reimbursement(
 
     return result
 
-async def create_student_reimbursement(client, 
-    employee_agreement:str, 
-    reimbursement_code:int, 
-    amount:int, 
-    start_date:str, 
-    end_date:str | None = None) -> Dict:
+async def create_student_reimbursement(
+    client,
+    employee_agreement:str,
+    reimbursement_code:int,
+    amount:int,
+    start_date:str,
+    end_date:str | None = None
+) -> Dict:
     """
     This will create a reimbursement for a student agreement.
     
@@ -327,7 +349,12 @@ async def create_debt_for_person(
     )
     return result
 
-async def create_invalid_setup(client, start_date:str, company_ess_ref: str, person_ess_ref: str) -> tuple[BuilderFactory, Dict, str]:
+async def create_invalid_setup(
+    client,
+    start_date:str,
+    company_ess_ref: str,
+    person_ess_ref: str
+) -> tuple[BuilderFactory, Dict, str]:
     """
     This will create a base setup with an invalid imposed wage element.
     
@@ -382,7 +409,11 @@ async def create_invalid_setup(client, start_date:str, company_ess_ref: str, per
     }
     return factory, result, start_date
 
-async def add_career_break(factory:BuilderFactory, agreement_ess_ref:str) -> Dict:
+async def add_career_break(
+    factory:BuilderFactory,
+    agreement_ess_ref:str
+) -> Dict:
+    """This will add a career break"""
     wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
     wt_builder.add_working_time(
         start_date=get_date(month=3, day=1),
@@ -398,7 +429,12 @@ async def add_career_break(factory:BuilderFactory, agreement_ess_ref:str) -> Dic
     result = await wt_builder.build()
     return result
 
-async def add_involuntary_part_times(factory:BuilderFactory, person_ess_reference:str, agreement_ess_ref:str) -> Dict:
+async def add_involuntary_part_times(
+    factory:BuilderFactory,
+    person_ess_reference:str,
+    agreement_ess_ref:str
+) -> Dict:
+    """This will add involuntary part time"""
     await factory.update_person_involuntary_part_times(
         person_ess_reference=person_ess_reference,
         involuntary_part_times=[
@@ -435,7 +471,12 @@ async def add_involuntary_part_times(factory:BuilderFactory, person_ess_referenc
     result = await wt_builder.build()
     return result
 
-async def add_progressive_work_resumption(factory:BuilderFactory, agreement_ess_ref:str, person_ess_ref:str) -> Dict:
+async def add_progressive_work_resumption(
+    factory:BuilderFactory,
+    agreement_ess_ref:str,
+    person_ess_ref:str
+) -> Dict:
+    """ this will add progressive work resumption"""
     # Add illness performance
     perf_builder = factory.create_performances(
         agreement_ess_reference=agreement_ess_ref,
@@ -447,7 +488,7 @@ async def add_progressive_work_resumption(factory:BuilderFactory, agreement_ess_
         code="0050",
     )
     await perf_builder.build()
-        
+
     # Add progressive work resumption permissions
     await factory.update_person_progressive_work_resumption_permissions(
         person_ess_reference=person_ess_ref,
@@ -460,7 +501,7 @@ async def add_progressive_work_resumption(factory:BuilderFactory, agreement_ess_
             }
         ],
     )
-        
+
     # Add working time with progressive illness
     wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
     wt_builder.add_working_time(
@@ -482,7 +523,11 @@ async def add_progressive_work_resumption(factory:BuilderFactory, agreement_ess_
     result = await wt_builder.build()
     return result
 
-async def add_performance(factory:BuilderFactory, agreement_ess_ref:str) -> Dict:
+async def add_performance(
+    factory:BuilderFactory,
+    agreement_ess_ref:str
+) -> Dict:
+    """This will add an performance"""
     perf_builder = factory.create_performances(
         agreement_ess_reference=agreement_ess_ref,
         agreement_type="employee",
@@ -497,6 +542,7 @@ async def add_performance(factory:BuilderFactory, agreement_ess_ref:str) -> Dict
     return result
 
 async def add_working_times(factory:BuilderFactory, agreement_ess_ref:str) -> Dict:
+    """This will add working times"""
     # Add working time schedules
     wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
 
@@ -515,20 +561,29 @@ async def add_working_times(factory:BuilderFactory, agreement_ess_ref:str) -> Di
     result = await wt_builder.build()
     return result
 
-async def add_wage_elements(factory:BuilderFactory, agreement_ess_ref:str, wage_element_code:str, amount:float) -> Dict:
+async def add_wage_elements(
+    factory:BuilderFactory,
+    agreement_ess_ref:str,
+    wage_element_code:str,
+    amount:float
+) -> Dict:
+    """this will add an wage element"""
     return await factory.update_agreement_imposed_gross_wage_elements(
-        agreement_ess_reference=agreement_ess_ref, 
+        agreement_ess_reference=agreement_ess_ref,
         wage_elements=[{"code": wage_element_code, "amount": amount}]
-        )
+    )
 
-async def change_basic_wage_for_agreement(factory:BuilderFactory, agreement_ess_ref:str, new_wage:float) -> Dict:
+async def change_basic_wage_for_agreement(
+    factory:BuilderFactory,
+    agreement_ess_ref:str, new_wage:float
+) -> Dict:
+    """This will change wage"""
     return await factory.update_agreement_basic_wages(
         agreement_ess_reference=agreement_ess_ref,
         full_time_basic_wage=new_wage
     )
 
 # async def change_imposed_wage_advances(factory:BuilderFactory, agreement_ess_ref:str, value:float) -> Dict:
-    
 #     result = await factory.update_agreement_imposed_gross_wage_elements()
 #     return result
 
@@ -580,18 +635,18 @@ async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     agreement_type = setup["agreement"].get("agreement_type", "employee")
     logger.info(f'Agreement Type: {agreement_type}, Is Flexi: {is_flexi}')
     if is_flexi:
-        service_path = EmployerEmployeeService.v1.occasional_employee_agreements
+        service_path = EmployerEmployeeService.v2.occasional_employee_agreements
     elif agreement_type.upper() == "MANAGING_DIRECTOR":
-        service_path = EmployerEmployeeService.v1.managing_director_agreements
+        service_path = EmployerEmployeeService.v2.managing_director_agreements
     else:
-        service_path = EmployerEmployeeService.v1.structural_employee_agreements
+        service_path = EmployerEmployeeService.v2.structural_employee_agreements
     logger.info(f"Using service path: {service_path}")
     # Handle nested paths like "financial_products.stock_options"
     endpoint_parts = endpoint_path.split('.')
-    endpoint = service_path.by_ess_reference
+    endpoint = service_path.by_id
     for part in endpoint_parts:
         endpoint = getattr(endpoint, part)
-    
+
     return endpoint
 
 async def put_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict):
@@ -607,7 +662,7 @@ async def put_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict
     Returns:
         Response object
     """
-    agreement_reference = setup["agreement"]["agreement_ess_reference"]
+    agreement_reference = setup["agreement"]["agreement_id"]
     endpoint = await get_agreement_endpoint(setup, endpoint_path)
     logger.info(f"Putting data to endpoint {endpoint_path} with data: {data}")
     return await endpoint.put(client, agreement_reference, data=data)
@@ -629,11 +684,11 @@ async def post_agreement_data(client, setup: Dict, endpoint_path: str, data: Dic
     endpoint = await get_agreement_endpoint(setup, endpoint_path)
     return await endpoint.post(client, agreement_reference, data=data)
 
-async def set_stock_options(client, 
-    setup:Dict, 
+async def set_stock_options(client,
+    setup:Dict,
     calculationDate:str,
-    value:int, 
-    taxWithholdingAtSource:int, 
+    value:int,
+    taxWithholdingAtSource:int,
     valuatedPercentage:int
 ) -> Dict:
     """
@@ -654,10 +709,11 @@ async def set_stock_options(client,
             "taxWithholdingAtSource": taxWithholdingAtSource, "valuatedPercentage": valuatedPercentage
         }]
     })
-    return response 
+    return response
 
-async def set_cost_allocation(client,
-    setup:Dict, 
+async def set_cost_allocation(
+    client,
+    setup:Dict,
     allocation:Dict
 ) -> Dict:
     """
@@ -665,7 +721,8 @@ async def set_cost_allocation(client,
 
     :param client: Test client
     :param setup: Agreement setup dict
-    :param allocation: allocation dict containing cost center and fraction, e.g. {"BlueColor":{"costCenter1": 0.5, "costCenter2": 0.5}}
+    :param allocation: allocation dict containing 
+        cost center and fraction, e.g. {"BlueColor":{"costCenter1": 0.5, "costCenter2": 0.5}}
     :return: Response object from the PUT request
     """
     response = await put_agreement_data(client, setup, "financial_allocation_rules", {
@@ -679,8 +736,8 @@ async def set_cost_allocation(client,
     })
     return response
 
-async def set_accounting_division(client, 
-    setup:Dict, 
+async def set_accounting_division(client,
+    setup:Dict,
     accountingOrganization:str,
     accountingProfile:str,
     cost_centers:List[Dict]

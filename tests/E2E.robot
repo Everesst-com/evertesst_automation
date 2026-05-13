@@ -1,17 +1,21 @@
 *** Settings ***
 Documentation     Tests for public events for different employment types.
+Test Setup  Pulsar cleanup
+Test Teardown  Close Pulsar Client  ${pulsar_client}
+
 Library        resources/test_helpers.py
 Library        resources/test_helpers_wages.py
 Library        resources/test_helpers_events.py
+Library        resources/test_helper_pulsar.py
 Library        actions/event_catalog.py
 Library        Collections
 Library        utils/json_helpers.py
 Library        api/pulsar/pulsar_cleanup.py
-Library        api/pulsar/pulsar_client.py
 
 *** Variables ***
 ${result}
 ${ENV}
+${pulsar_client}
 ${client}
 ${factory} 
 ${wage_result}
@@ -22,8 +26,6 @@ ${start_date}
 Verify that all the public events are generated for a basic white collar employee after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6003  WhiteCollar   PublicEvents  Regression  Pulsar
-    [Setup]
-    Pulsar cleanup
     Given I create a company, an employee and an white collar contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
@@ -47,8 +49,6 @@ Verify that all the public events are generated for a basic white collar employe
 Verify that all the public events are generated for a basic Blue collar employee after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6004  BlueCollar   PublicEvents  Regression  Pulsar
-    [Setup]
-    Pulsar cleanup
     Given I create a company, an employee and a blue collar contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
@@ -73,8 +73,6 @@ Verify that all the public events are generated for a basic Blue collar employee
 Verify that the different public events are generated for a Flexi employee after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6005  Flexi   PublicEvents  Regression  Pulsar
-    [Setup]
-    Pulsar cleanup
     Given I create a company, an employee and a flexi contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
@@ -90,8 +88,6 @@ Verify that the different public events are generated for a Flexi employee after
 Verify that the different public events are generated for a Managing Director after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6006  ManagingDirector   PublicEvents  Regression
-    [Setup]
-    Pulsar cleanup
     Given I create a company, an employee and an Managing Director contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
@@ -106,7 +102,10 @@ Verify that the different public events are generated for a Managing Director af
 
 *** Keywords ***
 Pulsar cleanup
-    Clean up  env=${ENV}
+    ${pulsar_client}=  Open Pulsar Client  allow_log=True
+    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
+    ${pulsar_client}=  Open Pulsar Client
+    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
 
 I create a company, an employee and an white collar contract for that employee
     ${start_date}=  Get Date  year=2024   month=1   day=1
@@ -218,7 +217,7 @@ The settlements event should contain data
     Log List  ${unique_events}
 
 The pulsar ${event} events should contain data for the company
-    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=${event}  ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=700
+    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=700
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event found for company: ${result}[company][company_ess_reference]"
     Log List  ${events}
@@ -227,7 +226,7 @@ The pulsar ${event} events should contain data for the company
     Should Be True  ${length}>0  msg="No event found with type: ${event}"
 
 The pulsar ${event} event should contain data for the employee
-    ${events}=  Pulsar Event Reader For Ess Ref  env=${ENV}  event_name=${event}  ess_reference=${result}[person][person_ess_reference]  timeout_milliseconds=700
+    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  ess_reference=${result}[person][person_ess_reference]  timeout_milliseconds=700
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No pulsar event found for person with person ess_ref: ${result}[person][person_ess_reference]"
     Log List  ${events}

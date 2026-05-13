@@ -51,7 +51,11 @@ class CompanyV2:
         self.validate_responses = validate_responses
         self.transferred_employer_target_group_deductions = transferred_employer_target_group_deductions
         self.contract_ess_reference = f"CONT-{self.company_ess_reference}"
-        
+        self.contract_data = None
+        self.employer_target_group_deduction_rights = None
+        self.person_onboarding_id = None
+        self.service_group = None
+
     def with_global_attributes(
             self,
             company_ess_reference: Optional[str] = None,
@@ -427,7 +431,7 @@ class CompanyV2:
             )
             self.contract_id = response.body.get("contractId") if response.body else None
             return self
-        
+
         self.service_group = f"SG-{self.company_ess_reference}"
 
         body = {
@@ -458,7 +462,7 @@ class CompanyV2:
             raise Exception(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
         self.contract_data = response.body
         return self
-    
+
     async def update_name(self, company_id, ess_ref:str, new_name: str) -> Dict:
         """Update the company name."""
         body={
@@ -467,17 +471,17 @@ class CompanyV2:
         response = await self.service.v2.companies.by_id.name.put(self.client, company_id, body)
         if self.validate_responses and response.status not in [200, 204]:
             raise Exception(f"Failed to update company name. Status: {response.status}, Body: {response.body}")
-        
+
         response = await self.service.test_support.companies.by_ess_reference.get(self.client, ess_ref)
         logger.info(f"Updated company data: {response.body}")
         return response.body
-    
+
     async def _check_target_group_deduction_rights_exist(self, quarter:str) -> bool:
         """Check if target group deduction rights already exist."""
         try:
             response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.get(
                 client=self.client,
-                company_ess_reference=self.company_ess_reference,
+                ess_reference=self.company_ess_reference,
                 quarter_year=quarter[:4],
                 quarter_ordinal=quarter[4:]
             )
@@ -491,29 +495,29 @@ class CompanyV2:
         quarter = self.determine_quarter(self.start_date)
         if self.skip_if_exists and await self._check_target_group_deduction_rights_exist(quarter):
             return self
-        else:
-            body = {
-                "quarter": quarter,
-                "essReference": self.company_ess_reference,
-                "editedRights": [
-                    {
-                        "rightType": 1,
-                        "actionRight": "APPLY",
-                        "startDate": convert_to_iso_format(self.start_date),
-                        "startQuarter": quarter,
-                        "endQuarter": "",
-                        "numberOfQuartersAppliedBeforeOnboarding": 0,
-                        "numberOfQuartersApplied": 0
-                    }
-                ]
-            }
-            logger.info(f"Creating employer target group deduction rights with body: {body}")
-            response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.put(
-                self.client, body
-            )
-            if self.validate_responses and response.status != 204:
-                raise Exception(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
-            
+
+        body = {
+            "quarter": quarter,
+            "essReference": self.company_ess_reference,
+            "editedRights": [
+                {
+                    "rightType": 1,
+                    "actionRight": "APPLY",
+                    "startDate": convert_to_iso_format(self.start_date),
+                    "startQuarter": quarter,
+                    "endQuarter": "",
+                    "numberOfQuartersAppliedBeforeOnboarding": 0,
+                    "numberOfQuartersApplied": 0
+                }
+            ]
+        }
+        logger.info(f"Creating employer target group deduction rights with body: {body}")
+        response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.put(
+            self.client, body
+        )
+        if self.validate_responses and response.status != 204:
+            raise Exception(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
+
         response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.get(
             client=self.client,
             ess_reference=self.company_ess_reference,
@@ -545,14 +549,16 @@ class CompanyV2:
             "employer_target_group_deduction_rights": self.employer_target_group_deduction_rights,
             "skipped": self.skipped_steps if self.skip_if_exists else [],
         }
-    
+
     async def get_contract_of_company(self, company_id: str) -> Dict:
+        """This will get the contract details pf a company"""
         response = await self.service.test_support.contracts.get(self.client)
         logger.info(f"Contracts for company_id {company_id}: {response.body}")
         contract = next((contract for contract in response.body if contract.get("companyId") == company_id), None)
         return contract if contract else {}
-    
+
     async def get_company_by_ess_reference(self, ess_reference: str) -> Dict:
+        """This will get the company details using the ess_ref"""
         response = await self.service.test_support.companies.by_ess_reference.get(self.client, ess_reference=ess_reference)
         if response.body is not None and response.body != {}:
             contract = await self.get_contract_of_company(response.body.get("companyId"))
@@ -568,4 +574,5 @@ class CompanyV2:
                 "end_date": "",
                 "skipped": [],
             }
-        else: return {}
+
+        return {}

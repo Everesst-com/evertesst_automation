@@ -1,5 +1,5 @@
 import json
-from typing import Any, Dict, Optional, Literal, List
+from typing import Dict, Optional, Literal, List
 import copy
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService

@@ -16,8 +16,8 @@ def get_triggered_at(setup: Dict):
     return convert_to_datetime(setup["wage_validation"]["results"][0]["creationTime"])
 
 async def recalculate_wage(
-    factory: BuilderFactory, 
-    triggered_at: str, 
+    factory: BuilderFactory,
+    triggered_at: str,
     wage_period_end_date: str
 ) -> tuple[List[Dict], Dict]:
     """Recalculate wage after performance update."""
@@ -37,7 +37,7 @@ async def recalculate_wage(
     return new_results, new_validation
 
 async def get_wage_calculation_details(
-    factory: BuilderFactory, 
+    factory: BuilderFactory,
     calculation_id: str
 ) -> Dict:
     """Get wage calculation details."""
@@ -45,8 +45,8 @@ async def get_wage_calculation_details(
     return await wage_workflow.get_wage_calculation_details(calculation_id)
 
 async def get_wage_calculation_element_details(
-    factory:BuilderFactory, 
-    wage_calculation_id:str, 
+    factory:BuilderFactory,
+    wage_calculation_id:str,
     wage_element_id:str
 ) -> Dict:
     """
@@ -57,8 +57,8 @@ async def get_wage_calculation_element_details(
     return element_detail
 
 async def get_wage_element_details(
-    factory: BuilderFactory, 
-    calculation_id: str, 
+    factory: BuilderFactory,
+    calculation_id: str,
     element_id: str
 ) -> Dict:
     """Get wage calculation element details."""
@@ -66,8 +66,8 @@ async def get_wage_element_details(
     return await wage_workflow.get_wage_calculation_element_details(calculation_id, element_id)
 
 async def finalize_employee_wages(
-    factory: BuilderFactory, 
-    wage_period_end_date: str, 
+    factory: BuilderFactory,
+    wage_period_end_date: str,
     start_date: str
 ) -> Dict:
     """
@@ -108,7 +108,7 @@ async def wait_for_calculation_and_validate(
     validation = await wage_workflow.validate_wage_results(
         wage_period_end_date=wage_period_end_date
     )
-    
+
     return new_results, validation
 
 async def finalize_wages(
@@ -144,11 +144,11 @@ async def finalize_md_wages(
     return finalization_result
 
 async def complete_wage_calculation(
-    factory:BuilderFactory, 
-    setup:Dict, 
-    end_date:str, 
-    start_date:str, 
-    cancel:bool = False, 
+    factory:BuilderFactory,
+    setup:Dict,
+    end_date:str,
+    start_date:str,
+    cancel:bool = False,
     finalization_type:str = 'CURRENT_WAGE_PERIOD_AND_CORRECTIONS'
 ) -> Dict:
     """Finalize wage calculation using the factory's wage workflow.
@@ -162,9 +162,20 @@ async def complete_wage_calculation(
     """
     wage_workflow = factory.get_wage_workflow()
     if setup["agreement"]["agreement_type"] == "managing_director":
-        finalization_result = await finalize_md_wages(wage_workflow, wage_period_end_date=end_date, start_date=start_date, finalization_type=finalization_type)
+        finalization_result = await finalize_md_wages(
+            wage_workflow,
+            wage_period_end_date=end_date,
+            start_date=start_date,
+            finalization_type=finalization_type
+        )
     else:
-        finalization_result = await finalize_wages(wage_workflow, wage_period_end_date=end_date, start_date=start_date, cancel=cancel, finalization_type=finalization_type)
+        finalization_result = await finalize_wages(
+            wage_workflow,
+            wage_period_end_date=end_date,
+            start_date=start_date,
+            cancel=cancel,
+            finalization_type=finalization_type
+        )
     await asyncio.sleep(5)
     return finalization_result
 
@@ -176,10 +187,11 @@ async def wait_for_wage_calculation(factory:BuilderFactory, setup:Dict, wage_per
         wage_workflow, wage_period_end_date, triggered_at
     )
 
-async def finalize_wage_calculation_group(factory: BuilderFactory, 
-    company_ess_reference: str, 
-    wage_period_end_date: str, 
-    start_date: str, 
+async def finalize_wage_calculation_group(
+    factory: BuilderFactory,
+    company_ess_reference: str,
+    wage_period_end_date: str,
+    start_date: str,
     excluded_ess_contract:str|None
 ) -> Dict:
     """Finalize wage calculation for a company using the factory's wage workflow."""
@@ -197,7 +209,12 @@ async def finalize_wage_calculation_group(factory: BuilderFactory,
         )
     return finalization_result
 
-async def validate_wage_results(factory:BuilderFactory, agreement_ess_reference:str | None, company_ess_reference:str | None, wage_validation_end_date:str) -> Dict:
+async def validate_wage_results(
+    factory:BuilderFactory,
+    agreement_ess_reference:str | None,
+    company_ess_reference:str | None,
+    wage_validation_end_date:str
+) -> Dict:
     """
     This will validate wage results using the factory's validation method.
     

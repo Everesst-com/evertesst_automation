@@ -26,7 +26,9 @@ def test(c, tag_name=None, env_name="test"):
         filtered=''
 
     c.run(
-        f'robot -P ./libraries -P ./resources -P ./ -P ./tests {filtered} -d results -x junit-report.xml -T -v ENV:{env_name} --listener EndpointCoverageListener --listener "ExceptionTracebackListener;ERROR" ./tests',
+        'robot -P ./libraries -P ./resources -P ./ -P ./tests '
+        +f'{filtered} -d results -x junit-report.xml -T -v ENV:{env_name} '
+        +'--listener EndpointCoverageListener --listener "ExceptionTracebackListener;ERROR" ./tests',
         env=env
     )
 
@@ -36,17 +38,17 @@ def collect(c):
     project_root = Path.cwd()
     env = {"PYTHONPATH": str(project_root)}
     c.run(
-        f'robot -P ./libraries -P ./resources -P ./ -P ./tests -d results --dryrun ./tests',
+        'robot -P ./libraries -P ./resources -P ./ -P ./tests -d results --dryrun ./tests',
         env=env
     )
-    
+
 @task
 def sync(c):
     """Fetch and generate service specifications"""
     project_root = Path.cwd()
     spec_dir = project_root / "resources" / "services" / "specs"
     service_dir = project_root / "resources" / "services"
-    
+
     env = {"PYTHONPATH": str(project_root)}
     c.run(
         f'python -m resources.sync.fetch_and_generate --env=test --spec-dir="{spec_dir}" --service-dir="{service_dir}"',
