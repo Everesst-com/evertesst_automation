@@ -7,7 +7,7 @@ from libraries.utils import calculate_global_period
 import logging
 logger = logging.getLogger(__name__)
 
-class _AgreementBuilder:
+class AgreementBuilder:
     """Builder for creating employee and managing director agreements."""
 
     EMPLOYEE_AGREEMENT_TEMPLATE = {
