@@ -7,7 +7,7 @@ from libraries.utils import calculate_global_period
 import logging
 logger = logging.getLogger(__name__)
 
-class AgreementBuilder:
+class _AgreementBuilder:
     """Builder for creating employee and managing director agreements."""
 
     EMPLOYEE_AGREEMENT_TEMPLATE = {
@@ -354,7 +354,7 @@ class AgreementBuilder:
             self.finalization_group = finalization_group
         return self
 
-    def with_overrides(self, step: str, overrides: Dict) -> "AgreementBuilder":
+    def with_overrides(self, step: str, overrides: Dict):
         self.overrides[step] = overrides
         return self
 
@@ -392,7 +392,7 @@ class AgreementBuilder:
         except Exception:
             return False
 
-    async def create_agreement(self) -> "AgreementBuilder":
+    async def create_agreement(self):
         """
         This will create the agreement
         """
@@ -615,7 +615,7 @@ class AgreementBuilder:
         """
         if self.agreement_type != "employee":
             raise ValueError("Activation allowances can only be added to employee agreements")
-        
+
         if self.is_flexi:
             raise ValueError("Activation allowances cannot be added to flexi agreements")
 
@@ -629,10 +629,10 @@ class AgreementBuilder:
         response = await self.service.v1.structural_employee_agreements.by_ess_reference.activation_allowance.put(
             self.client, self.agreement_ess_reference, body
         )
-        
+
         if self.validate_responses and response.status not in [200, 204]:
             raise Exception(f"Failed to add activation allowance. Status: {response.status}, Body: {response.body}")
-        
+
         return {"status": response.status, "body": response.body}
 
     async def build(self) -> Dict:
@@ -644,7 +644,7 @@ class AgreementBuilder:
 
         if self.imposed_wage_elements or not self.was_skipped:
             await self.add_imposed_gross_wage_elements()
-            
+
         return {
             "agreement_id": self.agreement_id,
             "agreement_ess_reference": self.agreement_ess_reference,

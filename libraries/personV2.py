@@ -1,4 +1,4 @@
-from typing import Any, Dict, Optional, Literal, List
+from typing import Dict, Optional, Literal, List
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from libraries.utils import calculate_global_period
@@ -88,6 +88,7 @@ class PersonV2:
         person_ess_reference: str,
         company_id: str,
         person_id: Optional[str] = None,
+        postal_code: Optional[str] = None,
         with_partner: bool = False,
         date_of_birth: Optional[str] = None,
         ssin: Optional[str] = None,
@@ -110,6 +111,7 @@ class PersonV2:
         self.validate_responses = validate_responses
         self.person_id = person_id
         self.person_ess_reference = person_ess_reference
+        self.postal_code = postal_code
 
         if date_of_birth:
             self.date_of_birth = date_of_birth
@@ -135,6 +137,7 @@ class PersonV2:
         self._apply_defaults()
 
     def set_person_ess_reference(self, ess_reference: str):
+        """Set the ESS reference for the person."""
         self.person_ess_reference = ess_reference
         self.body["essReference"] = self.person_ess_reference
 
@@ -144,7 +147,7 @@ class PersonV2:
         self.body["address"]["houseNumber"] = str(
             self.faker.random_int(min=1, max=200 if self.with_partner else 1000)
         )
-        self.body["address"]["postalCode"] = self.faker.postcode()
+        self.body["address"]["postalCode"] = self.faker.postcode() if not self.postal_code else self.postal_code
         self.body["address"]["street"] = self.faker.street_name()
 
         self.body["personName"]["firstName"] = self.faker.first_name()
@@ -226,6 +229,7 @@ class PersonV2:
         return deep_merge(body, self.overrides)
     
     async def get_person_by_ess_reference(self, ess_reference: str) -> Dict:
+        """Retrieve person details using ESS reference."""
         response = await self.service.test_support.persons.by_ess_reference.get(self.client, ess_reference)
         if response.body is not None and response.body != {}:
             return {
@@ -237,7 +241,6 @@ class PersonV2:
             }
         else:
             return {}
-    
 
     async def _check_person_exists(self) -> bool:
         """Check if person already exists."""
@@ -268,10 +271,10 @@ class PersonV2:
         response = await self.service.v2.persons.by_id.involuntary_part_times.put(
             self.client, self.person_id, body
         )
-        
+
         if self.validate_responses and response.status not in [200, 204]:
             raise Exception(f"Failed to add involuntary part times. Status: {response.status}, Body: {response.body}")
-        
+
         return {"status": response.status, "body": response.body}
 
     async def add_progressive_work_resumption_permissions(
@@ -293,10 +296,10 @@ class PersonV2:
         response = await self.service.v2.persons.by_id.progressive_work_resumption_permissions.put(
             self.client, self.person_id, body
         )
-        
+
         if self.validate_responses and response.status not in [200, 204]:
             raise Exception(f"Failed to add progressive work resumption permissions. Status: {response.status}, Body: {response.body}")
-        
+
         return {"status": response.status, "body": response.body}
 
     async def build(self) -> Dict:

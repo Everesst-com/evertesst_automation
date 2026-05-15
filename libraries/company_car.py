@@ -1,4 +1,4 @@
-from typing import Any, Dict, Optional, Literal
+from typing import Dict, Optional, Literal
 import copy
 from datetime import datetime
 from resources.helpers import fake
@@ -6,7 +6,7 @@ from resources.services.employer_employee_service import service as EmployerEmpl
 import logging
 logger = logging.getLogger(__name__)
 
-class CompanyCarBuilder:
+class _CompanyCarBuilder:
     """Builder for creating company cars and assigning them to agreements."""
 
     COMPANY_CAR_TEMPLATE = {
@@ -128,7 +128,7 @@ class CompanyCarBuilder:
         self,
         start_date: Optional[str] = None,
         end_date: Optional[str] = None,
-    ) -> "CompanyCarBuilder":
+    ):
         """Override global attributes."""
         if start_date:
             self.start_date = start_date
@@ -138,7 +138,7 @@ class CompanyCarBuilder:
 
     def with_overrides(
         self, step: str, overrides: Dict
-    ) -> "CompanyCarBuilder":
+    ):
         """Set field overrides for a specific step."""
         self.overrides[step] = overrides
         return self
@@ -176,7 +176,7 @@ class CompanyCarBuilder:
         except Exception:
             return False
 
-    async def create_company_car(self) -> "CompanyCarBuilder":
+    async def create_company_car(self):
         """Create the company car."""
         if self.skip_if_exists and await self._check_company_car_exists():
             self.was_skipped = True

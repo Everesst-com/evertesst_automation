@@ -5,7 +5,7 @@ from resources.services.contributions_deductions_component import service as Con
 import logging
 logger = logging.getLogger(__name__)
 
-class CompanyBuilder:
+class _CompanyBuilder:
     """Builder for creating a company with all required steps."""
 
     def __init__(
@@ -56,7 +56,7 @@ class CompanyBuilder:
         company_ess_reference: Optional[str] = None,
         start_date: Optional[str] = None,
         end_date: Optional[str] = None,
-    ) -> "CompanyBuilder":
+    ):
         """Override global attributes."""
         if company_ess_reference:
             self.company_ess_reference = company_ess_reference
@@ -75,7 +75,7 @@ class CompanyBuilder:
         quarter = (month - 1) // 3 + 1
         return f"{year}{quarter}"
 
-    def with_overrides(self, step: str, overrides: Dict) -> "CompanyBuilder":
+    def with_overrides(self, step: str, overrides: Dict):
         """Set field overrides for a specific step."""
         self.overrides[step] = overrides
         return self
@@ -121,7 +121,7 @@ class CompanyBuilder:
         except Exception:
             return False
 
-    async def create_onboarding(self) -> "CompanyBuilder":
+    async def create_onboarding(self):
         """Create company onboarding."""
         if self.skip_if_exists:
             company_exists = await self._check_company_exists()
@@ -149,7 +149,7 @@ class CompanyBuilder:
         self.onboarding_id = response.body
         return self
 
-    async def create_onboarding_with_person(self, person_ess_reference: str) -> "CompanyBuilder":
+    async def create_onboarding_with_person(self, person_ess_reference: str):
         """Create company onboarding with specific person."""
         if self.skip_if_exists:
             company_exists = await self._check_company_exists()
@@ -177,7 +177,7 @@ class CompanyBuilder:
         self.onboarding_id = response.body
         return self
 
-    async def create_person_onboarding(self, person_ess_reference: str) -> "CompanyBuilder":
+    async def create_person_onboarding(self, person_ess_reference: str):
         """Create person onboarding."""        
         body = {
             "personEssReference": person_ess_reference,
@@ -188,7 +188,7 @@ class CompanyBuilder:
         self.onboarding_id = response.body
         return self
     
-    async def finish_person_onboarding(self, person_ess_reference: str) -> "CompanyBuilder":
+    async def finish_person_onboarding(self, person_ess_reference: str):
         """Finish person onboarding."""
         body = {
             "personEssReference": person_ess_reference,
@@ -250,7 +250,7 @@ class CompanyBuilder:
             self.company_id = company_data.body.get("companyId") if company_data.body else None
         return self
 
-    async def create_social_security_employer(self) -> "CompanyBuilder":
+    async def create_social_security_employer(self):
         """Create social security employer information."""
         if "social_security" in self.skipped_steps or "company" in self.skipped_steps:
             return self
@@ -341,7 +341,7 @@ class CompanyBuilder:
             raise Exception(f"Failed to create social security employer. Status: {response.status}, Body: {response.body}")
         return self
 
-    async def create_employer_target_group_deductions(self) -> "CompanyBuilder":
+    async def create_employer_target_group_deductions(self):
         """Create employer target group deductions."""
         if "target_group_deductions" in self.skipped_steps or "company" in self.skipped_steps:
             return self
@@ -387,7 +387,7 @@ class CompanyBuilder:
             raise Exception(f"Failed to create target group deductions. Status: {response.status}, Body: {response.body}")
         return self
 
-    async def finish(self) -> "CompanyBuilder":
+    async def finish(self):
         """Finish the company onboarding."""
         if "finish" in self.skipped_steps or "company" in self.skipped_steps:
             return self
@@ -399,7 +399,7 @@ class CompanyBuilder:
             raise Exception(f"Failed to finish onboarding. Status: {response.status}, Body: {response.body}")
         return self
 
-    async def approve(self) -> "CompanyBuilder":
+    async def approve(self):
         """Approve the company onboarding."""
         if "approve" in self.skipped_steps or "company" in self.skipped_steps:
             return self
@@ -411,7 +411,7 @@ class CompanyBuilder:
             raise Exception(f"Failed to approve onboarding. Status: {response.status}, Body: {response.body}")
         return self
 
-    async def create_contract(self) -> "CompanyBuilder":
+    async def create_contract(self):
         """Create a contract for the company."""
         if self.skip_if_exists and await self._check_contract_exists():
             self.skipped_steps.append("contract")
@@ -458,7 +458,7 @@ class CompanyBuilder:
         try:
             response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.get(
                 client=self.client,
-                company_ess_reference=self.company_ess_reference,
+                ess_reference=self.company_ess_reference,
                 quarter_year=quarter[:4],
                 quarter_ordinal=quarter[4:]
             )
@@ -466,7 +466,7 @@ class CompanyBuilder:
         except Exception:
             return False
 
-    async def create_employer_target_group_deduction_rights(self) -> "CompanyBuilder":
+    async def create_employer_target_group_deduction_rights(self):
         """Create employer target group deduction rights."""
         from resources.utils.date_helpers import convert_to_iso_format
         quarter = self.determine_quarter(self.start_date)

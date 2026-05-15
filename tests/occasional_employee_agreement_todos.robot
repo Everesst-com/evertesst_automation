@@ -182,7 +182,7 @@ I have created a company and a agreement for an occasional employee
 
 I set an invalid basic wage type for the occasional employee
     ${r}=  Set Incorrect Basic Wage For Agreement  client=${client}   setup=${setup}  basic_wage=-1
-    Should Be Equal As Integers  ${r.status}   204 
+    Should Be Equal As Integers  ${r.status}   204
 
 I set an invalid working time type for the occasional employee
     ${r}=  Set Incorrect Working Times For Agreement  client=${client}   setup=${setup}

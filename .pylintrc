@@ -1,7 +1,8 @@
 [FORMAT]
 max-line-length = 130      # Max amount of char in a single line
 indent-string = '    '     # 4 spaces
-max-args = 6               # max amount of arguments
+max-args = 15              # max total amount of arguments
+max-positional-arguments=9 # max amount of positional arguments
 
 [MESSAGES CONTROL]
 disable =
@@ -16,10 +17,10 @@ enable =
 
 [BASIC]
 # Match Python files in your keywords/resources layers
+class-naming-style = PascalCase
 function-naming-style = snake_case
 variable-naming-style = snake_case
 argument-naming-style = snake_case
-class-naming-style = PascalCase
 
 # Allow short names common in test automation (e.g. "db", "url")
 good-names = Run,_,db,url,api

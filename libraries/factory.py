@@ -1,9 +1,5 @@
 from typing import Optional, Dict, Literal, List
 
-# from libraries.company import CompanyBuilder
-# from libraries.person import PersonBuilder
-# from libraries.agreement import AgreementBuilder
-# from libraries.company_car import CompanyCarBuilder
 from libraries.companyV2 import CompanyV2
 from libraries.personV2 import PersonV2
 from libraries.agreementV2 import AgreementV2
@@ -113,7 +109,7 @@ class BuilderFactory:
         end_date = kwargs.get("end_date", self.global_end_date)
         if is_flexi and not end_date:
             raise ValueError("Flexi agreements require an end_date to be specified")
-        
+
         return AgreementV2(
             self.client,
             person_id=person_id,
@@ -478,6 +474,7 @@ class BuilderFactory:
         person_ess_reference: str,
         with_partner: bool = False,
         age_category: Optional[Literal["youth", "senior"]] = None,
+        postal_code: Optional[str] = None,
         agreement_type: Literal["employee", "managing_director"] = "employee",
         is_flexi: bool = False,
         full_time_basic_wage: Optional[float] = None,
@@ -505,6 +502,7 @@ class BuilderFactory:
             person_ess_reference: str - The ESS reference of the person
             with_partner: bool - Whether to include a partner in the setup (default: False)
             age_category: Optional[Literal["youth", "senior"]] - Age category for the person (default: None)
+            postal_code: Optional[str] - Postal code for the person's address (default: None)
             agreement_type: Literal["employee", "managing_director"] - Type of agreement to create (default: "employee")
             full_time_basic_wage: Optional[float] - Full time basic wage amount (default: None)
             wage_category_name: Optional[str] - Wage category/scale name (default: None)
@@ -520,7 +518,8 @@ class BuilderFactory:
             company_end_date: Optional[str] - Override end date for company (default: uses global_end_date)
             agreement_start_date: Optional[str] - Override start date for agreement (default: uses global_start_date)
             agreement_end_date: Optional[str] - Override end date for agreement (default: uses global_end_date)
-            transferred_employer_target_group_deductions: Optional[Dict] - Target group deductions configuration to include during company creation
+            transferred_employer_target_group_deductions: Optional[Dict] - 
+                Target group deductions configuration to include during company creation
             joint_committee: Optional[str] - Joint committee code to use for agreement creation (default: None)
             nsso_worker_code: Optional[str] - NSSO worker code to use for agreement creation (default: None)
         """
@@ -529,7 +528,8 @@ class BuilderFactory:
         # Validate that flexi agreements have an end_date
         _agreement_end_date = agreement_end_date if agreement_end_date is not None else self.global_end_date
         if is_flexi and not _agreement_end_date:
-            raise ValueError("Flexi agreements require an end_date. Set global_end_date in BuilderFactory or provide agreement_end_date parameter")
+            raise ValueError("Flexi agreements require an end_date."+
+                "Set global_end_date in BuilderFactory or provide agreement_end_date parameter")
 
         company_kwargs = {"skip_if_exists": _skip_if_exists}
         if company_start_date is not None:
@@ -549,6 +549,7 @@ class BuilderFactory:
             person_ess_reference=person_ess_reference,
             with_partner=with_partner,
             age_category=age_category,
+            postal_code=postal_code,
             skip_if_exists=_skip_if_exists,
         )
         person_result = await person.build()
@@ -668,7 +669,7 @@ class BuilderFactory:
         """Update basic wages for an existing agreement."""
         agreement_data = self._get_tracked_agreement(agreement_ess_reference)
         logger.info(f"Found agreement data: {agreement_data}")
-        
+
         builder = AgreementV2(
             client=self.client,
             agreement_id=agreement_data["agreement_id"],
@@ -701,14 +702,11 @@ class BuilderFactory:
         self,
         agreement_ess_reference: str,
         imposed_wage_elements: List[Dict],
-        overwrite: bool = False,
-        start_date: Optional[str] = "",
-        end_date: Optional[str] = "",
+        overwrite: bool = False
     ) -> Dict:
         """Update imposed gross wage elements for an existing agreement."""
         agreement_data = self._get_tracked_agreement(agreement_ess_reference)
         logger.info(f"Found agreement data: {agreement_data}")
-        from .agreementV2 import AgreementV2
 
         builder = AgreementV2(
             client=self.client,
@@ -724,7 +722,7 @@ class BuilderFactory:
             overwrite_imposed=overwrite,
             validate_responses=self.validate_responses,
         )
-        
+
         response = await builder.add_imposed_gross_wage_elements()
 
         return {
@@ -733,7 +731,7 @@ class BuilderFactory:
             "response_status": response["status"],
             "response_body": response["body"],
         }
-        
+
     async def update_agreement_activation_allowance(
         self,
         agreement_ess_reference: str,
@@ -788,7 +786,7 @@ class BuilderFactory:
             "response_status": response["status"],
             "response_body": response["body"],
         }
-        
+
     async def update_person_involuntary_part_times(
         self,
         person_ess_reference: str,
@@ -797,7 +795,6 @@ class BuilderFactory:
         """Update involuntary part-time status for a person."""
         person_data = self._get_tracked_person(person_ess_reference)
         logger.info(f"Person info found: {person_data}")
-        from .personV2 import PersonV2
 
         builder = PersonV2(
             client=self.client,
@@ -824,7 +821,6 @@ class BuilderFactory:
         """Update progressive work resumption permissions for a person."""
         person_data = self._get_tracked_person(person_ess_reference)
         logger.info(f"Found person info: {person_data}")
-        from .personV2 import PersonV2
 
         builder = PersonV2(
             client=self.client,
