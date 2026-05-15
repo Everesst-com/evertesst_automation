@@ -11,7 +11,7 @@ from rich.panel import Panel
 from rich.table import Table
 from rich import box
 
-from cli.actions import read_messages, show_page
+from cli.actions import read_messages, show_page, clean_all
 from resources.api.pulsar.pulsar_events import pulsar_events
 from resources.api.pulsar.pulsar_client import PulsarClient
 from cli import PAGE_SIZE, DEFAULT_MSG_COUNT
@@ -47,6 +47,12 @@ CUSTOM_THEME = Theme(
         "highlight": "bold yellow",
     }
 )
+
+MODES = [
+    ("Clean all messages", "Remove all pending messages from the queue"),
+    ("Read messages",      "Browse and inspect messages per event topic"),
+]
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -54,6 +60,20 @@ def build_event_list() -> list[tuple[str, str]]:
     """Return a sorted list of (event_name, topic) tuples."""
     pe = pulsar_events()
     return sorted(pe.supported_events.items(), key=lambda x: x[0])
+
+
+def show_mode_menu(console: Console) -> None:
+    """Render the mode-selection table."""
+    mode_table = Table(box=box.SIMPLE, show_header=False, expand=False)
+    mode_table.add_column("#", style="highlight", justify="right", width=4)
+    mode_table.add_column("Action", style="bold white")
+    mode_table.add_column("Description", style="muted")
+    for i, (name, desc) in enumerate(MODES, start=1):
+        mode_table.add_row(str(i), name, desc)
+
+    console.print()
+    console.print(Panel(mode_table, title="[info]Select Mode[/info]", border_style="cyan", expand=False))
+
 
 # ---------------------------------------------------------------------------
 # Main menu loop
@@ -83,11 +103,17 @@ async def main_menu() -> None:
 
     console.print(f"[success]Environment set to:[/success] [highlight]{env}[/highlight]\n")
 
-    events = build_event_list()
-    total_pages = (len(events) + PAGE_SIZE - 1) // PAGE_SIZE
-    page = 0
+    # ── Mode selection ───────────────────────────────────────────────────────
+    show_mode_menu(console)
 
-    # Open Pulsar connection once for the whole session.
+    while True:
+        mode_choice = Prompt.ask("[info]Enter mode #[/info]", default='2').strip()
+        if mode_choice.isdigit() and 1 <= int(mode_choice) <= len(MODES):
+            mode = int(mode_choice)
+            break
+        console.print(f"[warning]Please enter 1 or 2.[/warning]")
+
+    # ── Open Pulsar connection once for the whole session ────────────────────
     pulsar_client = PulsarClient()
     pulsar_client.set_logging(True)
     try:
@@ -98,6 +124,16 @@ async def main_menu() -> None:
         return
 
     try:
+        # ── Mode 1: Clean all messages ───────────────────────────────────────
+        if mode == 1:
+            clean_all(console, pulsar_client, env)
+            return
+
+        # ── Mode 2: Read messages (existing flow) ────────────────────────────
+        events = build_event_list()
+        total_pages = (len(events) + PAGE_SIZE - 1) // PAGE_SIZE
+        page = 0
+
         while True:
             show_page(console, events, page, env)
 

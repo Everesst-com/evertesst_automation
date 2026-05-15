@@ -2,9 +2,11 @@ from rich.console import Console
 from rich.table import Table
 from rich.panel import Panel
 from rich.json import JSON
+from rich.prompt import Prompt
 from rich import box
 from cli import PAGE_SIZE, __version__
 from resources.api.pulsar.pulsar_client import PulsarClient
+from resources.api.pulsar.pulsar_cleanup import cleanup
 from typing import Optional
 
 import json
@@ -19,7 +21,8 @@ def show_page(console: Console, events: list[tuple[str, str]], page: int, env: s
     total_pages = (len(events) + PAGE_SIZE - 1) // PAGE_SIZE
 
     table = Table(
-        title=f"[info]Pulsar Events[/info] — page {page + 1}/{total_pages} | env: [highlight]{env}[/highlight] | app_version: {__version__}",
+        title=f"[info]Pulsar Events[/info] — page {page + 1}/{total_pages} |"
+        +f" env: [highlight]{env}[/highlight] | app_version: {__version__}",
         box=box.ROUNDED,
         show_lines=True,
         expand=False,
@@ -37,6 +40,18 @@ def show_page(console: Console, events: list[tuple[str, str]], page: int, env: s
     console.print(
         "[muted]  [N] Next page   [P] Previous page   [Q] Quit[/muted]\n"
     )
+
+def clean_all(console: Console, client: PulsarClient, env: str):
+    """ Acknowledge all messages in all topics for the current environment. """
+    answer = Prompt.ask("Are you sure you want to clean all messages? (y/N)", choices=["y", "N"], default="N")
+    if answer.lower() == "y":
+        console.print("[info]Cleaning all messages in environment:[/info] [highlight]{env}[/highlight]")
+        try:
+            cleanup(client, env)
+            console.print("[success]All messages cleaned successfully.[/success]")
+        except Exception as exc:
+            logger.exception("Failed to clean messages for environment %s", env)
+            console.print(f"[danger]Error during cleanup: {exc}[/danger]")
 
 def read_messages(
     console: Console,
@@ -84,15 +99,15 @@ def read_messages(
                             "payload": payload,
                             "properties": msg.properties(),
                         })
-
-                messages.append({
-                    "topic": topic,
-                    "event": event_name,
-                    "message_id": str(msg.message_id()),
-                    "publish_time": msg.publish_timestamp(),
-                    "payload": payload,
-                    "properties": msg.properties(),
-                })
+                else:
+                    messages.append({
+                        "topic": topic,
+                        "event": event_name,
+                        "message_id": str(msg.message_id()),
+                        "publish_time": msg.publish_timestamp(),
+                        "payload": payload,
+                        "properties": msg.properties(),
+                    })
                 consumer.negative_acknowledge(msg)
             except Exception:
                 # Timeout or no more messages
