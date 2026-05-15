@@ -339,7 +339,7 @@ class _AgreementBuilder:
         end_date: Optional[str] = None,
         termination_reason: Optional[str] = None,
         finalization_group: Optional[str] = None,
-    ) -> "AgreementBuilder":
+    ):
         if ess_agreement:
             self.ess_agreement = ess_agreement
         if agreement_ess_reference:
@@ -501,6 +501,7 @@ class _AgreementBuilder:
         start_date: Optional[str] = "",
         end_date: Optional[str] = "",
     ) -> Dict:
+        """Add basic wages to an employee agreement. Not applicable for managing director agreements."""
         if self.agreement_type != "employee":
             raise ValueError("Basic wages can only be added to employee agreements")
 
@@ -521,10 +522,10 @@ class _AgreementBuilder:
             response = await self.service.v1.structural_employee_agreements.by_ess_reference.basic_wages.put(
                 self.client, self.agreement_ess_reference, body
             )
-        
+
         if self.validate_responses and response.status not in [200, 204]:
             raise Exception(f"Failed to add basic wages. Status: {response.status}, Body: {response.body}")
-        
+
         return {"status": response.status, "body": response.body}
 
     def _build_imposed_elements_body(self) -> Dict:
@@ -582,7 +583,8 @@ class _AgreementBuilder:
         body = self._build_imposed_elements_body()
         body = self._merge_overrides(body, "imposed_gross_wage_elements")
         logger.info(f"Adding imposed gross wage elements with body: {json.dumps(body)}")
-        if not self.is_flexi: # Only structural employee agreements and managing director agreements support imposed gross wage elements
+        # Only structural employee agreements and managing director agreements support imposed gross wage elements
+        if not self.is_flexi:
             if self.agreement_type == "employee":
                 if self.is_flexi:
                     response = await self.service.v1.occasional_employee_agreements.by_ess_reference.imposed_gross_wage_elements.put(
@@ -611,7 +613,8 @@ class _AgreementBuilder:
         
         Parameters:
             start_date: Start date for the allowance (YYYY-MM-DD)
-            type_code: Type of activation allowance (ACTIVA_BRUSSELS, ACTIVA_BRUSSELS_PLUS, or ACTIVA_BRUSSELS_REDUCED_WORK_ABILITY)
+            type_code: Type of activation allowance 
+                (ACTIVA_BRUSSELS, ACTIVA_BRUSSELS_PLUS, or ACTIVA_BRUSSELS_REDUCED_WORK_ABILITY)
         """
         if self.agreement_type != "employee":
             raise ValueError("Activation allowances can only be added to employee agreements")
@@ -636,6 +639,7 @@ class _AgreementBuilder:
         return {"status": response.status, "body": response.body}
 
     async def build(self) -> Dict:
+        """Finalize the agreement creation and return its details."""
         await self.create_agreement()
 
         if not self.was_skipped:
