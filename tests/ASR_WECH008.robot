@@ -17,6 +17,7 @@ ${wage_results}
 Verify that the WECH008 is triggered correctly when there is an activation allowance ACTIVA_BRUSSELS
     [Tags]  C_5774   ASR   WECH008   WhiteCollar  ACTIVA_Brussels  Regression
     Given I have an company, a contract and a agreement in place
+    And I add the region BRUSSELS_CAPITAL_REGION to the person
     And I gave the person an activation allowance ACTIVA_BRUSSELS
     When I recalculate the wage
     And The wage calculation should have an the correct wage code
@@ -26,6 +27,7 @@ Verify that the WECH008 is triggered correctly when there is an activation allow
 Verify that the WECH008 is triggered correctly when there is an activation allowance ACTIVA_BRUSSELS_PLUS
     [Tags]   C_5775  ASR   WECH008   WhiteCollar  ACTIVA_Brussels_Plus
     Given I have an company, a contract and a agreement in place
+    And I add the region BRUSSELS_CAPITAL_REGION to the person
     And I gave the person an activation allowance ACTIVA_BRUSSELS_PLUS
     When I recalculate the wage
     And The wage calculation should have an the correct wage code
@@ -35,6 +37,7 @@ Verify that the WECH008 is triggered correctly when there is an activation allow
 Verify that the WECH008 is triggered correctly when there is an activation allowance ACTIVA_BRUSSELS_REDUCED_WORK_ABILITY
     [Tags]  C_5776   ASR   WECH008   WhiteCollar  ACTIVA_Brussels_Reduced_Work_Ability
     Given I have an company, a contract and a agreement in place
+    And I add the region BRUSSELS_CAPITAL_REGION to the person
     And I gave the person an activation allowance ACTIVA_BRUSSELS_REDUCED_WORK_ABILITY
     When I recalculate the wage
     And The wage calculation should have an the correct wage code
@@ -45,7 +48,7 @@ Verify that the WECH008 is triggered correctly when there is an activation allow
 I have an company, a contract and a agreement in place
     ${start_date}=   Get Date    months=-6   day=1
     ${wage_period_end_date}=  Get Date    months=-5   day=31
-    ${c}=  Create Asr Setup   client=${client}   prefix=wech8
+    ${c}=  Create Asr Setup   client=${client}   prefix=wech8  postal_code=1000
     ...    start_date=${start_date}
     ...    wage_period_end_date=${wage_period_end_date}
     Set Suite Variable    ${factory}   ${c}[0]
@@ -57,6 +60,11 @@ I have an company, a contract and a agreement in place
     Should Not Be Empty  ${result}[wage_validation][results][0]
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
+I add the region ${region} to the person
+    ${start_date}=   Get Date    months=-6   day=1
+    ${r}=  Set Region For Employee  factory=${factory}  person_id=${result}[person][person_id]  region=${region}  start_date=${start_date}
+    Should Be Equal As Integers  ${r.status}   204
+    
 I gave the person an activation allowance ${allowance}
     ${r}=  Update Agreement Activation Allowance  factory=${factory}  type_code=${allowance}  agreement_ess_ref=${result}[agreement][agreement_ess_reference]
     Should Not Be Empty  ${r}

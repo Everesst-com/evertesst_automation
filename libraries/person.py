@@ -1,12 +1,10 @@
-from datetime import datetime
-from typing import Any, Dict, Optional, Literal, List
+from typing import Dict, Optional, Literal, List
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 import copy
 from libraries.utils import calculate_global_period
 
-
-class PersonBuilder:
+class _PersonBuilder:
     """Builder for creating persons using the EmployerEmployeeService."""
 
     PERSON_ALONE_TEMPLATE = {
@@ -185,7 +183,7 @@ class PersonBuilder:
         person_ess_reference: Optional[str] = None,
         date_of_birth: Optional[str] = None,
         ssin: Optional[str] = None,
-    ) -> "PersonBuilder":
+    ):
         """Override global attributes."""
         if person_ess_reference:
             self.person_ess_reference = person_ess_reference
@@ -198,7 +196,7 @@ class PersonBuilder:
             self.body["ssin"] = ssin
         return self
 
-    def with_overrides(self, overrides: Dict) -> "PersonBuilder":
+    def with_overrides(self, overrides: Dict):
         """Set field overrides for the person body."""
         self.overrides = overrides
         return self
@@ -252,10 +250,10 @@ class PersonBuilder:
         response = await self.service.v1.persons.by_ess_reference.involuntary_part_times.put(
             self.client, self.person_ess_reference, body
         )
-        
+
         if self.validate_responses and response.status not in [200, 204]:
             raise Exception(f"Failed to add involuntary part times. Status: {response.status}, Body: {response.body}")
-        
+
         return {"status": response.status, "body": response.body}
 
     async def add_progressive_work_resumption_permissions(
@@ -277,10 +275,10 @@ class PersonBuilder:
         response = await self.service.v1.persons.by_ess_reference.progressive_work_resumption_permissions.put(
             self.client, self.person_ess_reference, body
         )
-        
+
         if self.validate_responses and response.status not in [200, 204]:
             raise Exception(f"Failed to add progressive work resumption permissions. Status: {response.status}, Body: {response.body}")
-        
+
         return {"status": response.status, "body": response.body}
 
     async def build(self) -> Dict:
@@ -292,7 +290,6 @@ class PersonBuilder:
             )
             self.person_id = response.body.get("personId") if response.body else None
             self.ssin = response.body.get("ssin") if response.body else None
-            
 
             return {
                 "person_id": self.person_id,

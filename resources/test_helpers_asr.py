@@ -1,10 +1,11 @@
 import asyncio
 import secrets
-from typing import Dict, Any, List, Literal
+from typing import Dict, List, Literal
 
 from utils.date_helpers import get_date, convert_to_datetime, get_workdays, get_weekdays, get_end_of_month
 from libraries.factory import BuilderFactory
 from services.social_risk_declaration_service import service as SocialRiskDeclarationService
+from services.employer_employee_service import service as EmployerEmployeeService
 
 import logging
 logger = logging.getLogger(__name__)
@@ -159,6 +160,7 @@ async def get_declaration_result(client, person_ssin: str, company_ess_ref: str,
     return declarations.body
 
 async def update_agreement_activation_allowance(factory: BuilderFactory, type_code:str, agreement_ess_ref:str):
+    """This function updates the agreement activation allowance for a given agreement and type code."""
     return await factory.update_agreement_activation_allowance(
         agreement_ess_reference=agreement_ess_ref,
         start_date=get_date(months=-5, day=1),
@@ -202,7 +204,7 @@ async def add_progressive_work_resumption(factory: BuilderFactory,
             }
         ],
     )
-        
+
     # Add working time with progressive illness
     wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
     wt_builder.add_working_time(
@@ -228,7 +230,7 @@ async def create_asr_setup(
     client,
     prefix: str,
     start_date: str,
-    wage_period_end_date: str,
+    wage_period_end_date: str | None = None,
     **kwargs
 ) -> tuple[BuilderFactory, Dict, str]:
     """
@@ -245,7 +247,7 @@ async def create_asr_setup(
         Tuple of (factory, setup, triggered_at)
     """
     initial_wage_period_end_date = get_date(months=2, day=31)
-    
+
     factory = BuilderFactory(
         client=client,
         global_start_date=start_date,
@@ -270,7 +272,6 @@ async def create_asr_setup(
     assert setup["wage_validation"]["valid"]
 
     return factory, setup, triggered_at
-
 
 async def finalize_and_verify_declarations(
     client,
@@ -309,12 +310,38 @@ async def finalize_and_verify_declarations(
         company_ess_reference=company_ess_ref,
         scenario_subrisks=scenario_subrisks,
     )
-    
+
     assert declarations_result.body.get("totalElements") == len(expected_scenarios)
     declarations = declarations_result.body.get("content")
-    
+
     for scenario, expected_subrisk in expected_scenarios.items():
         from utils.json_helpers import find_object_by_key_value
         declaration = find_object_by_key_value(declarations, "scenario", scenario)
         assert declaration is not None, f"Declaration for {scenario} not found"
         assert declaration.get("subRisks")[0] == expected_subrisk
+
+async def set_region_for_employee(factory: BuilderFactory, person_id:str, region:str, start_date:str):
+    """ Set the region for an employee.
+        Args:
+            factory: The BuilderFactory instance used to create the setup
+            person_id: The ID of the person for whom to set the region
+            region: The region to set for the employee (e.g., "FLEMISH_REGION", "WALLON_REGION", "BRUSSELS_REGION")
+            start_date: The start date from which the region should be applicable
+    """
+    ee_service = EmployerEmployeeService()
+    region_data = {
+        "impactedPeriod": {
+            "startDate": start_date,
+            "endDate": ""
+        },
+        "belgianRegions": [
+            {
+            "region": region,
+            "period": {
+                    "startDate": start_date,
+                    "endDate": ""
+                }
+            }
+        ]
+    }
+    return await ee_service.v2.persons.by_id.belgian_regions.put(factory.client,person_id, region_data)
