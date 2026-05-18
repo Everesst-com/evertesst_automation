@@ -3,16 +3,16 @@ PROJECT_ROOT=$(shell pwd)
 
 .PHONY: install
 install:
-	poetry install
+	poetry install --no-root
 
 .PHONY: test
 test:
-	@PYTHONPATH=$(PROJECT_ROOT) pytest --env=dev --disable-warnings --ignore-glob=./tests/work_in_progress/* ./tests/*
+	@PYTHONPATH=$(PROJECT_ROOT) robot -P ./libraries -P ./resources -P ./ -P ./tests -d results -x junit-report.xml -T -v ENV:test --listener EndpointCoverageListener --listener "ExceptionTracebackListener;ERROR" ./tests
 
 .PHONY: collect
 collect:
-	@PYTHONPATH=$(PROJECT_ROOT) pytest -rAs --env=dev --collect-only --ignore-glob=./tests/work_in_progress/* ./tests/*
+	@PYTHONPATH=$(PROJECT_ROOT) robot -P ./libraries -P ./resources -P ./ -P ./tests -d results --dryrun ./tests
 
 .PHONY: sync
 sync:
-	$(PYTHON) -m src.sync.fetch_and_generate --env=test --spec-dir=src/services/specs --service-dir=src/services
+	$(PYTHON) resources.sync.fetch_and_generate --env=test --spec-dir=resources/services/specs --service-dir=resources/services
