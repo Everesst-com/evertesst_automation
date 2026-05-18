@@ -8,7 +8,7 @@ Library    resources/test_helpers_events.py
 Library    resources/test_helpers_wages.py
 Library    resources/test_helper_pulsar.py
 Library    libraries/social_security.py
-Library    api/pulsar/pulsar_cleanup.py
+Library    resources/api/pulsar/pulsar_cleanup.py
 Library    Collections
 
 *** Variables ***

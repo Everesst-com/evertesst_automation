@@ -8,7 +8,7 @@ Library    resources/test_helpers_todos.py
 Library    resources/test_helpers_events.py
 Library    resources/test_helper_pulsar.py
 Library    utils/json_helpers.py
-Library    api/pulsar/pulsar_cleanup.py
+Library    resources/api/pulsar/pulsar_cleanup.py
 
 *** Variables ***
 ${client}

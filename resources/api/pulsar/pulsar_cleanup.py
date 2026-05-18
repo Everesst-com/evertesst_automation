@@ -3,8 +3,8 @@ import logging
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pulsar import ConsumerType, InitialPosition, Timeout, Client
-from .pulsar_events import pulsar_events
-from .pulsar_client import PulsarClient
+from resources.api.pulsar.pulsar_events import pulsar_events
+from resources.api.pulsar.pulsar_client import PulsarClient
 
 logger = logging.getLogger(__name__)
 
