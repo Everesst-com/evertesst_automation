@@ -1,5 +1,5 @@
-
 class pulsar_events :
+    """Class that contains the supported events and their versions."""
     supported_events = {
         "ActivationAllowanceValidatedPublicEvent":"activation-allowance-v1",
         "AssignedCompanyCarsValidatedPublicEvent": "assigned-company-cars-v1",
@@ -9,7 +9,7 @@ class pulsar_events :
         "BicycleAllowancesValidatedPublicEvent": "bicycle-allowances-v1",
         "CalendarValidatedPublicEvent": "calendar-v1",
         "Co2ContributionsAllocationDeltaCalculatedPublicEvent": "co2-contributions-allocation-delta-v1",
-        "Co2ContributionsCalculatedPublicEvent": "co2contributionscalculated-topic-v1",
+        "Co2ContributionsCalculatedPublicEvent": "co2contributionscalculated-v1",
         "CommutesValidatedPublicEvent": "commutes-v1",
         "CompanyCarValidatedPublicEvent": "company-car-v1",
         "CompanyOnboardingApprovedPublicEvent":"company-onboarding-v1",
@@ -30,9 +30,9 @@ class pulsar_events :
         "MessageResumedPublicEvent":"everesst-error",
         "OrderKeyUnblockedPublicEvent":"everesst-error",
         "EmployerSocialSecurityAllocationDeltaCalculatedV1PublicEvent": "employer-social-security-allocation-delta-v1",
-        "EmployerSocialSecurityCalculationFinalizedPublicEvent": "employersocialsecuritycalculationfinalized-topic-v1",
-        "EmployerSocialSecurityCalculationPublicEvent":"employersocialsecuritycalculation-topic-v1",
-        "EmployerSocialSecurityRecalculationsResultCreatedPublicEvent":"employersocialsecurityrecalculationsresultcreated-topic-v1",
+        "EmployerSocialSecurityCalculationFinalizedPublicEvent": "employersocialsecuritycalculationfinalized-v1",
+        "EmployerSocialSecurityCalculationPublicEvent":"employersocialsecuritycalculation-v1",
+        "EmployerSocialSecurityRecalculationsResultCreatedPublicEvent":"employersocialsecurityrecalculationsresultcreated-v1",
         "EmploymentCertificateCreatedPublicEvent":"employment-certificate-v1",
         "EmploymentTargetGroupDeductionsValidatedPublicEvent":"employment-target-group-deductions-v1",
         "ExtendedWageCalculationEndDateValidatedPublicEvent":"extended-wage-calculation-end-date-v1",
@@ -54,17 +54,17 @@ class pulsar_events :
         "FiscalReliefRecalculationResultCreatedPublicEvent":"fiscal-relief-v1",
         "FiscalSlipForPersonCreatedPublicEvent":"fiscal-slip-for-person-v1",
         "FiscalVolunteerismsValidatedPublicEvent":"fiscal-volunteerisms-v1",
-        "GroupInsuranceContributionCalculatedPublicEvent":"groupinsurancecontributioncalculated-topic-v1",
+        "GroupInsuranceContributionCalculatedPublicEvent":"groupinsurancecontributioncalculated-v1",
         "ImposedGrossWageElementsValidatedPublicEvent":"imposed-gross-wage-elements-v1",
         "ImposedNetAmountsValidatedPublicEvent":"imposed-net-amounts-v1",
         "ImposedTaxWithholdingsValidatedPublicEvent":"imposed-tax-withholdings-v1",
         "ImposedWageAdvancesValidatedPublicEvent":"imposed-wage-advances-v1",
         "IndividualAccountCreatedPublicEvent":"individual-account-v2",
-        "InvalidEmployerSocialSecurityCalculationPublicEvent":"invalidemployersocialsecuritycalculation-topic-v1",
+        "InvalidEmployerSocialSecurityCalculationPublicEvent":"employersocialsecuritycalculation-v1",
         "InvoluntaryPartTimesValidatedPublicEvent":"involuntary-part-times-v1",
         "ManagingDirectorAgreementValidatedPublicEvent":"managing-director-agreement-v1",
         "NonRecurrentResultRelatedBonusesValidatedPublicEvent":"non-recurrent-result-related-bonuses-v1",
-        "NssoModificationsRegisteredPublicEvent":"nssomodificationsregistered-topic-v1",
+        "NssoModificationsRegisteredPublicEvent":"dmfa-declaration-v1",
         "OccasionalEmployeeAgreementValidatedPublicEvent":"occasional-employee-agreement-v1",
         "PaidExpensesValidatedPublicEvent":"paid-expenses-v1",
         "PayslipCreatedPublicEvent":"payslip-v3",
@@ -76,10 +76,10 @@ class pulsar_events :
         "SettlementResultCreatedPublicEvent":"settlement-for-person-v2",
         "StructuralEmployeeAgreementValidatedPublicEvent":"structural-employee-agreement-v1",
         "TargetGroupDeductionsAllocationDeltaCalculatedPublicEvent":"target-group-deductions-allocation-delta-v1",
-        "TargetGroupDeductionsCalculatedPublicEvent":"targetgroupdeductionsoptimization-topic-v1",
+        "TargetGroupDeductionsCalculatedPublicEvent":"targetgroupdeductionsoptimization-v1",
         "TargetGroupDeductionsPrognosisAllocationDeltaCalculatedV1PublicEvent":"target-group-deductions-prognosis-allocation-delta-v1",
-        "TargetGroupDeductionsPrognosisRectificationCalculatedPublicEvent":"targetgroupdeductionsprognosisrectification-topic-v1",
-        "TargetGroupDeductionsPrognosisCalculatedPublicEvent":"targetgroupdeductionsprognosis-topic-v1",
+        "TargetGroupDeductionsPrognosisRectificationCalculatedPublicEvent":"targetgroupdeductionsprognosisrectification-v1",
+        "TargetGroupDeductionsPrognosisCalculatedPublicEvent":"targetgroupdeductionsprognosis-v1",
         "TransferredLegalVacationForceMajeureBalanceCalculatedForEmployeePublicEvent":"transferred-legal-vacation-force-majeure-balances-v1",
         "TransferredWagesAndPerformancesValidatedPublicEvent":"transferred-wages-and-performances-v1",
         "VacationCertificateCurrentServiceYearCreatedPublicEvent":"vacation-certificate-current-service-year-v1",
@@ -91,6 +91,7 @@ class pulsar_events :
     }
     def __init__(self):
         pass
-        
+
     def get_event_version(self, event:str):
+        """Returns the version of the event if it is supported, otherwise returns None."""
         return self.supported_events.get(event)

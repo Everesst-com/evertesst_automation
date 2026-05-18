@@ -8,7 +8,7 @@ Library    resources/test_helpers_todos.py
 Library    resources/test_helpers_events.py
 Library    resources/test_helper_pulsar.py
 Library    utils/json_helpers.py
-Library    api/pulsar/pulsar_cleanup.py
+Library    resources/api/pulsar/pulsar_cleanup.py
 
 *** Variables ***
 ${client}
@@ -30,6 +30,7 @@ Verify that there will be a TODO when a company car has an invalid license plate
     Then A TODO event is created
     And The TODO event contains the correct error license plate
     And The pulsar TODO event is created for CompanyCarValidatedPublicEvent and ${car_reference} checking LICENSE_PLATE
+
 Verify that there will be a TODO when there is an incorrect car usage
     [Documentation]    Verify that a TODO is created when there is an incorrect car usage.
     [Tags]  C_5791    TODO   EmployerEmployeeService  Pulsar
