@@ -1,4 +1,4 @@
-from typing import Dict, Literal
+from typing import Literal
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 import json
@@ -11,7 +11,7 @@ class DebtBuilder:
     """
     Builder for creating a debt for a person in the ESS system.
     """
-    
+
     collective_debt_template =  {
         "essReference": "",
         "paymentInformation": {
@@ -74,7 +74,7 @@ class DebtBuilder:
         },
         "rank": 1
     }
-    
+
     debt_body = {
         "essReference": "",
         "numberOfDependentChildren": [
@@ -91,7 +91,13 @@ class DebtBuilder:
         "personEssReference": ""
     }
 
-    def __init__(self, client, person_ess_reference: str, debt_ess_reference: str,validate_responses: bool = True):
+    def __init__(
+        self,
+        client,
+        person_ess_reference: str,
+        debt_ess_reference: str,
+        validate_responses: bool = True
+    ):
         """
         Initialize the DebtBuilder.
         :param client: The client to use for API calls.
@@ -105,6 +111,7 @@ class DebtBuilder:
         self.person_ess_reference = person_ess_reference
         self.debt_ess_reference = debt_ess_reference
         self.validate_responses = validate_responses
+        self.person_id = None
 
     async def _check_person_exists(self) -> bool:
         """Check if person exists."""
@@ -112,8 +119,11 @@ class DebtBuilder:
             response = await self.service.test_support.persons.by_ess_reference.get(
                 self.client, self.person_ess_reference
             )
+            logger.info(f"Person check response: Status: {response.status}, Body: {response.body}")
+            self.person_id = response.body.get("personId") if response.body else None
             return response.body is not None and response.body != {}
         except Exception:
+            logger.error(f"Error occurred while checking person existence: {Exception}")
             return False
 
     async def _check_debt_exists(self) -> bool:
@@ -122,11 +132,13 @@ class DebtBuilder:
             response = await self.service.test_support.debt_files.by_ess_reference.get(
                 self.client, self.debt_ess_reference
             )
+            logger.info(f"Debt check response: Status: {response.status}, Body: {response.body}")
             return response.body is not None and response.body != {}
         except Exception:
             return False
 
-    async def create_debt(self, 
+    async def create_debt(
+        self,
         mannerOfCalculation: Literal["mannerOfCalculationWithScales","mannerOfCalculationWithFixedAmount","mannerOfCalculationWithFullSubjectToDebt"],  
         juridicalProcedure:Literal["wageConfiscation","activeWageDelegation","overdueWageDelegation","authenticWageTransfer","privateDeedWageTransfer"], 
         startDate: str,
@@ -152,12 +164,14 @@ class DebtBuilder:
         if await self._check_debt_exists():
             logger.info(f"Debt with ESS reference {self.debt_ess_reference} already exists. Skipping creation.")
             return {}
-        
+        if self.person_id is None:
+            await self._check_person_exists()
+
         body = copy.deepcopy(self.debt_body)
         body["essReference"] = self.debt_ess_reference
         body["numberOfDependentChildren"][0]["value"] = numberOfDependentChildren
         body["numberOfDependentChildren"][0]["period"]["startDate"] = startDate
-        body["personEssReference"] = self.person_ess_reference
+        body["personId"] = self.person_id
         if collective_debt:
             body["collectiveDebtSettlement"] = copy.deepcopy(self.collective_debt_template)
             body["collectiveDebtSettlement"]["essReference"] = self.debt_ess_reference+"-debt"
@@ -197,11 +211,11 @@ class DebtBuilder:
             body["debt"]["juridicalProcedure"]["paymentInformation"]["creditor"]["bankAccount"]["bic"] = self.faker.bic_code()
 
         logger.info(f"Creating debt with body: {json.dumps(body)}")
-        response = await self.service.v1.debt_files.post(client=self.client, data=body)
+        response = await self.service.v2.debt_files.post(client=self.client, data=body)
         if self.validate_responses and response.status != 201:
             raise Exception(f"Failed to create debt. Status: {response.status}, Body: {response.body}")
         return response.body
-        
+
     async def build(self,
         mannerOfCalculation: Literal["mannerOfCalculationWithScales","mannerOfCalculationWithFixedAmount","mannerOfCalculationWithFullSubjectToDebt"],  
         juridicalProcedure:Literal["wageConfiscation","activeWageDelegation","overdueWageDelegation","authenticWageTransfer","privateDeedWageTransfer"], 

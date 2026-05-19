@@ -53,6 +53,10 @@ class PulsarClient:
         else:
             self._client = Client(PULSAR_URL, **common_kwargs)
 
+    def subscribe(self, **kwargs):
+        """Subscribe using the underlying Pulsar client."""
+        return self.client.subscribe(**kwargs)
+
     def close(self):
         """Close the Pulsar client connection."""
         if self._client is None:

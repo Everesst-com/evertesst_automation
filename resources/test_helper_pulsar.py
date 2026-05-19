@@ -74,7 +74,7 @@ def pulsar_event_reader(
 
     logger.debug(f"Trying to connect to Pulsar for env: {env} and event: {pulsar_event}")
     subscription = f"test-automation-{env}-{pulsar_event}-{int(time.time())}"
-    consumer = pulsar_client.client.subscribe(
+    consumer = pulsar_client.subscribe(
         f"persistent://serviceBrokerPublic/{env}.pulsar-public-instance/{pulsar_event}",
         subscription,
         consumer_type=ConsumerType.KeyShared,
@@ -141,7 +141,7 @@ def pulsar_event_reader_for_ess_ref(
         f"Trying to connect to Pulsar for env: {env}, event: {pulsar_event}, ref: {ess_reference}"
     )
     subscription = f"test-automation-{env}-{pulsar_event}-{int(time.time())}"
-    consumer = pulsar_client.client.subscribe(
+    consumer = pulsar_client.subscribe(
         f"persistent://serviceBrokerPublic/{env}.pulsar-public-instance/{pulsar_event}",
         subscription,
         consumer_type=ConsumerType.KeyShared,

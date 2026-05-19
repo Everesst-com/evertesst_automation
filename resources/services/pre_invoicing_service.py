@@ -231,6 +231,44 @@ class service:
                         'GET', url, json=data, params=query_params,
                     )
 
+            class list_target_group_deductions_prognosis_delta_events:
+                @staticmethod
+                async def get(client, accounting_reference, data=None) -> dict:
+                    """
+                    GET /test-support/migration-events/list-target-group-deductions-prognosis-delta-events
+                    Query params: accountingReference (required)
+                    """
+                    url = service.BASE_PATH + '/test-support/migration-events/list-target-group-deductions-prognosis-delta-events'
+                    query_params = {
+                        'accountingReference': accounting_reference,
+                    }
+                    # Remove optional query params with None
+                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                    if accounting_reference is None:
+                        raise ValueError('Query parameter "accountingReference" is required')
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
+
+            class list_target_group_deduction_delta_events:
+                @staticmethod
+                async def get(client, accounting_reference, data=None) -> dict:
+                    """
+                    GET /test-support/migration-events/list-target-group-deduction-delta-events
+                    Query params: accountingReference (required)
+                    """
+                    url = service.BASE_PATH + '/test-support/migration-events/list-target-group-deduction-delta-events'
+                    query_params = {
+                        'accountingReference': accounting_reference,
+                    }
+                    # Remove optional query params with None
+                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                    if accounting_reference is None:
+                        raise ValueError('Query parameter "accountingReference" is required')
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
+
             class list_finprof_events:
                 @staticmethod
                 async def get(client, company_ess_reference, data=None) -> dict:
@@ -265,6 +303,44 @@ class service:
                     query_params = {k: v for k, v in query_params.items() if v is not None} or None
                     if company_ess_reference is None:
                         raise ValueError('Query parameter "companyEssReference" is required')
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
+
+            class list_employer_social_security_delta_events:
+                @staticmethod
+                async def get(client, accounting_reference, data=None) -> dict:
+                    """
+                    GET /test-support/migration-events/list-employer-social-security-delta-events
+                    Query params: accountingReference (required)
+                    """
+                    url = service.BASE_PATH + '/test-support/migration-events/list-employer-social-security-delta-events'
+                    query_params = {
+                        'accountingReference': accounting_reference,
+                    }
+                    # Remove optional query params with None
+                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                    if accounting_reference is None:
+                        raise ValueError('Query parameter "accountingReference" is required')
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
+
+            class list_co2_contribution_delta_events:
+                @staticmethod
+                async def get(client, accounting_reference, data=None) -> dict:
+                    """
+                    GET /test-support/migration-events/list-co2-contribution-delta-events
+                    Query params: accountingReference (required)
+                    """
+                    url = service.BASE_PATH + '/test-support/migration-events/list-co2-contribution-delta-events'
+                    query_params = {
+                        'accountingReference': accounting_reference,
+                    }
+                    # Remove optional query params with None
+                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                    if accounting_reference is None:
+                        raise ValueError('Query parameter "accountingReference" is required')
                     return await client.request(
                         'GET', url, json=data, params=query_params,
                     )

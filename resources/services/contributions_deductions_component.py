@@ -206,6 +206,23 @@ class service:
 
     class test_support:
         class trigger_event:
+            class wage_calculation_superseded_event:
+                @staticmethod
+                async def post(client, data=None) -> dict:
+                    """
+                    POST /test-support/trigger-event/wage-calculation-superseded-event
+                    """
+                    url = service.BASE_PATH + '/test-support/trigger-event/wage-calculation-superseded-event'
+                    query_params = None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+                    # Example request body:
+                    # {
+                    #     "wageCalculationForPersonId": "string",
+                    #     "wageCalculationId": "string"
+                    # }
+
             class wage_calculated_event:
                 @staticmethod
                 async def post(client, data=None) -> dict:
@@ -585,6 +602,31 @@ class service:
                     #     ]
                     # }
 
+            class contract_end_information_changed_event:
+                @staticmethod
+                async def post(client, data=None) -> dict:
+                    """
+                    POST /test-support/trigger-event/contract-end-information-changed-event
+                    """
+                    url = service.BASE_PATH + '/test-support/trigger-event/contract-end-information-changed-event'
+                    query_params = None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+                    # Example request body:
+                    # {
+                    #     "contractId": "string",
+                    #     "contractEndInformation": {
+                    #         "endDate": "string",
+                    #         "bankruptcy": true
+                    #     },
+                    #     "validationErrors": [
+                    #         {
+                    #             "creationTime": "string"
+                    #         }
+                    #     ]
+                    # }
+
             class contract_created_event:
                 @staticmethod
                 async def post(client, data=None) -> dict:
@@ -600,7 +642,15 @@ class service:
                     # {
                     #     "contractId": "string",
                     #     "companyId": "string",
-                    #     "essReference": "string"
+                    #     "contractEndInformation": {
+                    #         "endDate": "string",
+                    #         "bankruptcy": true
+                    #     },
+                    #     "validationErrors": [
+                    #         {
+                    #             "creationTime": "string"
+                    #         }
+                    #     ]
                     # }
 
             class completeness_check_executed_event:
@@ -1194,6 +1244,60 @@ class service:
                                 return await client.request(
                                     'GET', url, json=data, params=query_params,
                                 )
+
+        class employer_process:
+            class process:
+                class by_process_id:
+                    @staticmethod
+                    async def get(client, process_id, data=None) -> dict:
+                        """
+                        GET /test-support/employer-process/process/{processId}
+                        Path params: processId (required)
+                        """
+                        path_params = {
+                            'processId': process_id,
+                        }
+                        url = (service.BASE_PATH + '/test-support/employer-process/process/{processId}').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
+
+            class latest_process:
+                class employer:
+                    class by_employer_id:
+                        @staticmethod
+                        async def get(client, employer_id, data=None) -> dict:
+                            """
+                            GET /test-support/employer-process/latest-process/employer/{employerId}
+                            Path params: employerId (required)
+                            """
+                            path_params = {
+                                'employerId': employer_id,
+                            }
+                            url = (service.BASE_PATH + '/test-support/employer-process/latest-process/employer/{employerId}').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'GET', url, json=data, params=query_params,
+                            )
+
+        class employer_process_queue:
+            class employer:
+                class by_employer_id:
+                    @staticmethod
+                    async def get(client, employer_id, data=None) -> dict:
+                        """
+                        GET /test-support/employer-process-queue/employer/{employerId}
+                        Path params: employerId (required)
+                        """
+                        path_params = {
+                            'employerId': employer_id,
+                        }
+                        url = (service.BASE_PATH + '/test-support/employer-process-queue/employer/{employerId}').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
 
         class employer_monthly_co2_calculation_contributions:
             class employer:

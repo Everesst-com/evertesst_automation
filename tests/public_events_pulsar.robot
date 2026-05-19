@@ -1,5 +1,5 @@
 *** Settings ***
-Library    api/pulsar/pulsar_collect.py
+Library    resources/api/pulsar/pulsar_collect.py
 Library    utils/json_helpers.py
 Library    Collections
 
@@ -14,7 +14,7 @@ ${result}
 I can get pulsar events
     [Documentation]
     [Tags]  WIP
-    Given I get a list of all pulsar events for reference ess_ref
+    Given I get a list of all pulsar events for reference ${EMPTY}
 
 *** Keywords ***
 I get a list of all pulsar events for reference ${reference}

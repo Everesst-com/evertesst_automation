@@ -109,13 +109,13 @@ class service:
                     #     "value": 100.0
                     # }
 
-        class wage_advance_settlements:
+        class wage_advances_settlements:
             @staticmethod
             async def post(client, data=None) -> dict:
                 """
-                POST /v1/wage-advance-settlements
+                POST /v1/wage-advances-settlements
                 """
-                url = service.BASE_PATH + '/v1/wage-advance-settlements'
+                url = service.BASE_PATH + '/v1/wage-advances-settlements'
                 query_params = None
                 return await client.request(
                     'POST', url, json=data, params=query_params,
@@ -160,13 +160,41 @@ class service:
                         'POST', url, json=data, params=query_params,
                     )
 
-        class wage_advance_settlement_for_persons:
+        class wage_advances_settlement:
             @staticmethod
             async def get(client, data=None) -> dict:
                 """
-                GET /test-support/wage-advance-settlement-for-persons
+                GET /test-support/wage-advances-settlement
                 """
-                url = service.BASE_PATH + '/test-support/wage-advance-settlement-for-persons'
+                url = service.BASE_PATH + '/test-support/wage-advances-settlement'
+                query_params = None
+                return await client.request(
+                    'GET', url, json=data, params=query_params,
+                )
+
+            class by_id:
+                @staticmethod
+                async def get(client, id, data=None) -> dict:
+                    """
+                    GET /test-support/wage-advances-settlement/{id}
+                    Path params: id (required)
+                    """
+                    path_params = {
+                        'id': id,
+                    }
+                    url = (service.BASE_PATH + '/test-support/wage-advances-settlement/{id}').format(**path_params)
+                    query_params = None
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
+
+        class wage_advance_settlement:
+            @staticmethod
+            async def get(client, data=None) -> dict:
+                """
+                GET /test-support/wage-advance-settlement
+                """
+                url = service.BASE_PATH + '/test-support/wage-advance-settlement'
                 query_params = None
                 return await client.request(
                     'GET', url, json=data, params=query_params,

@@ -1058,6 +1058,18 @@ class service:
                         'POST', url, json=data, params=query_params,
                     )
 
+        class work_time:
+            @staticmethod
+            async def get(client, data=None) -> dict:
+                """
+                GET /v1/work-time
+                """
+                url = service.BASE_PATH + '/v1/work-time'
+                query_params = None
+                return await client.request(
+                    'GET', url, json=data, params=query_params,
+                )
+
         class work_time_element_definitions:
             @staticmethod
             async def get(client, data=None) -> dict:

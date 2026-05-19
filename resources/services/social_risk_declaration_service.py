@@ -569,7 +569,7 @@ class service:
                     # Example request body:
                     # {
                     #     "webDeclarationId": "14309b89-f4c0-4b18-bd83-b6cf4126a24c",
-                    #     "ticketNumber": "034-0002J02-8P-Z",
+                    #     "ticketNumber": "0340002J028PZ",
                     #     "comments": "the theoretical wage was 100% correct"
                     # }
 

@@ -39,6 +39,12 @@ class service:
                         #                             "hours": 8.0
                         #                         }
                         #                     ],
+                        #                     "workSuspensions": [
+                        #                         {
+                        #                             "type": "WORK_SUSPENSION_MATERNITY",
+                        #                             "hours": 8.0
+                        #                         }
+                        #                     ],
                         #                     "medicalAbsenceOfProgressiveWorkResumption": {
                         #                         "type": "PROGRESSIVE_PRIVATE_ACCIDENT",
                         #                         "hours": 8.0
@@ -1019,6 +1025,12 @@ class service:
                 #                             "hours": 8.0
                 #                         }
                 #                     ],
+                #                     "workSuspensions": [
+                #                         {
+                #                             "type": "WORK_SUSPENSION_MATERNITY",
+                #                             "hours": 8.0
+                #                         }
+                #                     ],
                 #                     "medicalAbsenceOfProgressiveWorkResumption": {
                 #                         "type": "PROGRESSIVE_PRIVATE_ACCIDENT",
                 #                         "hours": 8.0
@@ -1583,6 +1595,12 @@ class service:
                         #                     "careerBreaks": [
                         #                         {
                         #                             "type": "PART_TIME_PARENTAL_LEAVE",
+                        #                             "hours": 8.0
+                        #                         }
+                        #                     ],
+                        #                     "workSuspensions": [
+                        #                         {
+                        #                             "type": "WORK_SUSPENSION_MATERNITY",
                         #                             "hours": 8.0
                         #                         }
                         #                     ],
@@ -2293,6 +2311,12 @@ class service:
                 #                     "careerBreaks": [
                 #                         {
                 #                             "type": "PART_TIME_PARENTAL_LEAVE",
+                #                             "hours": 8.0
+                #                         }
+                #                     ],
+                #                     "workSuspensions": [
+                #                         {
+                #                             "type": "WORK_SUSPENSION_MATERNITY",
                 #                             "hours": 8.0
                 #                         }
                 #                     ],
@@ -3258,11 +3282,11 @@ class service:
                                 #     "orderGiftVouchersService": null,
                                 #     "orderConsumptionVouchersService": {
                                 #         "provider": "string",
+                                #         "orderAutomatically": true,
                                 #         "period": {
                                 #             "startDate": "string",
                                 #             "endDate": "string"
-                                #         },
-                                #         "orderAutomatically": true
+                                #         }
                                 #     },
                                 #     "orderSportAndCultureVouchersService": null
                                 # }
@@ -3951,6 +3975,12 @@ class service:
                         #                     "careerBreaks": [
                         #                         {
                         #                             "type": "PART_TIME_PARENTAL_LEAVE",
+                        #                             "hours": 8.0
+                        #                         }
+                        #                     ],
+                        #                     "workSuspensions": [
+                        #                         {
+                        #                             "type": "WORK_SUSPENSION_MATERNITY",
                         #                             "hours": 8.0
                         #                         }
                         #                     ],
@@ -4934,6 +4964,12 @@ class service:
                 #                             "hours": 8.0
                 #                         }
                 #                     ],
+                #                     "workSuspensions": [
+                #                         {
+                #                             "type": "WORK_SUSPENSION_MATERNITY",
+                #                             "hours": 8.0
+                #                         }
+                #                     ],
                 #                     "medicalAbsenceOfProgressiveWorkResumption": {
                 #                         "type": "PROGRESSIVE_PRIVATE_ACCIDENT",
                 #                         "hours": 8.0
@@ -5514,6 +5550,12 @@ class service:
                         #                     "careerBreaks": [
                         #                         {
                         #                             "type": "PART_TIME_PARENTAL_LEAVE",
+                        #                             "hours": 8.0
+                        #                         }
+                        #                     ],
+                        #                     "workSuspensions": [
+                        #                         {
+                        #                             "type": "WORK_SUSPENSION_MATERNITY",
                         #                             "hours": 8.0
                         #                         }
                         #                     ],
@@ -6224,6 +6266,12 @@ class service:
                 #                     "careerBreaks": [
                 #                         {
                 #                             "type": "PART_TIME_PARENTAL_LEAVE",
+                #                             "hours": 8.0
+                #                         }
+                #                     ],
+                #                     "workSuspensions": [
+                #                         {
+                #                             "type": "WORK_SUSPENSION_MATERNITY",
                 #                             "hours": 8.0
                 #                         }
                 #                     ],
@@ -7243,11 +7291,11 @@ class service:
                                 #     "orderGiftVouchersService": null,
                                 #     "orderConsumptionVouchersService": {
                                 #         "provider": "string",
+                                #         "orderAutomatically": true,
                                 #         "period": {
                                 #             "startDate": "string",
                                 #             "endDate": "string"
-                                #         },
-                                #         "orderAutomatically": true
+                                #         }
                                 #     },
                                 #     "orderSportAndCultureVouchersService": null
                                 # }

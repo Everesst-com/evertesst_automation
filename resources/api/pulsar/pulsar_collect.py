@@ -1,11 +1,12 @@
 import logging
+import traceback
 
 import time
 import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pulsar import ConsumerType, InitialPosition, Timeout
-from pulsar_events import pulsar_events
-from pulsar_client import PulsarClient
+from resources.api.pulsar.pulsar_events import pulsar_events
+from resources.api.pulsar.pulsar_client import PulsarClient
 
 logger = logging.getLogger(__name__)
 
@@ -15,7 +16,7 @@ DRAIN_TIMEOUT_SECONDS = 5
 
 
 def collect_event(
-    client: PulsarClient,
+    pulsar_client: PulsarClient,
     env: str,
     pulsar_event: str,
     search_ref:str | None = None,
@@ -41,12 +42,20 @@ def collect_event(
             - acknowledged (bool) Whether the message was acknowledged during collection.
     """
     from resources.utils.json_helpers import find_in_dictionary
+    if not search_ref or search_ref == "None":
+        search_ref = None
     topic = f"persistent://serviceBrokerPublic/{env}.pulsar-public-instance/{pulsar_event}"
     subscription = f"{env}-{pulsar_event}-{COLLECT_SUBSCRIPTION_SUFFIX}"
     collected: list[dict] = []
-
+    logger.info(
+        "[%s] Starting collection on topic: %s with subscription %s and search_ref='%s'",
+        pulsar_event,
+        topic,
+        subscription,
+        search_ref,
+    )
     try:
-        consumer = client.subscribe(
+        consumer = pulsar_client.subscribe(
             topic,
             subscription,
             consumer_type=ConsumerType.KeyShared,
@@ -92,7 +101,10 @@ def collect_event(
                 except Timeout:
                     break  # no more messages in this window
                 except Exception as e:
-                    logger.error(f"[{pulsar_event}] Error processing message: {e}")
+                    logger.error(
+                        "[%s] Error processing message: %s\n%s",
+                        pulsar_event, e, traceback.format_exc()
+                    )
                     break
             else:
                 logger.warning(f"[{pulsar_event}] Timed out after {DRAIN_TIMEOUT_SECONDS}s — some messages may remain")
@@ -100,7 +112,7 @@ def collect_event(
             consumer.unsubscribe()
             consumer.close()
     except Exception as e:
-        logger.error(f"[{pulsar_event}] FAILED to connect: {e}")
+        logger.error(f"[{pulsar_event}] FAILED to connect: {e}\n{traceback.format_exc()}")
 
     logger.info(f"[{pulsar_event}] Collected {len(collected)} message(s) (acknowledged={acknowledge})")
     return collected
@@ -126,15 +138,14 @@ def collect_all_events(env: str,
 
     logger.info(
         f"Starting collect for env='{env}' — {len(unique_topics)} unique topics, "
-        f"{MAX_WORKERS} workers, acknowledge={acknowledge}"
+        f"{MAX_WORKERS} workers, acknowledge={acknowledge} using search_ref='{search_ref}'"
     )
 
     all_messages: list[dict] = []
     start = time.time()
     client = PulsarClient()
-    if not client.is_open:
-        logger.info("Client was not open opening client")
-        client.open()
+    client.set_logging(True)
+    client.open()
 
     try:
         with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
@@ -152,6 +163,9 @@ def collect_all_events(env: str,
 
         elapsed = time.time() - start
         logger.info(f"Collection done in {elapsed:.1f}s — {len(all_messages)} total message(s) collected")
+    
+    except Exception as e:
+        logger.error(f"Unexpected error during collection: {e}\n{traceback.format_exc()}")
     finally:
         client.close()
 
