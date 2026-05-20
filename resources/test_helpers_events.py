@@ -55,16 +55,16 @@ def find_event_in_payloads(event_payloads: List[Dict], event_type: str, entity_i
             id_field = "agreementEssReference"
         else:
             raise ValueError(f"Cannot deduce id_field for event_type '{event_type}'. Please provide id_field parameter.")
-    
+
     return next((e for e in event_payloads 
                 if e["@type"] == event_type 
                 and e.get(id_field) == entity_id), None)
 
 async def get_wage_calculation_event(
-        client, 
-        wage_calculation_id:str|None = None, 
-        event_type:str|None = None, 
-        event_name:str|None = None, 
+        client,
+        wage_calculation_id:str|None = None,
+        event_type:str|None = None,
+        event_name:str|None = None,
         max_results:int = 500
     ) -> Dict|List[Dict]:
     """
@@ -81,7 +81,11 @@ async def get_wage_calculation_event(
     :return: The found event matching the criteria
     """
     workflow =  EventsWorkflow(client=client)
-    events =  await workflow.get_wage_calculation_public_events(wage_calculation_id=wage_calculation_id, event_type=event_type, max_results=max_results)
+    events =  await workflow.get_wage_calculation_public_events(
+        wage_calculation_id=wage_calculation_id,
+        event_type=event_type,
+        max_results=max_results
+)
     assert len(events) > 0, f"No events found for wage calculation id {wage_calculation_id} and event type {event_type}"
     logger.debug(f"Events for wage calculation id {wage_calculation_id}: {events}")
     if event_name is None:

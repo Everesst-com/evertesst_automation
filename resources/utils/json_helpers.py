@@ -2,13 +2,13 @@ import json
 from typing import List
 
 
-def find_object_by_key_value(obj, target_key, target_value):
+def find_object_by_key_value(obj, target_key, target_value) -> dict:
     """
     Recursively search for the first object (dict) that contains
     the target_key with the specified target_value.
     """
     if not isinstance(obj, (dict, list)):
-        return None
+        return {}
 
     if isinstance(obj, dict):
         if target_key in obj and obj[target_key] == target_value:
@@ -25,7 +25,7 @@ def find_object_by_key_value(obj, target_key, target_value):
             if result is not None:
                 return result
 
-    return None
+    return {}
 
 def find_in_dictionary(dictionary, searchString) -> List:
     """
@@ -41,7 +41,7 @@ def find_in_dictionary(dictionary, searchString) -> List:
             if isinstance(item, dict):
                 found_keys.extend(find_in_dictionary(item, searchString))
         return found_keys
-    
+
     for key, val in dictionary.items():
         if isinstance(val, dict):  # If the value is a dictionary, search recursively
             found_keys.extend(find_in_dictionary(val, searchString))
@@ -83,7 +83,6 @@ def convert_payload_to_dict(payload):
     # 2) A JSON string: '{"a":1}' -> json.loads -> dict
     # 3) A quoted JSON string where inner quotes are escaped:
     #    "{\"a\":1}" -> json.loads -> returns a string -> json.loads -> dict
-    import json
 
     # bytes -> decode
     if isinstance(payload, (bytes, bytearray)):

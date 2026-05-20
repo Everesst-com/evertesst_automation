@@ -2,7 +2,7 @@ import asyncio
 import secrets
 from typing import Dict, List, Literal
 
-from utils.date_helpers import get_date, convert_to_datetime, get_workdays, get_weekdays, get_end_of_month
+from utils.date_helpers import get_date, convert_to_datetime, get_workdays, get_weekdays, get_end_of_month, add_days
 from libraries.factory import BuilderFactory
 from services.social_risk_declaration_service import service as SocialRiskDeclarationService
 from services.employer_employee_service import service as EmployerEmployeeService
@@ -83,9 +83,9 @@ async def create_asr_base_setup(client,
     )
     return factory, setup
 
-async def add_performance_for_agreement(factory: BuilderFactory, agreement_ess_ref: str, code: str, start_date:str, end_date:str):
+async def add_performance_for_agreement(factory: BuilderFactory, agreement_id: str, code: str, start_date:str, end_date:str):
     perf_builder = factory.create_performances(
-        agreement_ess_reference=agreement_ess_ref,
+        agreement_id=agreement_id,
         agreement_type="employee",
     )
 
@@ -97,7 +97,15 @@ async def add_performance_for_agreement(factory: BuilderFactory, agreement_ess_r
 
     return await perf_builder.build()
 
-async def update_working_time_add_guaranteed_income(factory: BuilderFactory, person_ess_ref: str, agreement_ess_ref: str) -> Dict:
+async def update_working_time_add_guaranteed_income(
+    factory: BuilderFactory,
+    person_ess_ref: str,
+    agreement_id: str
+) -> Dict:
+    """ 
+    This function updates the working time of an agreement
+    to include a period with guaranteed income benefit, and returns the result of the update.
+    """
     await factory.update_person_involuntary_part_times(
         person_ess_reference=person_ess_ref,
         involuntary_part_times=[
@@ -110,7 +118,7 @@ async def update_working_time_add_guaranteed_income(factory: BuilderFactory, per
             }
         ],
     )
-    wt_builder = factory.create_working_times(agreement_ess_ref)
+    wt_builder = factory.create_working_times(agreement_id=agreement_id)
 
     wt_builder.add_simple_weekly_schedule(
         start_date=get_date(months=-6, day=1),
@@ -186,7 +194,7 @@ async def add_progressive_work_resumption(factory: BuilderFactory,
     :type end_date: str
     """
     await add_performance_for_agreement(factory=factory,
-        agreement_ess_ref=agreement_ess_ref,
+        agreement_id=agreement_ess_ref,
         code="0050",
         start_date=get_date(month=2, day=15),
         end_date=get_date(month=2, day=28)
@@ -206,7 +214,7 @@ async def add_progressive_work_resumption(factory: BuilderFactory,
     )
 
     # Add working time with progressive illness
-    wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
+    wt_builder = factory.create_working_times(agreement_id=agreement_ess_ref)
     wt_builder.add_working_time(
         start_date=get_date(month=3, day=1),
         end_date=get_date(month=3, day=31),

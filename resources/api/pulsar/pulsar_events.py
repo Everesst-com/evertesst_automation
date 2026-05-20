@@ -93,5 +93,5 @@ class pulsar_events :
         pass
 
     def get_event_version(self, event:str):
-        """Returns the version of the event if it is supported, otherwise returns None."""
+        """Returns the topic of the event if it is supported, otherwise returns None."""
         return self.supported_events.get(event)
