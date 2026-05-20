@@ -200,7 +200,8 @@ The wage calculation event should contain finalization data
     ...    event_type=WageCalculationFinalizedPublicEvent
     ...    event_name=finalized-wage-calculation-v3
     Log Dictionary   ${r}
-    Should Not Be Empty   ${r}
+    ${length}=  Get Length   ${r}
+    Should Be True   ${length} > 0    msg=There should be at least one wage calculation finalized event for the wage calculation
     Set Suite Variable  ${wage_result}   ${r}[payload]
 
 The integration event contains the correct data
@@ -224,7 +225,7 @@ The social security event ${event_type} should contain data for the company
     ${length}=  Get Length  ${r}
     Should Be True  ${length}>0  msg= No Pulsar message found found for companyId: ${result}[company][company_id]
     Log List  ${r}
-    ${dmfa_result}=  Filter In Pulsar Event  pulsar_event=${r}   ess_ref=${result}[company][company_id]  filtered_event_type=${event_type}
+    ${dmfa_result}=  Filter In Pulsar Event  pulsar_event=${r}  ess_ref=${result}[company][company_id]  filtered_event_type=${event_type}
     ${length}=  Get Length  ${dmfa_result}
     Should Be True  ${length}>0  msg="No pulsar event found for event type: ${event_type}"
     Set Suite Variable  ${dmfa_result}  ${dmfa_result}

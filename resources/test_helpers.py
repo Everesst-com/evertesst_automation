@@ -10,7 +10,6 @@ from resources.wage_codes import Reimbursements
 
 from services.todo_service import service as TodoService
 from services.employer_employee_service import service as EmployerEmployeeService
-from services.wage_document_component import service as WageDocumentComponentService
 
 from libraries.factory import BuilderFactory
 from libraries.debt import DebtBuilder
@@ -188,121 +187,33 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
 
     return test_event
 
-async def create_structural_agreement_reimbursement(
+async def create_reimbursement_for_agreement(
     client,
-    structural_employee_agreement:str,
+    setup: Dict,
     reimbursement_code:int,
     amount:int,
     start_date:str,
     end_date:str | None = None
 ) -> Dict:
     """
-    This will create a reimbursement for a structural employee agreement.
+    This will create a reimbursement for an agreement.
     
     :param client: The API Client
-    :param structural_employee_agreement: The structural employee agreement identifier
-    :type structural_employee_agreement: str
+    :param setup: The agreement setup dict
     :param reimbursement_code: The reimbursement code.
-    :type reimbursement_code: int
     :param amount: The amount to be reimbursed.
-    :type amount: int
     :param start_date: The start date of the reimbursement period.
-    :type start_date: str
     :param end_date: The end date of the reimbursement period.
-    :type end_date: str | None
     :return: The response from the reimbursement service.
-    :rtype: Dict
     """
     builder = RegisterReimbursementsBuilder(client)
-    result = await builder.get_structural_employee_agreements_reimbursement(structural_employee_agreement)
-    logger.info(f"Existing reimbursements: {result}")
-
-    result = await builder.set_structural_employee_agreements_reimbursement(
-        agreement_id=structural_employee_agreement,
+    result = await builder.set_reimbursement_for_agreement(
+        setup=setup,
         start_date=start_date,
         end_date=end_date,
         amount=amount,
         code=Reimbursements(reimbursement_code)
     )
-
-    return result
-
-async def create_managing_director_reimbursement(
-    client,
-    employee_agreement:str,
-    reimbursement_code:int,
-    amount:int,
-    start_date:str,
-    end_date:str | None = None
-) -> Dict:
-    """
-    This will create a reimbursement for a managing director agreement.
-    
-    :param client: The API Client
-    :param employee_agreement: The managing director agreement identifier
-    :type employee_agreement: str
-    :param reimbursement_code: The reimbursement code.
-    :type reimbursement_code: int
-    :param amount: The amount to be reimbursed.
-    :type amount: int
-    :param start_date: The start date of the reimbursement period.
-    :type start_date: str
-    :param end_date: The end date of the reimbursement period.
-    :type end_date: str | None
-    :return: The response from the reimbursement service.
-    :rtype: Dict
-    """
-    builder = RegisterReimbursementsBuilder(client)
-    result = await builder.get_managing_director_agreements_reimbursement(employee_agreement)
-    logger.info(f"Existing reimbursements: {result}")
-
-    result = await builder.set_managing_director_agreements_reimbursement(
-        agreement_id=employee_agreement,
-        start_date=start_date,
-        end_date=end_date,
-        amount=amount,
-        code=Reimbursements(reimbursement_code)
-    )
-
-    return result
-
-async def create_student_reimbursement(
-    client,
-    employee_agreement:str,
-    reimbursement_code:int,
-    amount:int,
-    start_date:str,
-    end_date:str | None = None
-) -> Dict:
-    """
-    This will create a reimbursement for a student agreement.
-    
-    :param client: The API Client
-    :param employee_agreement: The student agreement identifier
-    :type employee_agreement: str
-    :param reimbursement_code: The reimbursement code.
-    :type reimbursement_code: int
-    :param amount: The amount to be reimbursed.
-    :type amount: int
-    :param start_date: The start date of the reimbursement period.
-    :type start_date: str
-    :param end_date: The end date of the reimbursement period.
-    :type end_date: str | None
-    :return: The response from the reimbursement service.
-    :rtype: Dict
-    """
-    builder = RegisterReimbursementsBuilder(client)
-    result = await builder.get_occasional_employee_agreements_reimbursement(employee_agreement)
-    logger.info(f"Existing reimbursements: {result}")
-
-    result = await builder.set_reimbursement_for_occasional_employee_agreements(
-        agreement_id=employee_agreement,
-        start_date=start_date,
-        end_date=end_date,
-        amount=amount,
-        code=Reimbursements(reimbursement_code)
-    )
-
     return result
 
 async def create_debt_for_person(
@@ -414,7 +325,7 @@ async def add_career_break(
     agreement_ess_ref:str
 ) -> Dict:
     """This will add a career break"""
-    wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
+    wt_builder = factory.create_working_times(agreement_id=agreement_ess_ref)
     wt_builder.add_working_time(
         start_date=get_date(month=3, day=1),
         end_date=get_date(month=3, day=31),
@@ -479,7 +390,7 @@ async def add_progressive_work_resumption(
     """ this will add progressive work resumption"""
     # Add illness performance
     perf_builder = factory.create_performances(
-        agreement_ess_reference=agreement_ess_ref,
+        agreement_id=agreement_ess_ref,
         agreement_type="employee",
     )
     perf_builder.add_performance(
@@ -503,7 +414,7 @@ async def add_progressive_work_resumption(
     )
 
     # Add working time with progressive illness
-    wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
+    wt_builder = factory.create_working_times(agreement_id=agreement_ess_ref)
     wt_builder.add_working_time(
         start_date=get_date(month=3, day=1),
         end_date=get_date(month=3, day=31),
@@ -529,7 +440,7 @@ async def add_performance(
 ) -> Dict:
     """This will add an performance"""
     perf_builder = factory.create_performances(
-        agreement_ess_reference=agreement_ess_ref,
+        agreement_id=agreement_ess_ref,
         agreement_type="employee",
     )
     perf_builder.add_performance(
@@ -544,7 +455,7 @@ async def add_performance(
 async def add_working_times(factory:BuilderFactory, agreement_ess_ref:str) -> Dict:
     """This will add working times"""
     # Add working time schedules
-    wt_builder = factory.create_working_times(agreement_ess_reference=agreement_ess_ref)
+    wt_builder = factory.create_working_times(agreement_id=agreement_ess_ref)
 
     wt_builder.add_simple_weekly_schedule(
         start_date=get_date(month=1, day=1, years=-1),
@@ -593,10 +504,10 @@ async def get_company_endpoint(endpoint_path: str):
 
     :param endpoint_path: Path to endpoint (e.g., "basic_wages", "working_times")
     """
-    service_path = EmployerEmployeeService.v1.companies
+    service_path = EmployerEmployeeService.v2.companies
     # Handle nested paths like "financial_products.stock_options"
     endpoint_parts = endpoint_path.split('.')
-    endpoint = service_path.by_ess_reference
+    endpoint = service_path.by_id
     for part in endpoint_parts:
         endpoint = getattr(endpoint, part)
     logger.info(f"Using company endpoint: {endpoint}")
@@ -616,7 +527,7 @@ async def put_company_data(client, setup: Dict, endpoint_path: str, data: Dict):
     :return: Response object
     :rtype: Dict
     """
-    company_reference = setup["company"]["company_ess_reference"]
+    company_reference = setup["company"]["company_id"]
     endpoint = await get_company_endpoint(endpoint_path)
     return await endpoint.put(client, company_reference, data=data)
 
@@ -765,7 +676,12 @@ async def set_accounting_division(client,
     })
     return response
 
-async def enable_IPA_for_company(client, setup: Dict, start_date: str, end_date: Optional[str] = None) -> Dict:
+async def enable_IPA_for_company(
+    client,
+    setup: Dict,
+    start_date: str,
+    end_date: Optional[str] = None
+) -> Dict:
     """
     Helper to enable IPA for a company.
 
@@ -789,10 +705,23 @@ async def enable_IPA_for_company(client, setup: Dict, start_date: str, end_date:
             }
         ]
     }
-    response = await put_company_data(client, setup, "fiscal_information.fiscal_exemption_rights.fiscal_exemption_rights_kmo_ipa",ipa_data)
+
+    response = await put_company_data(
+        client,
+        setup,
+        "fiscal_information.fiscal_exemption_rights.fiscal_exemption_rights_kmo_ipa",
+        ipa_data
+    )
     return response
 
-async def add_commute_to_contract(client, setup: Dict, commute:str, start_date: str, end_date: Optional[str] = None, distance:int= 15):
+async def add_commute_to_contract(
+    client,
+    setup: Dict,
+    commute:str,
+    start_date: str,
+    end_date: Optional[str] = None,
+    distance:int= 15
+) -> Dict:
     """
     Helper for adding commute to contract
     """

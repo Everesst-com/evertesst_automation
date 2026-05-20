@@ -1,9 +1,8 @@
-from typing import Any, Dict, Optional, List, Literal
+from typing import Dict, Optional, List
 import copy
-from datetime import datetime
+from libraries.execution_exception import ExecutionException
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from libraries.utils import calculate_global_period
-
 
 class WorkingTimesBuilder:
     """Builder for creating and managing working times for structural employee agreements."""
@@ -11,12 +10,12 @@ class WorkingTimesBuilder:
     def __init__(
         self,
         client,
-        agreement_ess_reference: str,
+        agreement_id: str,
         validate_responses: bool = True,
     ):
         self.client = client
         self.service = EmployerEmployeeService
-        self.agreement_ess_reference = agreement_ess_reference
+        self.agreement_id = agreement_id
         self.overrides: Dict = {}
         self.working_times: List[Dict] = []
         self.global_denominator: Optional[float] = None
@@ -135,12 +134,12 @@ class WorkingTimesBuilder:
 
         body = self._merge_overrides(body, "working_times")
 
-        response = await self.service.v1.structural_employee_agreements.by_ess_reference.working_times.put(
-            self.client, self.agreement_ess_reference, body
+        response = await self.service.v2.structural_employee_agreements.by_id.working_times.put(
+            self.client, self.agreement_id, body
         )
 
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to register working times. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to register working times. Status: {response.status}, Body: {response.body}")
 
         return {"status": response.status, "body": response.body}
 
@@ -149,7 +148,7 @@ class WorkingTimesBuilder:
         await self.register()
 
         return {
-            "agreement_ess_reference": self.agreement_ess_reference,
+            "agreement_id": self.agreement_id,
             "period": calculate_global_period(self.working_times),
             "working_times": self.working_times,
             "total_periods": len(self.working_times),

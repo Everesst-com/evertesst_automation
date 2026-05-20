@@ -30,7 +30,6 @@ Verify that the ZIMA001 is triggered correctly for a maternity leave
     Then I finalize the wages for the employee
     And The Social risk declaration should contain the ZIMA001 with the risk 002
 
-
 *** Keywords ***
 I have an company, a contract and a agreement in place
     ${start_date}=  Get Date   months=-5   day=1
@@ -45,10 +44,10 @@ I have an company, a contract and a agreement in place
     Should Not Be Empty  ${result}[wage_validation][results][0]
 
 I add a performance with code ${code}
-    ${start_date}=  Get Date    months=-3   day=1
-    ${end_date}=  Get Date    months=-3   day=31
+    ${start_date}=  Get Date    month=1   day=1
+    ${end_date}=  Add Days  ${start_date}  31
     ${r}=  Add Performance For Agreement   factory=${factory}
-    ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]  
+    ...    agreement_id=${result}[agreement][agreement_id]  
     ...    code=${code}  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
@@ -76,5 +75,6 @@ The Social risk declaration should contain the ZIMA001 with the risk ${sub_risk}
     Should Not Be Empty  ${event}
     Log Dictionary  ${event}
     ${ZIMA001}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=ZIMA001
-    Should Not Be Empty  ${ZIMA001}   msg='ZIMA001 not found'
+    ${length}=  Get Length  ${ZIMA001}
+    Should Be True  ${length} > 0   msg='ZIMA001 not found'
     Should Contain  ${ZIMA001}[subRisks][0]   ${sub_risk}  msg=Sub risk ${sub_risk} not found in ZIMA001 event

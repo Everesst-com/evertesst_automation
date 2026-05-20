@@ -1,15 +1,22 @@
 *** Settings ***
 Documentation     Tests for financial allocation of wages.
+Test Setup  Pulsar cleanup
+Test Teardown  Close Pulsar Client  ${pulsar_client}
+
 Library        resources/test_helpers.py
 Library        resources/test_helpers_wages.py
 Library        resources/test_helpers_events.py
+Library        resources/test_helper_pulsar.py
+Library        resources/api/pulsar/pulsar_cleanup.py
 Library        libraries/financial-allocation-service.py
 Library        Collections
 Library        JSONLibrary
 
 *** Variables ***
 ${result}
+${ENV}
 ${client}
+${pulsar_client}
 ${factory}
 ${start_date}
 ${end_date}
@@ -25,7 +32,7 @@ Verify that the financial allocation is happening for a managing director with s
     And I add stock options to the contract for the amount of 1000
     When I add a cost allocation for the contract with 1 cost center
     And I finalize the wages for the employee
-    Then The financial allocation event should contain data
+    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a managing director with stock options and 2 cost centers
@@ -35,7 +42,7 @@ Verify that the financial allocation is happening for a managing director with s
     And I add stock options to the contract for the amount of 1000
     When I add a cost allocation for the contract and 2 cost centers
     And I finalize the wages for the employee
-    Then The financial allocation event should contain data
+    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a managing director with a reimbursement and 1 cost center
@@ -45,7 +52,7 @@ Verify that the financial allocation is happening for a managing director with a
     And I add a reimbursement to the contract for the amount of 500
     When I add a cost allocation for the contract with 1 cost center
     And I finalize the wages for the employee
-    Then The financial allocation event should contain data
+    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a managing director with a reimbursement and 2 cost centers
@@ -55,7 +62,7 @@ Verify that the financial allocation is happening for a managing director with a
     And I add a reimbursement to the contract for the amount of 500
     When I add a cost allocation for the contract and 2 cost centers
     And I finalize the wages for the employee
-    Then The financial allocation event should contain data
+    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that the financial allocation calculation is correct for a managing director with stock options, a reimbursement and 2 cost centers
@@ -66,7 +73,7 @@ Verify that the financial allocation calculation is correct for a managing direc
     And I add a reimbursement to the contract for the amount of 500
     When I add a cost allocation for the contract and 2 cost centers
     And I finalize the wages for the employee
-    Then The financial allocation event should contain data
+    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a managing director with a company car and 1 cost center
@@ -75,7 +82,7 @@ Verify that the financial allocation is happening for a managing director with a
     Given I create a company, an employee and an Managing Director contract for that employee and I add a company car to the contract
     When I add a cost allocation for the contract with 1 cost center
     And I finalize the wages for the employee
-    Then The financial allocation event should contain data
+    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that the financial allocation data is correct when I change the stock options and the reimbursement after finalization and finalize again
@@ -86,12 +93,12 @@ Verify that the financial allocation data is correct when I change the stock opt
     And I add a reimbursement to the contract for the amount of 500
     And I add a cost allocation for the contract with 1 cost center
     And I finalize the wages for the employee
-    And The financial allocation event should contain data
+    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
     And The event should contain the correct allocation
     When I add stock options to the contract for the amount of 500
     And I add a reimbursement to the contract for the amount of 1000
     And I finalize the wage calculation again
-    Then The financial allocation event should contain data
+    And The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that when I enable the IPA for a company with 1 cost center the correct events are emitted
@@ -101,8 +108,7 @@ Verify that when I enable the IPA for a company with 1 cost center the correct e
     And I enable the IPA for the company
     And I add a cost allocation for the contract with 1 cost center
     When I finalize the wages for the employee
-    Then The fiscal relief allocation delta event should contain data
-    And The financial allocation event should contain data
+    Then The pulsar FiscalReliefAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that when I enable the IPA for a company with 2 cost center the correct events are emitted
@@ -112,11 +118,16 @@ Verify that when I enable the IPA for a company with 2 cost center the correct e
     And I enable the IPA for the company
     And I add a cost allocation for the contract and 2 cost centers
     When I finalize the wages for the employee
-    Then The fiscal relief allocation delta event should contain data
-    And The financial allocation event should contain data
+    Then The pulsar FiscalReliefAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 *** Keywords ***
+Pulsar cleanup
+    ${pulsar_client}=  Open Pulsar Client  allow_log=True
+    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
+    ${pulsar_client}=  Open Pulsar Client
+    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
+
 I create a company, an employee and an Managing Director contract for that employee
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}  prefix=fatst   agreement_type=managing_director  wage_validation_end_date=${wage_period_end_date}
@@ -148,9 +159,9 @@ I add stock options to the contract for the amount of ${value}
     Should Be Equal As Integers  ${r.status}   204
 
 I add a reimbursement to the contract for the amount of ${value}
-    ${r}=  Create Managing Director Reimbursement
+    ${r}=  Create Reimbursement for agreement
     ...    client=${client}
-    ...    employee_agreement=${result}[agreement][agreement_ess_reference]
+    ...    setup=${result}
     ...    reimbursement_code=510   amount=${value}  start_date=${start_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}   msg='Failed to create reimbursement'
@@ -195,12 +206,17 @@ The wage Calculation should have data
     Log Dictionary  ${r1}
     Set Suite Variable  ${wage_result}  ${r1}
 
-The financial allocation event should contain data
-    ${fas_event}=  Get Financial Allocation Event   client=${client}   filter=${result}[company][company_ess_reference]  topic_name=finalized-wage-calculation-allocation-delta
-    Log List   ${fas_event}
-    ${length}=  Get Length   ${fas_event}
-    Should Be True   ${length} > 0    msg=There should be at least one financial allocation event
-    Set Suite Variable    ${event_result}   ${fas_event}[0]
+The pulsar ${event} events should contain data for the company
+    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  
+    ...    ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=700
+    ${length}=  Get Length  ${events}
+    Should Be True  ${length}>0  msg="No event ${event} found for company: ${result}[company][company_ess_reference]"
+    Log List  ${events}
+    IF  ${length} == 1
+        Set Suite Variable    ${event_result}  ${events}[0]
+    ELSE
+        Set Suite Variable    ${event_result}  ${events}[1]
+    END
 
 The event should contain the correct allocation
     Log Dictionary  ${event_result}[payload]
@@ -232,10 +248,3 @@ I enable the IPA for the company
     ${r}=  Enable IPA For Company  client=${client}  setup=${result}  start_date=${start_date}
     Log  ${r}
     Should Be Equal As Integers  ${r.status}   204
-
-The fiscal relief allocation delta event should contain data
-    ${fas_event}=  Get Financial Allocation Event   client=${client}   filter=${result}[company][company_ess_reference]  topic_name=fiscal-relief-allocation-delta-calculated
-    Log List   ${fas_event}
-    ${length}=  Get Length   ${fas_event}
-    Should Be True   ${length} > 0    msg=There should be at least one financial allocation event
-    Log Dictionary  ${event_result}[payload]

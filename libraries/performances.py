@@ -1,8 +1,9 @@
 import json
-from typing import Any, Dict, Optional, List, Literal
+from typing import Dict, Optional, List, Literal
 import copy
 from datetime import datetime, timedelta
 from resources.services.employer_employee_service import service as EmployerEmployeeService
+from libraries.execution_exception import ExecutionException
 
 import logging
 logger = logging.getLogger(__name__)
@@ -13,13 +14,13 @@ class PerformancesBuilder:
     def __init__(
         self,
         client,
-        agreement_ess_reference: str,
+        agreement_id: str,
         agreement_type: Literal["employee", "managing_director"] = "employee",
         validate_responses: bool = True,
     ):
         self.client = client
         self.service = EmployerEmployeeService
-        self.agreement_ess_reference = agreement_ess_reference
+        self.agreement_id = agreement_id
         self.agreement_type = agreement_type
         self.overrides: Dict = {}
         self.calendar_days: Dict = {}
@@ -112,16 +113,16 @@ class PerformancesBuilder:
 
         body = copy.deepcopy(self.calendar_days)
         body = self._merge_overrides(body, "calendar")
-        logger.info(f"Registering calendar for agreement {self.agreement_ess_reference} with body: {json.dumps(body)}")
+        logger.info(f"Registering calendar for agreement {self.agreement_id} with body: {json.dumps(body)}")
         if self.agreement_type == "employee":
-            response = await self.service.v1.structural_employee_agreements.by_ess_reference.calendar.put(
-                self.client, self.agreement_ess_reference, body
+            response = await self.service.v2.structural_employee_agreements.by_id.calendar.put(
+                self.client, self.agreement_id, body
             )
         else:
             raise ValueError("Calendar registration is only supported for employee agreements")
 
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to register calendar. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to register calendar. Status: {response.status}, Body: {response.body}")
 
         return {"status": response.status, "body": response.body}
 
@@ -133,20 +134,17 @@ class PerformancesBuilder:
         body = copy.deepcopy(self.calendar_days)
         body = self._merge_overrides(body, "calendar")
 
-        if self.agreement_type == "employee":
-            response = await self.service.v1.structural_employee_agreements.by_ess_reference.calendar.simulate.put(
-                self.client, self.agreement_ess_reference, body
-            )
-            return response.body
-        else:
-            raise ValueError("Calendar simulation is only supported for employee agreements")
+        response = await self.service.v2.persons.by_id.calendars.simulate.put(
+            self.client, self.agreement_id, body
+        )
+        return response.body
 
     async def build(self) -> Dict:
         """Execute all steps and return performance data."""
         await self.register_calendar()
 
         return {
-            "agreement_ess_reference": self.agreement_ess_reference,
+            "agreement_ess_reference": self.agreement_id,
             "agreement_type": self.agreement_type,
             "calendar_days": self.calendar_days,
             "total_days": len(self.calendar_days),

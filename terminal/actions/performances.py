@@ -32,7 +32,7 @@ def action_add_performances(data: CliData):
 
     builder = PerformancesBuilder(
         client=data.get_client(),
-        agreement_ess_reference=agreement_ess_ref,
+        agreement_id=agreement_ess_ref,
     )
 
     while True:

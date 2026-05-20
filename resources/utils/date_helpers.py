@@ -68,11 +68,11 @@ def get_weekdays(start_date: str, end_date: str, day: str) -> int:
         'Mon': 0, 'Tue': 1, 'Wed': 2, 'Thu': 3, 
         'Fri': 4, 'Sat': 5, 'Sun': 6
     }
-    
+
     target_day = day_mapping.get(day)
     if target_day is None:
         raise ValueError(f"Invalid day: {day}. Must be one of {list(day_mapping.keys())}")
-    
+
     total_days = np.arange(np.datetime64(start_date), np.datetime64(end_date))
     weekdays = np.array([d.astype('datetime64[D]').item().weekday() for d in total_days])
     return np.sum(weekdays == target_day)
@@ -116,4 +116,10 @@ def subtract_days(date_str: str, days: int) -> str:
     """Subtract a number of days from a given date."""
     date_obj = datetime.strptime(date_str, "%Y-%m-%d")
     new_date = date_obj - relativedelta(days=days)
+    return new_date.strftime("%Y-%m-%d")
+
+def add_days(date_str: str, days: int) -> str:
+    """Add a number of days to a given date."""
+    date_obj = datetime.strptime(date_str, "%Y-%m-%d")
+    new_date = date_obj + relativedelta(days=days)
     return new_date.strftime("%Y-%m-%d")

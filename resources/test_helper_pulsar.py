@@ -156,14 +156,22 @@ def pulsar_event_reader_for_ess_ref(
             try:
                 msg = consumer.receive(timeout_milliseconds)
             except Timeout:
-                logger.debug(
+                logger.info(
                     f"No more messages within {timeout_milliseconds} ms window."
                 )
                 break
             try:
                 json_data = json.loads(msg.data().decode("utf-8"))
                 if matching_keys(json_data, ess_reference):
-                    events.append(json_data)
+                    logger.info(f"Received message: {json_data}")
+                    events.append({
+                        "topic": pulsar_event,
+                        "event": event_name,
+                        "message_id": str(msg.message_id()),
+                        "publish_time": msg.publish_timestamp(),
+                        "payload": json_data,
+                        "properties": msg.properties()
+                    })
                     consumer.acknowledge(msg)
                     logger.info(f"Message acknowledged: {json_data}")
                 else:

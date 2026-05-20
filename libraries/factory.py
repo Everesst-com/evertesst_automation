@@ -51,6 +51,7 @@ class BuilderFactory:
         self.finalization_group = finalization_group
         self.skip_if_exists = skip_if_exists
         self.validate_responses = validate_responses
+        self.agreement_id = None
 
         # Track created resources for easy reference
         self._created_resources: Dict = {
@@ -155,47 +156,47 @@ class BuilderFactory:
 
     def create_performances(
         self,
-        agreement_ess_reference: Optional[str] = None,
+        agreement_id: Optional[str] = None,
         agreement_type: Literal["employee", "managing_director"] = "employee",
         validate_responses: Optional[bool] = None,
     ) -> PerformancesBuilder:
         """Create a PerformancesBuilder with global configuration."""
-        agreement_ref = agreement_ess_reference
-        if not agreement_ref and self._created_resources["agreements"]:
-            agreement_ref = self._created_resources["agreements"][-1]["agreement_ess_reference"]
+        self.agreement_id = agreement_id
+        if not agreement_id and self._created_resources["agreements"]:
+            self.agreement_id = self._created_resources["agreements"][-1]["agreement_id"]
 
-        if not agreement_ref:
+        if not self.agreement_id:
             raise ValueError(
-                "agreement_ess_reference must be provided either directly "
+                "agreement_id must be provided either directly "
                 "or by creating an agreement first"
             )
 
         return PerformancesBuilder(
             self.client,
-            agreement_ess_reference=agreement_ref,
+            agreement_id=self.agreement_id,
             agreement_type=agreement_type,
             validate_responses=validate_responses if validate_responses is not None else self.validate_responses,
         )
 
     def create_working_times(
         self,
-        agreement_ess_reference: Optional[str] = None,
+        agreement_id: Optional[str] = None,
         validate_responses: Optional[bool] = None,
     ) -> WorkingTimesBuilder:
         """Create a WorkingTimesBuilder with global configuration."""
-        agreement_ref = agreement_ess_reference
+        agreement_ref = agreement_id
         if not agreement_ref and self._created_resources["agreements"]:
-            agreement_ref = self._created_resources["agreements"][-1]["agreement_ess_reference"]
+            agreement_ref = self._created_resources["agreements"][-1]["agreement_id"]
 
         if not agreement_ref:
             raise ValueError(
-                "agreement_ess_reference must be provided either directly "
+                "agreement_id must be provided either directly "
                 "or by creating an agreement first"
             )
 
         return WorkingTimesBuilder(
-            self.client,
-            agreement_ess_reference=agreement_ref,
+            client=self.client,
+            agreement_id=agreement_ref,
             validate_responses=validate_responses if validate_responses is not None else self.validate_responses,
         )
 
@@ -285,7 +286,7 @@ class BuilderFactory:
     ) -> Dict:
         """Create and build performances, tracking the result."""
         perf = self.create_performances(
-            agreement_ess_reference=agreement_ess_reference,
+            agreement_id=agreement_ess_reference,
             agreement_type=agreement_type,
         )
 
@@ -304,7 +305,7 @@ class BuilderFactory:
         denominator: Optional[float] = None,
     ) -> Dict:
         """Create and build working times, tracking the result."""
-        wt = self.create_working_times(agreement_ess_reference=agreement_ess_reference)
+        wt = self.create_working_times(agreement_id=agreement_ess_reference)
 
         if working_times:
             wt.add_working_times(working_times)
