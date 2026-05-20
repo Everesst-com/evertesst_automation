@@ -118,8 +118,31 @@ def subtract_days(date_str: str, days: int) -> str:
     new_date = date_obj - relativedelta(days=days)
     return new_date.strftime("%Y-%m-%d")
 
-def add_days(date_str: str, days: int) -> str:
-    """Add a number of days to a given date."""
-    date_obj = datetime.strptime(date_str, "%Y-%m-%d")
-    new_date = date_obj + relativedelta(days=days)
-    return new_date.strftime("%Y-%m-%d")
+def get_performance_period() -> tuple[str, str]:
+    """
+    Returns the most recent full calendar month (start_date, end_date) that satisfies:
+    - start_date is not more than 6 months in the past
+    - duration is at least 30 days
+
+    Returns:
+        Tuple of (start_date, end_date) as 'YYYY-MM-DD' strings
+    
+    Raises:
+        ValueError: If no valid month is found within the 6-month window
+    """
+    today = datetime.now(timezone.utc)
+    earliest_allowed = today - relativedelta(months=6)
+
+    for months_back in range(1, 7):
+        candidate = today - relativedelta(months=months_back)
+        start = candidate.replace(day=1)
+        end = start + relativedelta(months=1) - relativedelta(days=1)
+
+        if start < earliest_allowed:
+            break
+
+        duration = (end - start).days + 1  # inclusive
+        if duration >= 31:
+            return start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d")
+
+    raise ValueError("No valid performance period found within the 6-month window")

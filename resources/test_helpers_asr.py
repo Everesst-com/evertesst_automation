@@ -2,7 +2,7 @@ import asyncio
 import secrets
 from typing import Dict, List, Literal
 
-from utils.date_helpers import get_date, convert_to_datetime, get_workdays, get_weekdays, get_end_of_month, add_days
+from utils.date_helpers import get_date, convert_to_datetime, get_workdays, get_weekdays, get_end_of_month, get_performance_period
 from libraries.factory import BuilderFactory
 from services.social_risk_declaration_service import service as SocialRiskDeclarationService
 from services.employer_employee_service import service as EmployerEmployeeService
@@ -57,13 +57,18 @@ def get_weekdays_in_period(start_date: str, end_date: str, excluded_days: list[s
         "work_hours": work_hours
     }
 
-async def create_asr_base_setup(client, 
-        start_date:str, 
-        end_date:str, 
-        initial_wage_period_end_date:str, 
-        nature_of_work:str="WHITE_COLLAR",
-        age_category:Literal['youth', 'senior'] | None = None
-    ) -> tuple[BuilderFactory, Dict]:
+async def create_asr_base_setup(
+    client,
+    start_date:str,
+    end_date:str,
+    initial_wage_period_end_date:str,
+    nature_of_work:str="WHITE_COLLAR",
+    age_category:Literal['youth', 'senior'] | None = None
+) -> tuple[BuilderFactory, Dict]:
+    """ 
+    This function creates a base setup for ASR testing,
+    including a company, person, and agreement with specified parameters.
+    """
     factory = BuilderFactory(
         client=client,
         global_start_date=start_date,
@@ -83,7 +88,15 @@ async def create_asr_base_setup(client,
     )
     return factory, setup
 
-async def add_performance_for_agreement(factory: BuilderFactory, agreement_id: str, code: str, start_date:str, end_date:str):
+async def add_performance_for_agreement(
+    factory: BuilderFactory,
+    agreement_id: str,
+    code: str,
+    start_date:str,
+    end_date:str,
+    hours: float | None = None
+):
+    """ This function adds a performance with the specified code and period to the given agreement. """
     perf_builder = factory.create_performances(
         agreement_id=agreement_id,
         agreement_type="employee",
@@ -93,6 +106,7 @@ async def add_performance_for_agreement(factory: BuilderFactory, agreement_id: s
         start_date=start_date,
         end_date=end_date,
         code=code,
+        hours=hours
     )
 
     return await perf_builder.build()
@@ -133,28 +147,35 @@ async def update_working_time_add_guaranteed_income(
         hours_per_day={1: None, 2: 8.0, 3: 8.0, 4: 8.0, 5: None, 6: None, 7: None},
         denominator=40.0,
     )
-    
+
     wt_builder.add_simple_weekly_schedule(
         start_date=get_date(months=-4, day=1),
         end_date="",
         hours_per_day={1: 8.0, 2: 8.0, 3: 8.0, 4: 8.0, 5: 8.0, 6: None, 7: None},
         denominator=40.0,
     )
-    
+
     result = await wt_builder.build()
     assert result["total_periods"] == 3, f"Expected 3 working time periods, got {result['total_periods']}"
     return result
 
-async def get_declaration_result(client, person_ssin: str, company_ess_ref: str, scenario_subrisks: List[str]|None = None) -> Dict:
+async def get_declaration_result(
+    client,
+    person_ssin: str,
+    company_ess_ref: str,
+    scenario_subrisks: List[str]|None = None
+) -> Dict:
     """
-    This function retrieves the social risk declaration results for a given person and company, filtered by scenario and subrisks if provided.
+    This function retrieves the social risk declaration results for a given person and company,
+    filtered by scenario and subrisks if provided.
     
     :param client: The API client to use for making the request
     :param person_ssin: The SSIN of the person for whom to retrieve the declaration results
     :type person_ssin: str
     :param company_ess_ref: The ESS reference of the company for which to retrieve the declaration results
     :type company_ess_ref: str
-    :param scenario_subrisks: The list of scenario subrisks to filter the declaration results by, or None if no filtering is required
+    :param scenario_subrisks: The list of scenario subrisks to filter the declaration results by,
+        or None if no filtering is required
     :type scenario_subrisks: List[str] | None
     :return: Description
     :rtype: Dict
@@ -175,10 +196,11 @@ async def update_agreement_activation_allowance(factory: BuilderFactory, type_co
         type_code=type_code,
     )
 
-async def add_progressive_work_resumption(factory: BuilderFactory, 
-        agreement_ess_ref:str, 
-        person_ess_ref:str
-    ):
+async def add_progressive_work_resumption(
+    factory: BuilderFactory,
+    agreement_ess_ref:str,
+    person_ess_ref:str
+):
     """
     This function adds progressive work resumption permissions
     

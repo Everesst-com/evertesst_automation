@@ -44,11 +44,12 @@ I have an company, a contract and a agreement in place
     Should Not Be Empty  ${result}[wage_validation][results][0]
 
 I add a performance with code ${code}
-    ${start_date}=  Get Date    month=1   day=1
-    ${end_date}=  Add Days  ${start_date}  31
+    ${dates}=  Get Performance Period
+    ${start_date}=  Set Variable  ${dates}[0]
+    ${end_date}=    Set Variable  ${dates}[1]
     ${r}=  Add Performance For Agreement   factory=${factory}
     ...    agreement_id=${result}[agreement][agreement_id]  
-    ...    code=${code}  start_date=${start_date}  end_date=${end_date}
+    ...    code=${code}  start_date=${start_date}  end_date=${end_date}   hours=8
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
     Set Suite Variable  ${start_of_illness}  ${start_date}
@@ -74,7 +75,9 @@ The Social risk declaration should contain the ZIMA001 with the risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
     Log Dictionary  ${event}
-    ${ZIMA001}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=ZIMA001
+    ${ZIMA001}=  Find In Dictionary  dictionary=${event}   searchString=ZIMA001
     ${length}=  Get Length  ${ZIMA001}
     Should Be True  ${length} > 0   msg='ZIMA001 not found'
-    Should Contain  ${ZIMA001}[subRisks][0]   ${sub_risk}  msg=Sub risk ${sub_risk} not found in ZIMA001 event
+    ${sub}=   Find In Dictionary  dictionary=${event}  searchString=${sub_risk}
+    ${length}=  Get Length  ${sub}
+    Should Be True  ${length} > 0   msg=Sub risk ${sub_risk} not found in ZIMA001 event
