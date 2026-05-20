@@ -54,7 +54,7 @@ I add a performance with code ${code}
     ${start_date}=  Get Date    months=-5   day=1
     ${end_date}=  Get Date  months=-5  day=7
     ${r}=  Add Performance For Agreement   factory=${factory}
-    ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]
+    ...    agreement_id=${result}[agreement][agreement_id]
     ...    code=${code}  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
