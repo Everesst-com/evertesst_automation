@@ -8,7 +8,8 @@ max-positional-arguments=9 # max amount of positional arguments
 disable =
     C0114,  # missing-module-docstring (not always needed in RF projects)
     C0115,  # missing-class-docstring
-    W1203   # logging format
+    W1203,  # logging format
+    C0103   # invalid-name
 
 enable =
     W0611,  # unused-import

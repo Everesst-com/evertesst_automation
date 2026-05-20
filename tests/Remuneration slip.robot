@@ -6,8 +6,9 @@ Test Teardown  Close Pulsar Client  ${pulsar_client}
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
 Library    resources/test_helper_pulsar.py
-Library    libraries/wage-document.py
 Library    resources/api/pulsar/pulsar_cleanup.py
+Library    libraries/wage-document.py
+Library    resources/utils/json_helpers.py
 Library    Collections
 
 *** Variables ***
@@ -16,9 +17,11 @@ ${pulsar_client}
 ${ENV}
 ${result}
 ${factory}
+${events}
 ${start_date}
 ${wage_result}
 ${wage_validation_end_date}
+${reimbursement_code}
 
 *** Test Cases ***
 Verify that when I have a contract for a managing director the Remuneration slip event is generated
@@ -35,6 +38,16 @@ Verify that when I have a contract for a managing director with a company car th
     When I finalize the wages for the managing director
     Then The remuneration slip event should be generated
     And The pulsar remuneration slip event should be generated for the employee
+
+Verify that the remuneration slip contains the correct Reimbursement
+    [Documentation]    Verify that the remuneration slip contains the correct reimbursement.
+    [Tags]  C_8669  RemunerationSlip  Reimbursement  Pulsar
+    Given I have a company and an employee with a managing director contract
+    When I add the reimbursement with code 510 and amount 10
+    When I finalize the wages for the managing director
+    Then The remuneration slip event should be generated
+    And The pulsar remuneration slip event should be generated for the employee
+    And The remuneration slip contains the reimbursement with code ${reimbursement_code}
 
 *** Keywords ***
 Pulsar cleanup
@@ -66,6 +79,14 @@ I have a company and an employee with a managing director contract with a compan
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
+I add the reimbursement with code ${code} and amount ${amount}
+    ${reimbursement_result}=    Create Reimbursement for agreement
+    ...    client=${client}
+    ...    setup=${result}
+    ...    reimbursement_code=${code}    amount=${amount}  start_date=${start_date}   end_date=${None}
+    Should Not Be Empty   ${reimbursement_result}  msg=Failed to create reimbursement with code ${code} for the agreement
+    Set Suite Variable  ${reimbursement_code}  ${code}
+
 I finalize the wages for the managing director
     ${wage_validation_end_date}=  Get Date  month=1  day=31
     ${r}=  Complete Wage Calculation  factory=${factory}  setup=${result}
@@ -90,3 +111,17 @@ The pulsar remuneration slip event should be generated for the employee
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=RemunerationSlipCreatedPublicEvent  ess_reference=${result}[person][ssin]
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No remuneration slip is generated for person with ssin: ${result}[person][ssin]"
+    Set Suite Variable  ${events}  ${events}
+
+The remuneration slip contains the reimbursement with code ${code}
+    FOR    ${event}    IN    @{events}
+        Log Dictionary  ${event}
+        ${length}=    Get Length   ${code}
+        IF   ${length} == 3
+            ${code}=    Set Variable    0${code}
+        END
+
+        ${result}=  Find In Dictionary  dictionary=${event}  searchString=${code}
+        ${length}=  Get Length  ${result}
+        Should Be True   ${length} > 0  msg="The reimbursement with code ${code} can not be found in the public event"
+    END

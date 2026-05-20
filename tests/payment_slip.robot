@@ -21,7 +21,7 @@ ${start_date}
 ${wage_result}
 ${wage_validation_end_date}
 ${events}
-
+${reimbursement_code}
 
 *** test cases ***
 Verify that the payment slip is generated for a WITE COLLAR employee
@@ -40,6 +40,15 @@ Verify that the payment slip contains the otherTransportCommutingExemption
     And I finalize the wages for the employee
     Then The pulsar payment slip event should be generated for the employee
     And The payment slip contains the otherTransportCommutingExemption
+
+Verify that the payment slip contains the correct Reimbursement
+    [Documentation]    Verify that the payment slip contains the correct reimbursement.
+    [Tags]  C_8668  PaymentSlip  Reimbursement  Pulsar
+    Given I have created a company, an employee and a agreement
+    When I add the reimbursement with code 510 and amount 10
+    And I finalize the wages for the employee
+    Then The pulsar payment slip event should be generated for the employee
+    And The payment slip contains the reimbursement with code ${reimbursement_code}
 
 Verify that the payment slip is generated for a BLUE COLLAR employee
     [Documentation]    Verify that the payment slip is generated for a BLUE COLLAR employee.
@@ -64,6 +73,15 @@ Verify that the payment slip is generated for a FLEXI employee
     When I finalize the wages for the employee
     Then The payment slip should be generated for the employee
     And The pulsar payment slip event should be generated for the employee
+
+Verify that the payment slip contains the correct reimbursement for a FLEXI employee
+    [Documentation]  Verify that the payment slip contains the correct reimbursement for a FLEXI employee
+    [Tags]  C_8670   PaymentSlip  Flexi  Reimbursement  Pulsar
+    Given I have created a company, an employee and a FLEXI agreement
+    When I add the reimbursement with code 510 and amount 10
+    And I finalize the wages for the employee
+    Then The pulsar payment slip event should be generated for the employee
+    And The payment slip contains the reimbursement with code ${reimbursement_code}
 
 *** Keywords ***
 Pulsar cleanup
@@ -130,12 +148,20 @@ I have created a company, an employee and a FLEXI agreement
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
-    Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
+    Set Suite Variable  ${wage_validation_end_date}  ${end_date}
     Set Suite Variable  ${start_date}  ${start_date}
 
 I add the commute of the OtherTransport
     ${result}=  Add Commute To Contract  client=${client}  setup=${result}  commute=PRIVATE  start_date=${start_date}
     Should Be Equal As Integers  ${result.status}  204
+
+I add the reimbursement with code ${code} and amount ${amount}
+    ${reimbursement_result}=    Create Reimbursement for agreement
+    ...    client=${client}
+    ...    setup=${result}
+    ...    reimbursement_code=${code}    amount=${amount}  start_date=${start_date}   end_date=${None}
+    Should Not Be Empty   ${reimbursement_result}  msg=Failed to create reimbursement with code ${code} for the agreement
+    Set Suite Variable  ${reimbursement_code}  ${code}
 
 I finalize the wages for the employee
     ${r}=  Complete Wage Calculation  factory=${factory}  setup=${result}  end_date=${wage_validation_end_date}  start_date=${start_date}
@@ -167,5 +193,18 @@ The payment slip contains the ${commute}
         Log Dictionary  ${event}
         ${result}=  Find Object By Key  obj=${event}  target_key=${commute}
         Should Not Be Empty  ${result}  msg="The ${commute} can not be found in the public event"
+    END
+    
+The payment slip contains the reimbursement with code ${code}
+    FOR    ${event}    IN    @{events}
+        Log Dictionary  ${event}
+        ${length}=    Get Length   ${code}
+        IF   ${length} == 3
+            ${code}=    Set Variable    0${code}
+        END
+
+        ${result}=  Find In Dictionary  dictionary=${event}  searchString=${code}
+        ${length}=  Get Length  ${result}
+        Should Be True   ${length} > 0  msg="The reimbursement with code ${code} can not be found in the public event"
     END
     

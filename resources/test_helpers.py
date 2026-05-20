@@ -176,8 +176,8 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
         # Most agreement-related events use agreementEssReference
         id_field = "agreementEssReference"
 
-    test_event = next((e for e in todo_events 
-            if e["@type"] == event_type 
+    test_event = next((e for e in todo_events
+            if e["@type"] == event_type
             and e.get(id_field) == entity_id), None)
 
     assert test_event, f"Event {event_type} not found for {id_field}={entity_id}"
@@ -220,8 +220,18 @@ async def create_debt_for_person(
     client,
     person_ess_reference: str,
     debt_ess_reference: str,
-    mannerOfCalculation: Literal['mannerOfCalculationWithScales', 'mannerOfCalculationWithFixedAmount', 'mannerOfCalculationWithFullSubjectToDebt'],
-    juridicalProcedure: Literal['wageConfiscation', 'activeWageDelegation', 'overdueWageDelegation', 'authenticWageTransfer', 'privateDeedWageTransfer'],
+    mannerOfCalculation: Literal[
+        'mannerOfCalculationWithScales',
+        'mannerOfCalculationWithFixedAmount',
+        'mannerOfCalculationWithFullSubjectToDebt'
+    ],
+    juridicalProcedure: Literal[
+        'wageConfiscation',
+        'activeWageDelegation',
+        'overdueWageDelegation',
+        'authenticWageTransfer',
+        'privateDeedWageTransfer'
+    ],
     startDate: str,
     wageConfiscationState:Literal["retaining","executive"]|None = None,
     startAmount: int = 1500,
@@ -330,7 +340,7 @@ async def add_career_break(
         start_date=get_date(month=3, day=1),
         end_date=get_date(month=3, day=31),
         days=[
-            {"dayNumber": i, "employmentHours": 8, 
+            {"dayNumber": i, "employmentHours": 8,
              **({"careerBreaks": [{"type": "PART_TIME_PARENTAL_LEAVE", "hours": 8}]} if i == 3 else {})}
             if i < 6 else {"dayNumber": i}
             for i in range(1, 8)
