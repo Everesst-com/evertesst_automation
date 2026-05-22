@@ -8,6 +8,7 @@ class pulsar_events :
         "BelgianRegionsValidatedPublicEvent": "belgian-regions-v1",
         "BicycleAllowancesValidatedPublicEvent": "bicycle-allowances-v1",
         "CalendarValidatedPublicEvent": "calendar-v1",
+        "CalendarPrioritizationSimulatedForEmployeePublicEvent": "simulated-performances-v1",
         "Co2ContributionsAllocationDeltaCalculatedPublicEvent": "co2-contributions-allocation-delta-v1",
         "Co2ContributionsCalculatedPublicEvent": "co2contributionscalculated-v1",
         "CommutesValidatedPublicEvent": "commutes-v1",
