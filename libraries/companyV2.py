@@ -2,6 +2,7 @@ from typing import Optional, Dict
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from resources.services.contributions_deductions_component import service as ContributionsDeductionsService
+from libraries.execution_exception import ExecutionException
 import logging
 logger = logging.getLogger(__name__)
 
@@ -149,7 +150,7 @@ class CompanyV2:
         body = self._merge_overrides(body, "onboarding")
         response = await self.service.v1.company_onboardings.post(self.client, body)
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create onboarding. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create onboarding. Status: {response.status}, Body: {response.body}")
         logger.info(f"Company onboarding creation response: {response.status} - {response.body}")
         self.onboarding_id = response.body["id"]
         return self
@@ -178,7 +179,7 @@ class CompanyV2:
         body = self._merge_overrides(body, "onboarding")
         response = await self.service.v1.company_onboardings.post(self.client, body)
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create onboarding. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create onboarding. Status: {response.status}, Body: {response.body}")
         self.onboarding_id = response.body
         return self
     
@@ -189,7 +190,7 @@ class CompanyV2:
         }
         response = await self.service.v2.company_onboardings.by_id.person_onboardings.post(self.client, self.company_id, body)
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to finish person onboarding. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to finish person onboarding. Status: {response.status}, Body: {response.body}")
         self.person_onboarding_id = response.body
         return self
 
@@ -202,7 +203,7 @@ class CompanyV2:
             self.client, self.company_ess_reference, self.person_onboarding_id,body
         )
         if self.validate_responses and response.status != 204:
-            raise Exception(f"Failed to finish person onboarding. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to finish person onboarding. Status: {response.status}, Body: {response.body}")
         self.onboarding_id = response.body.get()
         return self
 
@@ -249,7 +250,7 @@ class CompanyV2:
         logger.info(f"Creating company with body: {body}")
         response = await self.service.v1.companies.post(self.client, body)
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create company. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create company. Status: {response.status}, Body: {response.body}")
         logger.info(f"Company creation response: {response.status} - {response.body}")
         if response.status == 201:
             self.company_id = response.body.get("id")
@@ -349,7 +350,7 @@ class CompanyV2:
             self.client, self.company_id, body
         )
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create social security employer. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create social security employer. Status: {response.status}, Body: {response.body}")
         return self
 
     async def create_employer_target_group_deductions(self) -> "CompanyV2":
@@ -395,7 +396,7 @@ class CompanyV2:
             self.client, self.company_id, body
         )
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create target group deductions. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create target group deductions. Status: {response.status}, Body: {response.body}")
         return self
 
     async def finish(self) -> "CompanyV2":
@@ -407,7 +408,7 @@ class CompanyV2:
             self.client, self.onboarding_id
         )
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to finish onboarding. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to finish onboarding. Status: {response.status}, Body: {response.body}")
         return self
 
     async def approve(self) -> "CompanyV2":
@@ -419,7 +420,7 @@ class CompanyV2:
             self.client, self.onboarding_id
         )
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to approve onboarding. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to approve onboarding. Status: {response.status}, Body: {response.body}")
         return self
 
     async def create_contract(self) -> "CompanyV2":
@@ -459,7 +460,7 @@ class CompanyV2:
         body = self._merge_overrides(body, "contract")
         response = await self.service.v2.contracts.post(self.client, body)
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
         self.contract_data = response.body
         return self
 
@@ -470,7 +471,7 @@ class CompanyV2:
         }
         response = await self.service.v2.companies.by_id.name.put(self.client, company_id, body)
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to update company name. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to update company name. Status: {response.status}, Body: {response.body}")
 
         response = await self.service.test_support.companies.by_ess_reference.get(self.client, ess_ref)
         logger.info(f"Updated company data: {response.body}")
@@ -516,7 +517,7 @@ class CompanyV2:
             self.client, body
         )
         if self.validate_responses and response.status != 204:
-            raise Exception(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create employer target group deduction rights. Status: {response.status}, Body: {response.body}")
 
         response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.get(
             client=self.client,

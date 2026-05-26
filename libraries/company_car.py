@@ -6,7 +6,7 @@ from resources.services.employer_employee_service import service as EmployerEmpl
 import logging
 logger = logging.getLogger(__name__)
 
-class _CompanyCarBuilder:
+class CompanyCarBuilder:
     """Builder for creating company cars and assigning them to agreements."""
 
     COMPANY_CAR_TEMPLATE = {

@@ -11,6 +11,11 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_WAIT_TIMEOUT = 60
 
+def check_wage_calculation_is_valid(wage_calculation: Dict) -> bool:
+    """Returns True if the 'invalid' key exists and its value is False."""
+    from resources.utils.json_helpers import find_object_by_key
+    return find_object_by_key(wage_calculation, "invalid") is False
+
 def get_triggered_at(setup: Dict):
     """Extract triggered_at timestamp from setup."""
     return convert_to_datetime(setup["wage_validation"]["results"][0]["creationTime"])

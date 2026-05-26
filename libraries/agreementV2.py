@@ -2,6 +2,7 @@ import json
 from typing import Dict, Optional, Literal, List
 import copy
 from resources.helpers import fake
+from libraries.execution_exception import ExecutionException
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from libraries.utils import calculate_global_period
 import logging
@@ -11,7 +12,7 @@ logger = logging.getLogger(__name__)
 class AgreementV2:
     """Builder for creating employee and managing director agreements."""
 
-    EMPLOYEE_AGREEMENT_TEMPLATE = {   
+    EMPLOYEE_AGREEMENT_TEMPLATE = {
         "structuralEmployeeAgreementEssReference": "",
         "essAgreement": "",       
         "structuralEmploymentPeriod": {},
@@ -55,7 +56,7 @@ class AgreementV2:
         },
         "forceMajeureLegalVacationTransferByCalendarYear": {}
     }
-    
+
     FLEXI_AGREEMENT_TEMPLATE = {
         "occasionalEmployeeAgreementEssReference": "",
         "essAgreement": "",
@@ -164,6 +165,7 @@ class AgreementV2:
         nature_of_work: Optional[str] = None,
         is_student: bool = False,
         nsso_worker_code: Optional[str] = None,
+        nsso_employer_class_code: Optional[str] = None,
         joint_committee: Optional[str] = None,
         retired: bool = False,
         working_times_denominator: Optional[float] = None,
@@ -294,31 +296,37 @@ class AgreementV2:
                 self.nsso_worker_code = "450" if self.nature_of_work == "WHITE_COLLAR" else "050"
             else:
                 self.nsso_worker_code = "495" if self.nature_of_work == "WHITE_COLLAR" else "015"
-            
+
             self.joint_committee = joint_committee or "200"
-            # List of JOINT_COMMITTEE codes:
-            # 200: General joint committee for employees in the private sector
-            # 227: Joint committee for Audiovisual sector
-            # 306: Joint committee for insurance
-            # 307: Joint committee for RealEstate
-            # 310: Joint committee for financial services
-            # 313: Joint committee for pharmacies
-            # 336: Joint committee for Liberal professions
-            match self.joint_committee:
-                case "227":
-                    self.nsso_employer_class_code = "423"
-                case "306":
-                    self.nsso_employer_class_code = "130"
-                case "307":
-                    self.nsso_employer_class_code = "530"
-                case "310":
-                    self.nsso_employer_class_code = "030"
-                case "313":
-                    self.nsso_employer_class_code = self.faker.random_element(elements=["135", "235", "335"])
-                case "336":
-                    self.nsso_employer_class_code = "035"
-                case _:
-                    self.nsso_employer_class_code = "010" if self.nature_of_work == "WHITE_COLLAR" and not self.is_flexi else "100"
+            if nsso_employer_class_code is None:
+                # List of JOINT_COMMITTEE codes:
+                # 200: General joint committee for employees in the private sector
+                # 227: Joint committee for Audiovisual sector
+                # 306: Joint committee for insurance
+                # 307: Joint committee for RealEstate
+                # 310: Joint committee for financial services
+                # 313: Joint committee for pharmacies
+                # 336: Joint committee for Liberal professions
+                match self.joint_committee:
+                    case "227":
+                        self.nsso_employer_class_code = "423"
+                    case "306":
+                        self.nsso_employer_class_code = "130"
+                    case "307":
+                        self.nsso_employer_class_code = "530"
+                    case "310":
+                        self.nsso_employer_class_code = "030"
+                    case "313":
+                        self.nsso_employer_class_code = self.faker.random_element(elements=["135", "235", "335"])
+                    case "336":
+                        self.nsso_employer_class_code = "035"
+                    case _:
+                        if self.nature_of_work == "WHITE_COLLAR" and not self.is_flexi:
+                            self.nsso_employer_class_code = "010"
+                        else:
+                            self.nsso_employer_class_code = "100" if self.nsso_worker_code == "450" else "210"
+            else:
+                self.nsso_employer_class_code = nsso_employer_class_code
 
             self.retired = retired
             self.working_times_denominator = working_times_denominator or 40.0
@@ -386,7 +394,7 @@ class AgreementV2:
     def _build_occasional_employment_period(self) -> List[Dict]:
         if not self.end_date:
             raise ValueError("End date must be provided for occasional employment periods")
-        
+
         return [
             {
             "contractualStartDate": self.start_date,
@@ -403,6 +411,7 @@ class AgreementV2:
         termination_reason: Optional[str] = None,
         finalization_group: Optional[str] = None,
     ) -> "AgreementV2":
+        """Allows setting global attributes that are applied to all steps."""
         if ess_agreement:
             self.ess_agreement = ess_agreement
         if agreement_ess_reference:
@@ -418,10 +427,12 @@ class AgreementV2:
         return self
 
     def with_overrides(self, step: str, overrides: Dict) -> "AgreementV2":
+        """Allows setting specific overrides for a given step."""
         self.overrides[step] = overrides
         return self
 
     def _merge_overrides(self, body: Dict, step: str) -> Dict:
+        """Merges the base body with any overrides for the given step."""
         if step not in self.overrides:
             return body
 
@@ -456,6 +467,9 @@ class AgreementV2:
             return False
 
     async def create_agreement(self) -> "AgreementV2":
+        """
+        Creates the agreement using the provided attributes.
+        """
         if self.skip_if_exists and await self._check_agreement_exists():
             self.was_skipped = True
             if self.agreement_type == "employee":
@@ -483,7 +497,7 @@ class AgreementV2:
                 body = copy.deepcopy(self.EMPLOYEE_AGREEMENT_TEMPLATE)
                 body["structuralEmployeeAgreementEssReference"] = self.agreement_ess_reference
                 body["structuralEmploymentPeriod"] = self._build_structural_employment_period()
-            
+
             body["essAgreement"] = self.ess_agreement
             body["personId"] = self.person_id
             body["serviceGroupId"] = self.service_group_id
@@ -504,7 +518,7 @@ class AgreementV2:
                 body["workingTimes"][0]["period"]["startDate"] = self.start_date
             else:
                 body["workingTimes"][0]["period"]["startDate"] = ""
-            
+
             body["workingTimes"][0]["period"]["endDate"] = self.end_date
             body["workingTimes"][0]["denominator"] = self.working_times_denominator
             for i in range(5):
@@ -515,7 +529,7 @@ class AgreementV2:
             if self.is_flexi:
                 response = await self.service.v2.occasional_employee_agreements.post(self.client, body)
                 if self.validate_responses and response.status != 201:
-                    raise Exception(f"Failed to create occasional employee agreement. Status: {response.status}, Body: {response.body}")
+                    raise ExecutionException(f"Failed to create occasional employee agreement. Status: {response.status}, Body: {response.body}")
                 if response.status == 201:
                     agreement_data = await self.service.test_support.occasional_employee_agreements.by_ess_reference.get(
                         self.client, self.agreement_ess_reference
@@ -525,7 +539,7 @@ class AgreementV2:
             else:
                 response = await self.service.v2.structural_employee_agreements.post(self.client, body)
                 if self.validate_responses and response.status != 201:
-                    raise Exception(f"Failed to create structural employee agreement. Status: {response.status}, Body: {response.body}")
+                    raise ExecutionException(f"Failed to create structural employee agreement. Status: {response.status}, Body: {response.body}")
                 if response.status == 201:
                     agreement_data = await self.service.test_support.structural_employee_agreements.by_ess_reference.get(
                         self.client, self.agreement_ess_reference
@@ -552,7 +566,7 @@ class AgreementV2:
             body = self._merge_overrides(body, "agreement")
             response = await self.service.v2.managing_director_agreements.post(self.client, body)
             if self.validate_responses and response.status != 201:
-                raise Exception(f"Failed to create managing director agreement. Status: {response.status}, Body: {response.body}")
+                raise ExecutionException(f"Failed to create managing director agreement. Status: {response.status}, Body: {response.body}")
             if response.status == 201:
                 agreement_data = await self.service.test_support.managing_director_agreements.by_ess_reference.get(
                     self.client, self.agreement_ess_reference
@@ -571,6 +585,7 @@ class AgreementV2:
         start_date: Optional[str] = "",
         end_date: Optional[str] = "",
     ) -> Dict:
+        """This method adds basic wages to an employee agreement."""
         if self.agreement_type != "employee":
             raise ValueError("Basic wages can only be added to employee agreements")
 
@@ -593,7 +608,7 @@ class AgreementV2:
             )
         
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to add basic wages. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to add basic wages. Status: {response.status}, Body: {response.body}")
         
         return {"status": response.status, "body": response.body}
 
@@ -642,13 +657,14 @@ class AgreementV2:
         imposed_wage_elements: Optional[List[Dict]] = None,
         overwrite_imposed: bool = False,
     ) -> Dict:
+        """Adds imposed gross wage elements to the agreement."""
         if imposed_wage_elements and overwrite_imposed:
             self.imposed_wage_elements = imposed_wage_elements
             self.overwrite_imposed = overwrite_imposed
 
         body = self._build_imposed_elements_body()
         body = self._merge_overrides(body, "imposed_gross_wage_elements")
-        
+
         if not self.is_flexi: # Only structural employee agreements and managing director agreements support imposed gross wage elements
             if self.agreement_type == "employee":
                 if self.is_flexi:
@@ -665,7 +681,7 @@ class AgreementV2:
                 )
 
             if self.validate_responses and response.status not in [200, 204]:
-                raise Exception(f"Failed to add imposed gross wage elements. Status: {response.status}, Body: {response.body}")
+                raise ExecutionException(f"Failed to add imposed gross wage elements. Status: {response.status}, Body: {response.body}")
 
             return {"status": response.status, "body": response.body}
 
@@ -678,11 +694,12 @@ class AgreementV2:
         
         Parameters:
             start_date: Start date for the allowance (YYYY-MM-DD)
-            type_code: Type of activation allowance (ACTIVA_BRUSSELS, ACTIVA_BRUSSELS_PLUS, or ACTIVA_BRUSSELS_REDUCED_WORK_ABILITY)
+            type_code: Type of activation allowance 
+                (ACTIVA_BRUSSELS, ACTIVA_BRUSSELS_PLUS, or ACTIVA_BRUSSELS_REDUCED_WORK_ABILITY)
         """
         if self.agreement_type != "employee":
             raise ValueError("Activation allowances can only be added to employee agreements")
-        
+
         if self.is_flexi:
             raise ValueError("Activation allowances cannot be added to flexi agreements")
 
@@ -692,17 +709,18 @@ class AgreementV2:
                 "type": type_code,
             }
         }
-        
+
         response = await self.service.v2.structural_employee_agreements.by_id.activation_allowance.put(
             self.client, self.agreement_id, body
         )
-        
+
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to add activation allowance. Status: {response.status}, Body: {response.body}")
-        
+            raise ExecutionException(f"Failed to add activation allowance. Status: {response.status}, Body: {response.body}")
+
         return {"status": response.status, "body": response.body}
 
     async def build(self) -> Dict:
+        """Builds the agreement and applies all specified configurations."""
         await self.create_agreement()
 
         if not self.was_skipped:

@@ -495,6 +495,7 @@ class BuilderFactory:
         transferred_employer_target_group_deductions: Optional[Dict] = None,
         joint_committee: Optional[str] = None,
         nsso_worker_code: Optional[str] = None,
+        nsso_employer_class_code: Optional[str] = None
     ) -> Dict:
         """Create a complete setup with company, person, agreement, and optionally a company car.
         
@@ -523,6 +524,7 @@ class BuilderFactory:
                 Target group deductions configuration to include during company creation
             joint_committee: Optional[str] - Joint committee code to use for agreement creation (default: None)
             nsso_worker_code: Optional[str] - NSSO worker code to use for agreement creation (default: None)
+            nsso_employer_class_code: Optional[str] - NSSO employer class code to use for agreement creation (default: None)
         """
         _skip_if_exists = skip_if_exists if skip_if_exists is not None else self.skip_if_exists
 
@@ -565,6 +567,8 @@ class BuilderFactory:
             agreement_kwargs["joint_committee"] = joint_committee
         if nsso_worker_code is not None:
             agreement_kwargs["nsso_worker_code"] = nsso_worker_code
+        if nsso_employer_class_code is not None:
+            agreement_kwargs["nsso_employer_class_code"] = nsso_employer_class_code
 
         agreement = self.create_agreement(
             person_id=person_result["person_id"],

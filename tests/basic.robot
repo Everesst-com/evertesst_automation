@@ -2,6 +2,7 @@
 Documentation     Basic tests for wage calculation for different employee types.
 Library    resources/utils/date_helpers.py
 Library    resources/test_helpers.py
+library    resources/test_helpers_wages.py
 Library    Collections
 
 
@@ -194,10 +195,10 @@ I have created a company, an employee and a agreement with a wage scale
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, an employee and a flexi agreement
-    ${start_date}  date_helpers.Get Date  month=7  day=1
-    ${end_date}    date_helpers.Get Date  month=7  day=31
+    ${start_date}  date_helpers.Get Date  month=1  day=1
+    ${end_date}    date_helpers.Get Date  month=3  day=31
     ${c}=   Create Base Setup  client=${client}  prefix=flxtst  
-    ...    start_date=${start_date}  end_date=${end_date}  
+    ...    start_date=${start_date}  end_date=${end_date}
     ...    wage_validation_end_date=${end_date}  company_end_date=${EMPTY}  is_flexi=True
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[wage_validation]
@@ -207,7 +208,7 @@ I have created a company, an employee and a flexi agreement
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
-    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Should Not Be Empty  ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, an employee and an agreement for the Joint committee ${joint_committee}
     ${c}=   Create Base Setup  client=${client}  prefix=tst   joint_committee=${joint_committee}
@@ -222,7 +223,8 @@ I have created a company, an employee and an agreement for the Joint committee $
 
 The calculation is done
     Should Not Be Empty   ${result}[wage_validation]
-    Log Dictionary  ${result}[person]
+    ${result}=  Check Wage Calculation Is Valid  ${result}[wage_validation][details][0]
+    Should Be True  ${result}  msg=The wage calculation should be valid
 
 The calculation results should contain values
     Log Dictionary  ${result}[wage_validation][details][0]
