@@ -76,7 +76,7 @@ I add a performance with code ${code}
     ${start_date}=  Get Date    months=-4   day=1
     ${end_date}=  Get Date  months=-4  day=7
     ${r}=  Add Performance For Agreement   factory=${factory}
-    ...    agreement_id=${result}[agreement][agreement_id]  
+    ...    agreement_id=${result}[agreement][agreement_id]  hours=8
     ...    code=${code}  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
@@ -98,8 +98,11 @@ The wage calculation should have an UNEMPLOYMENT_FORCE_MAJEURE entry
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
         ${wage_details}=  Get Wage Calculation Details  factory=${factory}  calculation_id=${result}[wageCalculationId]
+        Log Dictionary  ${wage_details}
         ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
         Log Dictionary  ${wage_element}
+        ${length}=  Get Length  ${wage_element}
+        Should Be True  ${length} > 0   msg=No wage element with code 0100 found in the wage calculation results
         ${wage_element_details}=  Get Wage Element Details   factory=${factory}  calculation_id=${result}[wageCalculationId]   
         ...    element_id=${wage_element}[wageResultElementId]
         Log Dictionary  ${wage_element_details}

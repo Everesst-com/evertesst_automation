@@ -105,7 +105,9 @@ The wage calculation is done
     Log Dictionary   ${event_result}[1]
 
 The calculation results should contain value
-    [Arguments]    ${code} 
+    [Arguments]    ${code}
+    ${length}=  Get Length  ${event_result}[1][details]
+    Should Be True  ${length} > 0    msg=The wage calculation results are empty.
     Should Not Be Empty   ${event_result}[1][details][0][remainingNet][wageElements]
     Log List  ${event_result}[1][details][0][remainingNet][wageElements]
     

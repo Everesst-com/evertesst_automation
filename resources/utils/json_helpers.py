@@ -16,13 +16,13 @@ def find_object_by_key_value(obj, target_key, target_value) -> dict:
 
         for key, value in obj.items():
             result = find_object_by_key_value(value, target_key, target_value)
-            if result is not None:
+            if result:
                 return result
 
     elif isinstance(obj, list):
         for item in obj:
             result = find_object_by_key_value(item, target_key, target_value)
-            if result is not None:
+            if result:
                 return result
 
     return {}

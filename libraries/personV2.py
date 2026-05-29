@@ -2,6 +2,7 @@ from typing import Dict, Optional, Literal, List
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from libraries.utils import calculate_global_period
+from libraries.execution_exception import ExecutionException
 import copy
 import logging
 logger = logging.getLogger(__name__)
@@ -227,7 +228,7 @@ class PersonV2:
             return result
 
         return deep_merge(body, self.overrides)
-    
+
     async def get_person_by_ess_reference(self, ess_reference: str) -> Dict:
         """Retrieve person details using ESS reference."""
         response = await self.service.test_support.persons.by_ess_reference.get(self.client, ess_reference)
@@ -239,8 +240,8 @@ class PersonV2:
                 "company_id": None,
                 "skipped": False,
             }
-        else:
-            return {}
+
+        return {}
 
     async def _check_person_exists(self) -> bool:
         """Check if person already exists."""
@@ -273,7 +274,7 @@ class PersonV2:
         )
 
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to add involuntary part times. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to add involuntary part times. Status: {response.status}, Body: {response.body}")
 
         return {"status": response.status, "body": response.body}
 
@@ -298,7 +299,7 @@ class PersonV2:
         )
 
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to add progressive work resumption permissions. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to add progressive work resumption permissions. Status: {response.status}, Body: {response.body}")
 
         return {"status": response.status, "body": response.body}
 
@@ -325,7 +326,7 @@ class PersonV2:
         response = await self.service.v2.persons.post(self.client, merged_body)
         logger.info(f"Create person response: Status {response.status}, Body: {response.body}")
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create person. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create person. Status: {response.status}, Body: {response.body}")
         if response.status == 201:
             person_data = await self.service.test_support.persons.by_ess_reference.get(
                 self.client, self.person_ess_reference

@@ -66,7 +66,7 @@ I have created a company, an employee and an agreement with performance addition
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
 
 I add the performance additions to the agreement
-    ${r}=  Add Performance  factory=${factory}    agreement_ess_ref=${result}[agreement][agreement_ess_reference]
+    ${r}=  Add Performance  factory=${factory}    agreement_ess_ref=${result}[agreement][agreement_id]
     Log Dictionary  ${r}
     Should Not Be Empty   ${r}   msg=Performance addition result should not be empty.
 
@@ -91,7 +91,7 @@ I have created a company, an employee and an agreement with working times
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
 
 I add working times to the agreement
-    ${r}=  Add Working Times   factory=${factory}    agreement_ess_ref=${result}[agreement][agreement_ess_reference]
+    ${r}=  Add Working Times   factory=${factory}    agreement_ess_ref=${result}[agreement][agreement_id]
     Log Dictionary  ${r}
     Should Not Be Empty   ${r}   msg=Performance addition result should not be empty.
 

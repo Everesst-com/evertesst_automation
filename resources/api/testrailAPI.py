@@ -90,7 +90,7 @@ class TestRailAPI:
                 "comment" : case_info['message']
             })
         return self.send_post(uri, payload)
-    
+
     def send_get(self, uri, filepath=None):
         """Issue a GET request (read) against the API.
 

@@ -14,6 +14,7 @@ from services.employer_employee_service import service as EmployerEmployeeServic
 from libraries.factory import BuilderFactory
 from libraries.debt import DebtBuilder
 from libraries.reimbursements import RegisterReimbursementsBuilder
+from libraries.vacation_certificates import VacationCertificateBuilder, TakenVacation
 
 logger = logging.getLogger(__name__)
 
@@ -757,3 +758,58 @@ async def add_commute_to_contract(
     }
     response = await put_agreement_data(client, setup, "commutes", commute_data)
     return response
+
+def create_taken_vacation(start_date:str,
+        end_date:str,
+        employment_fraction_numerator:int,
+        employment_fraction_denominator:int,
+        taken_hours:int = 0
+) -> TakenVacation:
+    """
+    Helper to create a TakenVacation object.
+    :param start_date: The start date of the taken vacation
+    :param end_date: The end date of the taken vacation
+    :param employment_fraction_numerator: The numerator of the employment fraction
+    :param employment_fraction_denominator: The denominator of the employment fraction
+    :param taken_hours: The number of hours taken for the vacation (default is 0)
+    :return: A TakenVacation object
+    """
+    takenVacation = TakenVacation(
+        start_date=start_date,
+        end_date=end_date,
+        employment_fraction_numerator=employment_fraction_numerator,
+        employment_fraction_denominator=employment_fraction_denominator,
+        taken_vacation_hours=taken_hours
+    )
+    return takenVacation
+
+async def add_vacation_certificate(
+    client,
+    setup: Dict,
+    start_date: str,
+    end_date: str,
+    employment_fraction_numerator: int,
+    employment_fraction_denominator: int,
+    vacation_ess_ref: str,
+    is_blue_collar: bool = False,
+    blue_collar_information: Dict = None,
+    whiteCollarInformation: Dict = None,
+    taken_vacations: List[TakenVacation] = None
+) -> Dict:
+    """
+    Helper for adding a vacation certificate to an agreement.
+    """
+    builder = VacationCertificateBuilder(client)
+    result = await builder.build(
+        employee_ref=setup["person"]["person_id"],
+        start_date=start_date,
+        end_date=end_date,
+        vacation_ess_ref=vacation_ess_ref,
+        employment_fraction_numerator=employment_fraction_numerator,
+        employment_fraction_denominator=employment_fraction_denominator,
+        is_blue_collar=is_blue_collar,
+        whiteCollarInformation = whiteCollarInformation,
+        blue_collar_information = blue_collar_information,
+        taken_vacations = taken_vacations
+    )
+    return result

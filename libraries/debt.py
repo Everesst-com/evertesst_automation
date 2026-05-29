@@ -139,8 +139,18 @@ class DebtBuilder:
 
     async def create_debt(
         self,
-        mannerOfCalculation: Literal["mannerOfCalculationWithScales","mannerOfCalculationWithFixedAmount","mannerOfCalculationWithFullSubjectToDebt"],  
-        juridicalProcedure:Literal["wageConfiscation","activeWageDelegation","overdueWageDelegation","authenticWageTransfer","privateDeedWageTransfer"], 
+        mannerOfCalculation: Literal[
+            "mannerOfCalculationWithScales",
+            "mannerOfCalculationWithFixedAmount",
+            "mannerOfCalculationWithFullSubjectToDebt"
+        ],
+        juridicalProcedure:Literal[
+            "wageConfiscation",
+            "activeWageDelegation",
+            "overdueWageDelegation",
+            "authenticWageTransfer",
+            "privateDeedWageTransfer"
+        ],
         startDate: str,
         startAmount: int = 2500,
         numberOfDependentChildren: int = 0,
@@ -217,14 +227,24 @@ class DebtBuilder:
         return response.body
 
     async def build(self,
-        mannerOfCalculation: Literal["mannerOfCalculationWithScales","mannerOfCalculationWithFixedAmount","mannerOfCalculationWithFullSubjectToDebt"],  
-        juridicalProcedure:Literal["wageConfiscation","activeWageDelegation","overdueWageDelegation","authenticWageTransfer","privateDeedWageTransfer"], 
+        mannerOfCalculation: Literal[
+            "mannerOfCalculationWithScales",
+            "mannerOfCalculationWithFixedAmount",
+            "mannerOfCalculationWithFullSubjectToDebt"],  
+        juridicalProcedure:Literal[
+            "wageConfiscation",
+            "activeWageDelegation",
+            "overdueWageDelegation",
+            "authenticWageTransfer",
+            "privateDeedWageTransfer"
+        ],
         startDate: str,
         startAmount: int = 2500,
         numberOfDependentChildren: int = 0,
         objected: bool = False,
         collective_debt: bool = False
     ):
+        """Build the debt for the person."""
         if await self._check_person_exists():
             await self.create_debt(
                 mannerOfCalculation=mannerOfCalculation,
