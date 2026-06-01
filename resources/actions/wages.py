@@ -250,7 +250,7 @@ class WageProcessWorkflow:
 
         start_time = datetime.now(timezone.utc)
         end_time = start_time + timedelta(seconds=timeout_seconds)
-        
+
         previous_results = None
         stable_count = 0
 
@@ -264,14 +264,14 @@ class WageProcessWorkflow:
                 if self._results_are_stable(previous_results, new_results):
                     stable_count += 1
                     logger.debug(f"Results stable for {stable_count}/{stabilization_checks} checks")
-                    
+
                     if stable_count >= stabilization_checks:
                         elapsed = (datetime.now(timezone.utc) - start_time).total_seconds()
                         logger.info(
                             f"Found {len(new_results)} new stable calculation(s) after {elapsed:.1f}s"
                         )
                         return new_results
-                    
+
                     # Wait longer between stabilization checks
                     await asyncio.sleep(stabilization_interval_seconds)
                 else:
@@ -288,8 +288,8 @@ class WageProcessWorkflow:
         return []
 
     def _results_are_stable(
-        self, 
-        previous: Optional[List[Dict]], 
+        self,
+        previous: Optional[List[Dict]],
         current: List[Dict]
     ) -> bool:
         """Check if wage calculation results are stable (unchanged between checks).
@@ -303,20 +303,20 @@ class WageProcessWorkflow:
         """
         if previous is None:
             return False
-            
+
         if len(previous) != len(current):
             return False
-        
+
         # Compare calculation IDs and creation times to detect changes
         prev_data = {
-            (r.get("wageCalculationId"), r.get("creationTime")) 
+            (r.get("wageCalculationId"), r.get("creationTime"))
             for r in previous
         }
         curr_data = {
-            (r.get("wageCalculationId"), r.get("creationTime")) 
+            (r.get("wageCalculationId"), r.get("creationTime"))
             for r in current
         }
-        
+
         return prev_data == curr_data
 
     async def get_wage_calculation_details(

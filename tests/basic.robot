@@ -14,7 +14,7 @@ ${wage_result}
 *** test cases ***
 Verify that the wages calculation for Basic White Collar Employee with Company Car is happening
     [Documentation]    Verify that the calculation for a basic white collar employee with a company car is happening.
-    [Tags]  C_5332   WhiteCollar   Regression
+    [Tags]  C_5332   WhiteCollar   Regression  CompanyCar
     Given I have created a company, an employee and a agreement with a company car
     When The calculation is done
     Then The calculation results should contain values
