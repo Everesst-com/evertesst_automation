@@ -24,7 +24,7 @@ ${events}
 *** test cases ***
 Verify that there will be a TODO when a company car has an invalid license plate
     [Documentation]    Verify that a TODO is created when a company car has an invalid license plate.
-    [Tags]  C_5790  TODO   EmployerEmployeeService  Regression  Pulsar
+    [Tags]  C_5790  TODO  Regression  Pulsar  CompanyCar  CompanyCarValidatedPublicEvent
     Given I have created a company and a agreement
     When I set an invalid license plate for the company car
     Then A TODO event is created
@@ -33,7 +33,7 @@ Verify that there will be a TODO when a company car has an invalid license plate
 
 Verify that there will be a TODO when there is an incorrect car usage
     [Documentation]    Verify that a TODO is created when there is an incorrect car usage.
-    [Tags]  C_5791    TODO   EmployerEmployeeService  Pulsar
+    [Tags]  C_5791  TODO  Pulsar  CompanyCar  AssignedCompanyCarsValidatedPublicEvent
     Given I have created a company and a agreement
     When I set an incorrect car usage for the company car
     Then A TODO event is created
@@ -42,7 +42,7 @@ Verify that there will be a TODO when there is an incorrect car usage
 
 Verify that there will be a TODO when there is an incorrect car type for managing director
     [Documentation]    Verify that a TODO is created when there is an incorrect car type assigned for managing director.
-    [Tags]  C_5792    TODO   EmployerEmployeeService  Pulsar
+    [Tags]  C_5792  TODO  Pulsar  CompanyCar  AssignedCompanyCarsValidatedPublicEvent
     Given I have created a company and a agreement for a managing director
     When I set an incorrect car usage for the company car as managing director
     Then A TODO event is created
@@ -51,7 +51,7 @@ Verify that there will be a TODO when there is an incorrect car type for managin
 
 Verify that there will be a TODO when there is an company car assigned to a flexi worker
     [Documentation]    Verify that a TODO is created when there is an company car assigned to a flexi worker.
-    [Tags]  C_5793   TODO   EmployerEmployeeService  Regression  Pulsar
+    [Tags]  C_5793   TODO  Regression  Pulsar  CompanyCar  AssignedCompanyCarsValidatedPublicEvent
     Given I have created a company and a agreement for a flexi worker
     When I assign a company car to a flexi worker
     Then A TODO event is created

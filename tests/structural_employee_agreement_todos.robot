@@ -21,7 +21,7 @@ ${events}
 *** Test Cases ***
 Verify that a TODO is created when there is an invalid wage element in a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an invalid wage element in a structural employee agreement.
-    [Tags]  C_5845   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5845   TODO   BasicWagesValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an invalid wage element for the structural employee agreement
     Then A TODO event is created
@@ -30,7 +30,7 @@ Verify that a TODO is created when there is an invalid wage element in a structu
 
 Verify that a TODO is created when there is an invalid working time configuration in a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an invalid working time configuration in a structural employee agreement.
-    [Tags]  C_5846   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5846   TODO   StructuralEmployeeAgreementValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an invalid working time configuration for the structural employee agreement
     Then A TODO event is created
@@ -39,7 +39,7 @@ Verify that a TODO is created when there is an invalid working time configuratio
 
 Verify that a TODO is created when there is an invalid target group deduction configuration in a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an invalid target group deduction configuration in a structural employee agreement.
-    [Tags]  C_5847   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5847   TODO   EmploymentTargetGroupDeductionsValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect target group deduction for the structural employee agreement
     Then A TODO event is created
@@ -48,7 +48,7 @@ Verify that a TODO is created when there is an invalid target group deduction co
 
 Verify that a TODO is created when there is an invalid reimbursement amount in a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an invalid reimbursement amount in a structural employee agreement.
-    [Tags]  C_5848   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5848   TODO   ReimbursementsValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect reimbursement amount for the structural employee agreement
     Then A TODO event is created
@@ -57,7 +57,7 @@ Verify that a TODO is created when there is an invalid reimbursement amount in a
 
 Verify that a TODO is created when there is an invalid paid expense amount in a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an invalid paid expense amount in a structural employee agreement.
-    [Tags]  C_5849   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5849   TODO   PaidExpensesValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect paid expense amount for the structural employee agreement
     Then A TODO event is created
@@ -66,7 +66,7 @@ Verify that a TODO is created when there is an invalid paid expense amount in a 
 
 Verify that a TODO is created when there is an invalid payment configuration in a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an invalid payment configuration in a structural employee agreement.
-    [Tags]  C_5850   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5850   TODO   StructuralEmployeeAgreementValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect paymentType configuration for the structural employee agreement
     Then A TODO event is created
@@ -75,7 +75,7 @@ Verify that a TODO is created when there is an invalid payment configuration in 
 
 Verify that a TODO is created when there is an invalid Bonus definition in a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an invalid Bonus definition in a structural employee agreement.
-    [Tags]  C_5851   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5851   TODO   NonRecurrentResultRelatedBonusesValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect Bonus definition for the structural employee agreement
     Then A TODO event is created
@@ -84,7 +84,7 @@ Verify that a TODO is created when there is an invalid Bonus definition in a str
 
 Verify that a TODO is created when there is an invalid termination reason
     [Documentation]    Verify that a TODO is created when there is an invalid termination reason in a structural employee agreement.
-    [Tags]  C_5852   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5852   TODO   StructuralEmployeeAgreementValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect termination reason for the structural employee agreement
     Then A TODO event is created
@@ -94,7 +94,7 @@ Verify that a TODO is created when there is an invalid termination reason
 Verify that a TODO is created when there is an invalid joint committee
     Skip  msg=Not yet supported
     [Documentation]    Verify that a TODO is created when there is an invalid joint committee in a structural employee agreement.
-    [Tags]  C_5853   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5853   TODO  StructuralAgreement
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect joint committee for the structural employee agreement
     Then A TODO event is created
@@ -102,7 +102,7 @@ Verify that a TODO is created when there is an invalid joint committee
 
 Verify that a TODO is created when there is an invalid gross wage element code in a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an invalid gross wage element code in a structural employee agreement.
-    [Tags]  C_5854   TODO   EmployerEmployeeService    StructuralEmployee  Regression  Pulsar
+    [Tags]  C_5854   TODO   ImposedGrossWageElementsValidatedPublicEvent    StructuralAgreement  Regression  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect gross wage element code for the structural employee agreement
     Then A TODO event is created
@@ -111,7 +111,7 @@ Verify that a TODO is created when there is an invalid gross wage element code i
 
 Verify that a TODO is created when there is an incorrect wage advance amount in a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an incorrect wage advance amount in a structural employee agreement.
-    [Tags]  C_5855   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5855   TODO   ImposedWageAdvancesValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect wage advance amount for the structural employee agreement
     Then A TODO event is created
@@ -120,7 +120,7 @@ Verify that a TODO is created when there is an incorrect wage advance amount in 
 
 Verify that a TODO is created when there is an incorrect stock option value in a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an incorrect stock option value in a structural employee agreement.
-    [Tags]   C_5856   TODO   EmployerEmployeeService    StructuralEmployee  Regression  Pulsar
+    [Tags]   C_5856   TODO   FinancialProductsValidatedPublicEvent    StructuralAgreement  Regression  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect stock option value for the structural employee agreement
     Then A TODO event is created
@@ -129,7 +129,7 @@ Verify that a TODO is created when there is an incorrect stock option value in a
 
 Verify that a TODO is created when there is an incorrect commute distance for a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an incorrect commute distance for a structural employee agreement.
-    [Tags]  C_5857   TODO   EmployerEmployeeService    StructuralEmployee  Regression  Pulsar
+    [Tags]  C_5857   TODO   CommutesValidatedPublicEvent    StructuralAgreement  Regression  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect commute distance for the structural employee agreement
     Then A TODO event is created
@@ -138,7 +138,7 @@ Verify that a TODO is created when there is an incorrect commute distance for a 
 
 Verify that a TODO is created when there is an incorrect bicycle allowance distance for a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an incorrect bicycle allowance distance for a structural employee agreement.
-    [Tags]  C_5858   TODO   EmployerEmployeeService    StructuralEmployee  Regression  Pulsar
+    [Tags]  C_5858   TODO   BicycleAllowancesValidatedPublicEvent    StructuralAgreement  Regression  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect bicycle allowance distance for the structural employee agreement
     Then A TODO event is created
@@ -147,7 +147,7 @@ Verify that a TODO is created when there is an incorrect bicycle allowance dista
 
 Verify that a TODO is created when there is an incorrect allowance type for a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an incorrect allowance type for a structural employee agreement.
-    [Tags]  C_5859   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5859   TODO   ActivationAllowanceValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect allowance type for the structural employee agreement
     Then A TODO event is created
@@ -157,7 +157,7 @@ Verify that a TODO is created when there is an incorrect allowance type for a st
 Verify that a TODO is created when there is an incorrect fiscal scientific exemption type for a structural employee agreement
     Skip  msg=Feature toggle disabled for assigning fiscal exemptions scientific research
     [Documentation]    Verify that a TODO is created when there is an incorrect fiscal scientific exemption type for a structural employee agreement.
-    [Tags]   C_5860   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]   C_5860   TODO   StructuralAgreement
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect fiscal scientific exemption type for the structural employee agreement
     Then A TODO event is created
@@ -165,7 +165,7 @@ Verify that a TODO is created when there is an incorrect fiscal scientific exemp
 
 Verify that a TODO is created when there is an incorrect work time element for a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an incorrect work time element for a structural employee agreement.
-    [Tags]  C_5861   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5861   TODO   CalendarValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect work time element for the structural employee agreement
     Then A TODO event is created
@@ -174,7 +174,7 @@ Verify that a TODO is created when there is an incorrect work time element for a
 
 Verify that a TODO is created when there is an invalid fictitious seniority date for a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an invalid fictitious seniority date for a structural employee agreement.
-    [Tags]  C_5862   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5862   TODO   FictitiousSeniorityDatesValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect fictitious seniority date for the structural employee agreement
     Then A TODO event is created
@@ -183,7 +183,7 @@ Verify that a TODO is created when there is an invalid fictitious seniority date
 
 Verify that a TODO is created when there is an invalid transferred wages configuration and a invalid performance configuration for a structural employee agreement
     [Documentation]    Verify that a TODO is created when there is an invalid transferred wages configuration and a invalid performance configuration for a structural employee agreement.
-    [Tags]  C_5863   TODO   EmployerEmployeeService    StructuralEmployee  Pulsar
+    [Tags]  C_5863   TODO   TransferredWagesAndPerformancesValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect transferred wages configuration and a incorrect performance configuration for the structural employee agreement
     Then A TODO event is created
