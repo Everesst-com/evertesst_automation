@@ -349,7 +349,7 @@ class AgreementV2:
                 )
             else:
                 if self.nature_of_work == "WHITE_COLLAR" and is_flexi is False:
-                    self.full_time_basic_wage = float(self.faker.random_int(min=2000, max=5000))
+                    self.full_time_basic_wage = full_time_basic_wage or float(2500)
                     self.wage_type = wage_type or "MONTHLY_WAGE"
                 else:
                     self.full_time_basic_wage = float(self.faker.random_int(min=15, max=20))
