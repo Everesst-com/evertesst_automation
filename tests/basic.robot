@@ -108,6 +108,14 @@ Verify that the wage calculation for the Joint committee 307 is happening
     When The calculation is done
     Then The calculation results should contain values
 
+Verify that the wage calculation for the Joint Committee 306 is happening
+    Skip  msg="Joint committee 306 is currently not implemented in the wage calculator"
+    [Documentation]    Verify that the wage calculation for the Joint committee 306 is happening.
+    [Tags]  C_9094 JC306
+    Given I have created a company, an employee and an agreement for the Joint committee 306
+    When The calculation is done
+    Then The calculation results should contain values
+
 *** Keywords ***
 I have created a company, an employee and a agreement with a company car
     ${random_car_reference}=    Random Car Reference

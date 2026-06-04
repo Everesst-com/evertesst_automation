@@ -71,6 +71,7 @@ def extract_events_from_file(filepath: str) -> list[tuple[str, str]]:
 
 
 def main():
+    """Main function to process YAML files and print supported events."""
     folder = os.path.dirname(os.path.abspath(__file__))
 
     highest_version_files = get_highest_version_files(folder)
