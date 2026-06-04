@@ -27,7 +27,7 @@ Verify that a vacation certificate with total gross and gross year wage can be c
     [Documentation]    Verify that a vacation certificate with total gross and gross year wage can be created for a blue collar employee.
     [Tags]  VacationCertificate   BlueCollar
     Given I have created a company, an employee and a white collar agreement
-    When I create a vacation certificate for the employee with a previous BlueCollar employment that has 1000 and 2500 pay
+    When I create a vacation certificate for the employee with a previous BlueCollar employment that has 800 and 900 pay
     And I recalculate the wage
     Then The wage calculation should contain the vacation pay
 
@@ -63,7 +63,7 @@ I create a vacation certificate for the employee with a previous BlueCollar empl
     ${blueCollarInformation}=  Create Dictionary   totalGrossVacationPay=${total}  grossYearWage108Percent=${gross}
     ${result}=  Add Vacation Certificate  
     ...  client=${client}  setup=${result}  start_date=${start_date}  end_date=${end_date}  
-    ...  employment_fraction_numerator=40  employment_fraction_denominator=40  is_blue_collar=${True}  nonAssimilatedHours=800
+    ...  employment_fraction_numerator=36  employment_fraction_denominator=40  is_blue_collar=${True}  nonAssimilatedHours=80
     ...  blue_collar_information=${blueCollarInformation}
     ...  vacation_ess_ref=${vacation_ess_ref}
 

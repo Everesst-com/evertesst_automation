@@ -230,3 +230,6 @@ terminal/logs/*
 
 # Temporary files
 tests/wip.robot
+
+# Pulsar config files
+resources/pulsar_yaml_files/*.yaml

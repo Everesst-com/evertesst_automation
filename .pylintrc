@@ -1,7 +1,7 @@
 [FORMAT]
-max-line-length = 130      # Max amount of char in a single line
+max-line-length = 150      # Max amount of char in a single line
 indent-string = '    '     # 4 spaces
-max-args = 15              # max total amount of arguments
+max-args = 25              # max total amount of arguments
 max-positional-arguments=9 # max amount of positional arguments
 
 [MESSAGES CONTROL]

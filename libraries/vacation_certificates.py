@@ -164,5 +164,5 @@ class VacationCertificateBuilder:
             logger.error(f"Failed to create vacation certificate. Status: {response.status}, Body: {response.body}")
             raise ExecutionException(f"Failed to create vacation certificate with body: {certificate_body}")
 
-        #await self.sync_certificate()
+        await self.sync_certificate()
         return response.body
