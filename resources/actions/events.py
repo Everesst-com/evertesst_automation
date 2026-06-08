@@ -94,7 +94,7 @@ class EventsWorkflow:
         for obj in response.body:
             try:
                 payload = decode_payload(obj["payload"])
-            except Exception as e:
+            except ValueError as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = convert_payload_to_dict(obj["payload"])
 
@@ -125,7 +125,7 @@ class EventsWorkflow:
         for obj in response.body:
             try:
                 payload = decode_payload(obj["payload"])
-            except Exception as e:
+            except ValueError as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = convert_payload_to_dict(obj["payload"])
 
@@ -164,7 +164,7 @@ class EventsWorkflow:
             except KeyError as e:
                 logger.error(f"Missing expected key in event object: {str(e)} - Event data: {obj}")
                 payload = None
-            except Exception as e:
+            except ValueError as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = convert_payload_to_dict(obj["payload"])
 
@@ -198,7 +198,7 @@ class EventsWorkflow:
             except KeyError as e:
                 logger.error(f"Missing expected key in event object: {str(e)} - Event data: {obj}")
                 payload = None
-            except Exception as e:
+            except ValueError as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = convert_payload_to_dict(obj["payload"])
 
@@ -264,7 +264,7 @@ class EventsWorkflow:
         for obj in response.body:
             try:
                 payload = decode_payload(obj["payload"])
-            except Exception as e:
+            except ValueError as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = convert_payload_to_dict(obj["payload"])
 
@@ -289,7 +289,7 @@ class EventsWorkflow:
         for obj in response.body:
             try:
                 payload = decode_payload(obj["payload"])
-            except Exception as e:
+            except ValueError as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = self._parse_json_field(obj["payload"])
 
@@ -324,7 +324,7 @@ class EventsWorkflow:
         for obj in response.body:
             try:
                 payload = decode_payload(obj["payload"])
-            except Exception as e:
+            except ValueError as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = convert_payload_to_dict(obj["payload"])
 
@@ -355,7 +355,7 @@ class EventsWorkflow:
         for obj in response.body:
             try:
                 payload = decode_payload(obj["payload"])
-            except Exception as e:
+            except ValueError as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = convert_payload_to_dict(obj["payload"])
 

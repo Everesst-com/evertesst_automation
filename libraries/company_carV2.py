@@ -1,8 +1,9 @@
-from typing import Any, Dict, Optional, Literal
+from typing import Dict, Optional, Literal
 import copy
 from datetime import datetime
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
+from libraries.execution_exception import ExecutionException
 import logging
 logger = logging.getLogger(__name__)
 
@@ -207,7 +208,7 @@ class CompanyCarV2:
         body = self._merge_overrides(body, "company_car")
         response = await self.service.v2.company_cars.post(self.client, body)
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create company car. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create company car. Status: {response.status}, Body: {response.body}")
         if response.status == 201:
             car_data = await self.service.test_support.companycars.get(
                 self.client, self.company_car_ess_reference
@@ -261,7 +262,7 @@ class CompanyCarV2:
             )
 
         if self.validate_responses and response.status not in [200, 204]:
-            raise RuntimeError(f"Failed to assign company car. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to assign company car. Status: {response.status}, Body: {response.body}")
 
         return {"status": response.status, "body": response.body}
 

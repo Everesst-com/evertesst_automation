@@ -1,5 +1,5 @@
 import secrets
-from typing import Dict, Literal, List, Optional
+from typing import Dict, Literal, List
 
 from libraries.companyV2 import CompanyV2
 from libraries.company_carV2 import CompanyCarV2
@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 async def create_company(client,
         prefix:str,
         start_date: str|None = None,
-        end_date: str|None = None, 
+        end_date: str|None = None,
         generate_end_date: bool = True,
         ) -> Dict:
     """
@@ -41,11 +41,11 @@ async def create_company(client,
     logger.info(f"Created company with data: {company_data}")
     return company_data
 
-async def create_company_car_for_company(client, 
-    company_id:str, 
-    car_ref:str, 
+async def create_company_car_for_company(client,
+    company_id:str,
+    car_ref:str,
     agreement_id: str|None = None,
-    fuel_type: str|None = None, 
+    fuel_type: str|None = None,
     agreement_type: Literal["employee", "managing_director"] = "employee"
 ) -> Dict:
     """
@@ -78,14 +78,15 @@ async def create_company_car_for_company(client,
     return company_car_data
 
 async def update_company_name(client, company_id:str, ess_ref:str, new_name:str) -> Dict:
+    """This will update the company name for a given company"""
     random_hash = secrets.token_hex(2)
     company_lib = CompanyV2(client,company_ess_reference=f"{random_hash}", generate_end_date=False)
     update_data = await company_lib.update_name(company_id=company_id, ess_ref=ess_ref, new_name=f"{new_name}{random_hash}")
     return update_data
 
 async def create_person_for_company(
-    client, 
-    company_id:str, 
+    client,
+    company_id:str,
     prefix:str,
     with_partner: bool = False,
     age_category: Literal['youth', 'senior']|None = None,
@@ -216,6 +217,24 @@ async def validate_wage_results(
         timeout_seconds: int = 60,
         poll_interval_seconds: int = 2,
     ) -> Dict:
+    """
+    This will poll the wage calculation events for a given agreement and company 
+    until it finds an event matching the given end date or until the timeout is reached.
+    :param client: The API client to use for making requests
+    :type client: Any
+    :param agreement_ess_reference: The ESS reference of the agreement to validate wage results for (default: None)
+    :type agreement_ess_reference: str | None
+    :param company_ess_reference: The ESS reference of the company to validate wage results for (default: None)
+    :type company_ess_reference: str | None
+    :param wage_validation_end_date: The end date to match in the wage calculation events (default: None)
+    :type wage_validation_end_date: str | None
+    :param timeout_seconds: The maximum number of seconds to keep polling for events (default: 60)
+    :type timeout_seconds: int
+    :param poll_interval_seconds: The number of seconds to wait between polling attempts (default: 2)
+    :type poll_interval_seconds: int
+    :return: A list of wage calculation events that match the given criteria
+    :rtype: List[Dict]
+    """
     wagesV2 = WageProcessWorkflow(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
     events = await wagesV2.validate_wage_results(
         wage_period_end_date=wage_validation_end_date,
@@ -225,17 +244,37 @@ async def validate_wage_results(
     return events
 
 async def get_public_events_for_company(client, company_ess_reference: str, agreement_ess_reference: str|None = None):
+    """
+    This will retrieve public events for a given company and optionally filter by agreement ESS reference.
+    :param client: The API client to use for making requests
+    :type client: Any
+    :param company_ess_reference: The ESS reference of the company to retrieve events for
+    :type company_ess_reference: str
+    :param agreement_ess_reference: The ESS reference of the agreement to filter events by (default: None)
+    :type agreement_ess_reference: str | None
+    :return: A list of public events for the company that match the given criteria
+    :rtype: List[Dict]
+    """
     wagesV2 = WageProcessWorkflow(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
     events = await wagesV2.get_wage_determination_events(company_ess_reference=company_ess_reference)
     return events
 
 async def get_company_data(client, company_ess_reference: str) -> Dict:
+    """
+    This will retrieve company data for a given company ESS reference.
+    :param client: The API client to use for making requests
+    :type client: Any
+    :param company_ess_reference: The ESS reference of the company to retrieve data for
+    :type company_ess_reference: str
+    :return: A dictionary containing the retrieved company data
+    :rtype: Dict
+    """
     company_lib = CompanyV2(client, company_ess_reference=company_ess_reference)
     company_data = await company_lib.get_company_by_ess_reference(ess_reference=company_ess_reference)
     return company_data
 
 async def create_test_data(
-    client, 
+    client,
     prefix:str,
     start_date: str|None = None,
     end_date: str|None = None,
@@ -295,7 +334,7 @@ async def create_test_data(
     service_group_id = company_data["contract_data"]["serviceGroupIds"][f"SG-{company_data["company_ess_reference"]}"]
     person_data = await create_person_for_company(client, company_id, prefix)
     person_id = person_data["person_id"]
-    
+
     if nature_of_work is None:
         nature_of_work = 'WHITE_COLLAR'
 
@@ -326,14 +365,14 @@ async def create_test_data(
             agreement_id=agreement_data["agreement_id"],
             fuel_type=fuel_type,
             agreement_type=agreement_type)
-    
+
     wage_validation_end_date = get_date(months=1, day=31)
-    
-    events = await validate_wage_results(client, 
-        agreement_ess_reference=agreement_data["ess_agreement"], 
+
+    events = await validate_wage_results(client,
+        agreement_ess_reference=agreement_data["ess_agreement"],
         company_ess_reference=company_data["company_ess_reference"],
         wage_validation_end_date=wage_validation_end_date)
-    
+
     return {
         "company": company_data,
         "person": person_data,

@@ -49,7 +49,7 @@ def clean_all(console: Console, client: PulsarClient, env: str):
         try:
             cleanup(client, env)
             console.print("[success]All messages cleaned successfully.[/success]")
-        except Exception as exc:
+        except (RuntimeError, OSError) as exc:
             logger.exception("Failed to clean messages for environment %s", env)
             console.print(f"[danger]Error during cleanup: {exc}[/danger]")
 
@@ -71,6 +71,8 @@ def read_messages(
     from resources.utils.json_helpers import find_in_dictionary
     try:
         # Use a unique subscription name so each run gets a fresh cursor.
+        # Import pulsar module to catch its specific exceptions.
+        pulsar_mod = __import__("pulsar")
         subscription = f"cli-reader-{timestamp}"
         consumer = client.client.subscribe(
             full_topic,
@@ -109,7 +111,7 @@ def read_messages(
                         "properties": msg.properties(),
                     })
                 consumer.negative_acknowledge(msg)
-            except Exception:
+            except getattr(pulsar_mod, 'Timeout', Exception):
                 # Timeout or no more messages
                 break
 
@@ -136,6 +138,6 @@ def read_messages(
                 )
             )
 
-    except Exception as exc:
+    except (RuntimeError, OSError, json.JSONDecodeError, getattr(__import__("pulsar"), 'Error', Exception)) as exc:
         logger.exception("Failed to read messages from topic %s", full_topic)
         console.print(f"[danger]Error reading topic: {exc}[/danger]")

@@ -1,6 +1,7 @@
 from typing import Literal
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
+from libraries.execution_exception import ExecutionException
 import json
 
 import copy
@@ -223,7 +224,7 @@ class DebtBuilder:
         logger.info(f"Creating debt with body: {json.dumps(body)}")
         response = await self.service.v2.debt_files.post(client=self.client, data=body)
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create debt. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create debt. Status: {response.status}, Body: {response.body}")
         return response.body
 
     async def build(self,

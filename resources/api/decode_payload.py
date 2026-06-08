@@ -6,7 +6,7 @@ import json
 def decode_payload(encoded_payload) -> Dict:
     """
     Decode a base64-encoded and zlib-compressed payload.
-    This function takes an encoded payload, decodes it from base64, decompresses it using zlib, and then parses the resulting string as JSON to return a dictionary.
+    This function takes an payload, decodes it and then parses the resulting string as JSON to return a dictionary.
     Args:
         encoded_payload (str): The base64-encoded and zlib-compressed payload to decode.
     Returns:

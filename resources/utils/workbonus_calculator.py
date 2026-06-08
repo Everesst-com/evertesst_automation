@@ -6,9 +6,9 @@ class WorkBonusCalculator:
     """
     A class to calculate the work bonus based on the basic wage, calculation date, and type of employment.
     """
-    def __init__(self, 
-        basic_wage:float, 
-        calculation_date:str, 
+    def __init__(self,
+        basic_wage:float,
+        calculation_date:str,
         type_of_employment:Literal["WHITE_COLLAR", "BLUE_COLLAR"]
     ):
         """
@@ -117,8 +117,8 @@ class WorkBonusCalculator:
         return round(part_b + part_a, 2)
 
 def calculate_work_bonus_and_compare(
-    basic_wage:float, 
-    calculation_date:str, 
+    basic_wage:float,
+    calculation_date:str,
     type_of_employment:Literal["WHITE_COLLAR", "BLUE_COLLAR"],
     wageElements:list
 ) -> bool:

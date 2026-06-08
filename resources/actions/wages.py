@@ -8,6 +8,7 @@ from resources.utils.json_helpers import convert_payload_to_dict
 from services.employer_employee_service import service as EmployerEmployeeService
 from services.wage_finalization_component import service as WageFinalizationService
 from services.wage_determination_testsupport_component import service as WageDeterminationService
+from libraries.execution_exception import ExecutionException
 
 logger = logging.getLogger(__name__)
 
@@ -47,14 +48,14 @@ class WageProcessWorkflow:
         if self._finalization_group_id is None:
             company_id = await self.get_company_id()
             finalization_group_code = self.finalization_group_code
-            
+
             if finalization_group_code is None:
-                
+
                 if self.ess_agreement is None:
                     raise ValueError(
                         "ess_agreement must be provided to retrieve finalization group ID"
                     )
-                    
+
                 agreement_response = await self.wf_service.v1.agreements.get(
                     self.client, self.ess_agreement
                 )
@@ -131,10 +132,10 @@ class WageProcessWorkflow:
             )
         start_date = response.body.get("startDate")
         end_date = response.body.get("endDate")
-        
+
         if not start_date or not end_date:
             raise ValueError(f"Invalid wage period dates: start={start_date}, end={end_date}")
-            
+
         logger.info(f"Current wage period: {start_date} to {end_date}")
         return start_date, end_date
 
@@ -161,11 +162,11 @@ class WageProcessWorkflow:
             # Get last day of current month
             next_month = current + relativedelta(months=1)
             last_day_of_month = next_month.replace(day=1) - timedelta(days=1)
-            
+
             # Only include if it's within our range
             if last_day_of_month <= end:
                 periods.append(last_day_of_month.strftime("%Y-%m-%d"))
-            
+
             current = next_month
 
         logger.info(f"Generated {len(periods)} periods from {start.date()} to {end.date()}")
@@ -328,9 +329,9 @@ class WageProcessWorkflow:
             self.client, wage_calculation_id
         )
         if response.status != 200:
-            raise Exception(f"Failed to get wage calculation details. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to get wage calculation details. Status: {response.status}, Body: {response.body}")
         return response.body
-    
+
     async def get_wage_calculation_element_details(
         self, wage_calculation_id: str, wage_result_element_id: str
     ) -> Dict:
@@ -340,8 +341,8 @@ class WageProcessWorkflow:
             self.client, wage_calculation_id, wage_result_element_id
         )
         if response.status != 200:
-            raise Exception(f"Failed to get wage element details. Status: {response.status}, Body: {response.body}")
-        
+            raise ExecutionException(f"Failed to get wage element details. Status: {response.status}, Body: {response.body}")
+
         return response.body
 
     async def get_finalization_status(self, wage_period_end_date: str) -> Optional[str]:
@@ -355,7 +356,7 @@ class WageProcessWorkflow:
         status = results[0].get("completeWageFinalizationStatus")
         logger.info(f"Finalization status for period {wage_period_end_date}: {status} and the results are {results}")
         return status
-    
+
     async def get_finalization_details(self, wage_period_end_date: str) -> Dict:
         """Get the complete wage finalization details for a period."""
         results = await self.get_wage_results(wage_period_end_date)
@@ -506,7 +507,7 @@ class WageProcessWorkflow:
             self.client, **params
         )
         if response.status != 200:
-            raise Exception(f"Failed to get finalization proposal. Status: {response.status}, Body: {response.body}. The request was: {params}")
+            raise ExecutionException(f"Failed to get finalization proposal. Status: {response.status}, Body: {response.body}. The request was: {params}")
         return response.body
 
     async def _get_existing_finalization_id(
@@ -558,7 +559,7 @@ class WageProcessWorkflow:
             logger.info(f"No existing finalization found with status {status}")
             return None
 
-        except Exception as e:
+        except ExecutionException as e:
             logger.warning(f"Error retrieving existing finalizations: {e}")
             return None
 
@@ -573,7 +574,7 @@ class WageProcessWorkflow:
         logger.info(f"Starting employee wage finalization for period ending {wage_period_end_date} and start date {start_date} with finalization type {finalization_type}")
         if finalization_type is None:
             finalization_type = "CURRENT_WAGE_PERIOD_AND_CORRECTIONS"
-            
+
         finalization_group_id = await self.get_finalization_group_id()
         periods, skip_reason = await self._determine_periods_to_process(
             wage_period_end_date, finalization_type, start_date
@@ -602,7 +603,7 @@ class WageProcessWorkflow:
         """Finalize group wages or process corrections month by month up to the specified end date."""
         if finalization_type is None:
             finalization_type = "CURRENT_WAGE_PERIOD_AND_CORRECTIONS"
-            
+ 
         finalization_group_id = await self.get_finalization_group_id()
         periods, skip_reason = await self._determine_periods_to_process(
             wage_period_end_date, finalization_type, start_date, excluded_ess_agreements
@@ -658,14 +659,14 @@ class WageProcessWorkflow:
                         self.client, finalization_body
                     )
                     if response.status != 200:
-                        raise Exception(f"Failed to finalize corrections for period {period_end}. Status: {response.status}, Body: {response.body}")
+                        raise ExecutionException(f"Failed to finalize corrections for period {period_end}. Status: {response.status}, Body: {response.body}")
                 else:
                     finalization_body["currentWagePeriodEndDate"] = period_end
                     response = await self.wf_service.v1.completewagefinalizations.automatic_finalize.post(
                         self.client, finalization_body
                     )
                     if response.status != 200:
-                        raise Exception(f"Failed to finalize managing director period {period_end}. Status: {response.status}, Body: {response.body}")
+                        raise ExecutionException(f"Failed to finalize managing director period {period_end}. Status: {response.status}, Body: {response.body}")
 
                 logger.info(f"Successfully finalized managing director period {period_end}")
 
@@ -714,7 +715,7 @@ class WageProcessWorkflow:
 
         if start_date and datetime.fromisoformat(start_date) < datetime.fromisoformat(current_start_date):
             start_date = None
-            
+
         if datetime.fromisoformat(current_end_date) > datetime.fromisoformat(wage_period_end_date):
             skip_reason = f"Current period {current_end_date} is after requested period {wage_period_end_date}"
             logger.warning(skip_reason)
@@ -730,12 +731,12 @@ class WageProcessWorkflow:
         """Check if a period should be skipped during finalization."""
         if finalization_type != "CURRENT_WAGE_PERIOD_AND_CORRECTIONS":
             return False, None
-            
+
         status = await self.get_finalization_status(period_end)
         if status == "FINALIZED":
             logger.info(f"Period {period_end} already finalized, skipping")
             return True, "Already finalized"
-        
+
         return False, None
 
     async def _create_or_retrieve_finalization(
@@ -765,7 +766,7 @@ class WageProcessWorkflow:
         if initial_status == "VALIDATED":
             logger.info(f"Period {period_end} already validated, retrieving existing finalization")
             finalization_id = await self._get_existing_finalization_id(period_end, "VALIDATED")
-            
+
             if finalization_id:
                 return finalization_id, initial_status, initial_status
 
@@ -794,7 +795,7 @@ class WageProcessWorkflow:
             logger.info(f"Creating finalization for individual agreement: {self.ess_agreement}")
         else:
             logger.info(f"Creating finalization for entire finalization group: {finalization_group_id}")
-            
+
         if excluded_ess_agreements:
             finalization_body["excludedEssAgreement"] = excluded_ess_agreements
 
@@ -881,10 +882,10 @@ class WageProcessWorkflow:
                 finalized_status = await self._execute_finalization_action(
                     finalization_id, period_end, cancel
                 )
-                
+
                 finalized_details = await self.get_finalization_details(period_end)
                 logger.info(f"Finalization details for period {period_end}: {finalized_details}")
-                
+
                 results["periods_processed"].append({
                     "period_end": period_end,
                     "finalization_id": finalization_id,
@@ -917,7 +918,10 @@ class WageProcessWorkflow:
         wage_period_end_date: str,
         excluded_ess_agreements: Optional[List[str]] = None,
     ) -> Dict:
-        """Process wage corrections for a finalization group. (Legacy method - use finalize_group_wages with finalization_type='CORRECTIONS_ONLY')"""
+        """
+        Process wage corrections for a finalization group.
+        (Legacy method - use finalize_group_wages with finalization_type='CORRECTIONS_ONLY')
+        """
         return await self.finalize_group_wages(
             wage_period_end_date=wage_period_end_date,
             finalization_type="CORRECTIONS_ONLY",
@@ -927,7 +931,10 @@ class WageProcessWorkflow:
     async def process_managing_director_corrections(
         self, wage_period_end_date: str
     ) -> Dict:
-        """Process wage corrections for managing director. (Legacy method - use finalize_managing_director_wages with finalization_type='CORRECTIONS_ONLY')"""
+        """
+        Process wage corrections for managing director.
+        (Legacy method - use finalize_managing_director_wages with finalization_type='CORRECTIONS_ONLY')
+        """
         return await self.finalize_managing_director_wages(
             wage_period_end_date=wage_period_end_date,
             finalization_type="CORRECTIONS_ONLY"
@@ -947,7 +954,7 @@ class WageProcessWorkflow:
             except Exception as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = convert_payload_to_dict(event['payload'])
-            
+
             logger.info(f"Decoded payload for event {event['id']}: {payload}")
             logger.debug(f"Got companyEssReference: {payload.get('companyEssReference')}") 
             if payload.get('companyEssReference') == company_ess_reference:

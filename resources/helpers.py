@@ -7,9 +7,11 @@ from resources.bics import list_of_bics
 
 # --- Helpers ---
 def random_int_from_interval(min_val, max_val):
+    """Generate a random integer between min_val and max_val (inclusive)."""
     return random.randint(min_val, max_val)
 
 def modulo(dividend: int, divisor: int) -> int:
+    """Calculate the modulo of dividend by divisor."""
     return dividend % divisor
 
 def punctuate(s: str, punctuation: bool = False) -> str:
@@ -22,6 +24,7 @@ def punctuate(s: str, punctuation: bool = False) -> str:
     return re.sub(r"[^a-zA-Z]", "", s)
 
 def fill(template: str, char: str, value: int, pad: str = "0") -> str:
+    """Fill the template string by replacing occurrences of char with the digits of value, right-aligned and padded"""
     count = template.count(char)
     replacement = str(value).rjust(count, pad)
     result = []
@@ -50,6 +53,7 @@ class NumbersAtHand(BaseProvider):
     # --- Generators ---
 
     def nsso_number(self, punctuation: bool | None = None) -> str:
+        """Generate a Belgian NSSO number with optional punctuation."""
         punctuation = self.punctuation if punctuation is None else punctuation
         base = random_int_from_interval(1000, 1999999)
         control = 96 - (100 * base) % 97
@@ -59,6 +63,7 @@ class NumbersAtHand(BaseProvider):
         return s
 
     def company_number(self, punctuation: bool | None = None) -> str:
+        """Generate a Belgian company number with optional punctuation."""
         punctuation = self.punctuation if punctuation is None else punctuation
         base = random_int_from_interval(2000000, 19999999)
         control = 97 - base % 97
@@ -70,6 +75,7 @@ class NumbersAtHand(BaseProvider):
     def ssin(
         self, year: int, month: int, day: int, punctuation: bool | None = None
     ) -> str:
+        """Generate a Belgian Social Security Identification Number (SSIN) with optional punctuation."""
         punctuation = self.punctuation if punctuation is None else punctuation
         counter = random_int_from_interval(1, 999)
         base = ((year % 100) * 10_000_000) + (month * 100_000) + (day * 1000) + counter
@@ -85,6 +91,7 @@ class NumbersAtHand(BaseProvider):
         return s
 
     def iban_number(self, punctuation: bool | None = None) -> str:
+        """Generate a Belgian IBAN number with optional punctuation."""
         punctuation = self.punctuation if punctuation is None else punctuation
         country = "BE"
 
@@ -118,12 +125,15 @@ class NumbersAtHand(BaseProvider):
         return s
 
     def bic_code(self) -> str:
+        """Generate a random BIC code from the list of valid BICs."""
         return random.choice(self.list_of_bics)
 
     def random_bankcode(self) -> int:
+        """Generate a random bank code from the list of valid bank codes."""
         return random.choice(self.list_of_bankcodes)
 
     def establishment_unit_number(self, punctuation: bool | None = None) -> str:
+        """Generate a Belgian establishment unit number with optional punctuation."""
         punctuation = self.punctuation if punctuation is None else punctuation
         base = random_int_from_interval(20_000_000, 29_999_999)
         checksum = 97 - base % 97

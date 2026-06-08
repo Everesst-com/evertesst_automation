@@ -2,6 +2,7 @@ from typing import Optional, Dict
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from resources.services.contributions_deductions_component import service as ContributionsDeductionsService
+from libraries.execution_exception import ExecutionException
 import logging
 logger = logging.getLogger(__name__)
 
@@ -145,7 +146,7 @@ class _CompanyBuilder:
         body = self._merge_overrides(body, "onboarding")
         response = await self.service.v1.company_onboardings.post(self.client, body)
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create onboarding. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create onboarding. Status: {response.status}, Body: {response.body}")
         self.onboarding_id = response.body
         return self
 
@@ -173,7 +174,7 @@ class _CompanyBuilder:
         body = self._merge_overrides(body, "onboarding")
         response = await self.service.v1.company_onboardings.post(self.client, body)
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create onboarding. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create onboarding. Status: {response.status}, Body: {response.body}")
         self.onboarding_id = response.body
         return self
 
@@ -184,7 +185,7 @@ class _CompanyBuilder:
         }
         response = await self.service.v1.company_onboardings.by_company_ess_reference.person_onboardings.post(self.client, self.company_ess_reference, body)
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create person onboarding. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create person onboarding. Status: {response.status}, Body: {response.body}")
         self.onboarding_id = response.body
         return self
     
@@ -195,7 +196,7 @@ class _CompanyBuilder:
         }
         response = await self.service.v1.company_onboardings.by_company_ess_reference.person_onboardings.by_person_ess_reference.finish.put(self.client, self.company_ess_reference, person_ess_reference,body)
         if self.validate_responses and response.status != 204:
-            raise Exception(f"Failed to finish person onboarding. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to finish person onboarding. Status: {response.status}, Body: {response.body}")
         self.onboarding_id = response.body
         return self
 
@@ -242,7 +243,7 @@ class _CompanyBuilder:
         logger.info(f"Creating company with body: {body}")
         response = await self.service.v1.companies.post(self.client, body)
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create company. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create company. Status: {response.status}, Body: {response.body}")
         if response.status == 201:
             company_data = await self.service.test_support.companies.by_ess_reference.get(
                 self.client, self.company_ess_reference
@@ -338,7 +339,7 @@ class _CompanyBuilder:
             self.client, self.company_ess_reference, body
         )
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create social security employer. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create social security employer. Status: {response.status}, Body: {response.body}")
         return self
 
     async def create_employer_target_group_deductions(self):
@@ -384,7 +385,7 @@ class _CompanyBuilder:
             self.client, self.company_ess_reference, body
         )
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create target group deductions. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create target group deductions. Status: {response.status}, Body: {response.body}")
         return self
 
     async def finish(self):
@@ -396,7 +397,7 @@ class _CompanyBuilder:
             self.client, self.company_ess_reference
         )
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to finish onboarding. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to finish onboarding. Status: {response.status}, Body: {response.body}")
         return self
 
     async def approve(self):
@@ -408,7 +409,7 @@ class _CompanyBuilder:
             self.client, self.company_ess_reference
         )
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to approve onboarding. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to approve onboarding. Status: {response.status}, Body: {response.body}")
         return self
 
     async def create_contract(self):
@@ -449,7 +450,7 @@ class _CompanyBuilder:
         body = self._merge_overrides(body, "contract")
         response = await self.service.v1.contracts.post(self.client, body)
         if self.validate_responses and response.status != 201:
-            raise Exception(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
         self.contract_id = response.body
         return self
 
@@ -472,29 +473,29 @@ class _CompanyBuilder:
         quarter = self.determine_quarter(self.start_date)
         if self.skip_if_exists and await self._check_target_group_deduction_rights_exist(quarter):
             return self
-        else:
-            body = {
-                "quarter": quarter,
-                "essReference": self.company_ess_reference,
-                "editedRights": [
-                    {
-                        "rightType": 1,
-                        "actionRight": "APPLY",
-                        "startDate": convert_to_iso_format(self.start_date),
-                        "startQuarter": quarter,
-                        "endQuarter": "",
-                        "numberOfQuartersAppliedBeforeOnboarding": 0,
-                        "numberOfQuartersApplied": 0
-                    }
-                ]
-            }
-            logger.info(f"Creating employer target group deduction rights with body: {body}")
-            response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.put(
-                self.client, body
-            )
-            if self.validate_responses and response.status != 204:
-                raise Exception(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
-            
+
+        body = {
+            "quarter": quarter,
+            "essReference": self.company_ess_reference,
+            "editedRights": [
+                {
+                    "rightType": 1,
+                    "actionRight": "APPLY",
+                    "startDate": convert_to_iso_format(self.start_date),
+                    "startQuarter": quarter,
+                    "endQuarter": "",
+                    "numberOfQuartersAppliedBeforeOnboarding": 0,
+                    "numberOfQuartersApplied": 0
+                }
+            ]
+        }
+        logger.info(f"Creating employer target group deduction rights with body: {body}")
+        response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.put(
+            self.client, body
+        )
+        if self.validate_responses and response.status != 204:
+            raise ExecutionException(f"Failed to create employer target group deduction rights. Status: {response.status}, Body: {response.body}")
+
         response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.get(
             client=self.client,
             ess_reference=self.company_ess_reference,

@@ -179,7 +179,7 @@ def find_todo_event(todo_events: List[Dict], event_type: str, entity_id: str, id
             id_field = "agreementEssReference"
         else:
             raise ValueError(f"Cannot deduce id_field for event_type '{event_type}'. Please provide id_field parameter.")
-    
+
     return next((e for e in todo_events 
                 if e["@type"] == event_type 
                 and e.get(id_field) == entity_id), None)
@@ -200,7 +200,7 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
     :rtype: Dict
     """
     todo_events = await TodoService.test_support.public_events.get(client)
-    
+
     # Determine the ID field name based on event type
     if "Person" in event_type:
         id_field = "personId"
@@ -211,11 +211,11 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
     else:
         # Most agreement-related events use agreementEssReference
         id_field = "agreementEssReference"
-    
+
     test_event = next((e for e in todo_events 
             if e["@type"] == event_type 
             and e.get(id_field) == entity_id), None)
-    
+
     assert test_event, f"Event {event_type} not found for {id_field}={entity_id}"
     assert test_event["validationErrors"], "No validation errors in event"
     assert expected_field in test_event["validationErrors"][0]["valueByKey"], \
@@ -224,6 +224,9 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
     return test_event
 
 async def get_settlement_events_for_person(client, person_ess_ref: str, max_results: int = 15) -> List[Dict]:
+    """
+    Retrieve settlement events for a specific person ESS reference.
+    """
     events_workflow = EventsWorkflow(client=client)
     events =  await events_workflow.get_settlement_public_events(max_results=max_results)
     events_for_person: List[Dict] = []

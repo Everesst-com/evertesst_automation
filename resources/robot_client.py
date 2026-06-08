@@ -4,6 +4,7 @@ from resources.config.loader import ConfigLoader
 
 
 async def init_client(env:str, use_mock:bool) -> AsyncClient | MockAsyncClient:
+    """Initialize and return an API client, either real or mock based on the use_mock flag."""
     if use_mock:
         return MockAsyncClient()
     else:

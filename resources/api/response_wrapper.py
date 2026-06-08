@@ -1,6 +1,3 @@
-import json
-
-
 class ResponseWrapper:
     """Unified API response wrapper with attribute, dict-style, and boolean access."""
 

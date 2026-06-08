@@ -1,6 +1,5 @@
 *** Settings ***
 Documentation     Basic tests for wage calculation for different employee types.
-Library    resources/utils/date_helpers.py
 Library    resources/test_helpers.py
 library    resources/test_helpers_wages.py
 Library    Collections
@@ -119,7 +118,7 @@ Verify that the wage calculation for the Joint Committee 306 is happening
 *** Keywords ***
 I have created a company, an employee and a agreement with a company car
     ${random_car_reference}=    Random Car Reference
-    ${wage_validation_end_date}=  date_helpers.Get Date  month=1  day=31
+    ${wage_validation_end_date}=  Get Date  month=1  day=31
     ${c}=    Create Base Setup  client=${client}  prefix=tst  
     ...    with_company_car=True  company_car_ess_reference=${random_car_reference}  
     ...    fuel_type=ELECTRIC  wage_validation_end_date=${wage_validation_end_date}
@@ -144,9 +143,9 @@ I have created a company, an employee and a blue collar agreement without a comp
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, an employee and a agreement for a student employee
-    ${start_date}  date_helpers.Get Date  month=7  day=1
-    ${end_date}    date_helpers.Get Date  month=7  day=31
-    ${company_start_date}=    date_helpers.Get Date  month=1  day=1
+    ${start_date}  Get Date  month=7  day=1
+    ${end_date}    Get Date  month=7  day=31
+    ${company_start_date}=    Get Date  month=1  day=1
     ${c}=   Create Base Setup  client=${client}  prefix=wstst    
     ...    start_date=${start_date}  end_date=${end_date}   
     ...    wage_validation_end_date=${end_date}    company_start_date=${company_start_date}    
@@ -161,9 +160,9 @@ I have created a company, an employee and a agreement for a student employee
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
     
 I have created a company, an employee and a agreement for a blue collar student employee
-    ${start_date}  date_helpers.Get Date  month=7  day=1
-    ${end_date}    date_helpers.Get Date  month=7  day=31
-    ${company_start_date}=    date_helpers.Get Date  month=1  day=1
+    ${start_date}  Get Date  month=7  day=1
+    ${end_date}    Get Date  month=7  day=31
+    ${company_start_date}=    Get Date  month=1  day=1
     ${c}=   Create Base Setup  client=${client}  prefix=bstst    
     ...    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}    
     ...    company_start_date=${company_start_date}    
@@ -203,8 +202,8 @@ I have created a company, an employee and a agreement with a wage scale
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have created a company, an employee and a flexi agreement
-    ${start_date}  date_helpers.Get Date  month=1  day=1
-    ${end_date}    date_helpers.Get Date  month=3  day=31
+    ${start_date}  Get Date  month=1  day=1
+    ${end_date}    Get Date  month=3  day=31
     ${c}=   Create Base Setup  client=${client}  prefix=flxtst  
     ...    start_date=${start_date}  end_date=${end_date}
     ...    wage_validation_end_date=${end_date}  company_end_date=${EMPTY}  is_flexi=True

@@ -1,5 +1,5 @@
 import json
-
+from libraries.execution_exception import ExecutionException
 
 def assert_response(
     resp, expected_status: int = 200, empty: bool = False, raise_on_fail: bool = True
@@ -52,14 +52,14 @@ def assert_response(
     if status != expected_status:
         msg = f"Expected HTTP {expected_status}, got {status}\nResponse body:\n{_format_body(body)}"
         if raise_on_fail:
-            raise Exception(msg)
+            raise ExecutionException(msg)
         return False
 
     # Check for empty body if requested
     if empty and not is_empty:
         msg = f"Expected empty body, but got:\n{_format_body(body)}"
         if raise_on_fail:
-            raise Exception(msg)
+            raise ExecutionException(msg)
         return False
 
     return True

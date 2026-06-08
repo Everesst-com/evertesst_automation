@@ -30,11 +30,10 @@ def get_date(year: int = None, month: int = None, day: int = None,
         delta_kwargs['months'] = months
     if days is not None:
         delta_kwargs['days'] = days
-    
+
     delta = relativedelta(**delta_kwargs)
     new_date = now + delta
     formatted_date = new_date.strftime("%Y-%m-%d")
-    
     return formatted_date
 
 def get_now():

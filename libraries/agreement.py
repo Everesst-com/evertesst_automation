@@ -4,6 +4,7 @@ import copy
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from libraries.utils import calculate_global_period
+from libraries.execution_exception import ExecutionException
 import logging
 logger = logging.getLogger(__name__)
 
@@ -451,7 +452,7 @@ class AgreementBuilder:
             if self.is_flexi:
                 response = await self.service.v1.occasional_employee_agreements.post(self.client, body)
                 if self.validate_responses and response.status != 201:
-                    raise Exception(f"Failed to create occasional employee agreement. Status: {response.status}, Body: {response.body}")
+                    raise ExecutionException(f"Failed to create occasional employee agreement. Status: {response.status}, Body: {response.body}")
                 if response.status == 201:
                     agreement_data = await self.service.test_support.occasional_employee_agreements.by_ess_reference.get(
                         self.client, self.agreement_ess_reference
@@ -460,7 +461,7 @@ class AgreementBuilder:
             else:
                 response = await self.service.v1.structural_employee_agreements.post(self.client, body)
                 if self.validate_responses and response.status != 201:
-                    raise Exception(f"Failed to create structural employee agreement. Status: {response.status}, Body: {response.body}")
+                    raise ExecutionException(f"Failed to create structural employee agreement. Status: {response.status}, Body: {response.body}")
                 if response.status == 201:
                     agreement_data = await self.service.test_support.structural_employee_agreements.by_ess_reference.get(
                         self.client, self.agreement_ess_reference
@@ -487,7 +488,7 @@ class AgreementBuilder:
             body = self._merge_overrides(body, "agreement")
             response = await self.service.v1.managing_director_agreements.post(self.client, body)
             if self.validate_responses and response.status != 201:
-                raise Exception(f"Failed to create managing director agreement. Status: {response.status}, Body: {response.body}")
+                raise ExecutionException(f"Failed to create managing director agreement. Status: {response.status}, Body: {response.body}")
             self.agreement_id = response.body
 
         # await asyncio.sleep(2.0)
@@ -524,7 +525,7 @@ class AgreementBuilder:
             )
 
         if self.validate_responses and response.status not in [200, 204]:
-            raise Exception(f"Failed to add basic wages. Status: {response.status}, Body: {response.body}")
+            raise ExecutionException(f"Failed to add basic wages. Status: {response.status}, Body: {response.body}")
 
         return {"status": response.status, "body": response.body}
 
@@ -600,7 +601,7 @@ class AgreementBuilder:
                 )
 
             if self.validate_responses and response.status not in [200, 204]:
-                raise Exception(f"Failed to add imposed gross wage elements. Status: {response.status}, Body: {response.body}")
+                raise ExecutionException(f"Failed to add imposed gross wage elements. Status: {response.status}, Body: {response.body}")
 
             return {"status": response.status, "body": response.body}
 
