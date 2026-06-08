@@ -110,8 +110,16 @@ Verify that the wage calculation for the Joint committee 307 is happening
 Verify that the wage calculation for the Joint Committee 306 is happening
     Skip  msg="Joint committee 306 is currently not implemented in the wage calculator"
     [Documentation]    Verify that the wage calculation for the Joint committee 306 is happening.
-    [Tags]  C_9094 JC306
+    [Tags]  C_9094  JC306  WhiteCollar
     Given I have created a company, an employee and an agreement for the Joint committee 306
+    When The calculation is done
+    Then The calculation results should contain values
+
+Verify that the wage calculation for the Joint Committee 306 and Blue Collar employees is happening
+    Skip  msg="Joint committee 306 is currently not implemented in the wage calculator"
+    [Documentation]    Verify that the wage calculation for the Joint committee 306 is happening.
+    [Tags]  C_9119  JC306  BlueCollar
+    Given I have created a company, an employee and an agreement for blue collar and the Joint committee 306
     When The calculation is done
     Then The calculation results should contain values
 
@@ -219,6 +227,17 @@ I have created a company, an employee and a flexi agreement
 
 I have created a company, an employee and an agreement for the Joint committee ${joint_committee}
     ${c}=   Create Base Setup  client=${client}  prefix=tst   joint_committee=${joint_committee}
+    Set Suite Variable    ${result}   ${c}[1]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+
+I have created a company, an employee and an agreement for blue collar and the Joint committee ${joint_committee}
+    ${c}=   Create Base Setup  client=${client}  prefix=tst   joint_committee=${joint_committee}    nature_of_work=BLUE_COLLAR  company_end_date=${EMPTY}
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]

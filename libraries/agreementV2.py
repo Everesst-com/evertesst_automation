@@ -606,10 +606,10 @@ class AgreementV2:
             response = await self.service.v2.structural_employee_agreements.by_id.basic_wages.put(
                 self.client, self.agreement_id, body
             )
-        
+
         if self.validate_responses and response.status not in [200, 204]:
             raise ExecutionException(f"Failed to add basic wages. Status: {response.status}, Body: {response.body}")
-        
+
         return {"status": response.status, "body": response.body}
 
     def _build_imposed_elements_body(self) -> Dict:
