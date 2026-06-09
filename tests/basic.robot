@@ -102,7 +102,7 @@ Verify that the wage calculation for the Joint committee 313 is happening
 Verify that the wage calculation for the Joint committee 307 is happening
     Skip  msg="Joint committee 307 is currently not implemented in the wage calculator"
     [Documentation]    Verify that the wage calculation for the Joint committee 307 is happening.
-    [Tags]  C_7248  JC307 WhiteCollar
+    [Tags]  C_7248  JC307  WhiteCollar
     Given I have created a company, an employee and an agreement for the Joint committee 307
     When The calculation is done
     Then The calculation results should contain values
