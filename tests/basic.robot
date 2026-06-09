@@ -70,7 +70,7 @@ Verify that the wages calculation for a Flexi contract employee is happening
 Verify that the wage calculation for the Joint committee 341 is happening
     Skip  msg="Joint committee 341 is currently not implemented in the wage calculator"
     [Documentation]    Verify that the wage calculation for the Joint committee 341 is happening.
-    [Tags]  C_7244  JC341
+    [Tags]  C_7244  JC341  WhiteCollar
     Given I have created a company, an employee and an agreement for the Joint committee 341
     When The calculation is done
     Then The calculation results should contain values
@@ -78,7 +78,7 @@ Verify that the wage calculation for the Joint committee 341 is happening
 Verify that the wage calculation for the Joint committee 336 is happening
     Skip  msg="Joint committee 336 is currently not implemented in the wage calculator"
     [Documentation]    Verify that the wage calculation for the Joint committee 336 is happening.
-    [Tags]  C_7245  JC336
+    [Tags]  C_7245  JC336  WhiteCollar
     Given I have created a company, an employee and an agreement for the Joint committee 336
     When The calculation is done
     Then The calculation results should contain values
@@ -86,14 +86,14 @@ Verify that the wage calculation for the Joint committee 336 is happening
 Verify that the wage calculation for the Joint committee 315 is happening
     Skip  msg="Joint committee 315 is currently not implemented in the wage calculator"
     [Documentation]    Verify that the wage calculation for the Joint committee 315 is happening.
-    [Tags]  C_7246  JC315
+    [Tags]  C_7246  JC315  WhiteCollar
     Given I have created a company, an employee and an agreement for the Joint committee 315
     When The calculation is done
     Then The calculation results should contain values
 
 Verify that the wage calculation for the Joint committee 313 is happening
     [Documentation]    Verify that the wage calculation for the Joint committee 313 is happening.
-    [Tags]  C_7247  JC313  Regression
+    [Tags]  C_7247  JC313  WhiteCollar  Regression
     Given I have created a company, an employee and an agreement for the Joint committee 313
     When The calculation is done
     Then The calculation results should contain values
@@ -102,24 +102,50 @@ Verify that the wage calculation for the Joint committee 313 is happening
 Verify that the wage calculation for the Joint committee 307 is happening
     Skip  msg="Joint committee 307 is currently not implemented in the wage calculator"
     [Documentation]    Verify that the wage calculation for the Joint committee 307 is happening.
-    [Tags]  C_7248  JC307
+    [Tags]  C_7248  JC307 WhiteCollar
     Given I have created a company, an employee and an agreement for the Joint committee 307
     When The calculation is done
     Then The calculation results should contain values
 
 Verify that the wage calculation for the Joint Committee 306 is happening
-    Skip  msg="Joint committee 306 is currently not implemented in the wage calculator"
     [Documentation]    Verify that the wage calculation for the Joint committee 306 is happening.
-    [Tags]  C_9094  JC306  WhiteCollar
+    [Tags]  C_9094  JC306  WhiteCollar  Regression
     Given I have created a company, an employee and an agreement for the Joint committee 306
     When The calculation is done
     Then The calculation results should contain values
 
 Verify that the wage calculation for the Joint Committee 306 and Blue Collar employees is happening
-    Skip  msg="Joint committee 306 is currently not implemented in the wage calculator"
     [Documentation]    Verify that the wage calculation for the Joint committee 306 is happening.
     [Tags]  C_9119  JC306  BlueCollar
     Given I have created a company, an employee and an agreement for blue collar and the Joint committee 306
+    When The calculation is done
+    Then The calculation results should contain values
+
+Verify that the wage calculation for the Joint Committee 306 and Flexi contract is happening
+    [Documentation]    Verify that the wage calculation for the Joint committee 306 and Flexi contract is happening.
+    [Tags]  C_9122  JC306  Flexi
+    Given I have created a company, an employee and an agreement for a Flexi contract with Join committee 306
+    When The calculation is done
+    Then The calculation results should contain values
+
+Verify that the wage calculation for the Joint Committee 310 is happening
+    [Documentation]    Verify that the wage calculation for the Joint committee 310 is happening.
+    [Tags]  C_9123  JC310  WhiteCollar  Regression
+    Given I have created a company, an employee and an agreement for the Joint committee 310
+    When The calculation is done
+    Then The calculation results should contain values
+
+Verify that the wage calculation for the Joint Committee 310 and Blue Collar employees is happening
+    [Documentation]    Verify that the wage calculation for the Joint committee 310 is happening.
+    [Tags]  C_9124  JC310  BlueCollar
+    Given I have created a company, an employee and an agreement for blue collar and the Joint committee 310
+    When The calculation is done
+    Then The calculation results should contain values
+
+Verify that the wage calculation for the Joint Committee 310 and Flexi contract is happening
+    [Documentation]    Verify that the wage calculation for the Joint committee 310 and Flexi contract is happening.
+    [Tags]  C_9125  JC310  Flexi
+    Given I have created a company, an employee and an agreement for a Flexi contract with Join committee 310
     When The calculation is done
     Then The calculation results should contain values
 
@@ -246,6 +272,22 @@ I have created a company, an employee and an agreement for blue collar and the J
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+
+I have created a company, an employee and an agreement for a Flexi contract with Join committee ${joint_committee}
+    ${start_date}  Get Date  month=1  day=1
+    ${end_date}    Get Date  month=3  day=31
+    ${c}=   Create Base Setup  client=${client}  prefix=flxtst  
+    ...    start_date=${start_date}  end_date=${end_date}
+    ...    wage_validation_end_date=${end_date}  company_end_date=${EMPTY}  is_flexi=True  joint_committee=${joint_committee}
+    Set Suite Variable    ${result}   ${c}[1]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
+    Should Not Be Empty  ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 The calculation is done
     Should Not Be Empty   ${result}[wage_validation]
