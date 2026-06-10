@@ -21,6 +21,7 @@ ${factory}
 ${start_date}
 ${end_date}
 ${wage_result}
+${wage_period_end_date}
 ${event_result}
 ${allocation_result}
 
@@ -32,7 +33,7 @@ Verify that the financial allocation is happening for a managing director with s
     And I add stock options to the contract for the amount of 1000
     When I add a cost allocation for the contract with 1 cost center
     And I finalize the wages for the employee
-    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a managing director with stock options and 2 cost centers
@@ -42,7 +43,7 @@ Verify that the financial allocation is happening for a managing director with s
     And I add stock options to the contract for the amount of 1000
     When I add a cost allocation for the contract and 2 cost centers
     And I finalize the wages for the employee
-    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a managing director with a reimbursement and 1 cost center
@@ -52,7 +53,7 @@ Verify that the financial allocation is happening for a managing director with a
     And I add a reimbursement to the contract for the amount of 500
     When I add a cost allocation for the contract with 1 cost center
     And I finalize the wages for the employee
-    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a managing director with a reimbursement and 2 cost centers
@@ -62,7 +63,7 @@ Verify that the financial allocation is happening for a managing director with a
     And I add a reimbursement to the contract for the amount of 500
     When I add a cost allocation for the contract and 2 cost centers
     And I finalize the wages for the employee
-    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that the financial allocation calculation is correct for a managing director with stock options, a reimbursement and 2 cost centers
@@ -73,7 +74,7 @@ Verify that the financial allocation calculation is correct for a managing direc
     And I add a reimbursement to the contract for the amount of 500
     When I add a cost allocation for the contract and 2 cost centers
     And I finalize the wages for the employee
-    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a managing director with a company car and 1 cost center
@@ -82,8 +83,9 @@ Verify that the financial allocation is happening for a managing director with a
     Given I create a company, an employee and an Managing Director contract for that employee and I add a company car to the contract
     When I add a cost allocation for the contract with 1 cost center
     And I finalize the wages for the employee
-    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
+    And The pulsar Co2ContributionsAllocationDeltaCalculatedPublicEvent events should contain data for the company
 
 Verify that the financial allocation data is correct when I change the stock options and the reimbursement after finalization and finalize again
     [Documentation]  Checking that the calculation results in the financial allocation event are correct after changing the stock options and reimbursement and finalizing again
@@ -93,12 +95,33 @@ Verify that the financial allocation data is correct when I change the stock opt
     And I add a reimbursement to the contract for the amount of 500
     And I add a cost allocation for the contract with 1 cost center
     And I finalize the wages for the employee
-    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
     When I add stock options to the contract for the amount of 500
     And I add a reimbursement to the contract for the amount of 1000
     And I finalize the wage calculation again
-    And The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
+    And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+
+Verify that the financial allocation is happening for a structural agreement with 1 cost center
+    [Documentation]  Checking that the financial allocation for a structural agreement with 1 cost center
+    [Tags]  C_9178  FAS  WhiteCollar
+    Given I create a company, an employee with a structural agreement
+    When I add a cost allocation for the contract with 1 cost center
+    And I finalize the wages for the employee
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+
+Verify that the financial allocation is happening for a structural agreement with 2 cost centers
+    [Documentation]  Checking that the financial allocation for a structural agreement with 2 cost centers
+    [Tags]  C_9179  FAS  WhiteCollar  Regression
+    Given I create a company, an employee with a structural agreement
+    When I add a cost allocation for the contract and 2 cost centers
+    And I add stock options to the contract for the amount of 1000
+    And I add a reimbursement to the contract for the amount of 500
+    When I add a cost allocation for the contract and 2 cost centers
+    And I finalize the wages for the employee
+    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that when I enable the IPA for a company with 1 cost center the correct events are emitted
@@ -121,6 +144,15 @@ Verify that when I enable the IPA for a company with 2 cost center the correct e
     Then The pulsar FiscalReliefAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
+Verify that the financial allocation is happening for a Flexi agreement with 2 cost centers
+    [Documentation]  Checking that the financial allocation for a flexi agreement with 2 cost centers
+    [Tags]  C_9180  FAS  Flexi
+    Given I have created a company, an employee and a flexi agreement
+    When I add a cost allocation for the contract and 2 cost centers
+    And I finalize the wages for the employee
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+
 *** Keywords ***
 Pulsar cleanup
     ${pulsar_client}=  Open Pulsar Client  allow_log=True
@@ -138,6 +170,7 @@ I create a company, an employee and an Managing Director contract for that emplo
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Log Dictionary  ${result}[wage_validation]
+    Set Suite Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I create a company, an employee and an Managing Director contract for that employee and I add a company car to the contract
     ${wage_period_end_date}=    Get Date   month=1   day=31
@@ -152,6 +185,52 @@ I create a company, an employee and an Managing Director contract for that emplo
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Log Dictionary  ${result}[wage_validation]
+    Set Suite Variable  ${wage_period_end_date}  ${wage_period_end_date}
+
+I create a company, an employee with a structural agreement
+    ${wage_period_end_date}=    Get Date   month=1   day=31
+    ${c}=    Create Base Setup  client=${client}  prefix=fctst   wage_validation_end_date=${wage_period_end_date}
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Set Suite Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Log Dictionary  ${result}[wage_validation]
+    Set Suite Variable  ${wage_period_end_date}  ${wage_period_end_date}
+
+I create a company, an employee with a structural agreement and a company car
+    ${random_car_reference}=    Random Car Reference
+    ${wage_period_end_date}=    Get Date   month=1   day=31
+    ${c}=    Create Base Setup  client=${client}  prefix=fctst   wage_validation_end_date=${wage_period_end_date}
+    ...    with_company_car=True  company_car_ess_reference=${random_car_reference}   fuel_type=ELECTRIC
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Set Suite Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Log Dictionary  ${result}[wage_validation]
+    Set Suite Variable  ${wage_period_end_date}  ${wage_period_end_date}
+
+I have created a company, an employee and a flexi agreement
+    ${start_date}  Get Date  month=1  day=1
+    ${wage_period_end_date}    Get Date  month=3  day=31
+    ${c}=   Create Base Setup  client=${client}  prefix=flxtst  
+    ...    start_date=${start_date}  end_date=${wage_period_end_date}
+    ...    wage_validation_end_date=${wage_period_end_date}  company_end_date=${EMPTY}  is_flexi=True
+    Set Suite Variable    ${result}       ${c}[1]
+    Set Suite Variable    ${factory}      ${c}[0]
+    Set Suite Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
+    Should Not Be Empty  ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Set Suite Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I add stock options to the contract for the amount of ${value}
     ${stock_date}=  Get Date  month=1  day=1
@@ -179,7 +258,6 @@ I add a cost allocation for the contract and 2 cost centers
     Should Be Equal As Integers  ${r.status}   204
 
 I finalize the wages for the employee
-    ${wage_period_end_date}=    Get Date   month=1   day=31
     ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}   end_date=${wage_period_end_date}   start_date=${start_date}
     Should Not Be Empty   ${r}   msg='Wage finalization failed'
     Log Dictionary   ${r}
@@ -191,7 +269,6 @@ I finalize the wages for the employee
     Set Suite Variable  ${wage_result}  ${r1}
 
 I finalize the wage calculation again
-    ${wage_period_end_date}=    Get Date   month=1   day=31
     ${r}=  Complete Wage Calculation   factory=${factory}
     ...    setup=${result}  end_date=${wage_period_end_date}   start_date=${start_date}  finalization_type=CORRECTIONS_ONLY
     Should Not Be Empty   ${r}   msg='Wage finalization failed'
@@ -232,17 +309,6 @@ The event should contain the correct allocation
     Log  ${fiscal_allocation}
     Log Dictionary  ${event_result}[payload][fiscalDueAllocationDelta]
     Log Dictionary  ${event_result}[payload][netDeductionsAllocationDelta]
-
-I create a company, an employee with a structural agreement
-    ${wage_period_end_date}=    Get Date   month=1   day=31
-    ${c}=    Create Base Setup  client=${client}  prefix=fctst   wage_validation_end_date=${wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${start_date}   ${c}[2]
-    Log Dictionary  ${result}[company]
-    Log Dictionary  ${result}[person]
-    Log Dictionary  ${result}[agreement]
-    Log Dictionary  ${result}[wage_validation]
 
 I enable the IPA for the company
     ${r}=  Enable IPA For Company  client=${client}  setup=${result}  start_date=${start_date}
