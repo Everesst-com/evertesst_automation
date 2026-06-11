@@ -221,6 +221,7 @@ __marimo__/
 # Logs and reports
 logs/*
 results/*
+ui-results/*
 
 # service specs
 resources/services/specs/*

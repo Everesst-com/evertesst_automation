@@ -21,10 +21,12 @@ class AsyncClient:
         client_id,
         client_secret,
         base_delay=0,
+        ess_correlation_id:str|None = None
     ):
         self.base_url = base_url
         self.base_delay = base_delay
         self.client = httpx.AsyncClient(base_url=base_url, timeout=10.0)
+        self.ess_correlation_id = ess_correlation_id
         self.auth = AuthManager(
             client=self.client,
             token_url=token_url,
@@ -108,9 +110,13 @@ class AsyncClient:
             logger.warning("Failed to log request/response details: %s", ex)
 
     def get_base_url(self) -> str:
+        """Get url"""
         return self.base_url
 
     async def request(self, method, url, **kwargs):
+        """
+        The Request
+        """
         max_retries = 3
         backoff = 1
         base_delay = kwargs.pop("base_delay", self.base_delay)
@@ -118,6 +124,10 @@ class AsyncClient:
         for attempt in range(max_retries):
             token = await self.auth.get_token()
             headers = kwargs.pop("headers", {})
+            if method != "GET":
+                if not self.ess_correlation_id:
+                    logger.debug(f'The correlation_id id will be: {self.ess_correlation_id}')
+                    headers["ess_correlation_id"] = self.ess_correlation_id
             headers["Authorization"] = f"Bearer {token}"
             kwargs["headers"] = headers
 
@@ -146,7 +156,7 @@ class AsyncClient:
                 if req_body:
                     logger.debug("Request body: %s", req_body)
 
-                logger.debug(
+                logger.info(
                     "HTTP %s %s completed in %.2fs → %d",
                     method.upper(),
                     url,

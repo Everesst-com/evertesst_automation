@@ -87,6 +87,7 @@ class TestRailAPI:
                 "case_id" : case_info['case_id'],
                 "status_id": status_id,
                 "elapsed": case_info['elapsed_time'] if case_info['elapsed_time'] else "0s",
+                "custom_result_automated": 1,
                 "comment" : case_info['message']
             })
         return self.send_post(uri, payload)
