@@ -18,7 +18,7 @@ Verify that a vacation certificate with single and double hours can be created f
     [Documentation]    Verify that a vacation certificate with single and double hours can be created for a white collar employee.
     [Tags]  VacationCertificate   WhiteCollar
     Given I have created a company, an employee and a white collar agreement
-    When I create a vacation certificate for the employee with a previous WhiteCollar employment that has 2000, 100 and 0 pay
+    When I create a vacation certificate for the employee with a previous WhiteCollar employment that has 3000, 2000 and 250 pay
     And I recalculate the wage
     Then The wage calculation should contain the vacation pay
 

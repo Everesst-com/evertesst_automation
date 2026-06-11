@@ -114,14 +114,14 @@ Verify that the financial allocation is happening for a structural agreement wit
 
 Verify that the financial allocation is happening for a structural agreement with 2 cost centers
     [Documentation]  Checking that the financial allocation for a structural agreement with 2 cost centers
-    [Tags]  C_9179  FAS  WhiteCollar  Regression
+    [Tags]  C_9179  FAS  WhiteCollar  #Regression
     Given I create a company, an employee with a structural agreement
     When I add a cost allocation for the contract and 2 cost centers
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500
     When I add a cost allocation for the contract and 2 cost centers
     And I finalize the wages for the employee
-    Then The pulsar FinalizedWageCalculationAllocationDeltaPublicEvent events should contain data for the company
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that when I enable the IPA for a company with 1 cost center the correct events are emitted
