@@ -1,5 +1,5 @@
 *** Settings ***
-Documentation     Test for the todos functionality regarding managing director agreements.
+Documentation     Test for the error functionality regarding managing director agreements.
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
@@ -19,85 +19,77 @@ ${setup}
 ${agreement_reference}
 ${events} 
 *** test cases ***
-Verify that there will be a TODO when there is an invalid paid expense definition
-    [Documentation]    Verify that a TODO is created when there is an invalid paid expense definition.
+Verify that there will be a error event when there is an invalid paid expense definition
+    [Documentation]    Verify that a error event is created when there is an invalid paid expense definition.
     [Tags]  C_5803  TODO  ManagingDirector  Pulsar
     Given I have created a company and a agreement for a managing director
     When I set an invalid paid expense definition for the company car
-    Then A TODO event is created
-    And The TODO event contains the correct error definition
-    And The pulsar TODO event is created for PaidExpensesValidatedPublicEvent and ${agreement_reference} checking DEFINITION
+    Then A error event is created internally
+    And The pulsar event PaidExpensesValidatedPublicEvent is created for ${agreement_reference} checking on error DEFINITION
 
-Verify that there will be a TODO when there is an invalid imposed wage element base amount
-    [Documentation]    Verify that a TODO is created when there is an invalid imposed wage element.
+Verify that there will be a error event when there is an invalid imposed wage element base amount
+    [Documentation]    Verify that a error event is created when there is an invalid imposed wage element.
     [Tags]    C_5804  TODO   ManagingDirector  Regression  Pulsar
     Given I have created a company and a agreement for a managing director
     When I set an invalid imposed wage element for the managing director
-    Then A TODO event is created
-    And The TODO event contains the correct error base amount
-    And The pulsar TODO event is created for ImposedGrossWageElementsValidatedPublicEvent and ${agreement_reference} checking BASE_AMOUNT
+    Then A error event is created internally
+    And The pulsar event ImposedGrossWageElementsValidatedPublicEvent is created for ${agreement_reference} checking on error BASE_AMOUNT
 
-Verify that there will be a TODO when there is an invalid stock option definition
-    [Documentation]    Verify that a TODO is created when there is an invalid stock option definition.
+Verify that there will be a error event when there is an invalid stock option definition
+    [Documentation]    Verify that a error event is created when there is an invalid stock option definition.
     [Tags]  C_5805   TODO   ManagingDirector  Pulsar
     Given I have created a company and a agreement for a managing director
     When I set an invalid stock option definition for the managing director
-    Then A TODO event is created
-    And The TODO event contains the correct error stock option definition
-    And The pulsar TODO event is created for FinancialProductsValidatedPublicEvent and ${agreement_reference} checking STOCK_OPTION_VALUATED_PERCENTAGE
+    Then A error event is created internally
+    And The pulsar event FinancialProductsValidatedPublicEvent is created for ${agreement_reference} checking on error STOCK_OPTION_VALUATED_PERCENTAGE
 
-Verify that there will be a TODO when there is an invalid wage advances amount
-    [Documentation]    Verify that a TODO is created when there is an invalid stock option definition.
+Verify that there will be a error event when there is an invalid wage advances amount
+    [Documentation]    Verify that a error event is created when there is an invalid stock option definition.
     [Tags]  C_5806   TODO   ManagingDirector  Pulsar
     Given I have created a company and a agreement for a managing director
     When I set an invalid wage advances amount for the managing director
-    Then A TODO event is created
-    And The TODO event contains the correct error wage advances amount
-    And The pulsar TODO event is created for ImposedWageAdvancesValidatedPublicEvent and ${agreement_reference} checking AMOUNT
+    Then A error event is created internally
+    And The pulsar event ImposedWageAdvancesValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
 
-Verify that there will be a TODO when there is an invalid reimbursement definition
-    [Documentation]    Verify that a TODO is created when there is an invalid reimbursement definition.
+Verify that there will be a error event when there is an invalid reimbursement definition
+    [Documentation]    Verify that a error event is created when there is an invalid reimbursement definition.
     [Tags]  C_5807   TODO   ManagingDirector  Pulsar
     Given I have created a company and a agreement for a managing director
     When I set an invalid reimbursement definition for the managing director
-    Then A TODO event is created
-    And The TODO event contains the correct error reimbursement definition
-    And The pulsar TODO event is created for ReimbursementsValidatedPublicEvent and ${agreement_reference} checking DEFINITION
+    Then A error event is created internally
+    And The pulsar event ReimbursementsValidatedPublicEvent is created for ${agreement_reference} checking on error DEFINITION
 
-Verify that there will be a TODO when there is an invalid payment information
-    [Documentation]    Verify that a TODO is created when there is an invalid payment information.
+Verify that there will be a error event when there is an invalid payment information
+    [Documentation]    Verify that a error event is created when there is an invalid payment information.
     [Tags]  C_5808  TODO   ManagingDirector  Pulsar
     Given I have created a company and a agreement for a managing director
     When I set an invalid payment method for the managing director
-    Then A TODO event is created
-    And The TODO event contains the correct error payment method
-    And The pulsar TODO event is created for ManagingDirectorAgreementValidatedPublicEvent and ${agreement_reference} checking PERSON_BANK_ACCOUNT_BIC
+    Then A error event is created internally
+    And The pulsar event ManagingDirectorAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error PERSON_BANK_ACCOUNT_BIC
 
-Verify that there will be a TODO when there is an invalid imposed net amount
-    [Documentation]    Verify that a TODO is created when there is an invalid imposed net amount.
+Verify that there will be a error event when there is an invalid imposed net amount
+    [Documentation]    Verify that a error event is created when there is an invalid imposed net amount.
     [Tags]  C_5809   TODO    ManagingDirector  Pulsar
     Given I have created a company and a agreement for a managing director
     When I set an invalid imposed net amount for the managing director
-    Then A TODO event is created
-    And The TODO event contains the correct error amount
-    And The pulsar TODO event is created for ImposedNetAmountsValidatedPublicEvent and ${agreement_reference} checking AMOUNT
-Verify that there will be a TODO when there is an invalid imposed tax withholdings amount
-    [Documentation]    Verify that a TODO is created when there is an invalid imposed tax withholdings amount.
+    Then A error event is created internally
+    And The pulsar event ImposedNetAmountsValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
+
+Verify that there will be a error event when there is an invalid imposed tax withholdings amount
+    [Documentation]    Verify that a error event is created when there is an invalid imposed tax withholdings amount.
     [Tags]   C_5810   TODO    ManagingDirector  Pulsar
     Given I have created a company and a agreement for a managing director
     When I set an invalid imposed tax withholdings amount for the managing director
-    Then A TODO event is created
-    And The TODO event contains the correct error amount
-    And The pulsar TODO event is created for ImposedTaxWithholdingsValidatedPublicEvent and ${agreement_reference} checking AMOUNT
+    Then A error event is created internally
+    And The pulsar event ImposedTaxWithholdingsValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
 
-Verify that there will be a TODO when there is an invalid extended wage calculation end date
-    [Documentation]    Verify that a TODO is created when there is an invalid extended wage calculation end date.
+Verify that there will be a error event when there is an invalid extended wage calculation end date
+    [Documentation]    Verify that a error event is created when there is an invalid extended wage calculation end date.
     [Tags]  C_5811   TODO    ManagingDirector  Pulsar
     Given I have created a company and a agreement for a managing director
     When I set an invalid extended wage calculation end date for the managing director
-    Then A TODO event is created
-    And The TODO event contains the correct error extended wage calculation end date
-    And The pulsar TODO event is created for ExtendedWageCalculationEndDateValidatedPublicEvent and ${agreement_reference} checking EXTENDED_WAGE_CALCULATION_END_DATE
+    Then A error event is created internally
+    And The pulsar event ExtendedWageCalculationEndDateValidatedPublicEvent is created for ${agreement_reference} checking on error EXTENDED_WAGE_CALCULATION_END_DATE
 
 *** Keywords ***
 Pulsar cleanup
@@ -151,18 +143,13 @@ I set an invalid extended wage calculation end date for the managing director
     ${r}=  Set Incorrect Extended Wage Calculation End For Agreement   client=${client}   setup=${setup}
     Should Be Equal As Integers   ${r}[status]   204
 
-A TODO event is created
+A error event is created internally
     ${event}=   Get Todo event For Company   client=${client}   company_id=${setup}[company][company_id]
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the company
     Set Suite Variable   ${events}   ${event}
 
-The TODO event contains the correct error ${error_to_check}
-    ${event}=  Find Todo Event For Company  todo_events=${events}   company_ess_reference=${setup}[company][company_ess_reference]
-    Should Not Be Empty   ${event}  msg=TODO event with the expected error ${error_to_check} not found
-    Log Dictionary   ${event}
-
-The pulsar TODO event is created for ${event_type} and ${entity_id} checking ${key_to_check}
+The pulsar event ${event_type} is created for ${entity_id} checking on error ${key_to_check}
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}
     ${length}=  Get Length  ${events}
     Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"

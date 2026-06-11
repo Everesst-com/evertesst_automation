@@ -114,7 +114,7 @@ Verify that the financial allocation is happening for a structural agreement wit
 
 Verify that the financial allocation is happening for a structural agreement with 2 cost centers
     [Documentation]  Checking that the financial allocation for a structural agreement with 2 cost centers
-    [Tags]  C_9179  FAS  WhiteCollar  #Regression
+    [Tags]  C_9179  FAS  WhiteCollar  Regression
     Given I create a company, an employee with a structural agreement
     When I add a cost allocation for the contract and 2 cost centers
     And I add stock options to the contract for the amount of 1000
@@ -252,7 +252,7 @@ I add a cost allocation for the contract with 1 cost center
     Should Be Equal As Integers  ${r.status}   204
 
 I add a cost allocation for the contract and 2 cost centers
-    ${cost_center}=  Create Multiple Allocation   allocation_key=BlueColor   cost_center=A   fraction=0.5  cost_centers1=B   fraction1=0.5
+    ${cost_center}=  Create Multiple Allocation   allocation_key=BlueColor   cost_center=A   fraction=0.8  cost_centers1=B   fraction1=0.2
     ${r}=   Set Cost Allocation  client=${client}  setup=${result}   allocation=${cost_center}
     Set Suite Variable    ${allocation_result}   ${cost_center}
     Should Be Equal As Integers  ${r.status}   204
