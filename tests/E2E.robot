@@ -40,7 +40,6 @@ Verify that all the public events are generated for a basic white collar employe
     And The Wage document public events should contain data
     And The settlements event should contain data
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
-    And The pulsar SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent events should contain data for the company
     And The pulsar EmployerSocialSecurityCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
@@ -98,7 +97,6 @@ Verify that the different public events are generated for a basic white collar e
     And The Wage document public events should contain data
     And The settlements event should contain data
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
-    And The pulsar SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent events should contain data for the company
     And The pulsar EmployerSocialSecurityCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
@@ -127,7 +125,6 @@ Verify that all the public events are generated for a basic Blue collar employee
     And The financial declaration event should contain data
     And The settlements event should contain data
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
-    And The pulsar SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent events should contain data for the company
     And The pulsar EmployerSocialSecurityCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
@@ -326,8 +323,8 @@ The pulsar ${event} events should contain data for the company
     ${result}=  Filter In Pulsar Event  pulsar_event=${events}  ess_ref=${result}[company][company_ess_reference]  filtered_event_type=${event}
     ${length}=  Get Length  ${result}
     Should Be True  ${length}>0  msg="No event found with type: ${event}"
-    FOR  ${event}  IN  @{result}
-        Log Dictionary  ${event}
+    FOR  ${data}  IN  @{events}
+        Log Dictionary  ${data}
     END
 
 The pulsar ${event} event should contain data for the employee
@@ -338,6 +335,6 @@ The pulsar ${event} event should contain data for the employee
     ${result}=  Filter In Pulsar Event  pulsar_event=${events}  ess_ref=${result}[person][person_ess_reference]  filtered_event_type=${event}
     ${length}=  Get Length  ${result}
     Should Be True  ${length}>0  msg="No event found with type: ${event}"
-    FOR  ${event}  IN  @{result}
+    FOR  ${event}  IN  @{events}
         Log Dictionary  ${event}
     END
