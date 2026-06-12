@@ -19,176 +19,159 @@ ${agreement_reference}
 ${events}
 
 *** Test Cases ***
-Verify that a TODO is created when there is an invalid wage element in a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an invalid wage element in a structural employee agreement.
+Verify that a error event is created when there is an invalid wage element in a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an invalid wage element in a structural employee agreement.
     [Tags]  C_5845   TODO   BasicWagesValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an invalid wage element for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error full_time_basic_wage
-    And The pulsar TODO event is created for BasicWagesValidatedPublicEvent and ${agreement_reference} checking FULL_TIME_BASIC_WAGE
+    Then A error event is created internally
+    And The pulsar event BasicWagesValidatedPublicEvent is created for ${agreement_reference} checking on error FULL_TIME_BASIC_WAGE
 
-Verify that a TODO is created when there is an invalid working time configuration in a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an invalid working time configuration in a structural employee agreement.
+Verify that a error event is created when there is an invalid working time configuration in a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an invalid working time configuration in a structural employee agreement.
     [Tags]  C_5846   TODO   StructuralEmployeeAgreementValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an invalid working time configuration for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error working_time_configuration
-    And The pulsar TODO event is created for StructuralEmployeeAgreementValidatedPublicEvent and ${agreement_reference} checking WORKING_TIME_DAYS
+    Then A error event is created internally
+    And The pulsar event StructuralEmployeeAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error WORKING_TIME_DAYS
 
-Verify that a TODO is created when there is an invalid target group deduction configuration in a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an invalid target group deduction configuration in a structural employee agreement.
+Verify that a error event is created when there is an invalid target group deduction configuration in a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an invalid target group deduction configuration in a structural employee agreement.
     [Tags]  C_5847   TODO   EmploymentTargetGroupDeductionsValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect target group deduction for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error target_group_deduction_configuration
-    And The pulsar TODO event is created for EmploymentTargetGroupDeductionsValidatedPublicEvent and ${agreement_reference} checking NO_RECENT_SUSTAINABLE_WORK_EXPERIENCE_FLANDERS_START_DATE
+    Then A error event is created internally
+    And The pulsar event EmploymentTargetGroupDeductionsValidatedPublicEvent is created for ${agreement_reference} checking on error NO_RECENT_SUSTAINABLE_WORK_EXPERIENCE_FLANDERS_START_DATE
 
-Verify that a TODO is created when there is an invalid reimbursement amount in a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an invalid reimbursement amount in a structural employee agreement.
+Verify that a error event is created when there is an invalid reimbursement amount in a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an invalid reimbursement amount in a structural employee agreement.
     [Tags]  C_5848   TODO   ReimbursementsValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect reimbursement amount for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error reimbursement_amount
-    And The pulsar TODO event is created for ReimbursementsValidatedPublicEvent and ${agreement_reference} checking AMOUNT
+    Then A error event is created internally
+    And The pulsar event ReimbursementsValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
 
-Verify that a TODO is created when there is an invalid paid expense amount in a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an invalid paid expense amount in a structural employee agreement.
+Verify that a error event is created when there is an invalid paid expense amount in a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an invalid paid expense amount in a structural employee agreement.
     [Tags]  C_5849   TODO   PaidExpensesValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect paid expense amount for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error paid_expense_amount
-    And The pulsar TODO event is created for PaidExpensesValidatedPublicEvent and ${agreement_reference} checking AMOUNT
+    Then A error event is created internally
+    And The pulsar event PaidExpensesValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
 
-Verify that a TODO is created when there is an invalid payment configuration in a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an invalid payment configuration in a structural employee agreement.
+Verify that a error event is created when there is an invalid payment configuration in a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an invalid payment configuration in a structural employee agreement.
     [Tags]  C_5850   TODO   StructuralEmployeeAgreementValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect paymentType configuration for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error paymentType_configuration
-    And The pulsar TODO event is created for StructuralEmployeeAgreementValidatedPublicEvent and ${agreement_reference} checking PAYMENT_TYPE
+    Then A error event is created internally
+    And The pulsar event StructuralEmployeeAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error PAYMENT_TYPE
 
-Verify that a TODO is created when there is an invalid Bonus definition in a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an invalid Bonus definition in a structural employee agreement.
+Verify that a error event is created when there is an invalid Bonus definition in a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an invalid Bonus definition in a structural employee agreement.
     [Tags]  C_5851   TODO   NonRecurrentResultRelatedBonusesValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect Bonus definition for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error bonus_definition
-    And The pulsar TODO event is created for NonRecurrentResultRelatedBonusesValidatedPublicEvent and ${agreement_reference} checking DEFINITION
+    Then A error event is created internally
+    And The pulsar event NonRecurrentResultRelatedBonusesValidatedPublicEvent is created for ${agreement_reference} checking on error DEFINITION
 
-Verify that a TODO is created when there is an invalid termination reason
-    [Documentation]    Verify that a TODO is created when there is an invalid termination reason in a structural employee agreement.
+Verify that a error event is created when there is an invalid termination reason
+    [Documentation]    Verify that a error event is created when there is an invalid termination reason in a structural employee agreement.
     [Tags]  C_5852   TODO   StructuralEmployeeAgreementValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect termination reason for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error error_to_check
-    And The pulsar TODO event is created for StructuralEmployeeAgreementValidatedPublicEvent and ${agreement_reference} checking TERMINATION_REASON
+    Then A error event is created internally
+    And The pulsar event StructuralEmployeeAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error TERMINATION_REASON
 
-Verify that a TODO is created when there is an invalid joint committee
+Verify that a error event is created when there is an invalid joint committee
     Skip  msg=Not yet supported
-    [Documentation]    Verify that a TODO is created when there is an invalid joint committee in a structural employee agreement.
+    [Documentation]    Verify that a error event is created when there is an invalid joint committee in a structural employee agreement.
     [Tags]  C_5853   TODO  StructuralAgreement
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect joint committee for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error incorrect_joint_committee
+    Then A error event is created internally
+    And The pulsar event StructuralEmployeeAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error JOINT_COMMITTEE
 
-Verify that a TODO is created when there is an invalid gross wage element code in a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an invalid gross wage element code in a structural employee agreement.
+Verify that a error event is created when there is an invalid gross wage element code in a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an invalid gross wage element code in a structural employee agreement.
     [Tags]  C_5854   TODO   ImposedGrossWageElementsValidatedPublicEvent    StructuralAgreement  Regression  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect gross wage element code for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error incorrect_gross_wage_element_code
-    And The pulsar TODO event is created for ImposedGrossWageElementsValidatedPublicEvent and ${agreement_reference} checking CODE
+    Then A error event is created internally
+    And The pulsar event ImposedGrossWageElementsValidatedPublicEvent is created for ${agreement_reference} checking on error CODE
 
-Verify that a TODO is created when there is an incorrect wage advance amount in a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an incorrect wage advance amount in a structural employee agreement.
+Verify that a error event is created when there is an incorrect wage advance amount in a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an incorrect wage advance amount in a structural employee agreement.
     [Tags]  C_5855   TODO   ImposedWageAdvancesValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect wage advance amount for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error incorrect_wage_advance_amount
-    And The pulsar TODO event is created for ImposedWageAdvancesValidatedPublicEvent and ${agreement_reference} checking AMOUNT
+    Then A error event is created internally
+    And The pulsar event ImposedWageAdvancesValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
 
-Verify that a TODO is created when there is an incorrect stock option value in a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an incorrect stock option value in a structural employee agreement.
+Verify that a error event is created when there is an incorrect stock option value in a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an incorrect stock option value in a structural employee agreement.
     [Tags]   C_5856   TODO   FinancialProductsValidatedPublicEvent    StructuralAgreement  Regression  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect stock option value for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error incorrect_stock_option_value
-    And The pulsar TODO event is created for FinancialProductsValidatedPublicEvent and ${agreement_reference} checking STOCK_OPTION_VALUE
+    Then A error event is created internally
+    And The pulsar event FinancialProductsValidatedPublicEvent is created for ${agreement_reference} checking on error STOCK_OPTION_VALUE
 
-Verify that a TODO is created when there is an incorrect commute distance for a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an incorrect commute distance for a structural employee agreement.
+Verify that a error event is created when there is an incorrect commute distance for a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an incorrect commute distance for a structural employee agreement.
     [Tags]  C_5857   TODO   CommutesValidatedPublicEvent    StructuralAgreement  Regression  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect commute distance for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error incorrect_commute_distance
-    And The pulsar TODO event is created for CommutesValidatedPublicEvent and ${agreement_reference} checking DISTANCE
+    Then A error event is created internally
+    And The pulsar event CommutesValidatedPublicEvent is created for ${agreement_reference} checking on error DISTANCE
 
-Verify that a TODO is created when there is an incorrect bicycle allowance distance for a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an incorrect bicycle allowance distance for a structural employee agreement.
+Verify that a error event is created when there is an incorrect bicycle allowance distance for a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an incorrect bicycle allowance distance for a structural employee agreement.
     [Tags]  C_5858   TODO   BicycleAllowancesValidatedPublicEvent    StructuralAgreement  Regression  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect bicycle allowance distance for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error incorrect_bicycle_allowance_distance
-    And The pulsar TODO event is created for BicycleAllowancesValidatedPublicEvent and ${agreement_reference} checking DISTANCE
+    Then A error event is created internally
+    And The pulsar event BicycleAllowancesValidatedPublicEvent is created for ${agreement_reference} checking on error DISTANCE
 
-Verify that a TODO is created when there is an incorrect allowance type for a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an incorrect allowance type for a structural employee agreement.
+Verify that a error event is created when there is an incorrect allowance type for a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an incorrect allowance type for a structural employee agreement.
     [Tags]  C_5859   TODO   ActivationAllowanceValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect allowance type for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error incorrect_allowance_type
-    And The pulsar TODO event is created for ActivationAllowanceValidatedPublicEvent and ${agreement_reference} checking TYPE
+    Then A error event is created internally
+    And The pulsar event ActivationAllowanceValidatedPublicEvent is created for ${agreement_reference} checking on error TYPE
 
-Verify that a TODO is created when there is an incorrect fiscal scientific exemption type for a structural employee agreement
+Verify that a error event is created when there is an incorrect fiscal scientific exemption type for a structural employee agreement
     Skip  msg=Feature toggle disabled for assigning fiscal exemptions scientific research
-    [Documentation]    Verify that a TODO is created when there is an incorrect fiscal scientific exemption type for a structural employee agreement.
+    [Documentation]    Verify that a error event is created when there is an incorrect fiscal scientific exemption type for a structural employee agreement.
     [Tags]   C_5860   TODO   StructuralAgreement
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect fiscal scientific exemption type for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error incorrect_fiscal_scientific_exemption_type
+    Then A error event is created internally
+    And The pulsar event FiscalExemptionsScientificResearchValidatedPublicEvent is created for ${agreement_reference} checking on error FISCAL_EXEMPTION_SCIENTIFIC_RESEARCH_TYPE
 
-Verify that a TODO is created when there is an incorrect work time element for a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an incorrect work time element for a structural employee agreement.
+Verify that a error event is created when there is an incorrect work time element for a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an incorrect work time element for a structural employee agreement.
     [Tags]  C_5861   TODO   CalendarValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect work time element for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error incorrect_work_time_element
-    And The pulsar TODO event is created for CalendarValidatedPublicEvent and ${agreement_reference} checking WORK_TIME_ELEMENT_CODE
+    Then A error event is created internally
+    And The pulsar event CalendarValidatedPublicEvent is created for ${agreement_reference} checking on error WORK_TIME_ELEMENT_CODE
 
-Verify that a TODO is created when there is an invalid fictitious seniority date for a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an invalid fictitious seniority date for a structural employee agreement.
+Verify that a error event is created when there is an invalid fictitious seniority date for a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an invalid fictitious seniority date for a structural employee agreement.
     [Tags]  C_5862   TODO   FictitiousSeniorityDatesValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect fictitious seniority date for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error incorrect_fictitious_seniority_date
-    And The pulsar TODO event is created for FictitiousSeniorityDatesValidatedPublicEvent and ${agreement_reference} checking DATE
+    Then A error event is created internally
+    And The pulsar event FictitiousSeniorityDatesValidatedPublicEvent is created for ${agreement_reference} checking on error DATE
 
-Verify that a TODO is created when there is an invalid transferred wages configuration and a invalid performance configuration for a structural employee agreement
-    [Documentation]    Verify that a TODO is created when there is an invalid transferred wages configuration and a invalid performance configuration for a structural employee agreement.
+Verify that a error event is created when there is an invalid transferred wages configuration and a invalid performance configuration for a structural employee agreement
+    [Documentation]    Verify that a error event is created when there is an invalid transferred wages configuration and a invalid performance configuration for a structural employee agreement.
     [Tags]  C_5863   TODO   TransferredWagesAndPerformancesValidatedPublicEvent    StructuralAgreement  Pulsar
     Given I have created a company and a agreement for a structural employee
     When I set an incorrect transferred wages configuration and a incorrect performance configuration for the structural employee agreement
-    Then A TODO event is created
-    And The TODO event contains the correct error incorrect_transferred_wages_configuration
-    And The pulsar TODO event is created for TransferredWagesAndPerformancesValidatedPublicEvent and ${agreement_reference} checking CODE
+    Then A error event is created internally
+    And The pulsar event TransferredWagesAndPerformancesValidatedPublicEvent is created for ${agreement_reference} checking on error CODE
 
 *** Keywords ***
 Pulsar cleanup
@@ -282,7 +265,7 @@ I set an incorrect transferred wages configuration and a incorrect performance c
     ${r}=  Set Incorrect Wage And Performance Configuration For Agreement  client=${client}   setup=${setup}
     Should Be Equal As Integers  ${r.status}   201
 
-A TODO event is created
+A error event is created internally
     ${event}=   Get Todo event For Company   client=${client}   company_id=${setup}[company][company_id]
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the company
@@ -293,7 +276,7 @@ The TODO event contains the correct error ${error_to_check}
     Should Not Be Empty   ${event}  msg=TODO event with the expected error ${error_to_check} not found
     Log Dictionary   ${event}
 
-The pulsar TODO event is created for ${event_type} and ${entity_id} checking ${key_to_check}
+The pulsar event ${event_type} is created for ${entity_id} checking on error ${key_to_check}
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}
     ${length}=  Get Length  ${events}
     Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"

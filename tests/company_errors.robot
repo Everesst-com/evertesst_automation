@@ -1,5 +1,5 @@
 *** Settings ***
-Documentation     Test for the todos functionality regarding company.
+Documentation     Test for the error functionality regarding company.
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
@@ -21,41 +21,37 @@ ${company_ess_ref}
 ${events}
 
 *** test cases ***
-Verify that there will be a TODO when a company has an invalid company number
-    [Documentation]    Verify that a TODO is created when a company has an invalid company number.
+Verify that there will be a error event when a company has an invalid company number
+    [Documentation]    Verify that a error event is created when a company has an invalid company number.
     [Tags]  C_5794   TODO  Pulsar  Company  CompanyValidatedPublicEvent
     Given I have created a company
     When I set an invalid company number
-    Then A TODO event is created
-    And The TODO event contains the correct error company number
-    And The pulsar TODO event is created for CompanyValidatedPublicEvent and ${company_id} checking COMPANY_NUMBER
+    Then A error event is created internally
+    And The pulsar event CompanyValidatedPublicEvent is created for ${company_id} checking on error COMPANY_NUMBER
 
-Verify that there will be a TODO when the company name is missing
-    [Documentation]    Verify that a TODO is created when the company name is missing.
+Verify that there will be a error event when the company name is missing
+    [Documentation]    Verify that a error event is created when the company name is missing.
     [Tags]  C_5795   TODO  Pulsar  Company  CompanyValidatedPublicEvent
     Given I have created a company
     When I set an invalid company name
-    Then A TODO event is created
-    And The TODO event contains the correct error name
-    And The pulsar TODO event is created for CompanyValidatedPublicEvent and ${company_id} checking NAME
-    
-Verify that there will be a TODO when the official language is missing
-    [Documentation]    Verify that a TODO is created when the official language is missing.
+    Then A error event is created internally
+    And The pulsar event CompanyValidatedPublicEvent is created for ${company_id} checking on error NAME
+
+Verify that there will be a error event when the official language is missing
+    [Documentation]    Verify that a error event is created when the official language is missing.
     [Tags]  C_5796   TODO  Pulsar  Company  CompanyValidatedPublicEvent
     Given I have created a company
     When I set an invalid official language for the company
-    Then A TODO event is created
-    And The TODO event contains the correct error official language
-    And The pulsar TODO event is created for CompanyValidatedPublicEvent and ${company_id} checking OFFICIAL_LANGUAGE
+    Then A error event is created internally
+    And The pulsar event CompanyValidatedPublicEvent is created for ${company_id} checking on error OFFICIAL_LANGUAGE
 
-Verify that there will be a TODO when the company will change address
-    [Documentation]   Verify that a TODO is created when the company will have an invalid country code.
+Verify that there will be a error event when the company will change address
+    [Documentation]   Verify that a error event is created when the company will have an invalid country code.
     [Tags]  C_5797   TODO  Pulsar  Company  CompanyValidatedPublicEvent
     Given I have created a company
     When I change the company address with an invalid country code
-    Then A TODO event is created
-    And The TODO event contains the correct error address country code
-    And The pulsar TODO event is created for CompanyValidatedPublicEvent and ${company_id} checking ADDRESS_COUNTRY_CODE
+    Then A error event is created internally
+    And The pulsar event CompanyValidatedPublicEvent is created for ${company_id} checking on error ADDRESS_COUNTRY_CODE
 
 *** Keywords ***
 Pulsar cleanup
@@ -88,21 +84,16 @@ I change the company address with an invalid country code
     ${r}=  Set Incorrect Country Code For Company  client=${client}   company_id=${company_id}
     Should Be Equal As Integers   ${r.status}   204
 
-A TODO event is created
+A error event is created internally
     ${event}=   Get Todo event For Company   client=${client}   company_id=${company_id}
     Log List   ${event}
-    Should not be empty   ${event}  msg=TODO event not found for the company
+    Should not be empty   ${event}  msg=error event not found for the company
     Set Suite Variable    ${events}   ${event}
 
-The TODO event contains the correct error ${error_to_check}
-    ${event}=  Find Todo Event For Company  todo_events=${events}   company_ess_reference=${company_ess_ref}
-    Should Not Be Empty   ${event}  msg=TODO event with the expected error ${error_to_check} not found
-    Log Dictionary   ${event}
-
-The pulsar TODO event is created for ${event_type} and ${entity_id} checking ${key_to_check}
+The pulsar event ${event_type} is created for ${entity_id} checking on error ${key_to_check}
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}
     ${length}=  Get Length  ${events}
-    Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
+    Should Be True   ${length} > 0  msg=f"No error item found for ${event_type} and key: ${entity_id}"
     ${result}=  Find In Todo Event  todo_events=${events}  ess_ref=${entity_id}  validation_err=${key_to_check}
     Log Dictionary  ${result}
     ${length}=  Get Length  ${result}

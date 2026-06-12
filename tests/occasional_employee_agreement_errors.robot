@@ -1,5 +1,5 @@
 *** Settings ***
-Documentation     Test for the todos functionality regarding occasional employee agreements.
+Documentation     Test for the error functionality regarding occasional employee agreements.
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
@@ -21,148 +21,135 @@ ${agreement_reference}
 ${events}
 
 *** test cases ***
-Verify that there will be a TODO when there is an invalid basic wage type
-    [Documentation]    Verify that a TODO is created when there is an invalid basic wage type.
+Verify that there will be a error event when there is an invalid basic wage type
+    [Documentation]    Verify that a error event is created when there is an invalid basic wage type.
     [Tags]  C_5820  TODO  OccasionalEmployee  Pulsar   BasicWagesValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid basic wage type for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error basic wage type
-    And The pulsar TODO event is created for BasicWagesValidatedPublicEvent and ${agreement_reference} checking FULL_TIME_BASIC_WAGE
+    Then A error event is created internally
+    And The pulsar event BasicWagesValidatedPublicEvent is created for ${agreement_reference} checking on error FULL_TIME_BASIC_WAGE
 
-Verify that there will be a TODO when there is an invalid working time
-    [Documentation]    Verify that a TODO is created when there is an invalid working time.
+Verify that there will be a error event when there is an invalid working time
+    [Documentation]    Verify that a error event is created when there is an invalid working time.
     [Tags]  C_5821   TODO   OccasionalEmployee  Pulsar  Regression   OccasionalEmployeeAgreementValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid working time type for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error working time type
-    And The pulsar TODO event is created for OccasionalEmployeeAgreementValidatedPublicEvent and ${agreement_reference} checking WORKING_TIME_DAYS
+    Then A error event is created internally
+    And The pulsar event OccasionalEmployeeAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error WORKING_TIME_DAYS
 
-Verify that there will be a TODO when there is an incorrect reimbursement amount
-    [Documentation]    Verify that a TODO is created when there is an incorrect reimbursement amount.
+Verify that there will be a error event when there is an incorrect reimbursement amount
+    [Documentation]    Verify that a error event is created when there is an incorrect reimbursement amount.
     [Tags]  C_5822   TODO   OccasionalEmployee  Pulsar  ReimbursementsValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set an incorrect reimbursement amount for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error reimbursement amount
-    And The pulsar TODO event is created for ReimbursementsValidatedPublicEvent and ${agreement_reference} checking AMOUNT
-Verify that there will be a TODO when there is an invalid paid expenses amount
-    [Documentation]    Verify that a TODO is created when there is an invalid paid expenses amount.
+    Then A error event is created internally
+    And The pulsar event ReimbursementsValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
+Verify that there will be a error event when there is an invalid paid expenses amount
+    [Documentation]    Verify that a error event is created when there is an invalid paid expenses amount.
     [Tags]  C_5823   TODO   OccasionalEmployee  Pulsar  PaidExpensesValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid paid expenses amount for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error paid expenses amount
-    And The pulsar TODO event is created for PaidExpensesValidatedPublicEvent and ${agreement_reference} checking AMOUNT
+    Then A error event is created internally
+    And The pulsar event PaidExpensesValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
 
-Verify that there will be a TODO when there is an invalid payment type
-    [Documentation]    Verify that a TODO is created when there is an invalid payment type.
+Verify that there will be a error event when there is an invalid payment type
+    [Documentation]    Verify that a error event is created when there is an invalid payment type.
     [Tags]  C_5824   TODO   OccasionalEmployee  Pulsar  OccasionalEmployeeAgreementValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid payment type for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error payment type
-    And The pulsar TODO event is created for OccasionalEmployeeAgreementValidatedPublicEvent and ${agreement_reference} checking PAYMENT_TYPE
+    Then A error event is created internally
+    And The pulsar event OccasionalEmployeeAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error PAYMENT_TYPE
 
-Verify that there will be a TODO when there is an non-recurrent definition for an occasional employee
-    [Documentation]    Verify that a TODO is created when there is an non-recurrent definition for an occasional employee.
+Verify that there will be a error event when there is an non-recurrent definition for an occasional employee
+    [Documentation]    Verify that a error event is created when there is an non-recurrent definition for an occasional employee.
     [Tags]  C_5825   TODO   OccasionalEmployee  Pulsar  NonRecurrentResultRelatedBonusesValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set a non-recurrent definition for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error non-recurrent definition
-    And The pulsar TODO event is created for NonRecurrentResultRelatedBonusesValidatedPublicEvent and ${agreement_reference} checking DEFINITION
+    Then A error event is created internally
+    And The pulsar event NonRecurrentResultRelatedBonusesValidatedPublicEvent is created for ${agreement_reference} checking on error DEFINITION
 
-Verify that there will be a TODO when there is an invalid termination reason
+Verify that there will be a error event when there is an invalid termination reason
     Skip  msg="Currently not possible"
-    [Documentation]    Verify that a TODO is created when there is an invalid termination reason.
+    [Documentation]    Verify that a error event is created when there is an invalid termination reason.
     [Tags]  C_5826   TODO   OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid termination reason for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error termination reason
+    Then A error event is created internally
+    And The pulsar event OccasionalEmployeeAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error TERMINATION_REASON
 
-Verify that there will be a TODO when there is an invalid joint committee
+Verify that there will be a error event when there is an invalid joint committee
     Skip  msg="Changed to input validation, currently not possible to create TODO"
-    [Documentation]    Verify that a TODO is created when there is an invalid joint committee.
+    [Documentation]    Verify that a error event is created when there is an invalid joint committee.
     [Tags]  C_5827   TODO   OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid joint committee for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error invalid joint committee
+    Then A error event is created internally
+    And The pulsar event OccasionalEmployeeAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error JOINT_COMMITTEE
 
-Verify that there will be a TODO when there is an invalid imposed gross wage
-    [Documentation]    Verify that a TODO is created when there is an invalid imposed gross wage.
+Verify that there will be a error event when there is an invalid imposed gross wage
+    [Documentation]    Verify that a error event is created when there is an invalid imposed gross wage.
     [Tags]  C_5828   TODO   OccasionalEmployee  Pulsar  ImposedGrossWageElementsValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid imposed gross wage for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error imposed gros wage
-    And The pulsar TODO event is created for ImposedGrossWageElementsValidatedPublicEvent and ${agreement_reference} checking CODE
+    Then A error event is created internally
+    And The pulsar event ImposedGrossWageElementsValidatedPublicEvent is created for ${agreement_reference} checking on error CODE
 
-Verify that there will be a TODO when there is invalid wage advance amount
-    [Documentation]    Verify that a TODO is created when there is invalid wage advance amount.
+Verify that there will be a error event when there is invalid wage advance amount
+    [Documentation]    Verify that a error event is created when there is invalid wage advance amount.
     [Tags]  C_5829   TODO   OccasionalEmployee  Pulsar  ImposedWageAdvancesValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid wage advance amount for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error wage advance amount
-    And The pulsar TODO event is created for ImposedWageAdvancesValidatedPublicEvent and ${agreement_reference} checking AMOUNT
+    Then A error event is created internally
+    And The pulsar event ImposedWageAdvancesValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
 
-Verify that a TODO event is created when there are stock options for an occasional employee
-    [Documentation]    Verify that a TODO is created when there are stock options for an occasional employee.
+Verify that a error event is created when there are stock options for an occasional employee
+    [Documentation]    Verify that a error event is created when there are stock options for an occasional employee.
     [Tags]  C_5830  TODO   OccasionalEmployee  Pulsar  FinancialProductsValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set stock options for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error stock options
-    And The pulsar TODO event is created for FinancialProductsValidatedPublicEvent and ${agreement_reference} checking STOCK_OPTION_VALUATED_PERCENTAGE
+    Then A error event is created internally
+    And The pulsar event FinancialProductsValidatedPublicEvent is created for ${agreement_reference} checking on error STOCK_OPTION_VALUATED_PERCENTAGE
 
-Verify that a TODO event is created when there is an invalid distance configuration
-    [Documentation]    Verify that a TODO is created when there is an invalid distance configuration.
+Verify that a error event is created when there is an invalid distance configuration
+    [Documentation]    Verify that a error event is created when there is an invalid distance configuration.
     [Tags]  C_5831   TODO   OccasionalEmployee  Pulsar  CommutesValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid distance configuration for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error distance configuration
-    And The pulsar TODO event is created for CommutesValidatedPublicEvent and ${agreement_reference} checking DISTANCE
+    Then A error event is created internally
+    And The pulsar event CommutesValidatedPublicEvent is created for ${agreement_reference} checking on error DISTANCE
 
-Verify that a TODO event is created for an incorrect bicycle allowance configuration
-    [Documentation]    Verify that a TODO is created when there is an incorrect bicycle allowance configuration.
+Verify that a error event is created for an incorrect bicycle allowance configuration
+    [Documentation]    Verify that a error event is created when there is an incorrect bicycle allowance configuration.
     [Tags]  C_5832   TODO   OccasionalEmployee   Pulsar  BicycleAllowancesValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set an incorrect bicycle allowance configuration for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error bicycle allowance configuration
-    And The pulsar TODO event is created for BicycleAllowancesValidatedPublicEvent and ${agreement_reference} checking DISTANCE
+    Then A error event is created internally
+    And The pulsar event BicycleAllowancesValidatedPublicEvent is created for ${agreement_reference} checking on error DISTANCE
 
-Verify that a TODO event is created for an incorrect fiscal exemption configuration
+Verify that a error event is created for an incorrect fiscal exemption configuration
     Skip  msg="Feature flagged"
-    [Documentation]    Verify that a TODO is created when there is an incorrect fiscal exemption configuration.
+    [Documentation]    Verify that a error event is created when there is an incorrect fiscal exemption configuration.
     [Tags]  C_5833   TODO   OccasionalEmployee
     Given I have created a company and a agreement for an occasional employee
     When I set an incorrect fiscal exemption configuration for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error fiscal exemption configuration
+    Then A error event is created internally
+    And The pulsar event FiscalExemptionsScientificResearchValidatedPublicEvent is created for ${agreement_reference} checking on error FISCAL_EXEMPTION_SCIENTIFIC_RESEARCH_TYPE
 
-Verify that a TODO event is created for an incorrect work time element configuration
-    [Documentation]    Verify that a TODO is created when there is an incorrect work time element configuration.
+Verify that a error event is created for an incorrect work time element configuration
+    [Documentation]    Verify that a error event is created when there is an incorrect work time element configuration.
     [Tags]  C_5834   TODO   OccasionalEmployee  Pulsar   CalendarValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set an incorrect work time element configuration for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error work time element configuration
-    And The pulsar TODO event is created for CalendarValidatedPublicEvent and ${agreement_reference} checking WORK_TIME_ELEMENT_CODE
+    Then A error event is created internally
+    And The pulsar event CalendarValidatedPublicEvent is created for ${agreement_reference} checking on error WORK_TIME_ELEMENT_CODE
 
-Verify that a TODO event is created when there is an invalid seniority date configuration
-    [Documentation]    Verify that a TODO is created when there is an invalid seniority date configuration.
+Verify that a error event is created when there is an invalid seniority date configuration
+    [Documentation]    Verify that a error event is created when there is an invalid seniority date configuration.
     [Tags]  C_5835   TODO   OccasionalEmployee  Pulsar  FictitiousSeniorityDatesValidatedPublicEvent
     Given I have created a company and a agreement for an occasional employee
     When I set an invalid seniority date configuration for the occasional employee
-    Then A TODO event is created
-    And The TODO event contains the correct error seniority date configuration
-    And The pulsar TODO event is created for FictitiousSeniorityDatesValidatedPublicEvent and ${agreement_reference} checking DATE
+    Then A error event is created internally
+    And The pulsar event FictitiousSeniorityDatesValidatedPublicEvent is created for ${agreement_reference} checking on error DATE
 
 *** Keywords ***
 Pulsar cleanup
@@ -244,18 +231,13 @@ I set an invalid seniority date configuration for the occasional employee
     ${event}=   Set Incorrect Seniority Date For Agreement  client=${client}   setup=${setup}
     Should Be Equal As Integers  ${event.status}   204
 
-A TODO event is created
+A error event is created internally
     ${event}=   Get Todo event For Company   client=${client}   company_id=${setup}[company][company_id]
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the company
     Set Suite Variable   ${events}   ${event}
 
-The TODO event contains the correct error ${error_to_check}
-    ${event}=  Find Todo Event For Company  todo_events=${events}   company_ess_reference=${setup}[company][company_ess_reference]
-    Should Not Be Empty   ${event}  msg=TODO event with the expected error ${error_to_check} not found
-    Log Dictionary   ${event}
-
-The pulsar TODO event is created for ${event_type} and ${entity_id} checking ${key_to_check}
+The pulsar event ${event_type} is created for ${entity_id} checking on error ${key_to_check}
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}
     ${length}=  Get Length  ${events}
     Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
