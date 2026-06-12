@@ -109,7 +109,7 @@ Verify that the wage calculation for the Joint committee 307 is happening
 
 Verify that the wage calculation for the Joint Committee 306 is happening
     [Documentation]    Verify that the wage calculation for the Joint committee 306 is happening.
-    [Tags]  C_9094  JC306  WhiteCollar
+    [Tags]  C_9094  JC306  WhiteCollar  Regression
     Given I have created a company, an employee and an agreement for the Joint committee 306
     When The calculation is done
     Then The calculation results should contain values
@@ -130,7 +130,7 @@ Verify that the wage calculation for the Joint Committee 306 and Flexi contract 
 
 Verify that the wage calculation for the Joint Committee 310 is happening
     [Documentation]    Verify that the wage calculation for the Joint committee 310 is happening.
-    [Tags]  C_9123  JC310  WhiteCollar
+    [Tags]  C_9123  JC310  WhiteCollar  Regression
     Given I have created a company, an employee and an agreement for the Joint committee 310
     When The calculation is done
     Then The calculation results should contain values
