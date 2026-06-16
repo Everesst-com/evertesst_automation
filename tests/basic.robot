@@ -99,13 +99,21 @@ Verify that the wage calculation for the Joint committee 313 is happening
     Then The calculation results should contain values
     And The result should contains the correct elements
 
-Verify that the wage calculation for the Joint committee 307 is happening
-    Skip  msg="Joint committee 307 is currently not implemented in the wage calculator"
+Verify that the wage calculation for the Joint Committee 307 is happening
     [Documentation]    Verify that the wage calculation for the Joint committee 307 is happening.
-    [Tags]  C_7248  JC307  WhiteCollar
+    [Tags]  C_7248  JC307  WhiteCollar  Regression
     Given I have created a company, an employee and an agreement for the Joint committee 307
     When The calculation is done
     Then The calculation results should contain values
+    And The result should contains the correct elements
+
+Verify that the wage calculation for the Joint Committee 307 and Blue Collar employees is happening
+    [Documentation]    Verify that the wage calculation for the Joint committee 307 is happening.
+    [Tags]  C_9315  JC307  BlueCollar  Regression
+    Given I have created a company, an employee and an agreement for blue collar and the Joint committee 307
+    When The calculation is done
+    Then The calculation results should contain values
+    And The result should contains the correct elements
 
 Verify that the wage calculation for the Joint Committee 306 is happening
     [Documentation]    Verify that the wage calculation for the Joint committee 306 is happening.
