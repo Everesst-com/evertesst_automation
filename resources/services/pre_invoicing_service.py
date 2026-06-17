@@ -1,6 +1,29 @@
 class service:
     BASE_PATH = '/pre-invoicing-service'
     class test_support:
+        class refinalize:
+            class trigger:
+                @staticmethod
+                async def post(client, company_id, finalization_id, data=None) -> dict:
+                    """
+                    POST /test-support/refinalize/trigger
+                    Query params: companyId (required), finalizationId (required)
+                    """
+                    url = service.BASE_PATH + '/test-support/refinalize/trigger'
+                    query_params = {
+                        'companyId': company_id,
+                        'finalizationId': finalization_id,
+                    }
+                    # Remove optional query params with None
+                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                    if company_id is None:
+                        raise ValueError('Query parameter "companyId" is required')
+                    if finalization_id is None:
+                        raise ValueError('Query parameter "finalizationId" is required')
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+
         class public_events:
             class publish:
                 @staticmethod
@@ -231,6 +254,25 @@ class service:
                         'GET', url, json=data, params=query_params,
                     )
 
+            class list_target_group_deductions_prognosis_rectification_delta_events:
+                @staticmethod
+                async def get(client, accounting_reference, data=None) -> dict:
+                    """
+                    GET /test-support/migration-events/list-target-group-deductions-prognosis-rectification-delta-events
+                    Query params: accountingReference (required)
+                    """
+                    url = service.BASE_PATH + '/test-support/migration-events/list-target-group-deductions-prognosis-rectification-delta-events'
+                    query_params = {
+                        'accountingReference': accounting_reference,
+                    }
+                    # Remove optional query params with None
+                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                    if accounting_reference is None:
+                        raise ValueError('Query parameter "accountingReference" is required')
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
+
             class list_target_group_deductions_prognosis_delta_events:
                 @staticmethod
                 async def get(client, accounting_reference, data=None) -> dict:
@@ -390,6 +432,29 @@ class service:
                     return await client.request(
                         'POST', url, json=data, params=query_params,
                     )
+
+    class refinalize:
+        class trigger:
+            @staticmethod
+            async def post(client, company_id, finalization_id, data=None) -> dict:
+                """
+                POST /refinalize/trigger
+                Query params: companyId (required), finalizationId (required)
+                """
+                url = service.BASE_PATH + '/refinalize/trigger'
+                query_params = {
+                    'companyId': company_id,
+                    'finalizationId': finalization_id,
+                }
+                # Remove optional query params with None
+                query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                if company_id is None:
+                    raise ValueError('Query parameter "companyId" is required')
+                if finalization_id is None:
+                    raise ValueError('Query parameter "finalizationId" is required')
+                return await client.request(
+                    'POST', url, json=data, params=query_params,
+                )
 
     class migration:
         class pre_invoice:

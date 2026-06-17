@@ -324,7 +324,7 @@ class AgreementV2:
                         if self.nature_of_work == "WHITE_COLLAR" and not self.is_flexi:
                             self.nsso_employer_class_code = "010"
                         else:
-                            self.nsso_employer_class_code = "100" if self.nsso_worker_code == "450" else "210"
+                            self.nsso_employer_class_code = "100" #if self.nsso_worker_code == "450" else "210"
             else:
                 self.nsso_employer_class_code = nsso_employer_class_code
 

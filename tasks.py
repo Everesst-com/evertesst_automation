@@ -43,7 +43,7 @@ def collect(c):
     )
 
 @task
-def sync(c):
+def sync(c, env_name="test"):
     """Fetch and generate service specifications"""
     project_root = Path.cwd()
     spec_dir = project_root / "resources" / "services" / "specs"
@@ -51,7 +51,7 @@ def sync(c):
 
     env = {"PYTHONPATH": str(project_root)}
     c.run(
-        f'python -m resources.sync.fetch_and_generate --env=test --spec-dir="{spec_dir}" --service-dir="{service_dir}"',
+        f'python -m resources.sync.fetch_and_generate --env={env_name} --spec-dir="{spec_dir}" --service-dir="{service_dir}"',
         env=env
     )
 

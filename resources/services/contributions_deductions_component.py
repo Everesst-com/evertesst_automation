@@ -205,6 +205,57 @@ class service:
                 )
 
     class test_support:
+        class employer_process:
+            class latest_process:
+                class employer:
+                    class by_employer_id:
+                        @staticmethod
+                        async def get(client, employer_id, data=None) -> dict:
+                            """
+                            GET /test-support/employer-process/latest-process/employer/{employerId}
+                            Path params: employerId (required)
+                            """
+                            path_params = {
+                                'employerId': employer_id,
+                            }
+                            url = (service.BASE_PATH + '/test-support/employer-process/latest-process/employer/{employerId}').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'GET', url, json=data, params=query_params,
+                            )
+
+                        @staticmethod
+                        async def put(client, employer_id, data=None) -> dict:
+                            """
+                            PUT /test-support/employer-process/latest-process/employer/{employerId}
+                            Path params: employerId (required)
+                            """
+                            path_params = {
+                                'employerId': employer_id,
+                            }
+                            url = (service.BASE_PATH + '/test-support/employer-process/latest-process/employer/{employerId}').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+
+            class process:
+                class by_process_id:
+                    @staticmethod
+                    async def get(client, process_id, data=None) -> dict:
+                        """
+                        GET /test-support/employer-process/process/{processId}
+                        Path params: processId (required)
+                        """
+                        path_params = {
+                            'processId': process_id,
+                        }
+                        url = (service.BASE_PATH + '/test-support/employer-process/process/{processId}').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
+
         class trigger_event:
             class wage_calculation_superseded_event:
                 @staticmethod
@@ -1244,42 +1295,6 @@ class service:
                                 return await client.request(
                                     'GET', url, json=data, params=query_params,
                                 )
-
-        class employer_process:
-            class process:
-                class by_process_id:
-                    @staticmethod
-                    async def get(client, process_id, data=None) -> dict:
-                        """
-                        GET /test-support/employer-process/process/{processId}
-                        Path params: processId (required)
-                        """
-                        path_params = {
-                            'processId': process_id,
-                        }
-                        url = (service.BASE_PATH + '/test-support/employer-process/process/{processId}').format(**path_params)
-                        query_params = None
-                        return await client.request(
-                            'GET', url, json=data, params=query_params,
-                        )
-
-            class latest_process:
-                class employer:
-                    class by_employer_id:
-                        @staticmethod
-                        async def get(client, employer_id, data=None) -> dict:
-                            """
-                            GET /test-support/employer-process/latest-process/employer/{employerId}
-                            Path params: employerId (required)
-                            """
-                            path_params = {
-                                'employerId': employer_id,
-                            }
-                            url = (service.BASE_PATH + '/test-support/employer-process/latest-process/employer/{employerId}').format(**path_params)
-                            query_params = None
-                            return await client.request(
-                                'GET', url, json=data, params=query_params,
-                            )
 
         class employer_process_queue:
             class employer:
