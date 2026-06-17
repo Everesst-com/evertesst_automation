@@ -15,15 +15,15 @@ ${wage_results}
 *** Test Cases ***
 Verify that the WECH003 and WECH006 are triggered correctly
     [Tags]  C_5773   ASR   WECH003   WECH006   WhiteCollar  ForceMajeure
-    Given I have an company, a contract and a agreement in place
+    Given I have a company, a contract and an agreement in place
     And I gave the person a guaranteed income
     When I recalculate the wage
-    And The wage calculation should have an change in working hours
+    And The wage calculation should have a change in working hours
     Then I finalize the wages for the employee
     And The Social risk declaration should contain both WECH003 and WECH006 with the sub risk SUB_RISK_001
 
 *** Keywords ***
-I have an company, a contract and a agreement in place
+I have a company, a contract and an agreement in place
     ${start_date}=  Get Date    months=-6   day=1
     ${initial_wage_period_end_date}=  Get Date    months=2   day=31
     ${wage_period_end_date}=  Get Date    months=-5   day=31
@@ -54,7 +54,7 @@ I recalculate the wage
     Log List  ${r}[0]
     Set Test Variable  ${wage_results}  ${r}[0]
 
-The wage calculation should have an change in working hours
+The wage calculation should have a change in working hours
     ${start_date}=   Get Date    months=-5   day=1
     ${end_date}=  Get Date  months=-4  day=1
     ${excluded_days}=  Create List  Mon  Fri

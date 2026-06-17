@@ -44,14 +44,14 @@ def create_multiple_allocation(
     allocation_key: str,
     cost_center: str,
     fraction: float,
-    cost_centers1:str,
+    cost_center1:str,
     fraction1:float
 ) -> Dict:
     """This will create multiple allocation"""
     return {
         allocation_key: {
             cost_center: fraction,
-            cost_centers1: fraction1
+            cost_center1: fraction1
         }
     }
 

@@ -16,24 +16,24 @@ ${nature_of_work}
 ${wage_result}
 
 *** Test Cases ***
-Verify that the work bonus is calculated correctly for a employee with a monthly wage of 2218
-    [Documentation]    Verify that the work bonus is calculated correctly for a employee with a monthly wage of 2218.
+Verify that the work bonus is calculated correctly for an employeewith a monthly wage of 2218
+    [Documentation]    Verify that the work bonus is calculated correctly for an employeewith a monthly wage of 2218.
     [Tags]  C_7238  WorkBonus  WhiteCollar
-    Given I have a employee with a wage of 2218
+    Given I have an employeewith a wage of 2218
     When I finalize the wages for the employee
     Then The work bonus should be calculated correctly for the wage 2218
 
-Verify that the work bonus is calculated correctly for a employee with a wage of 2800
-    [Documentation]    Verify that the work bonus is calculated correctly for a employee with a wage of 2800.
+Verify that the work bonus is calculated correctly for an employeewith a wage of 2800
+    [Documentation]    Verify that the work bonus is calculated correctly for an employeewith a wage of 2800.
     [Tags]  C_7239  WorkBonus  WhiteCollar
-    Given I have a employee with a wage of 2800
+    Given I have an employeewith a wage of 2800
     When I finalize the wages for the employee
     Then The work bonus should be calculated correctly for the wage 2800
 
-Verify that the work bonus is calculated correctly for a employee with a wage of 3400
-    [Documentation]    Verify that the work bonus is calculated correctly for a employee with a wage of 3400.
+Verify that the work bonus is calculated correctly for an employeewith a wage of 3400
+    [Documentation]    Verify that the work bonus is calculated correctly for an employeewith a wage of 3400.
     [Tags]  C_7240  WorkBonus  WhiteCollar
-    Given I have a employee with a wage of 3400
+    Given I have an employeewith a wage of 3400
     When I finalize the wages for the employee
     Then The work bonus should be calculated correctly for the wage 3400
 
@@ -59,7 +59,7 @@ Verify that the work bonus is calculated correctly for a Blue Collar employee wi
     Then The work bonus should be calculated correctly for the wage 20
 
 *** Keywords ***
-I have a employee with a wage of ${wage}
+I have an employeewith a wage of ${wage}
     ${c}=  Create Base Setup  client=${client}  prefix=stst  full_time_basic_wage=${wage}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]

@@ -15,7 +15,7 @@ ${wage_results}
 *** Test Cases ***
 Verify that the WECH002 and WECH005 are triggered correctly for a force majeure
     [Tags]  C_5770   ASR   WECH002   WECH005   WhiteCollar  ForceMajeure  Regression
-    Given I have an company, a contract and a agreement in place
+    Given I have a company, a contract and an agreement in place
     And I add a performance with code 0471
     When I recalculate the wage
     And The wage calculation should have an UNEMPLOYMENT_FORCE_MAJEURE entry
@@ -24,7 +24,7 @@ Verify that the WECH002 and WECH005 are triggered correctly for a force majeure
 
 Verify that the WECH002 and WECH005 are triggered correctly for economic unemployment
     [Tags]   C_5771   ASR   WECH002   WECH005   WhiteCollar  EconomicUnemployment
-    Given I have an company, a contract and a agreement in place
+    Given I have a company, a contract and an agreement in place
     And I add a performance with code 0371
     When I recalculate the wage
     And The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for WhiteCollar
@@ -33,7 +33,7 @@ Verify that the WECH002 and WECH005 are triggered correctly for economic unemplo
     
 Verify that the WECH002 and WECH005 are triggered correctly for economic unemployment with a blue-collar employee
     [Tags]  C_5772   ASR   WECH002   WECH005   BlueCollar  EconomicUnemployment   Regression
-    Given I have an company, a contract and a agreement in place with a blue collar employee
+    Given I have a company, a contract and an agreement in place with a blue collar employee
     And I add a performance with code 0371
     When I recalculate the wage
     And The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for BlueCollar
@@ -41,7 +41,7 @@ Verify that the WECH002 and WECH005 are triggered correctly for economic unemplo
     And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_001
 
 *** Keywords ***
-I have an company, a contract and a agreement in place
+I have a company, a contract and an agreement in place
     ${start_date}=  Get Date    months=-6   day=1
     ${initial_wage_period_end_date}=  Get Date    months=2   day=31
     ${wage_period_end_date}=  Get Date    months=-4   day=31
@@ -56,7 +56,7 @@ I have an company, a contract and a agreement in place
     Should Not Be Empty  ${result}[wage_validation][results][0]
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
-I have an company, a contract and a agreement in place with a blue collar employee
+I have a company, a contract and an agreement in place with a blue collar employee
     ${start_date}=  Get Date    months=-6   day=1
     ${initial_wage_period_end_date}=  Get Date    months=2   day=31
     ${wage_period_end_date}=  Get Date    months=-4   day=31

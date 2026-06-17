@@ -22,36 +22,36 @@ ${agreement_reference}
 ${events}
 
 *** test cases ***
-Verify that there will be a error event when a company car has an invalid license plate
-    [Documentation]    Verify that a error event is created when a company car has an invalid license plate.
+Verify that there will be an error event when a company car has an invalid license plate
+    [Documentation]    Verify that an error event is created when a company car has an invalid license plate.
     [Tags]  C_5790  TODO  Regression  Pulsar  CompanyCar  CompanyCarValidatedPublicEvent
     Given I have created a company and a agreement
     When I set an invalid license plate for the company car
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event CompanyCarValidatedPublicEvent is created for ${car_reference} checking on error LICENSE_PLATE
 
-Verify that there will be a error event when there is an incorrect car usage
-    [Documentation]    Verify that a error event is created when there is an incorrect car usage.
+Verify that there will be an error event when there is an incorrect car usage
+    [Documentation]    Verify that an error event is created when there is an incorrect car usage.
     [Tags]  C_5791  TODO  Pulsar  CompanyCar  AssignedCompanyCarsValidatedPublicEvent
     Given I have created a company and a agreement
     When I set an incorrect car usage for the company car
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event AssignedCompanyCarsValidatedPublicEvent is created for ${car_reference} checking on error USAGE
 
-Verify that there will be a error event when there is an incorrect car type for managing director
-    [Documentation]    Verify that a error event is created when there is an incorrect car type assigned for managing director.
+Verify that there will be an error event when there is an incorrect car type for managing director
+    [Documentation]    Verify that an error event is created when there is an incorrect car type assigned for managing director.
     [Tags]  C_5792  TODO  Pulsar  CompanyCar  AssignedCompanyCarsValidatedPublicEvent
-    Given I have created a company and a agreement for a managing director
+    Given I have created a company and an agreement for a managing director
     When I set an incorrect car usage for the company car as managing director
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event AssignedCompanyCarsValidatedPublicEvent is created for ${car_reference} checking on error TYPE_OF_WAGE_CALCULATION
 
-Verify that there will be a error event when there is an company car assigned to a flexi worker
-    [Documentation]    Verify that a error event is created when there is an company car assigned to a flexi worker.
+Verify that there will be an error event when there is a company car assigned to a flexi worker
+    [Documentation]    Verify that an error event is created when there is a company car assigned to a flexi worker.
     [Tags]  C_5793   TODO  Regression  Pulsar  CompanyCar  AssignedCompanyCarsValidatedPublicEvent
-    Given I have created a company and a agreement for a flexi worker
+    Given I have created a company and an agreement for a flexi worker
     When I assign a company car to a flexi worker
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event AssignedCompanyCarsValidatedPublicEvent is created for ${car_reference} checking on error TYPE_OF_WAGE_CALCULATION
 
 *** Keywords ***
@@ -81,7 +81,7 @@ I set an incorrect car usage for the company car
     ${r}=  Set Incorrect Car Usage  client=${client}   setup=${setup}   car_reference=${car_id}
     Should Be Equal As Integers  ${r.status}   204
 
-I have created a company and a agreement for a managing director
+I have created a company and an agreement for a managing director
     ${c}=  Create Basic Agreement Setup   client=${client}  agreement_type=managing_director
     Set Suite Variable    ${setup}   ${c}[1]
     Set Suite Variable    ${factory}  ${c}[0]
@@ -97,7 +97,7 @@ I set an incorrect car usage for the company car as managing director
     ${r}=  Set Incorrect Car Usage For Managing Director  client=${client}   setup=${setup}   car_reference=${car_id}
     Should Be Equal As Integers  ${r.status}   204
 
-I have created a company and a agreement for a flexi worker
+I have created a company and an agreement for a flexi worker
     ${c}=  Create Basic Agreement Setup   client=${client}  is_flexi=True
     Set Suite Variable    ${setup}   ${c}[1]
     Set Suite Variable    ${factory}  ${c}[0]
@@ -112,7 +112,7 @@ I assign a company car to a flexi worker
     ${r}=  Assign Company Car To Flexi Worker  client=${client}   setup=${setup}   car_reference=${car_id}
     Should Be Equal As Integers  ${r.status}   204
 
-A error event is created internally
+an error event is created internally
     ${event}=   Get Todo event For Company   client=${client}   company_id=${setup}[company][company_id]
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the company

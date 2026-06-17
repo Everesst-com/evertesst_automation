@@ -38,10 +38,10 @@ Verify that after the wage calculation is finalized, the social security event c
     And The social security event EmployerSocialSecurityCalculationFinalizedPublicEvent should contain data for the company
     And The finalized event should contain the correct data
 
-Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
-    [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
+Verify that after the wage calculation is finalized, the social security event contains the correct data for an employee with a company car
+    [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for an employee with a company car
     [Tags]    C_5799   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  CompanyCar  Regression  Pulsar
-    Given I have created a company, an employee and a agreement with a company car
+    Given I have created a company, an employee and an agreement with a company car
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The social security event Co2ContributionsCalculatedPublicEvent should contain data for the company
@@ -50,10 +50,10 @@ Verify that after the wage calculation is finalized, the social security event c
     And The social security event EmployerSocialSecurityCalculationFinalizedPublicEvent should contain data for the company
     And The finalized event should contain the correct data
 
-Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a Wage Scale
-    [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a employee with a Wage Scale
+Verify that after the wage calculation is finalized, the social security event contains the correct data for an employee with a Wage Scale
+    [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for an employee with a Wage Scale
     [Tags]  C_5800   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  WageScale  Regression  Pulsar
-    Given I have created a company, an employee and a agreement with a wage scale
+    Given I have created a company, an employee and an agreement with a wage scale
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
@@ -64,7 +64,7 @@ Verify that after the wage calculation is finalized, the social security event c
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
     [Tags]  C_5801  EmployerSocialSecurityPublicEvent   Finalization   Flexi  Regression  Pulsar
-    Given I have created a company, a flexi employee and a agreement
+    Given I have created a company, a flexi employee and an agreement
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
@@ -105,7 +105,7 @@ I have created a company, an employee and a agreement
     Should Not Be Empty   ${result}[company][contract_ess_reference]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, an employee and a agreement with a company car
+I have created a company, an employee and an agreement with a company car
     ${random_car_reference}=    Random Car Reference
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}
@@ -126,7 +126,7 @@ I have created a company, an employee and a agreement with a company car
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, a flexi employee and a agreement
+I have created a company, a flexi employee and an agreement
     ${start_date}  Get Date  month=7  day=1
     ${end_date}    Get Date  month=7  day=31
     ${c}=   Create Base Setup  client=${client}  prefix=fltst
@@ -167,7 +167,7 @@ I have created a company, a managing director with a company car
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, an employee and a agreement with a wage scale
+I have created a company, an employee and an agreement with a wage scale
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}  prefix=wtst   wage_validation_end_date=${wage_period_end_date}   wage_category_name=D
     Set Suite Variable    ${result}   ${c}[1]
