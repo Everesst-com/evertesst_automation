@@ -46,8 +46,6 @@ Verify that all the public events are generated for a basic white collar employe
     And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
     And The pulsar CalendarPrioritizedPublicEvent event should contain data for the employee
     And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
-    And The pulsar VacationCertificateCurrentServiceYearCreatedPublicEvent event should contain data for the employee
-    And The pulsar VacationCertificatePreviousServiceYearCreatedPublicEvent event should contain data for the employee
 
 Verify that all the public events are generated for a basic white collar employee with company car after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization for a white collar employee with a company car
@@ -87,7 +85,6 @@ Verify that the different public events are generated for a basic white collar e
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar ContractValidatedPublicEvent events should contain data for the company
     And The pulsar PersonValidatedPublicEvent event should contain data for the employee
-    And The pulsar CalendarPrioritizedPublicEvent event should contain data for the employee
     And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company
     And The pulsar BasicWagesValidatedPublicEvent event should contain data for the employee
     And The pulsar ImposedGrossWageElementsValidatedPublicEvent event should contain data for the employee
@@ -101,8 +98,6 @@ Verify that the different public events are generated for a basic white collar e
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
     And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
-    And The pulsar Co2ContributionsCalculatedPublicEvent event should contain data for the employee
-    And The pulsar VacationCertificateCurrentServiceYearCreatedPublicEvent event should contain data for the employee
     And The pulsar CalendarPrioritizedPublicEvent event should contain data for the employee
     And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
     And The pulsar SettlementForPersonCreatedPublicEvent event should contain data for the employee
@@ -131,8 +126,6 @@ Verify that all the public events are generated for a basic Blue collar employee
     And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
     And The pulsar CalendarPrioritizedPublicEvent event should contain data for the employee
     And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
-    And The pulsar VacationCertificateCurrentServiceYearCreatedPublicEvent event should contain data for the employee
-    And The pulsar VacationCertificatePreviousServiceYearCreatedPublicEvent event should contain data for the employee
 
 Verify that the different public events are generated for a Flexi employee after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization

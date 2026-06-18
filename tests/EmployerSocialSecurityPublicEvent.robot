@@ -198,7 +198,7 @@ The wage calculation event should contain finalization data
     ${r}=   Get Wage Calculation Event   client=${client}
     ...    wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]
     ...    event_type=WageCalculationFinalizedPublicEvent
-    ...    event_name=finalized-wage-calculation-v3
+    ...    event_name=finalized-wage-calculation-v6
     Log Dictionary   ${r}
     ${length}=  Get Length   ${r}
     Should Be True   ${length} > 0    msg=There should be at least one wage calculation finalized event for the wage calculation
@@ -221,6 +221,7 @@ The integration event contains the correct data
     END
 
 The social security event ${event_type} should contain data for the company
+    Sleep  2s  #Wait for the pulsar message to be sent
     ${r}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${result}[company][company_id]
     ${length}=  Get Length  ${r}
     Should Be True  ${length}>0  msg= No Pulsar message found found for companyId: ${result}[company][company_id]
@@ -229,31 +230,23 @@ The social security event ${event_type} should contain data for the company
     ${length}=  Get Length  ${dmfa_result}
     Should Be True  ${length}>0  msg="No pulsar event found for event type: ${event_type}"
     Set Suite Variable  ${dmfa_result}  ${dmfa_result}
+    Log Dictionary   ${dmfa_result}
 
 The calculation added event should contain the correct data
     Log Dictionary  ${wage_result}
     Log Dictionary   ${dmfa_result}
-    Should Be Equal  ${wage_result}[finalizationId]   ${dmfa_result}[processId]  msg=The processId should be the same as the wage calculation finalizationId
+    Should Be Equal  ${wage_result}[finalizationId]   ${dmfa_result}[payload][processId]  msg=The processId should be the same as the wage calculation finalizationId
     IF  """${agreement_type}""" == "WHITE_COLLAR"
-        Log Dictionary   ${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
+        Log Dictionary   ${dmfa_result}[payload][dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
         Log Dictionary   ${wage_result}[employeeSocialSecurity][workerRecords][0]
-        # ${check}=   Check Employee Contribution  worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]
-        # ...    worker_event=${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
-        # Should Be True   ${check}    msg=The employee social security contribution in the event should match the wage calculation result
-        # ${check}=   Check Employee Deduction Match   worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]
-        # ...    worker_event=${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
-        # Should Be True   ${check}    msg=The employee social security deduction in the event should match the wage calculation result
-        # ${check}=   Check Redistributions Sum Matches
-        # ...    worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]
-        # Should Be True   ${check}    msg=The sum of the redistributions in the event 
     END
 
 The finalized event should contain the correct data
     Log Dictionary   ${wage_result}
-    Log Dictionary   ${dmfa_result}[workerRecord]
-    ${check}=   Check Redistributions Sum Matches  ${dmfa_result}[workerRecord]
+    Log Dictionary   ${dmfa_result}[payload][workerRecord]
+    ${check}=   Check Redistributions Sum Matches  ${dmfa_result}[payload][workerRecord]
     Should Be True   ${check}    msg=The sum of all the amounts in the redistributions should match the amount of the contribution
-    FOR  ${contribution}  IN  @{dmfa_result}[workerRecord][contributions]
+    FOR  ${contribution}  IN  @{dmfa_result}[payload][workerRecord][contributions]
         Log Dictionary   ${contribution}
         Should Not Be Empty  ${contribution}[redistributions]   msg=No redistributions found for contribution
     END

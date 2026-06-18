@@ -56,8 +56,8 @@ def find_event_in_payloads(event_payloads: List[Dict], event_type: str, entity_i
         else:
             raise ValueError(f"Cannot deduce id_field for event_type '{event_type}'. Please provide id_field parameter.")
 
-    return next((e for e in event_payloads 
-                if e["@type"] == event_type 
+    return next((e for e in event_payloads
+                if e["@type"] == event_type
                 and e.get(id_field) == entity_id), None)
 
 async def get_wage_calculation_event(
@@ -85,7 +85,8 @@ async def get_wage_calculation_event(
         wage_calculation_id=wage_calculation_id,
         event_type=event_type,
         max_results=max_results
-)
+    )
+    logger.debug(f"Retrieved events: {events} from wage calculation events")
     assert len(events) > 0, f"No events found for wage calculation id {wage_calculation_id} and event type {event_type}"
     logger.debug(f"Events for wage calculation id {wage_calculation_id}: {events}")
     if event_name is None:
@@ -180,8 +181,8 @@ def find_todo_event(todo_events: List[Dict], event_type: str, entity_id: str, id
         else:
             raise ValueError(f"Cannot deduce id_field for event_type '{event_type}'. Please provide id_field parameter.")
 
-    return next((e for e in todo_events 
-                if e["@type"] == event_type 
+    return next((e for e in todo_events
+                if e["@type"] == event_type
                 and e.get(id_field) == entity_id), None)
 
 async def verify_todo_event(client, event_type: str, entity_id: str, expected_field: str) -> Dict:
@@ -212,8 +213,8 @@ async def verify_todo_event(client, event_type: str, entity_id: str, expected_fi
         # Most agreement-related events use agreementEssReference
         id_field = "agreementEssReference"
 
-    test_event = next((e for e in todo_events 
-            if e["@type"] == event_type 
+    test_event = next((e for e in todo_events
+            if e["@type"] == event_type
             and e.get(id_field) == entity_id), None)
 
     assert test_event, f"Event {event_type} not found for {id_field}={entity_id}"
