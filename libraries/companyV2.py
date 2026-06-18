@@ -1,9 +1,10 @@
+import logging
 from typing import Optional, Dict
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from resources.services.contributions_deductions_component import service as ContributionsDeductionsService
 from libraries.execution_exception import ExecutionException
-import logging
+
 logger = logging.getLogger(__name__)
 
 class CompanyV2:
@@ -245,7 +246,7 @@ class CompanyV2:
             },
             "everesstStartDate": self.start_date,
         }
-        
+
         body = self._merge_overrides(body, "company")
         logger.info(f"Creating company with body: {body}")
         response = await self.service.v1.companies.post(self.client, body)
@@ -261,7 +262,7 @@ class CompanyV2:
                 logger.info(f"company_data: {company_data}")
                 self.company_id = company_data.body.get("companyId") if company_data.body else None
         return self
-    
+
     async def create_social_security_employer(self) -> "CompanyV2":
         """Create social security employer information."""
         if "social_security" in self.skipped_steps or "company" in self.skipped_steps:
@@ -273,7 +274,43 @@ class CompanyV2:
             "socialSecurityEmployerInformation": {
                 "socialSecurityEmployerClasses": [
                     {
+                        "code": "007",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
                         "code": "010",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "030",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "035",
                         "fsoCodes": [
                             {
                                 "period": {
@@ -297,6 +334,18 @@ class CompanyV2:
                         ],
                     },
                     {
+                        "code": "130",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
                         "code": "135",
                         "fsoCodes": [
                             {
@@ -309,7 +358,55 @@ class CompanyV2:
                         ],
                     },
                     {
+                        "code": "200",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "210",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
                         "code": "235",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "335",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "423",
                         "fsoCodes": [
                             {
                                 "period": {
