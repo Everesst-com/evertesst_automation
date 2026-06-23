@@ -227,10 +227,13 @@ async def add_progressive_work_resumption(
         person_ess_reference=person_ess_ref,
         progressive_work_resumption_permissions=[
             {
+                #"initialMedicalAbsenceDate": f"{get_date(month=2, day=15)}",
                 "period": {
                     "startDate": f"{get_date(month=3, day=1)}",
                     "endDate": f"{get_date(month=3, day=31)}"
-                }
+                },
+                "initialMedicalAbsenceOrigin": "PRIVATE",
+                "initialMedicalAbsenceReason": "ILLNESS"
             }
         ],
     )

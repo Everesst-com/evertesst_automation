@@ -37,7 +37,7 @@ I have a company, a contract and an agreement
 I add the progressive work resumption to the agreement
     ${start_date}=  Get Date    months=3   day=1
     ${r}=  Add Progressive Work Resumption   factory=${factory}
-    ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]
+    ...    agreement_ess_ref=${result}[agreement][agreement_id]
     ...    person_ess_ref=${result}[person][person_ess_reference]
     Should Not Be Empty   ${r}
     Log Dictionary   ${r}
