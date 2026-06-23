@@ -44,10 +44,12 @@ class service:
                 #     },
                 #     "workerRecords": [
                 #         {
+                #             "workerRecordId": "string",
                 #             "workerCode": "string",
                 #             "employerClassCode": "string",
                 #             "occupations": [
                 #                 {
+                #                     "occupationId": "string",
                 #                     "initialPeriod": {
                 #                         "startDate": "string",
                 #                         "endDate": "string"
@@ -548,7 +550,7 @@ class service:
                 )
                 # Example request body:
                 # {
-                #     "companyNumber": "0448621832",
+                #     "companyEssReference": "COMPANY_ESS_REF",
                 #     "ssin": 93051822361,
                 #     "startDate": "2010-01-10",
                 #     "scenario": "WECH006",
@@ -691,9 +693,11 @@ class service:
                 # Example request body:
                 # {
                 #     "scenario": "ZIMA001",
-                #     "subRisk": "008",
+                #     "subRisk": [
+                #         "string"
+                #     ],
                 #     "startDate": "2010-01-10",
-                #     "companyNumber": "0448621832",
+                #     "companyEssReference": "COMPANY_ONE",
                 #     "ssin": 93051822361
                 # }
 
@@ -945,10 +949,12 @@ class service:
                 #     },
                 #     "workerRecords": [
                 #         {
+                #             "workerRecordId": "string",
                 #             "workerCode": "string",
                 #             "employerClassCode": "string",
                 #             "occupations": [
                 #                 {
+                #                     "occupationId": "string",
                 #                     "initialPeriod": {
                 #                         "startDate": "string",
                 #                         "endDate": "string"

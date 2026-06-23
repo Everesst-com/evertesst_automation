@@ -46,31 +46,31 @@ Check if I create a Full time employee for the company
     Given I create a company, an employee and an contract for that employee
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
-    And The public events contains data for the agreement type STRUCTURAL_EMPLOYEE_AGREEMENT
+    And The public events contain data for the agreement type STRUCTURAL_EMPLOYEE_AGREEMENT
 
-Check if I create a Full time employee for the company with an company car
+Check if I create a Full time employee for the company with a company car
     [Documentation]    Check if I can create a full time employee for the company with a company car.
     [Tags]   C_5817  EEServiceV2   CreateEmployeeV2   CompanyCar  Regression  Pulsar
     Given I create a company, an employee and an contract for that employee with a company car
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
-    And The public events contains data for the agreement type STRUCTURAL_EMPLOYEE_AGREEMENT
+    And The public events contain data for the agreement type STRUCTURAL_EMPLOYEE_AGREEMENT
 
 Check if I can create a FLEXI employee for the company
     [Documentation]    Check if I can create a flexi employee for the company.
     [Tags]   C_5818  EEServiceV2    CreateEmployeeV2  Regression  Pulsar
-    Given I create a company, an employee and an Flexi contract for that employee
+    Given I create a company, an employee and a Flexi contract for that employee
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
-    And The public events contains data for the agreement type OCCASIONAL_EMPLOYEE_AGREEMENT
+    And The public events contain data for the agreement type OCCASIONAL_EMPLOYEE_AGREEMENT
 
 Check if I can create a company, employee and contract for a Managing Director
     [Documentation]    Check if I can create a company, employee and contract for a Managing Director.
     [Tags]  C_5819   EEServiceV2    CreateEmployeeV2  Regression  Pulsar
-    Given I create a company, an employee and an Managing Director contract for that employee    
+    Given I create a company, an employee and a Managing Director contract for that employee    
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
-    And The public events contains data for the agreement type MANAGING_DIRECTOR_AGREEMENT
+    And The public events contain data for the agreement type MANAGING_DIRECTOR_AGREEMENT
 
 *** Keywords ***
 I create a company with a unique ESS reference
@@ -121,14 +121,14 @@ I create a company, an employee and an contract for that employee with a company
     Should Not Be Empty   ${r}
     Set Suite Variable   ${company_data}   ${r}
 
-I create a company, an employee and an Flexi contract for that employee
+I create a company, an employee and a Flexi contract for that employee
     ${start_date}=  Get Date  month=7  day=1
     ${end_date}=  Get Date  month=7  day=31
     ${r}=  Create Test Data   client=${client}   prefix=fltst  start_date=${start_date}  end_date=${end_date}  generate_end_date=False  is_flexi=True  company_end_date=${None}
     Should Not Be Empty   ${r}
     Set Suite Variable   ${company_data}   ${r}
 
-I create a company, an employee and an Managing Director contract for that employee  
+I create a company, an employee and a Managing Director contract for that employee  
     ${r}=  Create Test Data   client=${client}   prefix=mdtst  generate_end_date=False  agreement_type=managing_director
     Should Not Be Empty   ${r}
     Set Suite Variable   ${company_data}   ${r}
@@ -145,7 +145,7 @@ The wage calculation events are generated correctly
     Should Not Be Empty   ${company_data}[wage_calculation_events]
     Log Dictionary   ${company_data}[wage_calculation_events]
 
-The public events contains data for the agreement type ${agreement_type}
+The public events contain data for the agreement type ${agreement_type}
     ${events}=  Get Public Events For Company   client=${client}   company_ess_reference=${company_data}[company][company_ess_reference]
     Should Not Be Empty   ${events}
     Log List   ${events}

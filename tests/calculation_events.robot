@@ -20,28 +20,28 @@ ${end_date}
 Verify that the wage calculation event is generated with company car data
     [Documentation]    Verify that the wage calculation event is generated with company car data is present.
     [Tags]  C_5784   CalculationEvents   CompanyCar   WhiteCollar
-    Given I have created a company, an employee and a agreement with company car
+    Given I have created a company, an employee and an agreement with company car
     When I check the wage calculation events
     Then The wage calculation event should contain company car data
 
 Verify that the WageCalculationFinalizedPublicEvent is generated after finalization.
     [Documentation]   Verify that the WageCalculationFinalizedPublicEvent is generated after finalization.
     [Tags]  C_5785  CalculationEvents   Finalization   WhiteCollar
-    Given I have created a company, an employee and a agreement with an end date
+    Given I have created a company, an employee and an agreement with an end date
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
 
 Verify that the invalid wage calculation is triggered when there is an invalid wage element
     [Documentation]   Verify that the invalid wage calculation is triggered when there is an invalid wage element.
     [Tags]  C_5786   CalculationEvents   InvalidWageCalculation   WhiteCollar  Regression
-    Given I will created a company, an employee and an agreement with an invalid wage element
+    Given I will create a company, an employee and an agreement with an invalid wage element
     When I check the wage calculation results
     Then The wage calculation results should contain an invalid wage calculation entry
 
 Verify that when I change a finalized wage, a new wage calculation event is triggered and after finalization, the event contains finalization data
     [Documentation]  Verify that when I change a finalized wage, a new wage calculation event is triggered.
     [Tags]  C_6485   CalculationEvents   Correction   WhiteCollar  Regression
-    Given I have created a company, an employee and a agreement with an end date
+    Given I have created a company, an employee and an agreement with an end date
     And I finalize the wage calculation
     When I change the basic wage of the agreement
     And A new wage calculation event should be triggered
@@ -49,7 +49,7 @@ Verify that when I change a finalized wage, a new wage calculation event is trig
     And The wage calculation event should contain finalization data
 
 *** Keywords ***
-I have created a company, an employee and a agreement with company car
+I have created a company, an employee and an agreement with company car
     ${random_car_reference}=    Random Car Reference
     ${c}=  Create Base Setup   client=${client}   prefix=evt   with_company_car=True
     ...    company_car_ess_reference=${random_car_reference}   fuel_type=ELECTRIC
@@ -70,7 +70,7 @@ The wage calculation event should contain company car data
     Log Dictionary   ${event_result}
     Should Not Be Empty   ${event_result}[payload][wageCalculationProfile][agreements][0][agreementCompanyCars][0][agreementCompanyCars][0][essReference]
 
-I have created a company, an employee and a agreement with an end date
+I have created a company, an employee and an agreement with an end date
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
     ${c}=  Create Base Setup   client=${client}  prefix=evt  wage_validation_end_date=${wage_period_end_date}   
     Set Suite Variable    ${result}   ${c}[1]
@@ -96,7 +96,7 @@ The wage calculation event should contain finalization data
     Log Dictionary   ${r}
     Should Not Be Empty   ${r}  msg=The WageCalculationFinalizedPublicEvent should be generated after finalization
 
-I will created a company, an employee and an agreement with an invalid wage element
+I will create a company, an employee and an agreement with an invalid wage element
     ${start_date}=  Get Date   month=1   day=1
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${random_company_reference}=    Random Reference    prefix=evt

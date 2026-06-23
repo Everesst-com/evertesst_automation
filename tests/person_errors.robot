@@ -21,12 +21,12 @@ ${company}
 ${events}
 
 *** test cases ***
-Verify that there will be a error event when an employee changes address to an incorrect address
-    [Documentation]    Verify that a error event is created when an employee changes their address to an incorrect address.
+Verify that there will be an error event when an employee changes address to an incorrect address
+    [Documentation]    Verify that an error event is created when an employee changes their address to an incorrect address.
     [Tags]  C_5836  TODO    PersonValidatedPublicEvent   Pulsar
     Given I have a created an employee
     When I change the employee's address
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event PersonValidatedPublicEvent is created for ${person_id} checking on error ADDRESS_COUNTRY_CODE
 
 Verify that there will be no error event when an employee changes civil state to a correct value
@@ -34,39 +34,39 @@ Verify that there will be no error event when an employee changes civil state to
     [Tags]  C_5837  TODO   PersonValidatedPublicEvent   Pulsar
     Given I have a created an employee
     When I change the employee's civil state to an incorrect value
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event PersonValidatedPublicEvent is created for ${person_id} checking on error CIVIL_STATE
 
-Verify that there will be a error event when there is an invalid involuntary part time
-    [Documentation]    Verify that a error event is created when there is an invalid involuntary part time.
+Verify that there will be an error event when there is an invalid involuntary part time
+    [Documentation]    Verify that an error event is created when there is an invalid involuntary part time.
     [Tags]  C_5838  TODO   InvoluntaryPartTimesValidatedPublicEvent  Pulsar
     Given I have a created an employee
     When I create an invalid involuntary part time for the employee
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event InvoluntaryPartTimesValidatedPublicEvent is created for ${person_id} checking on error CODE
 
-Verify that there will be a error event when there is an fiscal volunteerism amount validation
-    [Documentation]    Verify that a error event is created when there is an fiscal volunteerism amount validation.
+Verify that there will be an error event when there is a fiscal volunteerism amount validation
+    [Documentation]    Verify that an error event is created when there is a fiscal volunteerism amount validation.
     [Tags]  C_5839   TODO   FiscalVolunteerismsValidatedPublicEvent  Pulsar
     Given I have a created an employee
     When I create an invalid fiscal volunteerism amount for the employee
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event FiscalVolunteerismsValidatedPublicEvent is created for ${person_id} checking on error AMOUNT
 
-Verify that there will be a error event when an employee changes regions to an incorrect region
-    [Documentation]    Verify that a error event is created when an employee changes their region to an incorrect region.
+Verify that there will be an error event when an employee changes regions to an incorrect region
+    [Documentation]    Verify that an error event is created when an employee changes their region to an incorrect region.
     [Tags]   C_5840  TODO   BelgianRegionsValidatedPublicEvent  Pulsar
     Given I have a created an employee
     When I change the employee's region to an incorrect region
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event BelgianRegionsValidatedPublicEvent is created for ${person_id} checking on error BELGIAN_REGION
 
-Verify that there will be a error event per error when multiple errors are present
+Verify that there will be an error event per error when multiple errors are present
     [Documentation]    Verify that multiple error events are created when multiple errors are present.
     [Tags]   C_5841   TODO   PersonValidatedPublicEvent  Pulsar
     Given I have a created an employee
     When There are multiple errors for the employee
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event PersonValidatedPublicEvent is created for ${person_id} checking all errors
     
 *** Keywords ***
@@ -107,7 +107,7 @@ There are multiple errors for the employee
     ${r}=  Set Multiple Errors For Employee   client=${client}   person_id=${person_id}
     Should Be Equal As Integers  ${r.status}   204
 
-A error event is created internally
+an error event is created internally
     ${event}=   Get Todo Event For Company  client=${client}   company_id=${company}[company_id]
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the person

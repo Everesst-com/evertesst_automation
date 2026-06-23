@@ -53,15 +53,15 @@ Verify that the payment slip contains the correct Reimbursement
 Verify that the payment slip is generated for a BLUE COLLAR employee
     [Documentation]    Verify that the payment slip is generated for a BLUE COLLAR employee.
     [Tags]  C_6131   PaymentSlip   BlueCollar  Pulsar
-    Given I have created a company, an employee and a agreement for a blue collar employee
+    Given I have created a company, an employee and an agreement for a blue collar employee
     When I finalize the wages for the employee
     Then The payment slip should be generated for the employee
     And The pulsar payment slip event should be generated for the employee
 
-Verify that the payment slip is generated for a employee with a company car
-    [Documentation]    Verify that the payment slip is generated for a employee with a company car.
+Verify that the payment slip is generated for an employeewith a company car
+    [Documentation]    Verify that the payment slip is generated for an employeewith a company car.
     [Tags]  C_6132   PaymentSlip   WhiteCollar  CompanyCar  Pulsar
-    Given I have created a company, an employee and a agreement with a company car for that employee
+    Given I have created a company, an employee and an agreement with a company car for that employee
     When I finalize the wages for the employee
     Then The payment slip should be generated for the employee
     And The pulsar payment slip event should be generated for the employee
@@ -105,7 +105,7 @@ I have created a company, an employee and a agreement
     Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
     Set Suite Variable  ${start_date}  ${start_date}
 
-I have created a company, an employee and a agreement for a blue collar employee
+I have created a company, an employee and an agreement for a blue collar employee
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
     ${wage_validation_end_date}=  Get Date  year=2024   month=4  day=30
@@ -120,7 +120,7 @@ I have created a company, an employee and a agreement for a blue collar employee
     Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
     Set Suite Variable  ${start_date}  ${start_date}
 
-I have created a company, an employee and a agreement with a company car for that employee
+I have created a company, an employee and an agreement with a company car for that employee
     ${random_car_reference}=    Random Car Reference
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  

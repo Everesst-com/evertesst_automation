@@ -61,10 +61,15 @@ class MyResultVisitor(ResultVisitor):
                 "elapsed_time": self.format_timedelta(test.elapsed_time),
             })
         else:
+            message_parts = []
+            if test.message:
+                message_parts.append(f"Test message:\n{test.message}")
+            full_message = "\n\n".join(message_parts) if message_parts else "No details available"
+
             self.test_cases.append({
                 "name": test.name,
                 "status": test.status,
-                "message": test.message,
+                "message": full_message,
                 "tags": test.tags,
                 "elapsed_time": self.format_timedelta(test.elapsed_time),
             })
@@ -84,7 +89,7 @@ class MyResultVisitor(ResultVisitor):
             minutes, seconds = divmod(seconds, secs_in_a_min)
             time_fmt = f"{days}d {hours:02d}h {minutes:02d}m {seconds:02d}s"
             return time_fmt
-        
+
         return "0s"
 
 
@@ -98,13 +103,13 @@ if __name__ == '__main__':
     report_date = (datetime.now() - timedelta(days=int(choice))).strftime("%Y%m%d")  # Use the specified number of days ago for testing
     report_dir = Path("results")
     matches = list(report_dir.glob(f'output-{report_date}-*.xml'))
-    
+
     if not matches:
         raise Exception(f"Report file not found for date: {report_date}")
-    
+
     if len(matches) > 1:
         raise Exception(f"Multiple report files found for date: {report_date}")
-    
+
     output_file = matches[0]
     print(f"Reading Robot Framework output from: {output_file}")
     result = ExecutionResult(output_file)

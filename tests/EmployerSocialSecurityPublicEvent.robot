@@ -38,10 +38,10 @@ Verify that after the wage calculation is finalized, the social security event c
     And The social security event EmployerSocialSecurityCalculationFinalizedPublicEvent should contain data for the company
     And The finalized event should contain the correct data
 
-Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
-    [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a employee with a company car
+Verify that after the wage calculation is finalized, the social security event contains the correct data for an employee with a company car
+    [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for an employee with a company car
     [Tags]    C_5799   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  CompanyCar  Regression  Pulsar
-    Given I have created a company, an employee and a agreement with a company car
+    Given I have created a company, an employee and an agreement with a company car
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The social security event Co2ContributionsCalculatedPublicEvent should contain data for the company
@@ -50,10 +50,10 @@ Verify that after the wage calculation is finalized, the social security event c
     And The social security event EmployerSocialSecurityCalculationFinalizedPublicEvent should contain data for the company
     And The finalized event should contain the correct data
 
-Verify that after the wage calculation is finalized, the social security event contains the correct data for a employee with a Wage Scale
-    [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a employee with a Wage Scale
+Verify that after the wage calculation is finalized, the social security event contains the correct data for an employee with a Wage Scale
+    [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for an employee with a Wage Scale
     [Tags]  C_5800   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  WageScale  Regression  Pulsar
-    Given I have created a company, an employee and a agreement with a wage scale
+    Given I have created a company, an employee and an agreement with a wage scale
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
@@ -64,7 +64,7 @@ Verify that after the wage calculation is finalized, the social security event c
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
     [Tags]  C_5801  EmployerSocialSecurityPublicEvent   Finalization   Flexi  Regression  Pulsar
-    Given I have created a company, a flexi employee and a agreement
+    Given I have created a company, a flexi employee and an agreement
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
@@ -105,7 +105,7 @@ I have created a company, an employee and a agreement
     Should Not Be Empty   ${result}[company][contract_ess_reference]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, an employee and a agreement with a company car
+I have created a company, an employee and an agreement with a company car
     ${random_car_reference}=    Random Car Reference
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}
@@ -126,7 +126,7 @@ I have created a company, an employee and a agreement with a company car
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, a flexi employee and a agreement
+I have created a company, a flexi employee and an agreement
     ${start_date}  Get Date  month=7  day=1
     ${end_date}    Get Date  month=7  day=31
     ${c}=   Create Base Setup  client=${client}  prefix=fltst
@@ -167,7 +167,7 @@ I have created a company, a managing director with a company car
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, an employee and a agreement with a wage scale
+I have created a company, an employee and an agreement with a wage scale
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}  prefix=wtst   wage_validation_end_date=${wage_period_end_date}   wage_category_name=D
     Set Suite Variable    ${result}   ${c}[1]
@@ -198,7 +198,7 @@ The wage calculation event should contain finalization data
     ${r}=   Get Wage Calculation Event   client=${client}
     ...    wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]
     ...    event_type=WageCalculationFinalizedPublicEvent
-    ...    event_name=finalized-wage-calculation-v3
+    ...    event_name=finalized-wage-calculation-v6
     Log Dictionary   ${r}
     ${length}=  Get Length   ${r}
     Should Be True   ${length} > 0    msg=There should be at least one wage calculation finalized event for the wage calculation
@@ -221,6 +221,7 @@ The integration event contains the correct data
     END
 
 The social security event ${event_type} should contain data for the company
+    Sleep  2s  #Wait for the pulsar message to be sent
     ${r}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${result}[company][company_id]
     ${length}=  Get Length  ${r}
     Should Be True  ${length}>0  msg= No Pulsar message found found for companyId: ${result}[company][company_id]
@@ -229,31 +230,23 @@ The social security event ${event_type} should contain data for the company
     ${length}=  Get Length  ${dmfa_result}
     Should Be True  ${length}>0  msg="No pulsar event found for event type: ${event_type}"
     Set Suite Variable  ${dmfa_result}  ${dmfa_result}
+    Log Dictionary   ${dmfa_result}
 
 The calculation added event should contain the correct data
     Log Dictionary  ${wage_result}
     Log Dictionary   ${dmfa_result}
-    Should Be Equal  ${wage_result}[finalizationId]   ${dmfa_result}[processId]  msg=The processId should be the same as the wage calculation finalizationId
+    Should Be Equal  ${wage_result}[finalizationId]   ${dmfa_result}[payload][processId]  msg=The processId should be the same as the wage calculation finalizationId
     IF  """${agreement_type}""" == "WHITE_COLLAR"
-        Log Dictionary   ${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
+        Log Dictionary   ${dmfa_result}[payload][dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
         Log Dictionary   ${wage_result}[employeeSocialSecurity][workerRecords][0]
-        # ${check}=   Check Employee Contribution  worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]
-        # ...    worker_event=${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
-        # Should Be True   ${check}    msg=The employee social security contribution in the event should match the wage calculation result
-        # ${check}=   Check Employee Deduction Match   worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]
-        # ...    worker_event=${dmfa_result}[dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
-        # Should Be True   ${check}    msg=The employee social security deduction in the event should match the wage calculation result
-        # ${check}=   Check Redistributions Sum Matches
-        # ...    worker_calc=${wage_result}[employeeSocialSecurity][workerRecords][0]
-        # Should Be True   ${check}    msg=The sum of the redistributions in the event 
     END
 
 The finalized event should contain the correct data
     Log Dictionary   ${wage_result}
-    Log Dictionary   ${dmfa_result}[workerRecord]
-    ${check}=   Check Redistributions Sum Matches  ${dmfa_result}[workerRecord]
+    Log Dictionary   ${dmfa_result}[payload][workerRecord]
+    ${check}=   Check Redistributions Sum Matches  ${dmfa_result}[payload][workerRecord]
     Should Be True   ${check}    msg=The sum of all the amounts in the redistributions should match the amount of the contribution
-    FOR  ${contribution}  IN  @{dmfa_result}[workerRecord][contributions]
+    FOR  ${contribution}  IN  @{dmfa_result}[payload][workerRecord][contributions]
         Log Dictionary   ${contribution}
         Should Not Be Empty  ${contribution}[redistributions]   msg=No redistributions found for contribution
     END

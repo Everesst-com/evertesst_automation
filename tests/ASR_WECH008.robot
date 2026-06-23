@@ -16,36 +16,36 @@ ${wage_results}
 *** Test Cases ***
 Verify that the WECH008 is triggered correctly when there is an activation allowance ACTIVA_BRUSSELS
     [Tags]  C_5774   ASR   WECH008   WhiteCollar  ACTIVA_Brussels  Regression
-    Given I have an company, a contract and a agreement in place
+    Given I have a company, a contract and an agreement in place
     And I add the region BRUSSELS_CAPITAL_REGION to the person
     And I gave the person an activation allowance ACTIVA_BRUSSELS
     When I recalculate the wage
-    And The wage calculation should have an the correct wage code
+    And The wage calculation should have the correct wage code
     Then I finalize the wages for the employee
     And The Social risk declaration should contain WECH008 with the sub risk SUB_RISK_020
 
 Verify that the WECH008 is triggered correctly when there is an activation allowance ACTIVA_BRUSSELS_PLUS
     [Tags]   C_5775  ASR   WECH008   WhiteCollar  ACTIVA_Brussels_Plus
-    Given I have an company, a contract and a agreement in place
+    Given I have a company, a contract and an agreement in place
     And I add the region BRUSSELS_CAPITAL_REGION to the person
     And I gave the person an activation allowance ACTIVA_BRUSSELS_PLUS
     When I recalculate the wage
-    And The wage calculation should have an the correct wage code
+    And The wage calculation should have the correct wage code
     Then I finalize the wages for the employee
     And The Social risk declaration should contain WECH008 with the sub risk SUB_RISK_020
 
 Verify that the WECH008 is triggered correctly when there is an activation allowance ACTIVA_BRUSSELS_REDUCED_WORK_ABILITY
     [Tags]  C_5776   ASR   WECH008   WhiteCollar  ACTIVA_Brussels_Reduced_Work_Ability
-    Given I have an company, a contract and a agreement in place
+    Given I have a company, a contract and an agreement in place
     And I add the region BRUSSELS_CAPITAL_REGION to the person
     And I gave the person an activation allowance ACTIVA_BRUSSELS_REDUCED_WORK_ABILITY
     When I recalculate the wage
-    And The wage calculation should have an the correct wage code
+    And The wage calculation should have the correct wage code
     Then I finalize the wages for the employee
     And The Social risk declaration should contain WECH008 with the sub risk SUB_RISK_021
 
 *** Keywords ***
-I have an company, a contract and a agreement in place
+I have a company, a contract and an agreement in place
     ${start_date}=   Get Date    months=-6   day=1
     ${wage_period_end_date}=  Get Date    months=-5   day=31
     ${c}=  Create Asr Setup   client=${client}   prefix=wech8  postal_code=1000
@@ -78,7 +78,7 @@ I recalculate the wage
     Log List  ${r}[0]
     Set Test Variable  ${wage_results}  ${r}[0]
 
-The wage calculation should have an the correct wage code
+The wage calculation should have the correct wage code
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
         ${wage_details}=  Get Wage Calculation Details  factory=${factory}  calculation_id=${result}[wageCalculationId]

@@ -45,10 +45,7 @@ class service:
                         #                             "hours": 8.0
                         #                         }
                         #                     ],
-                        #                     "medicalAbsenceOfProgressiveWorkResumption": {
-                        #                         "type": "PROGRESSIVE_PRIVATE_ACCIDENT",
-                        #                         "hours": 8.0
-                        #                     }
+                        #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
                         #                 }
                         #             ]
                         #         }
@@ -199,10 +196,10 @@ class service:
                         # Example request body:
                         # {
                         #     "noRecentSustainableWorkExperienceFlanders": {
-                        #         "startDate": "01-01-2020"
+                        #         "startDate": "2020-01-01"
                         #     },
                         #     "elderlyUnemployedWallonia": {
-                        #         "startDate": "01-01-2020"
+                        #         "startDate": "2020-01-01"
                         #     }
                         # }
 
@@ -1031,10 +1028,7 @@ class service:
                 #                             "hours": 8.0
                 #                         }
                 #                     ],
-                #                     "medicalAbsenceOfProgressiveWorkResumption": {
-                #                         "type": "PROGRESSIVE_PRIVATE_ACCIDENT",
-                #                         "hours": 8.0
-                #                     }
+                #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
                 #                 }
                 #             ]
                 #         }
@@ -1235,7 +1229,9 @@ class service:
                         #     "progressiveWorkResumptionPermissions": [
                         #         {
                         #             "initialMedicalAbsenceDate": "2023-01-01",
-                        #             "period": null
+                        #             "period": null,
+                        #             "initialMedicalAbsenceOrigin": "PRIVATE",
+                        #             "initialMedicalAbsenceReason": "ILLNESS"
                         #         }
                         #     ]
                         # }
@@ -1604,10 +1600,7 @@ class service:
                         #                             "hours": 8.0
                         #                         }
                         #                     ],
-                        #                     "medicalAbsenceOfProgressiveWorkResumption": {
-                        #                         "type": "PROGRESSIVE_PRIVATE_ACCIDENT",
-                        #                         "hours": 8.0
-                        #                     }
+                        #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
                         #                 }
                         #             ]
                         #         }
@@ -2320,10 +2313,7 @@ class service:
                 #                             "hours": 8.0
                 #                         }
                 #                     ],
-                #                     "medicalAbsenceOfProgressiveWorkResumption": {
-                #                         "type": "PROGRESSIVE_PRIVATE_ACCIDENT",
-                #                         "hours": 8.0
-                #                     }
+                #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
                 #                 }
                 #             ]
                 #         }
@@ -3852,6 +3842,27 @@ class service:
                                 #     ]
                                 # }
 
+                    class closure_date_fiscal_year:
+                        @staticmethod
+                        async def put(client, id, data=None) -> dict:
+                            """
+                            PUT /v2/companies/{id}/fiscal-information/closure-date-fiscal-year
+                            Path params: id (required)
+                            """
+                            path_params = {
+                                'id': id,
+                            }
+                            url = (service.BASE_PATH + '/v2/companies/{id}/fiscal-information/closure-date-fiscal-year').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "fiscalYear": 0,
+                            #     "closureDate": "string"
+                            # }
+
                 class company_number:
                     @staticmethod
                     async def put(client, id, data=None) -> dict:
@@ -3917,7 +3928,7 @@ class service:
                         #     "rights": {
                         #         "firstEmployeeTargetGroupDeductionRight": {
                         #             "actionRight": "APPLY",
-                        #             "startDate": "01-01-2020",
+                        #             "startDate": "2020-01-01",
                         #             "startQuarter": 20201,
                         #             "endQuarter": 20204,
                         #             "numberOfQuartersAppliedAtStart": 4
@@ -3984,10 +3995,7 @@ class service:
                         #                             "hours": 8.0
                         #                         }
                         #                     ],
-                        #                     "medicalAbsenceOfProgressiveWorkResumption": {
-                        #                         "type": "PROGRESSIVE_PRIVATE_ACCIDENT",
-                        #                         "hours": 8.0
-                        #                     }
+                        #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
                         #                 }
                         #             ]
                         #         }
@@ -4138,10 +4146,10 @@ class service:
                         # Example request body:
                         # {
                         #     "noRecentSustainableWorkExperienceFlanders": {
-                        #         "startDate": "01-01-2020"
+                        #         "startDate": "2020-01-01"
                         #     },
                         #     "elderlyUnemployedWallonia": {
-                        #         "startDate": "01-01-2020"
+                        #         "startDate": "2020-01-01"
                         #     }
                         # }
 
@@ -4970,10 +4978,7 @@ class service:
                 #                             "hours": 8.0
                 #                         }
                 #                     ],
-                #                     "medicalAbsenceOfProgressiveWorkResumption": {
-                #                         "type": "PROGRESSIVE_PRIVATE_ACCIDENT",
-                #                         "hours": 8.0
-                #                     }
+                #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
                 #                 }
                 #             ]
                 #         }
@@ -5140,7 +5145,9 @@ class service:
                         #     "progressiveWorkResumptionPermissions": [
                         #         {
                         #             "initialMedicalAbsenceDate": "2023-01-01",
-                        #             "period": null
+                        #             "period": null,
+                        #             "initialMedicalAbsenceOrigin": "PRIVATE",
+                        #             "initialMedicalAbsenceReason": "ILLNESS"
                         #         }
                         #     ]
                         # }
@@ -5559,10 +5566,7 @@ class service:
                         #                             "hours": 8.0
                         #                         }
                         #                     ],
-                        #                     "medicalAbsenceOfProgressiveWorkResumption": {
-                        #                         "type": "PROGRESSIVE_PRIVATE_ACCIDENT",
-                        #                         "hours": 8.0
-                        #                     }
+                        #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
                         #                 }
                         #             ]
                         #         }
@@ -6275,10 +6279,7 @@ class service:
                 #                             "hours": 8.0
                 #                         }
                 #                     ],
-                #                     "medicalAbsenceOfProgressiveWorkResumption": {
-                #                         "type": "PROGRESSIVE_PRIVATE_ACCIDENT",
-                #                         "hours": 8.0
-                #                     }
+                #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
                 #                 }
                 #             ]
                 #         }
@@ -7897,6 +7898,27 @@ class service:
                                 #     ]
                                 # }
 
+                    class closure_date_fiscal_year:
+                        @staticmethod
+                        async def put(client, ess_reference, data=None) -> dict:
+                            """
+                            PUT /v1/companies/{essReference}/fiscal-information/closure-date-fiscal-year
+                            Path params: essReference (required)
+                            """
+                            path_params = {
+                                'essReference': ess_reference,
+                            }
+                            url = (service.BASE_PATH + '/v1/companies/{essReference}/fiscal-information/closure-date-fiscal-year').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "fiscalYear": 0,
+                            #     "closureDate": "string"
+                            # }
+
                 class company_number:
                     @staticmethod
                     async def put(client, ess_reference, data=None) -> dict:
@@ -7962,7 +7984,7 @@ class service:
                         #     "rights": {
                         #         "firstEmployeeTargetGroupDeductionRight": {
                         #             "actionRight": "APPLY",
-                        #             "startDate": "01-01-2020",
+                        #             "startDate": "2020-01-01",
                         #             "startQuarter": 20201,
                         #             "endQuarter": 20204,
                         #             "numberOfQuartersAppliedAtStart": 4
@@ -8040,7 +8062,8 @@ class service:
                 #                     "smallOrMediumSizedEnterprise": true
                 #                 }
                 #             ]
-                #         }
+                #         },
+                #         "closureDateByFiscalYear": {}
                 #     },
                 #     "everesstStartDate": "2022-01-01"
                 # }

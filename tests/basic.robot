@@ -14,10 +14,10 @@ ${wage_result}
 Verify that the wages calculation for Basic White Collar Employee with Company Car is happening
     [Documentation]    Verify that the calculation for a basic white collar employee with a company car is happening.
     [Tags]  C_5332   WhiteCollar   Regression  CompanyCar
-    Given I have created a company, an employee and a agreement with a company car
+    Given I have created a company, an employee and an agreement with a company car
     When The calculation is done
     Then The calculation results should contain values
-    And The result should contains the correct elements
+    And The result should contain the correct elements
 
 Verify that the wages calculation for Basic blue Collar Employee without Company Car is happening
     [Documentation]    Verify that the calculation for a basic blue collar employee without a company car is happening.
@@ -25,39 +25,39 @@ Verify that the wages calculation for Basic blue Collar Employee without Company
     Given I have created a company, an employee and a blue collar agreement without a company car
     When The calculation is done
     Then The calculation results should contain values
-    And The result should contains the correct elements
+    And The result should contain the correct elements
 
 Verify that the wages calculation for a student white collar is happening
     [Documentation]    Verify that the calculation for a student white collar employee is happening.
     [Tags]   C_5779   Student  WhiteCollar   Regression
-    Given I have created a company, an employee and a agreement for a student employee
+    Given I have created a company, an employee and an agreement for a student employee
     When The calculation is done
     Then The calculation results should contain values
-    And The result should contains the correct elements
+    And The result should contain the correct elements
 
 Verify that the wages calculation for a student blue collar is happening
     [Documentation]    Verify that the calculation for a student blue collar employee is happening.
     [Tags]    C_5780   Student   BlueCollar   Regression
-    Given I have created a company, an employee and a agreement for a blue collar student employee
+    Given I have created a company, an employee and an agreement for a blue collar student employee
     When The calculation is done
     Then The calculation results should contain values
-    And The result should contains the correct elements
+    And The result should contain the correct elements
 
 Verify that the wages calculation for a Managing Director with Company Car is happening
     [Documentation]    Verify that the calculation for a managing director with a company car is happening.
     [Tags]    C_5781   ManagingDirector   Regression
-    Given I have created a company, an employee and a agreement for a managing director with a company car
+    Given I have created a company, an employee and an agreement for a managing director with a company car
     When The calculation is done
     Then The calculation results should contain values
-    And The result should contains the correct elements for a managing director
+    And The result should contain the correct elements for a managing director
 
 Verify that the wages calculation for a white collar employee with wage scale is happening
     [Documentation]    Verify that the calculation for a white collar employee with wage scale is happening.
     [Tags]    C_5782   WhiteCollar    WageScale   Regression
-    Given I have created a company, an employee and a agreement with a wage scale
+    Given I have created a company, an employee and an agreement with a wage scale
     When The calculation is done
     Then The calculation results should contain values
-    And The result should contains the correct elements
+    And The result should contain the correct elements
 
 Verify that the wages calculation for a Flexi contract employee is happening
     [Documentation]    Verify that the calculation for a flexi contract employee is happening.
@@ -65,7 +65,7 @@ Verify that the wages calculation for a Flexi contract employee is happening
     Given I have created a company, an employee and a flexi agreement
     When The calculation is done
     Then The calculation results should contain values
-    And The result should contains the correct elements for flexi contract
+    And The result should contain the correct elements for flexi contract
 
 Verify that the wage calculation for the Joint committee 341 is happening
     Skip  msg="Joint committee 341 is currently not implemented in the wage calculator"
@@ -97,7 +97,7 @@ Verify that the wage calculation for the Joint committee 313 is happening
     Given I have created a company, an employee and an agreement for the Joint committee 313
     When The calculation is done
     Then The calculation results should contain values
-    And The result should contains the correct elements
+    And The result should contain the correct elements
 
 Verify that the wage calculation for the Joint Committee 307 is happening
     [Documentation]    Verify that the wage calculation for the Joint committee 307 is happening.
@@ -105,7 +105,7 @@ Verify that the wage calculation for the Joint Committee 307 is happening
     Given I have created a company, an employee and an agreement for the Joint committee 307
     When The calculation is done
     Then The calculation results should contain values
-    And The result should contains the correct elements
+    And The result should contain the correct elements
 
 Verify that the wage calculation for the Joint Committee 307 and Blue Collar employees is happening
     [Documentation]    Verify that the wage calculation for the Joint committee 307 is happening.
@@ -113,7 +113,7 @@ Verify that the wage calculation for the Joint Committee 307 and Blue Collar emp
     Given I have created a company, an employee and an agreement for blue collar and the Joint committee 307
     When The calculation is done
     Then The calculation results should contain values
-    And The result should contains the correct elements
+    And The result should contain the correct elements
 
 Verify that the wage calculation for the Joint Committee 306 is happening
     [Documentation]    Verify that the wage calculation for the Joint committee 306 is happening.
@@ -158,7 +158,7 @@ Verify that the wage calculation for the Joint Committee 310 and Flexi contract 
     Then The calculation results should contain values
 
 *** Keywords ***
-I have created a company, an employee and a agreement with a company car
+I have created a company, an employee and an agreement with a company car
     ${random_car_reference}=    Random Car Reference
     ${wage_validation_end_date}=  Get Date  month=1  day=31
     ${c}=    Create Base Setup  client=${client}  prefix=tst  
@@ -184,7 +184,7 @@ I have created a company, an employee and a blue collar agreement without a comp
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, an employee and a agreement for a student employee
+I have created a company, an employee and an agreement for a student employee
     ${start_date}  Get Date  month=7  day=1
     ${end_date}    Get Date  month=7  day=31
     ${company_start_date}=    Get Date  month=1  day=1
@@ -201,7 +201,7 @@ I have created a company, an employee and a agreement for a student employee
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
     
-I have created a company, an employee and a agreement for a blue collar student employee
+I have created a company, an employee and an agreement for a blue collar student employee
     ${start_date}  Get Date  month=7  day=1
     ${end_date}    Get Date  month=7  day=31
     ${company_start_date}=    Get Date  month=1  day=1
@@ -218,7 +218,7 @@ I have created a company, an employee and a agreement for a blue collar student 
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, an employee and a agreement for a managing director with a company car
+I have created a company, an employee and an agreement for a managing director with a company car
     ${random_car_reference}=    Random Car Reference
     ${c}=    Create Base Setup  client=${client}  prefix=mdtst   
     ...    agreement_type=managing_director   with_company_car=True   
@@ -232,7 +232,7 @@ I have created a company, an employee and a agreement for a managing director wi
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I have created a company, an employee and a agreement with a wage scale
+I have created a company, an employee and an agreement with a wage scale
     ${c}=    Create Base Setup  client=${client}  prefix=tst   wage_category_name=D
     Set Suite Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
@@ -307,20 +307,20 @@ The calculation results should contain values
     Set Suite Variable   ${wage_result}   ${result}[wage_validation][details][0]
     Should Not Be Empty   ${result}[wage_validation][results]
 
-The result should contains the correct elements
+The result should contain the correct elements
     Should Not Be Empty  ${wage_result}[companyContributionsForPerson]
     Should Not Be Empty  ${wage_result}[companySocialSecurityContributionsAndDeductionsForGovernment]
     Should Not Be Empty  ${wage_result}[grossTotal]
     Should Not Be Empty  ${wage_result}[netCalculatedAmount]
     Should Not Be Empty  ${wage_result}[taxableAmount]
 
-The result should contains the correct elements for flexi contract
+The result should contain the correct elements for flexi contract
     Should Not Be Empty  ${wage_result}[companySocialSecurityContributionsAndDeductionsForGovernment]
     Should Not Be Empty  ${wage_result}[grossTotal]
     Should Not Be Empty  ${wage_result}[netCalculatedAmount]
     Should Not Be Empty  ${wage_result}[taxableAmount]
 
-The result should contains the correct elements for a managing director
+The result should contain the correct elements for a managing director
     Should Not Be Empty  ${wage_result}[companyContributionsForPerson]
     Should Not Be Empty  ${wage_result}[companySocialSecurityContributionsAndDeductionsForGovernment]
     Should Not Be Empty  ${wage_result}[netCalculatedAmount]
