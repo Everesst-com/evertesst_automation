@@ -234,7 +234,7 @@ I have created a company, an employee and a flexi agreement
 
 I add stock options to the contract for the amount of ${value}
     ${stock_date}=  Get Date  month=1  day=1
-    ${r}=  Set Stock Options  client=${client}  setup=${result}   calculationDate=${stock_date}   value=${value}  taxWithholdingAtSource=55  valuatedPercentage=100
+    ${r}=  Set Stock Options  client=${client}  setup=${result}   calculationDate=${stock_date}   value=${value}  taxWithholdingAtSource=55  valuatedPercentage=9
     Should Be Equal As Integers  ${r.status}   204
 
 I add a reimbursement to the contract for the amount of ${value}
