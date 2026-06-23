@@ -16,7 +16,7 @@ ${start_of_illness}
 *** Test Cases ***
 Verify that the ZIMA001 is triggered correctly for a illness
     [Tags]  C_6262  ASR   ZIMA001   WhiteCollar  Regression
-    Given I have an company, a contract and a agreement in place
+    Given I have a company, a contract and an agreement in place
     And I add a performance with code 0050
     When I recalculate the wage
     Then I finalize the wages for the employee
@@ -24,14 +24,14 @@ Verify that the ZIMA001 is triggered correctly for a illness
 
 Verify that the ZIMA001 is triggered correctly for a maternity leave
     [Tags]  C_6263  ASR   ZIMA001   WhiteCollar  Regression
-    Given I have an company, a contract and a agreement in place
+    Given I have a company, a contract and an agreement in place
     And I add a performance with code 0359
     When I recalculate the wage
     Then I finalize the wages for the employee
     And The Social risk declaration should contain the ZIMA001 with the risk 002
 
 *** Keywords ***
-I have an company, a contract and a agreement in place
+I have a company, a contract and an agreement in place
     ${start_date}=  Get Date   months=-5   day=1
     ${initial_wage_period_end_date}=  Get Date    months=2   day=31
     ${c}=  Create Asr Base Setup   client=${client}  start_date=${start_date}  end_date=${EMPTY}

@@ -14,15 +14,15 @@ ${wage_results}
 ${start_of_illness}
 
 *** Test Cases ***
-Verify that the ZIMA002 and ZIMA006 is triggered correctly for a illness with a part-time work agreement
+Verify that the ZIMA002 and ZIMA006 is triggered correctly for an illness with a part-time work agreement
     [Tags]  C_6287  ASR   ZIMA002   ZIMA006   WhiteCollar   ProgressiveWorkResumption   Regression
-    Given I have an company, a contract and a agreement
+    Given I have a company, a contract and an agreement
     When I add the progressive work resumption to the agreement
     Then I finalize the wages for the employee
     And The Social risk declaration should contain the ZIMA002 and the ZIMA006 with the risk 001
 
 *** Keywords ***
-I have an company, a contract and a agreement
+I have a company, a contract and an agreement
     ${start_date}=  Get Date   months=-5   day=1
     ${initial_wage_period_end_date}=  Get Date    months=2   day=31
     ${c}=  Create Asr Base Setup   client=${client}  start_date=${start_date}  end_date=${EMPTY}
@@ -37,7 +37,7 @@ I have an company, a contract and a agreement
 I add the progressive work resumption to the agreement
     ${start_date}=  Get Date    months=3   day=1
     ${r}=  Add Progressive Work Resumption   factory=${factory}
-    ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]
+    ...    agreement_ess_ref=${result}[agreement][agreement_id]
     ...    person_ess_ref=${result}[person][person_ess_reference]
     Should Not Be Empty   ${r}
     Log Dictionary   ${r}

@@ -26,62 +26,62 @@ ${event_result}
 ${allocation_result}
 
 *** Test Cases ***
-Verify that the financial allocation is happening for a managing director with stock options and 1 cost center
+Verify that the financial allocation is happening for a managing director with stock options and 1 cost centre
     [Documentation]  Checking that the financial allocation for a managing director
     [Tags]  C_5871  FAS  StockOptions  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add stock options to the contract for the amount of 1000
-    When I add a cost allocation for the contract with 1 cost center
+    When I add a cost allocation for the contract with 1 cost centre
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
-Verify that the financial allocation is happening for a managing director with stock options and 2 cost centers
-    [Documentation]  Checking that the financial allocation for a managing director with 2 cost centers
+Verify that the financial allocation is happening for a managing director with stock options and 2 cost centres
+    [Documentation]  Checking that the financial allocation for a managing director with 2 cost centres
     [Tags]  C_5872  FAS  StockOptions  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add stock options to the contract for the amount of 1000
-    When I add a cost allocation for the contract and 2 cost centers
+    When I add a cost allocation for the contract and 2 cost centres
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
-Verify that the financial allocation is happening for a managing director with a reimbursement and 1 cost center
-    [Documentation]  Checking that the financial allocation for a managing director with a reimbursement and 1 cost center
+Verify that the financial allocation is happening for a managing director with a reimbursement and 1 cost centre
+    [Documentation]  Checking that the financial allocation for a managing director with a reimbursement and 1 cost centre
     [Tags]  C_5873  FAS  Reimbursement  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add a reimbursement to the contract for the amount of 500
-    When I add a cost allocation for the contract with 1 cost center
+    When I add a cost allocation for the contract with 1 cost centre
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
-Verify that the financial allocation is happening for a managing director with a reimbursement and 2 cost centers
-    [Documentation]  Checking that the financial allocation for a managing director with a reimbursement and 2 cost centers
+Verify that the financial allocation is happening for a managing director with a reimbursement and 2 cost centres
+    [Documentation]  Checking that the financial allocation for a managing director with a reimbursement and 2 cost centres
     [Tags]  C_5874  FAS  Reimbursement  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add a reimbursement to the contract for the amount of 500
-    When I add a cost allocation for the contract and 2 cost centers
+    When I add a cost allocation for the contract and 2 cost centres
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
-Verify that the financial allocation calculation is correct for a managing director with stock options, a reimbursement and 2 cost centers
-    [Documentation]  Checking that the financial allocation calculation is correct for a managing director with stock options, a reimbursement and 2 cost centers
+Verify that the financial allocation calculation is correct for a managing director with stock options, a reimbursement and 2 cost centres
+    [Documentation]  Checking that the financial allocation calculation is correct for a managing director with stock options, a reimbursement and 2 cost centres
     [Tags]  C_6487  FAS  StockOptions  Reimbursement  ManagingDirector  Regression
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500
-    When I add a cost allocation for the contract and 2 cost centers
+    When I add a cost allocation for the contract and 2 cost centres
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
-Verify that the financial allocation is happening for a managing director with a company car and 1 cost center
-    [Documentation]  Checking that the financial allocation for a managing director with a company car and 1 cost center
+Verify that the financial allocation is happening for a managing director with a company car and 1 cost centre
+    [Documentation]  Checking that the financial allocation for a managing director with a company car and 1 cost centre
     [Tags]  C_6379  FAS  CompanyCar  ManagingDirector
     Given I create a company, an employee and an Managing Director contract for that employee and I add a company car to the contract
-    When I add a cost allocation for the contract with 1 cost center
+    When I add a cost allocation for the contract with 1 cost centre
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
@@ -93,7 +93,7 @@ Verify that the financial allocation data is correct when I change the stock opt
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500
-    And I add a cost allocation for the contract with 1 cost center
+    And I add a cost allocation for the contract with 1 cost centre
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
@@ -103,52 +103,52 @@ Verify that the financial allocation data is correct when I change the stock opt
     And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
-Verify that the financial allocation is happening for a structural agreement with 1 cost center
-    [Documentation]  Checking that the financial allocation for a structural agreement with 1 cost center
+Verify that the financial allocation is happening for a structural agreement with 1 cost centre
+    [Documentation]  Checking that the financial allocation for a structural agreement with 1 cost centre
     [Tags]  C_9178  FAS  WhiteCollar
     Given I create a company, an employee with a structural agreement
-    When I add a cost allocation for the contract with 1 cost center
+    When I add a cost allocation for the contract with 1 cost centre
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
-Verify that the financial allocation is happening for a structural agreement with 2 cost centers
-    [Documentation]  Checking that the financial allocation for a structural agreement with 2 cost centers
+Verify that the financial allocation is happening for a structural agreement with 2 cost centres
+    [Documentation]  Checking that the financial allocation for a structural agreement with 2 cost centres
     [Tags]  C_9179  FAS  WhiteCollar  Regression
     Given I create a company, an employee with a structural agreement
-    When I add a cost allocation for the contract and 2 cost centers
+    When I add a cost allocation for the contract and 2 cost centres
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500
-    When I add a cost allocation for the contract and 2 cost centers
+    When I add a cost allocation for the contract and 2 cost centres
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
-Verify that when I enable the IPA for a company with 1 cost center the correct events are emitted
+Verify that when I enable the IPA for a company with 1 cost centre the correct events are emitted
     [Documentation]  Checking that when I enable the IPA for a company the correct events are emitted
     [Tags]  C_7214  FAS  IPA  WhiteCollar  Regression
     Given I create a company, an employee with a structural agreement
     And I enable the IPA for the company
-    And I add a cost allocation for the contract with 1 cost center
+    And I add a cost allocation for the contract with 1 cost centre
     When I finalize the wages for the employee
     Then The pulsar FiscalReliefAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
-Verify that when I enable the IPA for a company with 2 cost center the correct events are emitted
+Verify that when I enable the IPA for a company with 2 cost centre the correct events are emitted
     [Documentation]  Checking that when I enable the IPA for a company the correct events are emitted
     [Tags]  C_7215  FAS  IPA  WhiteCollar  Regression
     Given I create a company, an employee with a structural agreement
     And I enable the IPA for the company
-    And I add a cost allocation for the contract and 2 cost centers
+    And I add a cost allocation for the contract and 2 cost centres
     When I finalize the wages for the employee
     Then The pulsar FiscalReliefAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
-Verify that the financial allocation is happening for a Flexi agreement with 2 cost centers
-    [Documentation]  Checking that the financial allocation for a flexi agreement with 2 cost centers
+Verify that the financial allocation is happening for a Flexi agreement with 2 cost centres
+    [Documentation]  Checking that the financial allocation for a flexi agreement with 2 cost centres
     [Tags]  C_9180  FAS  Flexi
     Given I have created a company, an employee and a flexi agreement
-    When I add a cost allocation for the contract and 2 cost centers
+    When I add a cost allocation for the contract and 2 cost centres
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
@@ -234,7 +234,7 @@ I have created a company, an employee and a flexi agreement
 
 I add stock options to the contract for the amount of ${value}
     ${stock_date}=  Get Date  month=1  day=1
-    ${r}=  Set Stock Options  client=${client}  setup=${result}   calculationDate=${stock_date}   value=${value}  taxWithholdingAtSource=55  valuatedPercentage=100
+    ${r}=  Set Stock Options  client=${client}  setup=${result}   calculationDate=${stock_date}   value=${value}  taxWithholdingAtSource=55  valuatedPercentage=9
     Should Be Equal As Integers  ${r.status}   204
 
 I add a reimbursement to the contract for the amount of ${value}
@@ -245,16 +245,16 @@ I add a reimbursement to the contract for the amount of ${value}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}   msg='Failed to create reimbursement'
 
-I add a cost allocation for the contract with 1 cost center
-    ${cost_center}=  Create Allocation   allocation_key=BlueColor   cost_center=A   fraction=1
-    ${r}=   Set Cost Allocation  client=${client}  setup=${result}   allocation=${cost_center}
-    Set Suite Variable    ${allocation_result}   ${cost_center}
+I add a cost allocation for the contract with 1 cost centre
+    ${cost_centre}=  Create Allocation   allocation_key=BlueColor   cost_center=A   fraction=1
+    ${r}=   Set Cost Allocation  client=${client}  setup=${result}   allocation=${cost_centre}
+    Set Suite Variable    ${allocation_result}   ${cost_centre}
     Should Be Equal As Integers  ${r.status}   204
 
-I add a cost allocation for the contract and 2 cost centers
-    ${cost_center}=  Create Multiple Allocation   allocation_key=BlueColor   cost_center=A   fraction=0.8  cost_centers1=B   fraction1=0.2
-    ${r}=   Set Cost Allocation  client=${client}  setup=${result}   allocation=${cost_center}
-    Set Suite Variable    ${allocation_result}   ${cost_center}
+I add a cost allocation for the contract and 2 cost centres
+    ${cost_centre}=  Create Multiple Allocation   allocation_key=BlueColor   cost_center=A   fraction=0.8  cost_center1=B   fraction1=0.2
+    ${r}=   Set Cost Allocation  client=${client}  setup=${result}   allocation=${cost_centre}
+    Set Suite Variable    ${allocation_result}   ${cost_centre}
     Should Be Equal As Integers  ${r.status}   204
 
 I finalize the wages for the employee

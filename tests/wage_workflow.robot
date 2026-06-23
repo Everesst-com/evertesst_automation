@@ -36,7 +36,7 @@ Verify that when I cancel the wage calculation, the status is updated correctly
     [Documentation]    Verify that when I cancel the wage calculation, the status is updated correctly.
     [Tags]  C_5866  WageWorkflow   CancelWageCalculation   WhiteCollar  Regression
     Given I have created a company, an employee and an agreement
-    When Cancel the wage calculation
+    When I cancel the wage calculation
     Then The wage calculation status should be NOT_VALIDATED
 
 Verify that when I finalize multiple employees
@@ -132,7 +132,7 @@ I have created a company, an employee and an agreement
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
 
-Cancel the wage calculation
+I cancel the wage calculation
     ${wage_period_end_date}=  Get Date   month=1   day=31
     ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}
     ...    start_date=${start_date}   end_date=${wage_period_end_date}   cancel=True

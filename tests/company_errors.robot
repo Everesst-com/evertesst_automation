@@ -21,36 +21,36 @@ ${company_ess_ref}
 ${events}
 
 *** test cases ***
-Verify that there will be a error event when a company has an invalid company number
-    [Documentation]    Verify that a error event is created when a company has an invalid company number.
+Verify that there will be an error event when a company has an invalid company number
+    [Documentation]    Verify that an error event is created when a company has an invalid company number.
     [Tags]  C_5794   TODO  Pulsar  Company  CompanyValidatedPublicEvent
     Given I have created a company
     When I set an invalid company number
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event CompanyValidatedPublicEvent is created for ${company_id} checking on error COMPANY_NUMBER
 
-Verify that there will be a error event when the company name is missing
-    [Documentation]    Verify that a error event is created when the company name is missing.
+Verify that there will be an error event when the company name is missing
+    [Documentation]    Verify that an error event is created when the company name is missing.
     [Tags]  C_5795   TODO  Pulsar  Company  CompanyValidatedPublicEvent
     Given I have created a company
     When I set an invalid company name
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event CompanyValidatedPublicEvent is created for ${company_id} checking on error NAME
 
-Verify that there will be a error event when the official language is missing
-    [Documentation]    Verify that a error event is created when the official language is missing.
+Verify that there will be an error event when the official language is missing
+    [Documentation]    Verify that an error event is created when the official language is missing.
     [Tags]  C_5796   TODO  Pulsar  Company  CompanyValidatedPublicEvent
     Given I have created a company
     When I set an invalid official language for the company
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event CompanyValidatedPublicEvent is created for ${company_id} checking on error OFFICIAL_LANGUAGE
 
-Verify that there will be a error event when the company will change address
-    [Documentation]   Verify that a error event is created when the company will have an invalid country code.
+Verify that there will be an error event when the company will change address
+    [Documentation]   Verify that an error event is created when the company will have an invalid country code.
     [Tags]  C_5797   TODO  Pulsar  Company  CompanyValidatedPublicEvent
     Given I have created a company
     When I change the company address with an invalid country code
-    Then A error event is created internally
+    Then an error event is created internally
     And The pulsar event CompanyValidatedPublicEvent is created for ${company_id} checking on error ADDRESS_COUNTRY_CODE
 
 *** Keywords ***
@@ -84,7 +84,7 @@ I change the company address with an invalid country code
     ${r}=  Set Incorrect Country Code For Company  client=${client}   company_id=${company_id}
     Should Be Equal As Integers   ${r.status}   204
 
-A error event is created internally
+an error event is created internally
     ${event}=   Get Todo event For Company   client=${client}   company_id=${company_id}
     Log List   ${event}
     Should not be empty   ${event}  msg=error event not found for the company

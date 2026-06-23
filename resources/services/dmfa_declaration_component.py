@@ -385,7 +385,8 @@ class service:
                     # Example request body:
                     # {
                     #     "agreementId": "string",
-                    #     "personId": "string"
+                    #     "personId": "string",
+                    #     "essReference": "string"
                     # }
 
             class employee_name_changed_event:

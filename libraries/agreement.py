@@ -166,6 +166,7 @@ class AgreementBuilder:
         nature_of_work: Optional[str] = None,
         is_student: bool = False,
         nsso_worker_code: Optional[str] = None,
+        nsso_employer_class_code: Optional[str] = None,
         joint_committee: Optional[str] = None,
         retired: bool = False,
         working_times_denominator: Optional[float] = None,
@@ -234,30 +235,51 @@ class AgreementBuilder:
                 self.nsso_worker_code = "495" if self.nature_of_work == "WHITE_COLLAR" else "015"
             
             self.joint_committee = joint_committee or "200"
-            # List of JOINT_COMMITTEE codes:
-            # 200: General joint committee for employees in the private sector
-            # 227: Joint committee for Audiovisual sector
-            # 306: Joint committee for insurance
-            # 307: Joint committee for RealEstate
-            # 310: Joint committee for financial services
-            # 313: Joint committee for pharmacies
-            # 336: Joint committee for Liberal professions
-            match self.joint_committee:
-                case "227":
-                    self.nsso_employer_class_code = "423"
-                case "306":
-                    self.nsso_employer_class_code = "130"
-                case "307":
-                    self.nsso_employer_class_code = "530"
-                case "310":
-                    self.nsso_employer_class_code = "030"
-                case "313":
-                    self.nsso_employer_class_code = self.faker.random_element(elements=["135", "235", "335"])
-                case "336":
-                    self.nsso_employer_class_code = "035"
-                case _:
-                    self.nsso_employer_class_code = "010" if self.nature_of_work == "WHITE_COLLAR" and not self.is_flexi else "100"
-            
+            if nsso_employer_class_code is None:
+                # List of JOINT_COMMITTEE codes:
+                # 107: JC for employees in the tailoring industry
+                # 109: JC for employees in the confection industry
+                # 110: JC for employees in the cleaning industry
+                # 120: JC for employees that are not obligated to social security
+                # 200: General joint committee for employees in the private sector
+                # 227: Joint committee for Audiovisual sector
+                # 306: Joint committee for insurance
+                # 307: Joint committee for RealEstate
+                # 310: Joint committee for financial services
+                # 313: Joint committee for pharmacies
+                # 336: Joint committee for Liberal professions
+                # 341: Joint committee for investment banks
+                match self.joint_committee:
+                    case "107":
+                        self.nsso_employer_class_code = "031"
+                    case "109":
+                        self.nsso_employer_class_code = "038"
+                    case "110":
+                        self.nsso_employer_class_code = "049"
+                    case "120":
+                        self.nsso_employer_class_code = "000"
+                    case "227":
+                        self.nsso_employer_class_code = "423"
+                    case "306":
+                        self.nsso_employer_class_code = "130"
+                    case "307":
+                        self.nsso_employer_class_code = "530"
+                    case "310":
+                        self.nsso_employer_class_code = "030"
+                    case "313":
+                        self.nsso_employer_class_code = self.faker.random_element(elements=["135", "235", "335"])
+                    case "336":
+                        self.nsso_employer_class_code = "035"
+                    case "341":
+                        self.nsso_employer_class_code = "007"
+                    case _:
+                        if self.nature_of_work == "WHITE_COLLAR" and not self.is_flexi:
+                            self.nsso_employer_class_code = "010"
+                        else:
+                            self.nsso_employer_class_code = "100"
+            else:
+                self.nsso_employer_class_code = nsso_employer_class_code
+
             self.retired = retired
             self.working_times_denominator = working_times_denominator or 40.0
             self.employment_hours = employment_hours or 8.0

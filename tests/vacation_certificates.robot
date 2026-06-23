@@ -2,8 +2,8 @@
 Documentation     Tests for vacation certificate calculations for different employee types.
 Library        resources/test_helpers.py
 Library        resources/test_helpers_wages.py
+Library        resources/utils/json_helpers.py
 Library        Collections
-Library        JSONLibrary
 
 *** Variables ***
 ${result}
@@ -14,7 +14,6 @@ ${wage_results}
 
 *** test cases ***
 Verify that a vacation certificate with single and double hours can be created for a white collar employee
-    Skip  msg="This test is currently not working as expected, needs further investigation"
     [Documentation]    Verify that a vacation certificate with single and double hours can be created for a white collar employee.
     [Tags]  VacationCertificate   WhiteCollar
     Given I have created a company, an employee and a white collar agreement
@@ -23,7 +22,6 @@ Verify that a vacation certificate with single and double hours can be created f
     Then The wage calculation should contain the vacation pay
 
 Verify that a vacation certificate with total gross and gross year wage can be created for a blue collar employee
-    Skip  msg="This test is currently not working as expected, needs further investigation"
     [Documentation]    Verify that a vacation certificate with total gross and gross year wage can be created for a blue collar employee.
     [Tags]  VacationCertificate   BlueCollar
     Given I have created a company, an employee and a white collar agreement
@@ -89,4 +87,6 @@ The wage calculation should contain the vacation pay
         Log Dictionary  ${result}
         ${wage_details}=  Get Wage Calculation Details  factory=${factory}  calculation_id=${result}[wageCalculationId]
         Log Dictionary  ${wage_details}
+        ${result}=  Find Object By Key Value  obj=${wage_details}  target_key=wageCode  target_value=0334
+        Should Not Be Empty  ${result}   msg=The wage calculation does not contain the correct the wage code 0334
     END

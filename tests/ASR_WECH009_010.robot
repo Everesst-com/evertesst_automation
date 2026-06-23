@@ -16,7 +16,7 @@ ${wage_results}
 *** Test Cases ***
 Verify that the WECH009 and WECH010 are triggered correctly when a young person has vacation days left
     [Tags]  C_5777  ASR   WECH009   WECH010   WhiteCollar  Youth  Regression
-    Given I have an company, a contract and a agreement in place for a youth person
+    Given I have a company, a contract and an agreement in place for a youth person
     And I add a performance with code 0462
     When I recalculate the wage
     And The wage calculation should have the correct wage code for the vacation days
@@ -25,7 +25,7 @@ Verify that the WECH009 and WECH010 are triggered correctly when a young person 
 
 Verify that the WECH009 and WECH010 are triggered correctly when a senior person has vacation days left
     [Tags]  C_5778   ASR   WECH009   WECH010   WhiteCollar  Senior
-    Given I have an company, a contract and a agreement in place for a senior person
+    Given I have a company, a contract and an agreement in place for a senior person
     And I add a performance with code 0462
     When I recalculate the wage
     And The wage calculation should have the correct wage code for the vacation days
@@ -34,7 +34,7 @@ Verify that the WECH009 and WECH010 are triggered correctly when a senior person
 
 
 *** Keywords ***
-I have an company, a contract and a agreement in place for a ${age_category} person
+I have a company, a contract and an agreement in place for a ${age_category} person
     ${start_date}=   Get Date    months=-6   day=1
     ${wage_period_end_date}=  Get Date    months=-5   day=31
     ${c}=  Create Asr Setup   client=${client}

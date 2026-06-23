@@ -262,7 +262,43 @@ class _CompanyBuilder:
             "socialSecurityEmployerInformation": {
                 "socialSecurityEmployerClasses": [
                     {
+                        "code": "007",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
                         "code": "010",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "030",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "035",
                         "fsoCodes": [
                             {
                                 "period": {
@@ -286,6 +322,18 @@ class _CompanyBuilder:
                         ],
                     },
                     {
+                        "code": "130",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
                         "code": "135",
                         "fsoCodes": [
                             {
@@ -298,7 +346,55 @@ class _CompanyBuilder:
                         ],
                     },
                     {
+                        "code": "200",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "210",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
                         "code": "235",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "335",
+                        "fsoCodes": [
+                            {
+                                "period": {
+                                    "startDate": self.start_date,
+                                    "endDate": self.end_date,
+                                },
+                                "fsoCode": "C",
+                            }
+                        ],
+                    },
+                    {
+                        "code": "423",
                         "fsoCodes": [
                             {
                                 "period": {
