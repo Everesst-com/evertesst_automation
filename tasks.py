@@ -16,7 +16,7 @@ def install(c):
         "env_name": "optional environment to run tests against (default: test)"
     }
 )
-def test(c, tag_name=None, env_name="test"):
+def api(c, tag_name=None, env_name="test"):
     """Run Robot Framework tests located in the tests/ directory."""
     project_root = Path.cwd()
     env = {"PYTHONPATH": str(project_root)}
@@ -29,6 +29,28 @@ def test(c, tag_name=None, env_name="test"):
         'robot -P ./libraries -P ./resources -P ./ -P ./tests '
         +f'{filtered} -d results -x junit-report.xml -T -v ENV:{env_name} '
         +'--listener EndpointCoverageListener --listener "ExceptionTracebackListener;ERROR" ./tests',
+        env=env
+    )
+
+@task(
+    help={
+        "tag_name": "optional tag name to filter tests by",
+        "env_name": "optional environment to run tests against (default: test)"
+    }
+)
+def ui(c, tag_name=None, env_name="test"):
+    """Run Robot Framework tests located in the business-configuration/ directory."""
+    project_root = Path.cwd()
+    env = {"PYTHONPATH": str(project_root)}
+    if tag_name:
+        filtered=f' -i {tag_name}'
+    else:
+        filtered=''
+
+    c.run(
+        'robot -P ./libraries -P ./resources -P ./ -P ./business-configuration '
+        +f'{filtered} -d results -x junit-report.xml -T -v ENV:{env_name} '
+        +'--listener EndpointCoverageListener --listener "ExceptionTracebackListener;ERROR" ./business-configuration',
         env=env
     )
 
