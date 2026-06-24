@@ -1,5 +1,5 @@
 # Everesst Test Automation
-The test automation framework for Everesst.
+The test automation framework for Everesst (API and UI).
 This is build using the [Robot framework](https://robotframework.org/)
 ## Prerequisites
 - Python (version specified in `.python-version`)
@@ -19,26 +19,6 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Unrestricted
 ```
 
 Or start a python Terminal
-
-## Project Structure
-```
-├── config/
-│   └── config.yaml          # Application configuration
-├── logs/                    # Application logs
-├── results/                 # The location of the report
-├── libraries/               # The specific builder Class files
-├── resources/               # The folder with all resources in it
-│   └── actions/             # Workflow actions 
-│   └── api/                 # The API specific files
-│   └── config/              # To load the correct config
-│   └── sync/                # The files needed to sync the API config
-│   └── utils/               # Some useful utils
-├── tests/                   # Test suite
-│   └── __init__.robot       # Test setup file, you can set the environment to test on
-├── .env                     # Environment variables (gitignored)
-├── tasks.py                 # Task automation (PyInvoke)
-└── Readme.md                # This file
-```
 
 ## Task Commands
 The project uses [PyInvoke](https://www.pyinvoke.org/) for task automation, ensuring cross-platform compatibility on Windows and Linux. Available commands are defined in `tasks.py`.
@@ -87,39 +67,41 @@ invoke ReportToTestRail
 invoke --list
 ```
 
-## Testing
+## Running tests
 The project uses `Robot` for testing. 
 Each file is a 'Test Suite'
 
 ### Running Specific Tests
+Currently we have 2 test suites:
+- API
+- UI
+#### Running API Tests using a tag
 You can use the --tag-name or -t option in the invoke test command to include all test that matches a tag name.
 Example:
 ```sh
-invoke test --tag-name=Regression
-inv test -t WhiteCollar
+invoke api --tag-name=Regression
+inv api -t WhiteCollar
 ```
 #### Addressing other environment
 You can use the --env-name or -e option in the invoke test command to specify against what environment the test will run.
 ```sh
-invoke test --env-name=test2
-inv test -e test2
+invoke api --env-name=test2
+inv api -e test2
 ```
-## Key Components
-### Actions
-- **`resources/actions/events.py`**: `EventsWorkflow` for handling integration and public events
-- **`resources/actions/wages.py`**: Wage processing workflows
+#### Running UI Tests using a tag
+You can use the --tag-name or -t option in the invoke test command to include all test that matches a tag name.
+Example:
+```sh
+invoke ui --tag-name=Regression
+inv ui -t WhiteCollar
+```
+#### Addressing other environment
+You can use the --env-name or -e option in the invoke test command to specify against what environment the test will run.
+```sh
+invoke ui --env-name=test2
+inv ui -e test2
+```
 
-### Services
-Located in `resources/services/`, these provide integrations with external APIs:
-- Service clients are auto-generated from OpenAPI specifications
-- Specifications are stored in `resources/services/specs/`
-
-### Data Builders
-The `BuilderFactory` pattern (in `libraries/factory.py`) is used throughout tests to create complex test scenarios with:
-- Company setup
-- Employee agreements
-- Working time schedules
-- Wage calculations
 
 ## Environment Variables
 
@@ -164,4 +146,4 @@ When adding new tests:
 3. Follow async/await patterns consistently
 4. Add appropriate test documentation
 5. Create a test in TestRail in the suite 'Automation' and in your test add a Tag with the test Case Id like C_*TestCaseId*
-6. Make a merge request when test are stable
+6. Make a merge request addressing the develop branch when test are stable
