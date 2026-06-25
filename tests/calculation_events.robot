@@ -3,11 +3,13 @@ Documentation     Tests for Wage Calculation Events.
 Library    resources/test_helpers.py
 Library    resources/test_helpers_events.py
 Library    resources/test_helpers_wages.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 Library    resources/utils/json_helpers.py
 Library    Collections
 
 *** Variables ***
 ${client}
+${report_created}
 ${result}
 ${factory}
 ${agreement}
@@ -58,6 +60,9 @@ I have created a company, an employee and an agreement with company car
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I check the wage calculation events
     Should Not Be Empty   ${result}[wage_validation]
@@ -80,6 +85,9 @@ I have created a company, an employee and an agreement with an end date
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I finalize the wage calculation
     ${r}=  test_helpers_wages.Complete Wage Calculation   factory=${factory}  setup=${result}   end_date=${end_date}   start_date=${start_date}

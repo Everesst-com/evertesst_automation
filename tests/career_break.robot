@@ -2,10 +2,12 @@
 Documentation     Tests for Career Break scenarios.
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 Library    Collections
 
 *** Variables ***
 ${client}
+${report_created}
 ${result}
 ${factory}
 ${wage_period_end_date}
@@ -43,6 +45,9 @@ I have created a company, an employee and an agreement with part-time parental l
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
 
 I add the part-time parental leave to the agreement
@@ -68,6 +73,9 @@ I have created a company, an employee and an agreement with involuntary part-tim
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
 
 I add the involuntary part-time work to the agreement

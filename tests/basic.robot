@@ -2,11 +2,13 @@
 Documentation     Basic tests for wage calculation for different employee types.
 Library    resources/test_helpers.py
 library    resources/test_helpers_wages.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 Library    Collections
 
 
 *** Variables ***
 ${result}
+${report_created} 
 ${client}
 ${wage_result}
 
@@ -168,6 +170,9 @@ I have created a company, an employee and an agreement with a company car
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
@@ -179,6 +184,9 @@ I have created a company, an employee and a blue collar agreement without a comp
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
@@ -196,6 +204,9 @@ I have created a company, an employee and an agreement for a student employee
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
@@ -213,6 +224,9 @@ I have created a company, an employee and an agreement for a blue collar student
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
@@ -227,6 +241,9 @@ I have created a company, an employee and an agreement for a managing director w
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
@@ -238,6 +255,9 @@ I have created a company, an employee and an agreement with a wage scale
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
@@ -254,6 +274,9 @@ I have created a company, an employee and a flexi agreement
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
@@ -265,6 +288,9 @@ I have created a company, an employee and an agreement for the Joint committee $
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
@@ -276,6 +302,9 @@ I have created a company, an employee and an agreement for blue collar and the J
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
@@ -292,6 +321,9 @@ I have created a company, an employee and an agreement for a Flexi contract with
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]

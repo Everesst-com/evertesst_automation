@@ -3,15 +3,18 @@ Documentation     Test for the error functionality regarding employees.
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library    Collections
 Library    resources/test_helpers_todos.py
 Library    resources/test_helpers_events.py
 Library    resources/test_helper_pulsar.py
 Library    utils/json_helpers.py
 Library    resources/api/pulsar/pulsar_cleanup.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
+Library    Collections
+
 
 *** Variables ***
 ${client}
+${report_created}
 ${pulsar_client}
 ${ENV}
 ${person}
@@ -82,6 +85,8 @@ I have a created an employee
     Set Suite Variable    ${factory}  ${c}[0]
     Set Suite Variable    ${company}  ${c}[2]
     Set Suite Variable    ${person_id}  ${person}[person_id]
+    Capture Created Data    company   ${company}
+    Capture Created Data    person   ${person}
 
 I change the employee's address
     ${r}=  Set Incorrect Address For Employee   client=${client}   person_id=${person_id}

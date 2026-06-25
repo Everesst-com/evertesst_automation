@@ -24,11 +24,10 @@ def api(c, tag_name=None, env_name="test"):
         filtered=f' -i {tag_name}'
     else:
         filtered=''
-
     c.run(
         'robot -P ./libraries -P ./resources -P ./ -P ./tests '
-        +f'{filtered} -d results -x junit-report.xml -T -v ENV:{env_name} '
-        +'--listener EndpointCoverageListener --listener "ExceptionTracebackListener;ERROR" ./tests',
+        +f'{filtered} -d results -x junit-report.xml -T -v ENV:{env_name} -v report_created:1 '
+        +'--listener EndpointCoverageListener ./tests',
         env=env
     )
 
@@ -49,8 +48,8 @@ def ui(c, tag_name=None, env_name="test"):
 
     c.run(
         'robot -P ./libraries -P ./resources -P ./ -P ./business-configuration '
-        +f'{filtered} -d results -x junit-report.xml -T -v ENV:{env_name} '
-        +'--listener EndpointCoverageListener --listener "ExceptionTracebackListener;ERROR" ./business-configuration',
+        +f'{filtered} -d ui-results -x junit-report.xml -T -v ENV:{env_name} '
+        +'--listener EndpointCoverageListener ./business-configuration',
         env=env
     )
 

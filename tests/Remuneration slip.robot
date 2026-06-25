@@ -9,10 +9,12 @@ Library    resources/test_helper_pulsar.py
 Library    resources/api/pulsar/pulsar_cleanup.py
 Library    libraries/wage-document.py
 Library    resources/utils/json_helpers.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 Library    Collections
 
 *** Variables ***
 ${client}
+${report_created}
 ${pulsar_client}
 ${ENV}
 ${result}
@@ -64,6 +66,9 @@ I have a company and an employee with a managing director contract
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have a company and an employee with a managing director contract with a company car
@@ -77,6 +82,9 @@ I have a company and an employee with a managing director contract with a compan
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I add the reimbursement with code ${code} and amount ${amount}
