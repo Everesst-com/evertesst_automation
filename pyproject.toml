@@ -21,6 +21,7 @@ dependencies = [
     "rich (>=14.3.3,<15.0.0)",
     "robotframework-jsonlibrary (>=0.5,<0.6)",
     "pulsar-client (>=3.11.0,<4.0.0)",
+    "robotframework-browser (>=20.0.0,<21.0.0)",
 ]
 
 

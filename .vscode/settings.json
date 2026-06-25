@@ -3,6 +3,7 @@
     "robotcode.robot.pythonPath": [
         "./",
         "./tests",
+        "./business-configuration",
         "./libraries",
         "./resources",
         "./keywords",

@@ -1,12 +1,15 @@
 *** Settings ***
 Documentation     Test for using the V2 end point in EmployerEmployeeService
-Library   Collections
-Library   resources/test_helper.py
-Library   resources/utils/date_helpers.py
-Library   resources/test_helpers_events.py
+
+Library    resources/test_helper.py
+Library    resources/utils/date_helpers.py
+Library    resources/test_helpers_events.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
+Library    Collections
 
 *** Variables ***
 ${client}
+${report_created} 
 ${company_data}
 ${company_id}
 ${company_car_data}
@@ -78,6 +81,7 @@ I create a company with a unique ESS reference
     Set Suite Variable   ${company_data}   ${company_data}
     Set Suite Variable   ${company_id}   ${company_data}[company_id]
     Log Dictionary   ${company_data}
+    Capture Created Data    company   ${company_data}
 
 The company should be created successfully with valid IDs
     Should Not Be Empty   ${company_data}[company_id]

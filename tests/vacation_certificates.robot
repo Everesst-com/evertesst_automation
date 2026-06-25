@@ -3,10 +3,12 @@ Documentation     Tests for vacation certificate calculations for different empl
 Library        resources/test_helpers.py
 Library        resources/test_helpers_wages.py
 Library        resources/utils/json_helpers.py
+Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 Library        Collections
 
 *** Variables ***
 ${result}
+${report_created}
 ${ENV}
 ${client}
 ${factory}
@@ -40,6 +42,9 @@ I have created a company, an employee and a white collar agreement
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
     Set Suite Variable    ${factory}   ${c}[0]
 

@@ -3,10 +3,12 @@ Documentation    Testing for the WECH002 and WECH005 are triggered correctly in 
 Library    resources/test_helpers_asr.py
 Library    resources/test_helpers_wages.py
 Library    utils/json_helpers.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 Library    Collections
 
 *** Variables ***
 ${client}
+${report_created}
 ${factory}
 ${result}
 ${wage_period_end_date}
@@ -55,6 +57,9 @@ I have a company, a contract and an agreement in place
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I have a company, a contract and an agreement in place with a blue collar employee
     ${start_date}=  Get Date    months=-6   day=1
@@ -69,6 +74,9 @@ I have a company, a contract and an agreement in place with a blue collar employ
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
 

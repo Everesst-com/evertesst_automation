@@ -188,11 +188,16 @@ async def get_declaration_result(
     )
     return declarations.body
 
-async def update_agreement_activation_allowance(factory: BuilderFactory, type_code:str, agreement_ess_ref:str):
+async def update_agreement_activation_allowance(
+    factory: BuilderFactory,
+    type_code:str,
+    agreement_ess_ref:str,
+    start_date:str|None = None
+):
     """This function updates the agreement activation allowance for a given agreement and type code."""
     return await factory.update_agreement_activation_allowance(
         agreement_ess_reference=agreement_ess_ref,
-        start_date=get_date(months=-5, day=1),
+        start_date=get_date(months=-5, day=1) if not start_date else start_date,
         type_code=type_code,
     )
 

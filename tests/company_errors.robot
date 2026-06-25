@@ -3,15 +3,17 @@ Documentation     Test for the error functionality regarding company.
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library    Collections
 Library    resources/test_helpers_todos.py
 Library    resources/test_helpers_events.py
 Library    resources/test_helper_pulsar.py
 Library    utils/json_helpers.py
 Library    resources/api/pulsar/pulsar_cleanup.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
+Library    Collections
 
 *** Variables ***
 ${client}
+${report_created}
 ${pulsar_client}
 ${ENV}
 ${setup}
@@ -67,6 +69,7 @@ I have created a company
     Log Dictionary   ${setup}
     Set Suite Variable    ${company_id}   ${setup}[company_id]
     Set Suite Variable    ${company_ess_ref}   ${setup}[company_ess_reference]
+    Capture Created Data    company   ${setup}[company]
 
 I set an invalid company number
     ${r}=  Set Incorrect Company Number   client=${client}   company_id=${company_id}

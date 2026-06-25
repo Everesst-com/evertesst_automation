@@ -3,10 +3,12 @@ Documentation     Tests for wage workflow.
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
 Library    utils/json_helpers.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 Library    Collections
 
 *** Variables ***
 ${client}
+${report_created}
 ${result}
 ${factory}
 ${agreement}
@@ -63,6 +65,9 @@ I have created a company, an employee and an agreement with performance addition
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
 
 I add the performance additions to the agreement

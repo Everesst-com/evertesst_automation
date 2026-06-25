@@ -3,11 +3,13 @@ Documentation     Tests for reimbursement calculations for different employee ty
 Library    resources/utils/date_helpers.py
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 Library    Collections
 Library    String
 
 *** Variables ***
 ${client}
+${report_created}
 ${result}
 ${company}
 ${agreement}
@@ -53,6 +55,9 @@ I have created a company, an employee
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[wage_validation][results][0]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Set Suite Variable    ${company}   ${result}[company]
     Set Suite Variable    ${agreement}   ${result}[agreement]
     Set Suite Variable    ${wage_result}   ${result}[wage_validation][results][0]
@@ -65,6 +70,9 @@ I have created a company, an employee and a managing director agreement
     Log Dictionary  ${result}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Set Suite Variable    ${company}   ${result}[company]
     Set Suite Variable    ${agreement}   ${result}[agreement]
     Set Suite Variable    ${wage_result}   ${result}[wage_validation][results][0]
