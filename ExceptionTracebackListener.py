@@ -1,4 +1,7 @@
 import json
+import re
+from datetime import datetime
+from pathlib import Path
 from robot import running, result
 from robot.api import logger as robot_logger
 from robot.utils.error import get_error_details
@@ -28,6 +31,11 @@ class ExceptionTracebackListener:
 
         # List of (label, dict) tuples, in capture order
         self._captured_entities: list[tuple[str, dict]] = []
+        # This makes Robot Framework use THIS instance as the listener too
+        self.ROBOT_LIBRARY_LISTENER = self
+        date_str = datetime.now().strftime("%Y%m%d")
+        self._entity_report_dir = Path("results") / f"entity-reports-{date_str}"
+        self._entity_report_dir.mkdir(parents=True, exist_ok=True)
 
     def start_test(self, data: running.TestCase, result: result.TestCase):
         """Reset captured entities at the start of each test."""
@@ -41,7 +49,7 @@ class ExceptionTracebackListener:
             Capture Created Data    customer    ${customer}
         """
         if not isinstance(entity, dict):
-            self.logger_func(msg=f"Capture Created Data: '{label}' is not a dict, skipping.")
+            robot_logger.error(msg=f"Capture Created Data: '{label}' is not a dict, skipping.")
             return
         self._captured_entities.append((label, entity))
 
@@ -59,15 +67,24 @@ class ExceptionTracebackListener:
                 lines.append("")  # blank line between entities
         return "\n".join(lines)
 
+    @staticmethod
+    def _sanitize_filename(name: str) -> str:
+        """Convert a test name to a safe filename."""
+        sanitized = re.sub(r"[^\w\s-]", "", name)
+        sanitized = re.sub(r"\s+", "_", sanitized).strip("_")
+        return sanitized[:150]  # cap length for long test names
+
     def end_test(self, data: running.TestCase, result: result.TestCase):
-        """Prepend the created entities block to the test result message."""
-        entities_block = self._format_entities_block()
-        original_message = result.message or ""
-        result.message = (
-            f"{entities_block}\n"
-            f"--- Test Result ---\n"
-            f"{original_message}"
-        )
+        """Write captured entities to a sidecar JSON file."""
+        if not self._captured_entities:
+            return
+        filename = self._sanitize_filename(data.name) + ".json"
+        output_path = self._entity_report_dir / filename
+        payload = [
+            {"label": label, "entity": entity}
+            for label, entity in self._captured_entities
+        ]
+        output_path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
 
     # https://robotframework.org/robotframework/latest/RobotFrameworkUserGuide.html#listener-version-3
     def end_keyword(self, data: running.Keyword, result: result.Keyword):

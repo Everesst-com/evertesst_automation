@@ -1,7 +1,8 @@
+import json
+import re
 from pathlib import Path
 from typing import List, Dict
 from datetime import datetime,timedelta
-from rich import logging
 from robot.api import ExecutionResult, ResultVisitor
 from robot.result.model import TestCase, Keyword
 from resources.api.testrailAPI import TestRailAPI
@@ -31,12 +32,41 @@ def collect_fail_details(item, depth: int = 0) -> List[str]:
             details.extend(collect_fail_details(branch, depth + 1))
 
     return details
+
+def sanitize_filename(name: str) -> str:
+    """Must match the logic in ExceptionTracebackListener._sanitize_filename."""
+    sanitized = re.sub(r"[^\w\s-]", "", name)
+    sanitized = re.sub(r"\s+", "_", sanitized).strip("_")
+    return sanitized[:150]
+
+
+def load_entities_block(entity_report_dir: Path, test_name: str) -> str:
+    """Load and format the entities block from the sidecar JSON file, if it exists."""
+    filename = sanitize_filename(test_name) + ".json"
+    json_path = entity_report_dir / filename
+    if not json_path.exists():
+        return ""
+    try:
+        payload = json.loads(json_path.read_text(encoding="utf-8"))
+        lines = ["Created Entities:"]
+        for entry in payload:
+            lines.append(f"  [{entry['label']}]")
+            formatted = json.dumps(entry["entity"], indent=4, default=str)
+            for line in formatted.splitlines():
+                lines.append(f"  {line}")
+            lines.append("")
+        return "\n".join(lines)
+    except Exception as e:
+        return f"Created Entities:\n  (failed to load: {e})"
+
 class MyResultVisitor(ResultVisitor):
-    def __init__(self):
+    def __init__(self, entity_report_dir: Path):
         super().__init__()
         self.test_cases = []
+        self._entity_report_dir = entity_report_dir
 
     def visit_test(self, test: TestCase):
+        entities_block = load_entities_block(self._entity_report_dir, test.name)
         if test.status == "FAIL":
             fail_lines = []
 
@@ -44,40 +74,37 @@ class MyResultVisitor(ResultVisitor):
                 if hasattr(item, "status"):  # top-level keywords
                     fail_lines.extend(collect_fail_details(item))
 
-            # Build a structured message: top-level failure + keyword detail
             message_parts = []
+            if entities_block:
+                message_parts.append(entities_block)
             if test.message:
                 message_parts.append(f"Test failure message:\n{test.message}")
             if fail_lines:
                 message_parts.append("Keyword error details:\n" + "\n".join(fail_lines))
 
             full_message = "\n\n".join(message_parts) if message_parts else "No details available"
-
-            self.test_cases.append({
-                "name": test.name,
-                "status": test.status,
-                "message": full_message,
-                "tags": test.tags,
-                "elapsed_time": self.format_timedelta(test.elapsed_time),
-            })
         else:
             message_parts = []
+            if entities_block:
+                message_parts.append(entities_block)
             if test.message:
                 message_parts.append(f"Test message:\n{test.message}")
             full_message = "\n\n".join(message_parts) if message_parts else "No details available"
 
-            self.test_cases.append({
-                "name": test.name,
-                "status": test.status,
-                "message": full_message,
-                "tags": test.tags,
-                "elapsed_time": self.format_timedelta(test.elapsed_time),
-            })
+        self.test_cases.append({
+            "name": test.name,
+            "status": test.status,
+            "message": full_message,
+            "tags": test.tags,
+            "elapsed_time": self.format_timedelta(test.elapsed_time),
+        })
 
     def get_all_test_cases(self) -> List[Dict]:
+        """Get all cases"""
         return self.test_cases
 
     def format_timedelta(self, td: timedelta):
+        """Formats the time delta"""
         seconds = int(td.total_seconds())
         if seconds > 0:
             secs_in_a_day = 86400
@@ -92,10 +119,8 @@ class MyResultVisitor(ResultVisitor):
 
         return "0s"
 
-
-
 if __name__ == '__main__':
-    custom_theme = Theme ( 
+    custom_theme = Theme (
         {"info": "bold cyan", "warning": "magenta", "danger": "bold red"}
     )
     console = Console(width=100, theme=custom_theme)
@@ -106,14 +131,16 @@ if __name__ == '__main__':
 
     if not matches:
         raise Exception(f"Report file not found for date: {report_date}")
-
     if len(matches) > 1:
         raise Exception(f"Multiple report files found for date: {report_date}")
 
     output_file = matches[0]
+    entity_report_dir = report_dir / f"entity-reports-{report_date}"
     print(f"Reading Robot Framework output from: {output_file}")
+    print(f"Reading entity reports from: {entity_report_dir}")
+
     result = ExecutionResult(output_file)
-    visitor = MyResultVisitor()
+    visitor = MyResultVisitor(entity_report_dir=entity_report_dir)
     result.visit(visitor)
     case_ids: List[int] = []
     case_info_list = visitor.get_all_test_cases()

@@ -2,6 +2,7 @@
 Documentation     Basic tests for wage calculation for different employee types.
 Library    resources/test_helpers.py
 library    resources/test_helpers_wages.py
+Library    ExceptionTracebackListener.py   DEBUG
 Library    Collections
 
 
@@ -172,6 +173,9 @@ I have created a company, an employee and an agreement with a company car
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I have created a company, an employee and a blue collar agreement without a company car
     ${c}=    Create Base Setup  client=${client}  prefix=tst   nature_of_work=BLUE_COLLAR  company_end_date=${EMPTY}
@@ -183,6 +187,9 @@ I have created a company, an employee and a blue collar agreement without a comp
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I have created a company, an employee and an agreement for a student employee
     ${start_date}  Get Date  month=7  day=1
@@ -200,6 +207,9 @@ I have created a company, an employee and an agreement for a student employee
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     
 I have created a company, an employee and an agreement for a blue collar student employee
     ${start_date}  Get Date  month=7  day=1
@@ -217,6 +227,9 @@ I have created a company, an employee and an agreement for a blue collar student
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I have created a company, an employee and an agreement for a managing director with a company car
     ${random_car_reference}=    Random Car Reference
@@ -231,6 +244,9 @@ I have created a company, an employee and an agreement for a managing director w
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I have created a company, an employee and an agreement with a wage scale
     ${c}=    Create Base Setup  client=${client}  prefix=tst   wage_category_name=D
@@ -242,6 +258,9 @@ I have created a company, an employee and an agreement with a wage scale
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I have created a company, an employee and a flexi agreement
     ${start_date}  Get Date  month=1  day=1
@@ -258,6 +277,9 @@ I have created a company, an employee and a flexi agreement
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty  ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I have created a company, an employee and an agreement for the Joint committee ${joint_committee}
     ${c}=   Create Base Setup  client=${client}  prefix=tst   joint_committee=${joint_committee}
@@ -269,6 +291,9 @@ I have created a company, an employee and an agreement for the Joint committee $
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I have created a company, an employee and an agreement for blue collar and the Joint committee ${joint_committee}
     ${c}=   Create Base Setup  client=${client}  prefix=tst   joint_committee=${joint_committee}    nature_of_work=BLUE_COLLAR  company_end_date=${EMPTY}
@@ -280,6 +305,9 @@ I have created a company, an employee and an agreement for blue collar and the J
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I have created a company, an employee and an agreement for a Flexi contract with Join committee ${joint_committee}
     ${start_date}  Get Date  month=1  day=1
@@ -296,6 +324,9 @@ I have created a company, an employee and an agreement for a Flexi contract with
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty  ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 The calculation is done
     Should Not Be Empty   ${result}[wage_validation]
