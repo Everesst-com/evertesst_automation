@@ -5,10 +5,12 @@ Library    resources/test_helpers_wages.py
 Library    libraries/wage-document.py
 Library    utils/workbonus_calculator.py
 Library    utils/json_helpers.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 Library    Collections
 
 *** Variables ***
 ${result}
+${report_created}
 ${client}
 ${factory}
 ${start_date}
@@ -16,24 +18,24 @@ ${nature_of_work}
 ${wage_result}
 
 *** Test Cases ***
-Verify that the work bonus is calculated correctly for an employeewith a monthly wage of 2218
-    [Documentation]    Verify that the work bonus is calculated correctly for an employeewith a monthly wage of 2218.
+Verify that the work bonus is calculated correctly for an employee with a monthly wage of 2218
+    [Documentation]    Verify that the work bonus is calculated correctly for an employee with a monthly wage of 2218.
     [Tags]  C_7238  WorkBonus  WhiteCollar
-    Given I have an employeewith a wage of 2218
+    Given I have an employee with a wage of 2218
     When I finalize the wages for the employee
     Then The work bonus should be calculated correctly for the wage 2218
 
-Verify that the work bonus is calculated correctly for an employeewith a wage of 2800
-    [Documentation]    Verify that the work bonus is calculated correctly for an employeewith a wage of 2800.
+Verify that the work bonus is calculated correctly for an employee with a wage of 2800
+    [Documentation]    Verify that the work bonus is calculated correctly for an employee with a wage of 2800.
     [Tags]  C_7239  WorkBonus  WhiteCollar
-    Given I have an employeewith a wage of 2800
+    Given I have an employee with a wage of 2800
     When I finalize the wages for the employee
     Then The work bonus should be calculated correctly for the wage 2800
 
-Verify that the work bonus is calculated correctly for an employeewith a wage of 3400
-    [Documentation]    Verify that the work bonus is calculated correctly for an employeewith a wage of 3400.
+Verify that the work bonus is calculated correctly for an employee with a wage of 3400
+    [Documentation]    Verify that the work bonus is calculated correctly for an employee with a wage of 3400.
     [Tags]  C_7240  WorkBonus  WhiteCollar
-    Given I have an employeewith a wage of 3400
+    Given I have an employee with a wage of 3400
     When I finalize the wages for the employee
     Then The work bonus should be calculated correctly for the wage 3400
 
@@ -59,7 +61,7 @@ Verify that the work bonus is calculated correctly for a Blue Collar employee wi
     Then The work bonus should be calculated correctly for the wage 20
 
 *** Keywords ***
-I have an employeewith a wage of ${wage}
+I have an employee with a wage of ${wage}
     ${c}=  Create Base Setup  client=${client}  prefix=stst  full_time_basic_wage=${wage}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
@@ -68,6 +70,9 @@ I have an employeewith a wage of ${wage}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I have a blue collar employee with a wage of ${wage} per hour
@@ -79,6 +84,9 @@ I have a blue collar employee with a wage of ${wage} per hour
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty    
 
 I finalize the wages for the employee

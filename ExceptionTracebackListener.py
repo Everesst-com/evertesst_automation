@@ -15,6 +15,7 @@ class ExceptionTracebackListener:
 
     def __init__(
         self,
+        report_created:str,
         exception_details_log_level: Literal["DEBUG", "INFO", "WARN", "ERROR"] = "INFO",
     ):
         match exception_details_log_level:
@@ -36,6 +37,7 @@ class ExceptionTracebackListener:
         date_str = datetime.now().strftime("%Y%m%d")
         self._entity_report_dir = Path("results") / f"entity-reports-{date_str}"
         self._entity_report_dir.mkdir(parents=True, exist_ok=True)
+        self._report_created = int(report_created) if str(report_created).strip().isdigit() else 0
 
     def start_test(self, data: running.TestCase, result: result.TestCase):
         """Reset captured entities at the start of each test."""
@@ -84,7 +86,8 @@ class ExceptionTracebackListener:
             {"label": label, "entity": entity}
             for label, entity in self._captured_entities
         ]
-        output_path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
+        if self._report_created == 1:
+            output_path.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
 
     # https://robotframework.org/robotframework/latest/RobotFrameworkUserGuide.html#listener-version-3
     def end_keyword(self, data: running.Keyword, result: result.Keyword):

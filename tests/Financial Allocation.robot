@@ -9,11 +9,13 @@ Library        resources/test_helpers_events.py
 Library        resources/test_helper_pulsar.py
 Library        resources/api/pulsar/pulsar_cleanup.py
 Library        libraries/financial-allocation-service.py
+Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 Library        Collections
 Library        JSONLibrary
 
 *** Variables ***
 ${result}
+${report_created}
 ${ENV}
 ${client}
 ${pulsar_client}
@@ -170,6 +172,9 @@ I create a company, an employee and an Managing Director contract for that emplo
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Log Dictionary  ${result}[wage_validation]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Set Suite Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I create a company, an employee and an Managing Director contract for that employee and I add a company car to the contract
@@ -185,6 +190,9 @@ I create a company, an employee and an Managing Director contract for that emplo
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Log Dictionary  ${result}[wage_validation]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Set Suite Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I create a company, an employee with a structural agreement
@@ -197,6 +205,9 @@ I create a company, an employee with a structural agreement
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Log Dictionary  ${result}[wage_validation]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Set Suite Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I create a company, an employee with a structural agreement and a company car
@@ -211,6 +222,9 @@ I create a company, an employee with a structural agreement and a company car
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Log Dictionary  ${result}[wage_validation]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Set Suite Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I have created a company, an employee and a flexi agreement

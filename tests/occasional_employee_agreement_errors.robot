@@ -3,16 +3,18 @@ Documentation     Test for the error functionality regarding occasional employee
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library    Collections
 Library    resources/test_helpers_todos.py
 Library    resources/test_helpers_events.py
 Library    resources/test_helper_pulsar.py
 Library    utils/json_helpers.py
 Library    resources/api/pulsar/pulsar_cleanup.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
+Library    Collections
 
 
 *** Variables ***
 ${client}
+${report_created}
 ${pulsar_client}
 ${ENV}
 ${factory}
@@ -165,6 +167,9 @@ I have created a company and an agreement for an occasional employee
     Log Dictionary   ${setup}[company]
     Log Dictionary   ${setup}[person]
     Log Dictionary   ${setup}[agreement]
+    Capture Created Data    company   ${setup}[company]
+    Capture Created Data    person   ${setup}[person]
+    Capture Created Data    agreement   ${setup}[agreement]
     Set Suite Variable    ${agreement_reference}   ${setup}[agreement][agreement_ess_reference]
 
 I set an invalid basic wage type for the occasional employee

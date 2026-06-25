@@ -3,11 +3,13 @@ Documentation      Tests for debts with different manners of calculation
 Library            resources/test_helpers.py
 Library            resources/test_helpers_events.py
 Library            resources/test_helpers_wages.py
+Library            ExceptionTracebackListener.py   ${report_created}   ERROR
 Library            Collections
 
 
 *** Variables ***
 ${client}
+${report_created} 
 ${result}
 ${factory}
 ${start_date}
@@ -103,6 +105,9 @@ I have created a company, an employee and a agreement
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
     Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
 

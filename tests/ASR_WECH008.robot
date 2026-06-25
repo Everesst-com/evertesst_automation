@@ -2,11 +2,13 @@
 Documentation    Testing for the WECH008 is triggered correctly in ASR.
 Library    resources/test_helpers_asr.py
 Library    resources/test_helpers_wages.py
+Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 Library    utils/json_helpers.py
 Library    Collections
 
 *** Variables ***
 ${client}
+${report_created}
 ${factory}
 ${triggered_at}
 ${result}
@@ -57,6 +59,9 @@ I have a company, a contract and an agreement in place
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
 

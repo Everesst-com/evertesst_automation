@@ -24,17 +24,12 @@ def api(c, tag_name=None, env_name="test"):
         filtered=f' -i {tag_name}'
     else:
         filtered=''
-    print(
+    c.run(
         'robot -P ./libraries -P ./resources -P ./ -P ./tests '
-        +f'{filtered} -d results -x junit-report.xml -T -v ENV:{env_name} '
-        +'--listener EndpointCoverageListener ./tests'
+        +f'{filtered} -d results -x junit-report.xml -T -v ENV:{env_name} -v report_created:1 '
+        +'--listener EndpointCoverageListener ./tests',
+        env=env
     )
-    #c.run(
-    #    'robot -P ./libraries -P ./resources -P ./ -P ./tests '
-    #    +f'{filtered} -d results -x junit-report.xml -T -v ENV:{env_name} '
-    #    +'--listener EndpointCoverageListener ./tests',
-    #    env=env
-    #)
 
 @task(
     help={
