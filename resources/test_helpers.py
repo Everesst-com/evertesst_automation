@@ -445,11 +445,54 @@ async def add_progressive_work_resumption(
     result = await wt_builder.build()
     return result
 
+def create_day(
+    day_number:int,
+    employmentHour: Optional[float]=None,
+    careerBreaks: Optional[Dict]=None,
+    workSuspensions: Optional[Dict]=None
+)-> Dict:
+    """Will returns a Dict with the day info"""
+    working_time = {
+        "dayNumber": day_number,
+        "employmentHours": employmentHour,
+    }
+    if careerBreaks:
+        working_time["careerBreaks"] = [careerBreaks]
+    if workSuspensions:
+        working_time["workSuspensions"] = [workSuspensions]
+    return working_time
+
+def create_working_time(
+    start_date:str,
+    days:List[Dict],
+    denominator:float,
+    end_date:Optional[str]=None,
+)-> Dict:
+    """This will return a Dic with the working time"""
+    return{
+        "start_date": start_date, 
+        "end_date": end_date,
+        "referenceDate": "1990-01-01",
+        "denominator": denominator,
+        "days": days
+    }
+
+async def add_working_times_with_schedule(
+    factory:BuilderFactory,
+    agreement_id:str,
+    working_schedule:List[Dict]
+)->Dict:
+    """This will add a list of working times to a contract"""
+    wt_builder = factory.create_working_times(agreement_id=agreement_id)
+    wt_builder.add_working_times(working_schedule)
+    result = await wt_builder.build()
+    return result
+
 async def add_performance(
     factory:BuilderFactory,
     agreement_ess_ref:str
 ) -> Dict:
-    """This will add an performance"""
+    """This will add the performance code 0050"""
     perf_builder = factory.create_performances(
         agreement_id=agreement_ess_ref,
         agreement_type="employee",

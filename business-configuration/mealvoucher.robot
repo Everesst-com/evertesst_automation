@@ -10,10 +10,6 @@ ${client}
 ${wage_result}
 
 *** Test Cases ***
-Verify Meal Voucher Configuration
-    [Documentation]  This test verifies that the meal voucher configuration can be accessed and displays the correct information.
-    Given I select the wage element meal voucher
-
 Verify meal voucher config for company
     [Documentation]  This test verifies that the meal voucher config can be changed for a company
     Given I create a company and an agreement
@@ -40,4 +36,7 @@ I create a company and an agreement
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I fill in the details of the company
-    ${element}=  Get Element  id=
+    ${element}=  Get Element  id=mat-select-value-1
+    Click  ${element}
+    ${element}  Get Element  xpath=//span[contains(text(),'200')]
+    Click  ${element}

@@ -298,6 +298,7 @@ The wage Calculation should have data
     Set Suite Variable  ${wage_result}  ${r1}
 
 The pulsar ${event} events should contain data for the company
+    Sleep  2s
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  
     ...    ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=700
     ${length}=  Get Length  ${events}
@@ -310,6 +311,7 @@ The pulsar ${event} events should contain data for the company
     END
 
 The event should contain the correct allocation
+    Sleep  2s
     Log Dictionary  ${event_result}[payload]
     Should Be Equal   ${event_result}[payload][personEssReference]   ${result}[person][person_ess_reference]   msg='The event does not contain the correct person reference'
     Log List  ${event_result}[payload][wageElementAllocationDeltas]

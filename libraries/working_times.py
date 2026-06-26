@@ -1,9 +1,11 @@
+import logging
 from typing import Dict, Optional, List
 import copy
 from libraries.execution_exception import ExecutionException
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from libraries.utils import calculate_global_period
 
+logger = logging.getLogger(__name__)
 class WorkingTimesBuilder:
     """Builder for creating and managing working times for structural employee agreements."""
 
@@ -90,6 +92,10 @@ class WorkingTimesBuilder:
             reference_date=reference_date,
         )
 
+    def get_working_time(self) -> List:
+        """Returns the current list of working times"""
+        return self.working_times
+
     def clear_working_times(self) -> "WorkingTimesBuilder":
         """Clear all working time periods."""
         self.working_times = []
@@ -133,14 +139,13 @@ class WorkingTimesBuilder:
         }
 
         body = self._merge_overrides(body, "working_times")
-
+        logger.info(f'for Agreement ID: {self.agreement_id}')
         response = await self.service.v2.structural_employee_agreements.by_id.working_times.put(
             self.client, self.agreement_id, body
         )
 
         if self.validate_responses and response.status not in [200, 204]:
             raise ExecutionException(f"Failed to register working times. Status: {response.status}, Body: {response.body}")
-
         return {"status": response.status, "body": response.body}
 
     async def build(self) -> Dict:
