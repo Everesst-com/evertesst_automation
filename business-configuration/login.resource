@@ -13,6 +13,7 @@ Login As Role
     ...                Supported roles: PAYROLL_OFFICER, OPERATOR, BUSINESS_ANALYST, CONFIGURATOR
     [Arguments]        ${env}   ${role}
     New Browser  ${BROWSER}  headless=false
+    New Context  acceptDownloads=true
     Set Browser Timeout  10s
     New Page  url=https://${env}.svevrsclsd001.everesst.kubeport.cegeka.com/business-configuration-ui
     # username
