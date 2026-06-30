@@ -1,22 +1,18 @@
 *** Settings ***
 Documentation     Tests for Payment Slip.
+Resource   tests/pulsar.resource
+
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
-Library    resources/test_helper_pulsar.py
 Library    resources/utils/json_helpers.py
 Library    libraries/wage-document.py
-Library    resources/api/pulsar/pulsar_cleanup.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
 
 *** Variables ***
-${client}
 ${report_created}
-${pulsar_client}
-${ENV}
 ${result}
 ${factory}
 ${start_date}
@@ -60,8 +56,8 @@ Verify that the payment slip is generated for a BLUE COLLAR employee
     Then The payment slip should be generated for the employee
     And The pulsar payment slip event should be generated for the employee
 
-Verify that the payment slip is generated for an employeewith a company car
-    [Documentation]    Verify that the payment slip is generated for an employeewith a company car.
+Verify that the payment slip is generated for an employee with a company car
+    [Documentation]    Verify that the payment slip is generated for an employee with a company car.
     [Tags]  C_6132   PaymentSlip   WhiteCollar  CompanyCar  Pulsar
     Given I have created a company, an employee and an agreement with a company car for that employee
     When I finalize the wages for the employee
