@@ -1,22 +1,16 @@
 *** Settings ***
 Documentation     Test for the error functionality regarding company cars.
+Resource   tests/pulsar.resource
+
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-
 Library    resources/test_helpers_todos.py
-Library    resources/test_helpers_events.py
-Library    resources/test_helper_pulsar.py
 Library    utils/json_helpers.py
-Library    resources/api/pulsar/pulsar_cleanup.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
 
 *** Variables ***
-${client}
 ${report_created}
-${pulsar_client}
-${ENV}
 ${setup}
 ${factory}
 ${car_id}
@@ -58,12 +52,6 @@ Verify that there will be an error event when there is a company car assigned to
     And The pulsar event AssignedCompanyCarsValidatedPublicEvent is created for ${car_reference} checking on error TYPE_OF_WAGE_CALCULATION
 
 *** Keywords ***
-Pulsar cleanup
-    ${pulsar_client}=  Open Pulsar Client  allow_log=True
-    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
-    ${pulsar_client}=  Open Pulsar Client
-    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
-
 I have created a company and a agreement
     ${c}=  Create Basic Agreement Setup   client=${client}
     Set Suite Variable    ${setup}   ${c}[1]
@@ -129,12 +117,3 @@ an error event is created internally
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the company
     Set Suite Variable    ${events}   ${event}
-
-The pulsar event ${event_type} is created for ${entity_id} checking on error ${key_to_check}
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}
-    ${length}=  Get Length  ${events}
-    Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
-    ${result}=  Find In Todo Event  todo_events=${events}  ess_ref=${entity_id}  validation_err=${key_to_check}
-    Log Dictionary  ${result}
-    ${length}=  Get Length  ${result}
-    Should Be True   ${length} > 0  msg="No validation error found for: ${key_to_check}"

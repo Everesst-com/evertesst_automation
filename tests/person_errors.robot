@@ -1,16 +1,13 @@
 *** Settings ***
 Documentation     Test for the error functionality regarding employees.
+Resource   tests/pulsar.resource
+
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library    resources/test_helpers_todos.py
-Library    resources/test_helpers_events.py
-Library    resources/test_helper_pulsar.py
 Library    utils/json_helpers.py
-Library    resources/api/pulsar/pulsar_cleanup.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
-
 
 *** Variables ***
 ${client}
@@ -73,12 +70,6 @@ Verify that there will be an error event per error when multiple errors are pres
     And The pulsar event PersonValidatedPublicEvent is created for ${person_id} checking all errors
     
 *** Keywords ***
-Pulsar cleanup
-    ${pulsar_client}=  Open Pulsar Client  allow_log=True
-    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
-    ${pulsar_client}=  Open Pulsar Client
-    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
-
 I have a created an employee
     ${c}=    Create Basic Person   client=${client}
     Set Suite Variable    ${person}   ${c}[1]
@@ -122,15 +113,6 @@ The TODO event contains the correct error ${error_to_check}
     ${event}=  Find Todo Event For Company  todo_events=${events}   company_ess_reference=${company}[company_ess_reference]
     Should Not Be Empty   ${event}  msg=TODO event with the expected error ${error_to_check} not found
     Log Dictionary   ${event}
-
-The pulsar event ${event_type} is created for ${entity_id} checking on error ${key_to_check}
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}
-    ${length}=  Get Length  ${events}
-    Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
-    ${result}=  Find In Todo Event  todo_events=${events}  ess_ref=${entity_id}  validation_err=${key_to_check}
-    Log Dictionary  ${result}
-    ${length}=  Get Length  ${result}
-    Should Be True   ${length} > 0  msg="No validation error found for: ${key_to_check}"
 
 The pulsar event ${event_type} is created for ${entity_id} checking all errors
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}

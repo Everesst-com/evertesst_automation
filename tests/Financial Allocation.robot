@@ -1,24 +1,19 @@
 *** Settings ***
 Documentation     Tests for financial allocation of wages.
+Resource   tests/pulsar.resource
+
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library        resources/test_helpers.py
 Library        resources/test_helpers_wages.py
-Library        resources/test_helpers_events.py
-Library        resources/test_helper_pulsar.py
-Library        resources/api/pulsar/pulsar_cleanup.py
 Library        libraries/financial-allocation-service.py
 Library        ExceptionTracebackListener.py   ${report_created}   ERROR
-Library        Collections
 Library        JSONLibrary
 
 *** Variables ***
 ${result}
 ${report_created}
-${ENV}
-${client}
-${pulsar_client}
 ${factory}
 ${start_date}
 ${end_date}
@@ -156,12 +151,6 @@ Verify that the financial allocation is happening for a Flexi agreement with 2 c
     And The event should contain the correct allocation
 
 *** Keywords ***
-Pulsar cleanup
-    ${pulsar_client}=  Open Pulsar Client  allow_log=True
-    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
-    ${pulsar_client}=  Open Pulsar Client
-    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
-
 I create a company, an employee and an Managing Director contract for that employee
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}  prefix=fatst   agreement_type=managing_director  wage_validation_end_date=${wage_period_end_date}

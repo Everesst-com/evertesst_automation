@@ -1,15 +1,13 @@
 *** Settings ***
 Documentation     Test for the error functionality regarding managing director agreements.
+Resource   tests/pulsar.resource
+
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library    resources/test_helpers_todos.py
-Library    resources/test_helpers_events.py
-Library    resources/test_helper_pulsar.py
 Library    utils/json_helpers.py
-Library    resources/api/pulsar/pulsar_cleanup.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
 
 *** Variables ***
 ${client}
@@ -95,12 +93,6 @@ Verify that there will be an error event when there is an invalid extended wage 
     And The pulsar event ExtendedWageCalculationEndDateValidatedPublicEvent is created for ${agreement_reference} checking on error EXTENDED_WAGE_CALCULATION_END_DATE
 
 *** Keywords ***
-Pulsar cleanup
-    ${pulsar_client}=  Open Pulsar Client  allow_log=True
-    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
-    ${pulsar_client}=  Open Pulsar Client
-    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
-
 I have created a company and an agreement for a managing director
     ${c}=  Create Basic Agreement Setup  client=${client}   agreement_type=MANAGING_DIRECTOR
     Set Suite Variable    ${setup}   ${c}[1]
@@ -154,12 +146,3 @@ an error event is created internally
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the company
     Set Suite Variable   ${events}   ${event}
-
-The pulsar event ${event_type} is created for ${entity_id} checking on error ${key_to_check}
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}
-    ${length}=  Get Length  ${events}
-    Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
-    ${result}=  Find In Todo Event  todo_events=${events}  ess_ref=${entity_id}  validation_err=${key_to_check}
-    Log Dictionary  ${result}
-    ${length}=  Get Length  ${result}
-    Should Be True   ${length} > 0  msg="No validation error found for: ${key_to_check}"
