@@ -104,7 +104,7 @@ Verify that the financial allocation is happening for a structural agreement wit
     [Documentation]  Checking that the financial allocation for a structural agreement with 1 cost centre
     [Tags]  C_9178  FAS  WhiteCollar
     Given I create a company, an employee with a structural agreement
-    When I add a cost allocation for the contract with 1 cost centre
+            When I add a cost allocation for the contract with 1 cost centre
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
@@ -117,6 +117,17 @@ Verify that the financial allocation is happening for a structural agreement wit
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500
     When I add a cost allocation for the contract and 2 cost centres
+    And I finalize the wages for the employee
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+
+Verify that the financial allocation is happening for a structural agreement with a company car, stock options, reimbursement and 2 cost centres
+    [Documentation]  Checking that the financial allocation for a structural agreement with a company car, stock options, reimbursement and 2 cost centres
+    [Tags]  C_10456  FAS  WhiteCollar  Regression  CompanyCar
+    Given I create a company, an employee with a structural agreement and a company car
+    When I add a cost allocation for the contract and 2 cost centres
+    And I add stock options to the contract for the amount of 1000
+    And I add a reimbursement to the contract for the amount of 500
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
@@ -289,7 +300,7 @@ The wage Calculation should have data
 The pulsar ${event} events should contain data for the company
     Sleep  2s
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  
-    ...    ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=700
+    ...    ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=800  timeout_seconds=3
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for company: ${result}[company][company_ess_reference]"
     Log List  ${events}

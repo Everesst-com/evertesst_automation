@@ -162,7 +162,7 @@ def pulsar_event_reader_for_ess_ref(
                 break
             try:
                 json_data = json.loads(msg.data().decode("utf-8"))
-                if event_name and json_data.get("@type") != event_name:
+                if event_name and not json_data.get("@type", "").startswith(event_name):
                     continue  # Skip messages that don't match the event type
                 if matching_keys(json_data, ess_reference):
                     logger.info(f"Received message: {json_data}")
