@@ -2,6 +2,7 @@
 Library          Browser
 Resource         login.resource
 Resource         company_and_agreement.resource
+Suite Setup      I create a company and an agreement
 
 *** Variables ***
 ${ENV}
@@ -9,19 +10,16 @@ ${ENV}
 *** Test Cases ***
 Verify thatOPERATOR can view Wage concept "basisloon"
     Given Login As Role    ${ENV}    OPERATOR
-    And I create a company and an agreement
     And Search Wage Concept By Name Joint Committee And Company   ${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
 
 Verify that CONFIGURATOR can view Wage concept "basisloon"
     Given Login As Role    ${ENV}    CONFIGURATOR
-    And I create a company and an agreement
     And Search Wage Concept By Name Joint Committee And Company   ${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
 
 Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
     Given Login As Role    ${ENV}    PAYROLL_OFFICER
-    And I create a company and an agreement
     And Search Wage Concept By Name Joint Committee And Company   ${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
 
