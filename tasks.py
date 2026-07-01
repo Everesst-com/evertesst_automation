@@ -59,7 +59,7 @@ def collect(c):
     project_root = Path.cwd()
     env = {"PYTHONPATH": str(project_root)}
     c.run(
-        'robot -P ./libraries -P ./resources -P ./ -P ./tests -d results --dryrun ./tests',
+        'robot -P ./libraries -P ./resources -P ./ -P ./tests -d results --dryrun ./',
         env=env
     )
 
