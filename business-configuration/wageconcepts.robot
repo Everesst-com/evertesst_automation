@@ -8,29 +8,38 @@ Suite Setup      I create a company and an agreement
 ${ENV}
 
 *** Test Cases ***
-Verify thatOPERATOR can view Wage concept "basisloon"
+Verify that OPERATOR can view Wage concept "basisloon"
     Given Login As Role    ${ENV}    OPERATOR
-    And Search Wage Concept By Name Joint Committee And Company   ${result}[company][company_ess_reference]
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Basisloon
+    ...    joint_committee=200
+    ...    company=${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
 
 Verify that CONFIGURATOR can view Wage concept "basisloon"
     Given Login As Role    ${ENV}    CONFIGURATOR
-    And Search Wage Concept By Name Joint Committee And Company   ${result}[company][company_ess_reference]
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Basisloon
+    ...    joint_committee=200
+    ...    company=${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
 
 Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
     Given Login As Role    ${ENV}    PAYROLL_OFFICER
-    And Search Wage Concept By Name Joint Committee And Company   ${result}[company][company_ess_reference]
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Basisloon
+    ...    joint_committee=200
+    ...    company=${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
 
 *** Keywords ***
 
 Search Wage Concept By Name Joint Committee And Company
-    [Arguments]    ${company}
+    [Arguments]    ${name}    ${joint_committee}    ${company}
     Click    [data-testid="wage-concept-name-search-input"] svg
-    Click    role=option[name="Basisloon"]
+    Click    role=option[name="${name}"]
     Click    [data-testid="joint-committee-search-input"] svg
-    Click    role=option[name="200"]
+    Click    role=option[name="${joint_committee}"]
     Click    [data-testid="company-search-input"]
     Fill Text    [data-testid="company-search-input"]    ${company}
     Click    [data-testid="company-search-dropdown-option"]
