@@ -28,7 +28,7 @@ ${wage_period_end_date}
 Verify that after the wage calculation is finalized, the social security event contains the correct data
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event
     [Tags]   C_5798   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  Regression  Pulsar
-    Given I have created a company, an employee and a agreement
+    Given I have created a company, an employee and an agreement
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
@@ -79,7 +79,7 @@ Verify that after the wage calculation is finalized, the social security event c
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
     And The calculation added event should contain the correct data
 *** Keywords ***
-I have created a company, an employee and a agreement
+I have created a company, an employee and an agreement
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}  prefix=tst   wage_validation_end_date=${wage_period_end_date}   
     Set Suite Variable    ${result}   ${c}[1]
