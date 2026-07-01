@@ -16,6 +16,15 @@ Verify that OPERATOR can view Wage concept "basisloon"
     ...    company=${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
 
+Verify that OPERATOR can change Wage concepts on Joint Committee level
+    Given Login As Role    ${ENV}    OPERATOR
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Transportvergoeding
+    ...    joint_committee=200
+    ...    company=${result}[company][company_ess_reference]
+    And Wage concept search results should be visible
+    Then I adjust the bicycle allowance
+
 Verify that CONFIGURATOR can view Wage concept "basisloon"
     Given Login As Role    ${ENV}    CONFIGURATOR
     And Search Wage Concept By Name Joint Committee And Company
@@ -24,6 +33,15 @@ Verify that CONFIGURATOR can view Wage concept "basisloon"
     ...    company=${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
 
+Verify that CONFIGURATOR can change Wage concepts on Joint Committee level
+    Given Login As Role    ${ENV}    CONFIGURATOR
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Transportvergoeding
+    ...    joint_committee=200
+    ...    company=${result}[company][company_ess_reference]
+    And Wage concept search results should be visible
+    Then I adjust the bicycle allowance
+
 Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
     Given Login As Role    ${ENV}    PAYROLL_OFFICER
     And Search Wage Concept By Name Joint Committee And Company
@@ -31,6 +49,16 @@ Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
     ...    joint_committee=200
     ...    company=${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
+
+Verify that PAYROLL_OFFICER cannot change Wage concepts on Joint Committee level
+    Given Login As Role    ${ENV}    PAYROLL_OFFICER
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Transportvergoeding
+    ...    joint_committee=200
+    ...    company=${result}[company][company_ess_reference]
+    And Wage concept search results should be visible
+    Then The edit button is not visible
+
 
 *** Keywords ***
 
@@ -51,3 +79,15 @@ I navigate to the wage concept overview
 
 Wage concept search results should be visible
     Wait For Elements State    [data-testid="wage-concept-search-results-header"]    visible
+
+I adjust the bicycle allowance
+    Click    [data-testid="wage-concept-edit-deviate-button"]
+    Click    [data-testid="transport-allowance-amount-per-km-input"]
+    Fill Text    [data-testid="transport-allowance-amount-per-km-input"]    0.25
+    Click    [data-testid="wage-concept-edit-submit-button"]
+    Wait For Elements State    text=Aanpassing loonbegrip    visible
+
+The edit button is not visible
+    ${visible}=    Run Keyword And Return Status
+    ...    Wait For Elements State    [data-testid="wage-concept-edit-deviate-button"]    visible    timeout=3s
+    Should Be Equal    ${visible}    ${FALSE}

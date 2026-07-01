@@ -128,7 +128,7 @@ The calculation results should reflect the progressive work resumption correctly
 I add the part-time credit leave to the agreement
     ${start_day}=  Get Date  day=1  month=3
     ${end_day}=  Get Date  day=31  month=5
-    ${career_break}=  Create Dictionary  type  FULL_TIME_TIME_CREDIT  hours  8
+    ${career_break}=  Create Dictionary  type  PART_TIME_TIME_CREDIT  hours  8
     ${day1}=  Create Day  day_number=1  employmentHour=8
     ${day2}=  Create Day  day_number=2  employmentHour=8
     ${day3}=  Create Day  day_number=3  employmentHour=8  careerBreaks=${career_break}
