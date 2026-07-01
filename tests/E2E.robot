@@ -1,24 +1,23 @@
 *** Settings ***
 Documentation     Tests for public events for different employment types.
+
+Resource   tests/pulsar.resource
+
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library        resources/test_helpers.py
 Library        resources/test_helpers_wages.py
-Library        resources/test_helpers_events.py
-Library        resources/test_helper_pulsar.py
-Library        resources/api/pulsar/pulsar_cleanup.py
 Library        actions/event_catalog.py
 Library        utils/json_helpers.py
 Library        ExceptionTracebackListener.py   ${report_created}   ERROR
-Library        Collections
 
 *** Variables ***
-${result}
-${report_created}
-${ENV}
 ${pulsar_client}
 ${client}
+${ENV}
+${result}
+${report_created}
 ${factory} 
 ${wage_result}
 ${wage_validation_end_date}
@@ -165,12 +164,6 @@ Verify that the different public events are generated for a Managing Director af
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
 
 *** Keywords ***
-Pulsar cleanup
-    ${pulsar_client}=  Open Pulsar Client  allow_log=True
-    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
-    ${pulsar_client}=  Open Pulsar Client
-    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
-
 I create a company, an employee and an white collar contract for that employee
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
