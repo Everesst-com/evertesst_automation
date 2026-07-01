@@ -89,5 +89,5 @@ I adjust the bicycle allowance
 
 The edit button is not visible
     ${visible}=    Run Keyword And Return Status
-    ...    Wait For Elements State    [data-testid="wage-concept-edit-deviate-button"]    visible    timeout=3s
+    ...    Wait For Elements State    [data-testid="wage-concept-edit-deviate-button"]    visible    timeout=5s
     Should Be Equal    ${visible}    ${FALSE}
