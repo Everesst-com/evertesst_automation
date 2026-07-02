@@ -1,11 +1,11 @@
 *** Settings ***
 Documentation     Tests for financial allocation of wages.
 Resource   tests/pulsar.resource
+Resource   tests/career_breaks.resource
 
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library        resources/test_helpers.py
 Library        resources/test_helpers_wages.py
 Library        libraries/financial-allocation-service.py
 Library        ExceptionTracebackListener.py   ${report_created}   ERROR
@@ -103,7 +103,7 @@ Verify that the financial allocation is happening for a structural agreement wit
     [Documentation]  Checking that the financial allocation for a structural agreement with 1 cost centre
     [Tags]  C_9178  FAS  WhiteCollar
     Given I create a company, an employee with a structural agreement
-            When I add a cost allocation for the contract with 1 cost centre
+    When I add a cost allocation for the contract with 1 cost centre
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
@@ -115,7 +115,15 @@ Verify that the financial allocation is happening for a structural agreement wit
     When I add a cost allocation for the contract and 2 cost centres
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500
+    And I finalize the wages for the employee
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+
+Verify that the financial allocation is happening for a structural agreement with change in work-times
+    [Tags]  FAS  WhiteCollar  WorktimeChange
+    Given I create a company, an employee with a structural agreement
     When I add a cost allocation for the contract and 2 cost centres
+    And I add the Full-time credit leave to the agreement
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
@@ -131,6 +139,9 @@ Verify that the financial allocation is happening for a structural agreement wit
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
     And The pulsar Co2ContributionsAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+    And The pulsar EmployerSocialSecurityAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
 
 Verify that when I enable the IPA for a company with 1 cost centre the correct events are emitted
     [Documentation]  Checking that when I enable the IPA for a company the correct events are emitted
@@ -159,6 +170,8 @@ Verify that the financial allocation is happening for a Flexi agreement with 2 c
     When I add a cost allocation for the contract and 2 cost centres
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+    And The pulsar EmployerSocialSecurityAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 *** Keywords ***
