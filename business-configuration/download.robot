@@ -10,6 +10,7 @@ ${ENV}
 
 *** Test Cases ***
 Verify that CONFIGURATOR can download Basisloon
+    [Tags]  UI
     Given Login As Role    ${ENV}    CONFIGURATOR
     When I navigate to the download page
     And I select the wage element Basisloon
@@ -17,6 +18,7 @@ Verify that CONFIGURATOR can download Basisloon
     Then I can download the active configurations
 
 Verify that PAYROLL_OFFICER can download Basisloon
+    [Tags]  UI
     Given Login As Role    ${ENV}    PAYROLL_OFFICER
     When I navigate to the download page
     And I select the wage element Basisloon
@@ -24,6 +26,7 @@ Verify that PAYROLL_OFFICER can download Basisloon
     Then I can download the active configurations
 
 Verify that OPERATOR can download Basisloon
+    [Tags]  UI
     Given Login As Role    ${ENV}    OPERATOR
     When I navigate to the download page
     And I select the wage element Basisloon

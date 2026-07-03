@@ -15,6 +15,7 @@ ${wage_result}
 *** Test Cases ***
 
 Verify that I can change the config of Meal voucher when I'm logged in as configurator
+    [Tags]  UI
     Given Login As Role  ${ENV}   CONFIGURATOR
     And I create a company and an agreement
     When I select the wage element meal voucher

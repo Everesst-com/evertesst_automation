@@ -7,6 +7,7 @@ ${ENV}
 
 *** Test Cases ***
 Verify that BUSINESS_ANALYST cannot view wage concepts
+    [Tags]  UI
     Given Login As Role    ${ENV}    BUSINESS_ANALYST
     Then Acces to wage concepts should be denied
 

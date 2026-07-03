@@ -9,6 +9,7 @@ ${ENV}
 
 *** Test Cases ***
 Verify that OPERATOR can view Wage concept "basisloon"
+    [Tags]  UI
     Given Login As Role    ${ENV}    OPERATOR
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Basisloon
@@ -17,6 +18,7 @@ Verify that OPERATOR can view Wage concept "basisloon"
     Then Wage concept search results should be visible
 
 Verify that OPERATOR can change Wage concepts on Joint Committee level
+    [Tags]  UI
     Given Login As Role    ${ENV}    OPERATOR
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Transportvergoeding
@@ -26,6 +28,7 @@ Verify that OPERATOR can change Wage concepts on Joint Committee level
     Then I adjust the bicycle allowance
 
 Verify that CONFIGURATOR can view Wage concept "basisloon"
+    [Tags]  UI
     Given Login As Role    ${ENV}    CONFIGURATOR
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Basisloon
@@ -34,6 +37,7 @@ Verify that CONFIGURATOR can view Wage concept "basisloon"
     Then Wage concept search results should be visible
 
 Verify that CONFIGURATOR can change Wage concepts on Joint Committee level
+    [Tags]  UI
     Given Login As Role    ${ENV}    CONFIGURATOR
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Transportvergoeding
@@ -43,6 +47,7 @@ Verify that CONFIGURATOR can change Wage concepts on Joint Committee level
     Then I adjust the bicycle allowance
 
 Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
+    [Tags]  UI
     Given Login As Role    ${ENV}    PAYROLL_OFFICER
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Basisloon
@@ -51,6 +56,7 @@ Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
     Then Wage concept search results should be visible
 
 Verify that PAYROLL_OFFICER cannot change Wage concepts on Joint Committee level
+    [Tags]  UI
     Given Login As Role    ${ENV}    PAYROLL_OFFICER
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Transportvergoeding
@@ -58,7 +64,6 @@ Verify that PAYROLL_OFFICER cannot change Wage concepts on Joint Committee level
     ...    company=${result}[company][company_ess_reference]
     And Wage concept search results should be visible
     Then The edit button is not visible
-
 
 *** Keywords ***
 
