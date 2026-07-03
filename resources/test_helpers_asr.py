@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 def get_workdays_in_period(start_date: str, end_date: str) -> dict:
     """
-    Docstring for get_workdays_in_period
+    This function calculates the number of work days and work hours in a given period, as well as the worked hours after subtracting 40 hours.
     
     :param start_date: Description
     :type start_date: str

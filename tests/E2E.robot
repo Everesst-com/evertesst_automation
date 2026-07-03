@@ -1,7 +1,7 @@
 *** Settings ***
 Documentation     Tests for public events for different employment types.
 
-Resource   tests/pulsar.resource
+Resource   tests/resources/pulsar.resource
 
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}

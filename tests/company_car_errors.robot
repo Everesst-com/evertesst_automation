@@ -1,6 +1,6 @@
 *** Settings ***
 Documentation     Test for the error functionality regarding company cars.
-Resource   tests/pulsar.resource
+Resource   tests/resources/pulsar.resource
 
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}

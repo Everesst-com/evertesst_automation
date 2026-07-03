@@ -1,6 +1,6 @@
 *** Settings ***
 Documentation     Tests for Payment Slip.
-Resource   tests/pulsar.resource
+Resource   tests/resources/pulsar.resource
 
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
