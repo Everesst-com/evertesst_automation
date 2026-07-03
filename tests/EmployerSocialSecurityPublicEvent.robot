@@ -1,7 +1,7 @@
 *** Settings ***
 Documentation     Tests for wage calculation for different employee types and the result in the social security event
 
-Resource   tests/pulsar.resource
+Resource   tests/resources/pulsar.resource
 
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}

@@ -76,5 +76,10 @@
     "cSpell.ignorePaths": [
         "**/bankcodes**",
         "**/bics**",
-    ]
+    ],
+    "python.testing.pytestArgs": [
+        "."
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true
 }

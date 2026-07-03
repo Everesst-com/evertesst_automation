@@ -1,6 +1,6 @@
 *** Settings ***
 Documentation     Test suite for verifying TODO events are created for structural employee agreement configurations.
-Resource   tests/pulsar.resource
+Resource   tests/resources/pulsar.resource
 
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}

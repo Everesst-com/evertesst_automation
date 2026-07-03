@@ -1,6 +1,11 @@
+import logging
 import numpy as np
+import pandas as pd
+
 from datetime import datetime, timezone
 from dateutil.relativedelta import relativedelta
+logger = logging.getLogger(__name__)
+
 
 def get_date(year: int = None, month: int = None, day: int = None,
         years: int = None, months: int = None, days: int = None):
@@ -16,7 +21,7 @@ def get_date(year: int = None, month: int = None, day: int = None,
         days: Relative days offset
     """
     now = datetime.now(timezone.utc)
-    
+
     delta_kwargs = {}
     if year is not None:
         delta_kwargs['year'] = year
@@ -51,6 +56,13 @@ def get_workdays(start_date: str, end_date: str) -> int:
         Number of business days between start_date and end_date
     """
     return np.busday_count(start_date, end_date)
+
+def get_workdays_including_last_day(start_date: str, end_date: str) -> int:
+    """
+    Calculate the number of business days between two 
+    """
+    days = pd.bdate_range(start_date, end_date)
+    return len(days)
 
 def get_weekdays(start_date: str, end_date: str, day: str) -> int:
     """Calculate the number of specific weekdays between two dates.
@@ -145,3 +157,69 @@ def get_performance_period() -> tuple[str, str]:
             return start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d")
 
     raise ValueError("No valid performance period found within the 6-month window")
+
+def get_workdays_in_period(
+    start_date: str,
+    end_date: str,
+    hours_per_day: int = 8
+) -> dict:
+    """
+    This function calculates the number of work days and work hours 
+    in a given period, as well as the worked hours after subtracting 40 hours.
+    
+    :param start_date: Description
+    :type start_date: str
+    :param end_date: Description
+    :type end_date: str
+    :param hours_per_day: The number of hours worked per day
+    :type hours_per_day: int
+    :return: Description
+    :rtype: dict
+    """
+    logger.info(f"Calculating workdays in period from {start_date} to {end_date}")
+    work_days = get_workdays(start_date=start_date, end_date=end_date)
+    logger.info(f"Number of work days: {work_days}")
+    work_hours = work_days * hours_per_day
+    worked_hours = work_hours - 40
+    return {
+        "work_days": work_days,
+        "work_hours": work_hours,
+        "worked_hours": worked_hours
+    }
+
+def get_weekdays_in_period(start_date: str,
+    end_date: str,
+    hours_per_day: int,
+    excluded_days: list[str] = None,
+) -> dict:
+    """
+    Calculate the number of week days and work hours in a period, excluding specified days.
+    
+    :param start_date: the start date of the period
+    :type start_date: str
+    :param end_date: The end date of the period
+    :type end_date: str
+    :param excluded_days: The list of days to exclude (e.g., ["Mon", "Fri"])
+    :type excluded_days: list[str]
+    :param hours_per_day: The number of hours worked per day
+    :type hours_per_day: int
+    :rtype: dict
+    """
+    logger.info(f"Calculating workdays in period from {start_date} to {end_date}")
+    #all_workdays = get_workdays(start_date=start_date, end_date=end_date)
+    all_workdays = get_workdays_including_last_day(start_date=start_date, end_date=end_date)
+    logger.info(f"Number of work days: {all_workdays}")
+    workdays = all_workdays
+    for day in excluded_days:
+        excluded_day = get_weekdays(start_date=start_date, end_date=end_date, day=day)
+        logger.info(f"Excluding for {day}, number:{excluded_day} from total workdays")
+        workdays = workdays - excluded_day
+    logger.info(f"Total workdays between {start_date} and {end_date}: {workdays}")
+    #mondays = get_weekdays(start_date=start_date, end_date=end_date, day="Mon")
+    #fridays = get_weekdays(start_date=start_date, end_date=end_date, day="Fri")
+    #workdays = all_workdays - mondays - fridays
+    work_hours = workdays * hours_per_day
+    return {
+        "work_days": workdays,
+        "work_hours": work_hours
+    }
