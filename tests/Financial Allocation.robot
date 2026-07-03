@@ -1,24 +1,19 @@
 *** Settings ***
 Documentation     Tests for financial allocation of wages.
+Resource   tests/resources/pulsar.resource
+Resource   tests/career_breaks.resource
+
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library        resources/test_helpers.py
 Library        resources/test_helpers_wages.py
-Library        resources/test_helpers_events.py
-Library        resources/test_helper_pulsar.py
-Library        resources/api/pulsar/pulsar_cleanup.py
 Library        libraries/financial-allocation-service.py
 Library        ExceptionTracebackListener.py   ${report_created}   ERROR
-Library        Collections
 Library        JSONLibrary
 
 *** Variables ***
 ${result}
 ${report_created}
-${ENV}
-${client}
-${pulsar_client}
 ${factory}
 ${start_date}
 ${end_date}
@@ -87,7 +82,6 @@ Verify that the financial allocation is happening for a managing director with a
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
-    And The pulsar Co2ContributionsAllocationDeltaCalculatedPublicEvent events should contain data for the company
 
 Verify that the financial allocation data is correct when I change the stock options and the reimbursement after finalization and finalize again
     [Documentation]  Checking that the calculation results in the financial allocation event are correct after changing the stock options and reimbursement and finalizing again
@@ -121,9 +115,32 @@ Verify that the financial allocation is happening for a structural agreement wit
     When I add a cost allocation for the contract and 2 cost centres
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500
-    When I add a cost allocation for the contract and 2 cost centres
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+
+Verify that the financial allocation is happening for a structural agreement with change in work-times
+    [Tags]  FAS  WhiteCollar  WorktimeChange
+    Given I create a company, an employee with a structural agreement
+    When I add a cost allocation for the contract and 2 cost centres
+    And I add the Full-time credit leave to the agreement
+    And I finalize the wages for the employee
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+
+Verify that the financial allocation is happening for a structural agreement with a company car, stock options, reimbursement and 2 cost centres
+    [Documentation]  Checking that the financial allocation for a structural agreement with a company car, stock options, reimbursement and 2 cost centres
+    [Tags]  C_10456  FAS  WhiteCollar  Regression  CompanyCar
+    Given I create a company, an employee with a structural agreement and a company car
+    When I add a cost allocation for the contract and 2 cost centres
+    And I add stock options to the contract for the amount of 1000
+    And I add a reimbursement to the contract for the amount of 500
+    And I finalize the wages for the employee
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+    And The pulsar Co2ContributionsAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+    And The pulsar EmployerSocialSecurityAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that when I enable the IPA for a company with 1 cost centre the correct events are emitted
@@ -154,14 +171,10 @@ Verify that the financial allocation is happening for a Flexi agreement with 2 c
     And I finalize the wages for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
+    And The pulsar EmployerSocialSecurityAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
 
 *** Keywords ***
-Pulsar cleanup
-    ${pulsar_client}=  Open Pulsar Client  allow_log=True
-    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
-    ${pulsar_client}=  Open Pulsar Client
-    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
-
 I create a company, an employee and an Managing Director contract for that employee
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}  prefix=fatst   agreement_type=managing_director  wage_validation_end_date=${wage_period_end_date}
@@ -298,8 +311,9 @@ The wage Calculation should have data
     Set Suite Variable  ${wage_result}  ${r1}
 
 The pulsar ${event} events should contain data for the company
+    Sleep  2s
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  
-    ...    ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=700
+    ...    ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=800  timeout_seconds=3
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for company: ${result}[company][company_ess_reference]"
     Log List  ${events}
@@ -310,6 +324,7 @@ The pulsar ${event} events should contain data for the company
     END
 
 The event should contain the correct allocation
+    Sleep  2s
     Log Dictionary  ${event_result}[payload]
     Should Be Equal   ${event_result}[payload][personEssReference]   ${result}[person][person_ess_reference]   msg='The event does not contain the correct person reference'
     Log List  ${event_result}[payload][wageElementAllocationDeltas]

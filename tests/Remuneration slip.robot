@@ -1,22 +1,20 @@
 *** Settings ***
 Documentation     Tests for Remuneration slip.
+Resource   tests/resources/pulsar.resource
+
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
-Library    resources/test_helper_pulsar.py
-Library    resources/api/pulsar/pulsar_cleanup.py
 Library    libraries/wage-document.py
 Library    resources/utils/json_helpers.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
 
 *** Variables ***
 ${client}
-${report_created}
 ${pulsar_client}
-${ENV}
+${report_created}
 ${result}
 ${factory}
 ${events}
@@ -52,12 +50,6 @@ Verify that the remuneration slip contains the correct Reimbursement
     And The remuneration slip contains the reimbursement with code ${reimbursement_code}
 
 *** Keywords ***
-Pulsar cleanup
-    ${pulsar_client}=  Open Pulsar Client  allow_log=True
-    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
-    ${pulsar_client}=  Open Pulsar Client
-    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
-
 I have a company and an employee with a managing director contract
     ${c}=    Create Base Setup  client=${client}  prefix=mdtst   agreement_type=managing_director
     Set Suite Variable    ${result}   ${c}[1]

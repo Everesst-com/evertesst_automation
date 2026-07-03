@@ -1,23 +1,19 @@
 *** Settings ***
 Documentation     Tests for wage calculation for different employee types and the result in the social security event
+
+Resource   tests/resources/pulsar.resource
+
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library    resources/test_helpers.py
-Library    resources/test_helpers_events.py
 Library    resources/test_helpers_wages.py
-Library    resources/test_helper_pulsar.py
 Library    libraries/social_security.py
-Library    resources/api/pulsar/pulsar_cleanup.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
 
 *** Variables ***
 ${result}
 ${report_created}
-${ENV}
-${client}
-${pulsar_client}
 ${factory}
 ${start_date}
 ${end_date}
@@ -32,7 +28,7 @@ ${wage_period_end_date}
 Verify that after the wage calculation is finalized, the social security event contains the correct data
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event
     [Tags]   C_5798   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  Regression  Pulsar
-    Given I have created a company, an employee and a agreement
+    Given I have created a company, an employee and an agreement
     When I finalize the wage calculation
     Then The wage calculation event should contain finalization data
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
@@ -83,13 +79,7 @@ Verify that after the wage calculation is finalized, the social security event c
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
     And The calculation added event should contain the correct data
 *** Keywords ***
-Pulsar cleanup
-    ${pulsar_client}=  Open Pulsar Client  allow_log=True
-    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
-    ${pulsar_client}=  Open Pulsar Client
-    Set Suite Variable  ${pulsar_client}  ${pulsar_client}
-
-I have created a company, an employee and a agreement
+I have created a company, an employee and an agreement
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}  prefix=tst   wage_validation_end_date=${wage_period_end_date}   
     Set Suite Variable    ${result}   ${c}[1]

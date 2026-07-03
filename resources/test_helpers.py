@@ -5,7 +5,7 @@ import asyncio
 
 from typing import Optional, Dict, List, Literal
 
-from resources.utils.date_helpers import get_date, convert_to_datetime, get_now, subtract_days
+from resources.utils.date_helpers import get_date, convert_to_datetime, get_now, subtract_days, get_workdays_in_period, get_weekdays_in_period
 from resources.wage_codes import Reimbursements
 
 from services.todo_service import service as TodoService
@@ -333,13 +333,15 @@ async def create_invalid_setup(
 
 async def add_career_break(
     factory:BuilderFactory,
-    agreement_ess_ref:str
+    agreement_id:str,
+    start_date:str,
+    end_date:str
 ) -> Dict:
     """This will add a career break"""
-    wt_builder = factory.create_working_times(agreement_id=agreement_ess_ref)
+    wt_builder = factory.create_working_times(agreement_id=agreement_id)
     wt_builder.add_working_time(
-        start_date=get_date(month=3, day=1),
-        end_date=get_date(month=3, day=31),
+        start_date=start_date,
+        end_date=end_date,
         days=[
             {"dayNumber": i, "employmentHours": 8,
              **({"careerBreaks": [{"type": "PART_TIME_PARENTAL_LEAVE", "hours": 8}]} if i == 3 else {})}
@@ -354,7 +356,7 @@ async def add_career_break(
 async def add_involuntary_part_times(
     factory:BuilderFactory,
     person_ess_reference:str,
-    agreement_ess_ref:str
+    agreement_id:str
 ) -> Dict:
     """This will add involuntary part time"""
     await factory.update_person_involuntary_part_times(
@@ -377,7 +379,7 @@ async def add_involuntary_part_times(
         ],
     )
     # Add working time schedules
-    wt_builder = factory.create_working_times(agreement_ess_ref)
+    wt_builder = factory.create_working_times(agreement_id)
     wt_builder.add_simple_weekly_schedule(
         start_date=get_date(month=1, day=1),
         end_date=get_date(month=6, day=30),
@@ -395,13 +397,13 @@ async def add_involuntary_part_times(
 
 async def add_progressive_work_resumption(
     factory:BuilderFactory,
-    agreement_ess_ref:str,
+    agreement_id:str,
     person_ess_ref:str
 ) -> Dict:
     """ this will add progressive work resumption"""
     # Add illness performance
     perf_builder = factory.create_performances(
-        agreement_id=agreement_ess_ref,
+        agreement_id=agreement_id,
         agreement_type="employee",
     )
     perf_builder.add_performance(
@@ -419,13 +421,15 @@ async def add_progressive_work_resumption(
                 "period": {
                     "startDate": f"{get_date(month=3, day=1)}",
                     "endDate": f"{get_date(month=3, day=31)}"
-                }
+                },
+                "initialMedicalAbsenceOrigin": "PRIVATE",
+                "initialMedicalAbsenceReason": "ILLNESS"
             }
         ],
     )
 
     # Add working time with progressive illness
-    wt_builder = factory.create_working_times(agreement_id=agreement_ess_ref)
+    wt_builder = factory.create_working_times(agreement_id=agreement_id)
     wt_builder.add_working_time(
         start_date=get_date(month=3, day=1),
         end_date=get_date(month=3, day=31),
@@ -435,7 +439,7 @@ async def add_progressive_work_resumption(
                 "employmentHours": 8,
                 **({"medicalAbsenceOfProgressiveWorkResumption": {
                     "type": "PROGRESSIVE_PRIVATE_ILLNESS",
-                    "hours": 4
+                    "hours": 8
                 }} if i in [1, 3, 5] else {})
             } if i < 6 else {"dayNumber": i}
             for i in range(1, 8)
@@ -445,11 +449,54 @@ async def add_progressive_work_resumption(
     result = await wt_builder.build()
     return result
 
+def create_day(
+    day_number:int,
+    employmentHour: Optional[float]=None,
+    careerBreaks: Optional[Dict]=None,
+    workSuspensions: Optional[Dict]=None
+)-> Dict:
+    """Will returns a Dict with the day info"""
+    working_time = {
+        "dayNumber": day_number,
+        "employmentHours": employmentHour,
+    }
+    if careerBreaks:
+        working_time["careerBreaks"] = [careerBreaks]
+    if workSuspensions:
+        working_time["workSuspensions"] = [workSuspensions]
+    return working_time
+
+def create_working_time(
+    start_date:str,
+    days:List[Dict],
+    denominator:float,
+    end_date:Optional[str]=None,
+)-> Dict:
+    """This will return a Dic with the working time"""
+    return{
+        "start_date": start_date, 
+        "end_date": end_date,
+        "referenceDate": "1990-01-01",
+        "denominator": denominator,
+        "days": days
+    }
+
+async def add_working_times_with_schedule(
+    factory:BuilderFactory,
+    agreement_id:str,
+    working_schedule:List[Dict]
+)->Dict:
+    """This will add a list of working times to a contract"""
+    wt_builder = factory.create_working_times(agreement_id=agreement_id)
+    wt_builder.add_working_times(working_schedule)
+    result = await wt_builder.build()
+    return result
+
 async def add_performance(
     factory:BuilderFactory,
     agreement_ess_ref:str
 ) -> Dict:
-    """This will add an performance"""
+    """This will add the performance code 0050"""
     perf_builder = factory.create_performances(
         agreement_id=agreement_ess_ref,
         agreement_type="employee",

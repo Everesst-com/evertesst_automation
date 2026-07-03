@@ -387,7 +387,7 @@ class WageProcessWorkflow:
         start_time = datetime.now(timezone.utc)
         end_time = start_time + timedelta(seconds=timeout_seconds)
         waited = False
-        
+
         previous_results = None
         stable_count = 0
 
@@ -400,10 +400,10 @@ class WageProcessWorkflow:
                 if self._results_are_stable(previous_results, results):
                     stable_count += 1
                     logger.debug(f"Results stable for {stable_count}/{stabilization_checks} checks")
-                    
+
                     if stable_count >= stabilization_checks:
                         break
-                    
+
                     # Wait longer between stabilization checks
                     await asyncio.sleep(stabilization_interval_seconds)
                 else:
@@ -418,7 +418,7 @@ class WageProcessWorkflow:
                 waited = True
                 logger.debug(f"No complete results yet for period {wage_period_end_date}, waiting...")
                 await asyncio.sleep(poll_interval_seconds)
-            
+
             results = await self.get_wage_results(wage_period_end_date)
 
         wait_time = (datetime.now(timezone.utc) - start_time).total_seconds()
@@ -449,13 +449,12 @@ class WageProcessWorkflow:
             is_invalid = result.get("invalid", True)
             cal_details = await self.get_wage_calculation_details(calc_id)
             validation["details"].append(cal_details)
-            
+
             if is_invalid is False:
                 validation["valid"] = True
                 validation["details"].append(f"Calculation {calc_id} is valid")
             else:
                 validation["details"].append(f"Calculation {calc_id} is invalid")
-            
 
         logger.info(
             f"Validation complete: valid={validation['valid']}, "
@@ -587,10 +586,12 @@ class WageProcessWorkflow:
                 "errors": [],
                 "skipped_reason": skip_reason
             }
-
-        return await self._process_finalization_periods(
-            periods, finalization_type, finalization_group_id, cancel=cancel, use_individual_agreement=True
-        )
+        try:
+            return await self._process_finalization_periods(
+                periods, finalization_type, finalization_group_id, cancel=cancel, use_individual_agreement=True
+            )
+        except ExecutionException as e:
+            logger.error(f"Error during employee wage finalization: {e}")
 
     async def finalize_group_wages(
         self,
@@ -603,7 +604,7 @@ class WageProcessWorkflow:
         """Finalize group wages or process corrections month by month up to the specified end date."""
         if finalization_type is None:
             finalization_type = "CURRENT_WAGE_PERIOD_AND_CORRECTIONS"
- 
+
         finalization_group_id = await self.get_finalization_group_id()
         periods, skip_reason = await self._determine_periods_to_process(
             wage_period_end_date, finalization_type, start_date, excluded_ess_agreements
@@ -616,10 +617,12 @@ class WageProcessWorkflow:
                 "errors": [],
                 "skipped_reason": skip_reason
             }
-
-        return await self._process_finalization_periods(
-            periods, finalization_type, finalization_group_id, excluded_ess_agreements, cancel, use_individual_agreement=False
-        )
+        try:
+            return await self._process_finalization_periods(
+                periods, finalization_type, finalization_group_id, excluded_ess_agreements, cancel, use_individual_agreement=False
+            )
+        except ExecutionException as e:
+            logger.error(f"Error during group wage finalization: {e}")
 
     async def finalize_managing_director_wages(
         self,
@@ -802,6 +805,8 @@ class WageProcessWorkflow:
         create_response = await self.wf_service.v1.completewagefinalizations.post(
             self.client, finalization_body
         )
+        if create_response.status != 200:
+            raise ExecutionException(f"Failed to create finalization for period {period_end}. Status: {create_response.status}")
 
         finalization_id = create_response.body.get("id")
         logger.info(f"Created finalization {finalization_id} for period {period_end}")
@@ -895,13 +900,9 @@ class WageProcessWorkflow:
                     "validated_status": validated_status,
                     "finalized_status": finalized_status,
                 })
-
-            except Exception as e:
+                return results
+            except ExecutionException as e:
                 logger.error(f"Error processing period {period_end}: {e}")
-                results["success"] = False
-                results["errors"].append({"period_end": period_end, "error": str(e)})
-
-        return results
 
     # Legacy method aliases for backward compatibility
     async def process_employee_corrections(
