@@ -5,9 +5,9 @@ from datetime import datetime, timedelta, timezone
 from dateutil.relativedelta import relativedelta
 from resources.utils.json_helpers import convert_payload_to_dict
 
-from services.employer_employee_service import service as EmployerEmployeeService
-from services.wage_finalization_component import service as WageFinalizationService
-from services.wage_determination_testsupport_component import service as WageDeterminationService
+from resources.services.employer_employee_service import service as EmployerEmployeeService
+from resources.services.wage_finalization_component import service as WageFinalizationService
+from resources.services.wage_determination_testsupport_component import service as WageDeterminationService
 from libraries.execution_exception import ExecutionException
 
 logger = logging.getLogger(__name__)

@@ -10,7 +10,7 @@ if _resources_path not in sys.path:
     sys.path.insert(0, _resources_path)
 
 from actions.wages import WageProcessWorkflow
-from services.employer_employee_service import service as EmployerEmployeeService
+from resources.services.employer_employee_service import service as EmployerEmployeeService
 from terminal import session_store
 from terminal.logger import log_wage_elements_added, log_wages_finalized
 from terminal.utils import parse_date
