@@ -1,12 +1,19 @@
+from datetime import datetime, timezone
 import time
 import json
+import logging
+from typing import List, Dict
+from pulsar import Timeout, ConsumerType, InitialPosition, PulsarException
 from resources.api.pulsar.pulsar_events import pulsar_events
 from resources.api.pulsar.pulsar_client import PulsarClient
-from pulsar import Timeout, ConsumerType, InitialPosition
-from typing import List, Dict
 
-import logging
 logger = logging.getLogger(__name__)
+
+def epoch_ms_to_utc(epoch_ms: int) -> str:
+    """Convert a Pulsar publish_timestamp() (epoch milliseconds) to a UTC ISO-8601 string."""
+    if not epoch_ms:
+        return ""
+    return datetime.fromtimestamp(epoch_ms / 1000, tz=timezone.utc).isoformat()
 
 def matching_keys(dictionary: Dict, search_string: str) -> List:
     """
@@ -93,9 +100,9 @@ def pulsar_event_reader(
                 logger.debug(f"Received msg {i}: {msg} with {msg.publish_timestamp}")
                 events.append(json.loads(msg.data().decode("utf-8")))
                 consumer.acknowledge(msg)
-            except Exception:
+            except ValueError:
                 consumer.negative_acknowledge(msg)
-    except Exception as e:
+    except PulsarException as e:
         logger.error(f"Error during message consumption: {e}")
     finally:
         consumer.unsubscribe()
@@ -170,7 +177,7 @@ def pulsar_event_reader_for_ess_ref(
                         "topic": pulsar_event,
                         "event": event_name,
                         "message_id": str(msg.message_id()),
-                        "publish_time": msg.publish_timestamp(),
+                        "publish_time": epoch_ms_to_utc(msg.publish_timestamp()),
                         "payload": json_data,
                         "properties": msg.properties()
                     })
@@ -178,13 +185,59 @@ def pulsar_event_reader_for_ess_ref(
                     logger.info(f"Message acknowledged: {json_data}")
                 else:
                     consumer.negative_acknowledge(msg)
-            except Exception as e:
+            except ValueError as e:
                 logger.error(f"Error processing message: {e}")
                 consumer.negative_acknowledge(msg)
-    except Exception as e:
+    except PulsarException as e:
         logger.error(f"Unexpected error during message consumption: {e}")
     finally:
         consumer.unsubscribe()
         consumer.close()
+
+    return events
+
+def pulsar_event_reader_for_ess_ref_with_retry(
+    pulsar_client: PulsarClient,
+    env: str,
+    event_name: str,
+    ess_reference: str,
+    timeout_seconds: int = 2,
+    timeout_milliseconds: int = 500,
+    max_retries: int = 3
+) -> List[Dict]:
+    """
+    Read Pulsar events for a specific event type and stop when a message
+    matching the given ess_reference is found, with retry logic.
+
+    Args:
+        pulsar_client: An open PulsarClient instance.
+        env: The environment you are testing on.
+        event_name: The name of the event you want to read.
+        ess_reference: The ESS reference to match in the message payload.
+        timeout_seconds: Total maximum time to keep consuming (default: 2).
+        timeout_milliseconds: Per-receive timeout window (default: 500 ms).
+        max_retries: Maximum number of retries if no matching message is found (default: 3).
+
+    Returns:
+        A list containing the matched message data, or an empty list if no match is found after retries.
+    """
+    events: List[Dict] = []
+    for attempt in range(max_retries):
+        logger.info(f"Attempt {attempt + 1} of {max_retries} to read Pulsar events.")
+        events = pulsar_event_reader_for_ess_ref(
+            pulsar_client=pulsar_client,
+            env=env,
+            event_name=event_name,
+            ess_reference=ess_reference,
+            timeout_seconds=timeout_seconds,
+            timeout_milliseconds=timeout_milliseconds
+        )
+        if events:
+            logger.info(f"Found matching events on attempt {attempt + 1}.")
+            break
+        time.sleep(0.4)  # Wait before retrying
+        logger.warning(f"No matching events found on attempt {attempt + 1}. Retrying...")
+    else:
+        logger.error(f"No matching events found after {max_retries} attempts.")
 
     return events

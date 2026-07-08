@@ -1,10 +1,11 @@
-from typing import Dict, Optional, Literal
 import copy
+import logging
+import httpx
+from typing import Dict, Optional, Literal
 from datetime import datetime
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from libraries.execution_exception import ExecutionException
-import logging
 logger = logging.getLogger(__name__)
 
 class CompanyCarBuilder:
@@ -174,7 +175,7 @@ class CompanyCarBuilder:
                     for car in response.body
                 )
             return False
-        except Exception:
+        except httpx.HTTPError:
             return False
 
     async def create_company_car(self):

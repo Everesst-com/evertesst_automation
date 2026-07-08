@@ -1,3 +1,4 @@
+import logging
 import secrets
 from typing import Dict, Literal, List
 
@@ -7,7 +8,6 @@ from libraries.personV2 import PersonV2
 from libraries.agreementV2 import AgreementV2
 from resources.actions.wages import WageProcessWorkflow
 
-import logging
 logger = logging.getLogger(__name__)
 
 async def create_company(client,
@@ -359,9 +359,9 @@ async def create_test_data(
     )
 
     if with_company_car:
-        company_car_data = await create_company_car_for_company(client, 
-            company_id, 
-            prefix, 
+        company_car_data = await create_company_car_for_company(client,
+            company_id,
+            prefix,
             agreement_id=agreement_data["agreement_id"],
             fuel_type=fuel_type,
             agreement_type=agreement_type)

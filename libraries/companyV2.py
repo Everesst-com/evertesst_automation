@@ -1,5 +1,6 @@
 import logging
 from typing import Optional, Dict
+import httpx
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from resources.services.contributions_deductions_component import service as ContributionsDeductionsService
@@ -74,7 +75,7 @@ class CompanyV2:
             self.end_date = end_date
             self.end_year = int(end_date[:4]) if end_date else None
         return self
-    
+
     def determine_quarter(self, date_str: str) -> str:
         """Determine the quarter for a given date string."""
         month = int(date_str[5:7])
@@ -114,7 +115,7 @@ class CompanyV2:
                 self.client, self.company_ess_reference
             )
             return response.body is not None and response.body != {}
-        except Exception:
+        except httpx.HTTPError:
             return False
 
     async def _check_contract_exists(self) -> bool:
@@ -124,7 +125,7 @@ class CompanyV2:
                 self.client, self.contract_ess_reference
             )
             return response.body is not None and response.body != {}
-        except Exception:
+        except httpx.HTTPError:
             return False
 
     async def create_onboarding(self) -> "CompanyV2":
@@ -183,7 +184,7 @@ class CompanyV2:
             raise ExecutionException(f"Failed to create onboarding. Status: {response.status}, Body: {response.body}")
         self.onboarding_id = response.body
         return self
-    
+
     async def create_person_onboarding(self, person_ess_reference: str) -> "CompanyV2":
         """Create person onboarding."""
         body = {
@@ -584,7 +585,7 @@ class CompanyV2:
                 quarter_ordinal=quarter[4:]
             )
             return response.body is not None and response.body != {}
-        except Exception:
+        except httpx.HTTPError:
             return False
 
     async def create_employer_target_group_deduction_rights(self) -> "CompanyV2":
