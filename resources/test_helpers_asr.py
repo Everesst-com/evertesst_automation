@@ -1,13 +1,14 @@
 import asyncio
 import secrets
+import logging
 from typing import Dict, List, Literal
 
-from utils.date_helpers import get_date, convert_to_datetime, get_workdays, get_weekdays, get_end_of_month, get_performance_period
 from libraries.factory import BuilderFactory
-from services.social_risk_declaration_service import service as SocialRiskDeclarationService
-from services.employer_employee_service import service as EmployerEmployeeService
 
-import logging
+from resources.services.social_risk_declaration_service import service as SocialRiskDeclarationService
+from resources.services.employer_employee_service import service as EmployerEmployeeService
+from resources.utils.date_helpers import get_date, convert_to_datetime, get_workdays, get_weekdays, get_end_of_month, get_performance_period
+
 logger = logging.getLogger(__name__)
 
 def get_workdays_in_period(start_date: str, end_date: str) -> dict:

@@ -1,7 +1,7 @@
 *** Settings ***
 Documentation     Tests for financial allocation of wages.
 Resource   tests/resources/pulsar.resource
-Resource   tests/career_breaks.resource
+Resource   tests/resources/career_breaks.resource
 
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}

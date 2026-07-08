@@ -4,7 +4,7 @@ from typing import Dict
 from libraries.factory import BuilderFactory
 #from resources.test_helpers_events import find_event_in_payloads
 from resources.utils.date_helpers import get_date
-from services.employer_employee_service import service as EmployerEmployeeService
+from resources.services.employer_employee_service import service as EmployerEmployeeService
 
 import logging
 logger = logging.getLogger(__name__)

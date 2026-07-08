@@ -2,15 +2,15 @@
 import secrets
 import logging
 import asyncio
-
 from typing import Optional, Dict, List, Literal
 
+from resources.services.todo_service import service as TodoService
+from resources.services.employer_employee_service import service as EmployerEmployeeService
+from resources.services.settlement_service import service as SettlementService
 from resources.utils.date_helpers import get_date, convert_to_datetime, get_now, subtract_days, get_workdays_in_period, get_weekdays_in_period
 from resources.wage_codes import Reimbursements
 
-from services.todo_service import service as TodoService
-from services.employer_employee_service import service as EmployerEmployeeService
-
+from libraries.execution_exception import ExecutionException
 from libraries.factory import BuilderFactory
 from libraries.debt import DebtBuilder
 from libraries.reimbursements import RegisterReimbursementsBuilder
@@ -552,10 +552,6 @@ async def change_basic_wage_for_agreement(
         full_time_basic_wage=new_wage
     )
 
-# async def change_imposed_wage_advances(factory:BuilderFactory, agreement_ess_ref:str, value:float) -> Dict:
-#     result = await factory.update_agreement_imposed_gross_wage_elements()
-#     return result
-
 async def get_company_endpoint(endpoint_path: str):
     """
     Get the correct company endpoint.
@@ -864,3 +860,54 @@ async def add_vacation_certificate(
         taken_vacations = taken_vacations
     )
     return result
+
+async def impose_advances(
+    client,
+    setup: Dict,
+    amount: float,
+    start_date: str,
+    end_date: str|None = None,
+) -> Dict:
+    """
+    Helper for imposing advances on an agreement.
+    setup: The agreement setup dict
+    amount: The amount to be imposed as advance
+    start_date: The start date of the imposed advance
+    end_date: The end date of the imposed advance (optional)
+    """
+    imposed_advances = {
+        "period": {
+            "startDate": start_date,
+            "endDate": end_date
+        },
+        "imposedWageAdvances": [
+            {
+                "period": {
+                    "startDate": start_date,
+                    "endDate": end_date
+                },
+                "amount": amount,
+            }
+        ]
+    }
+    response_imposed_wage = await put_agreement_data(client, setup, "imposed_wage_advances", imposed_advances)
+    if response_imposed_wage.status !=  204:
+        raise ExecutionException(f"Failed to impose advances: {response_imposed_wage.status} - {response_imposed_wage.text}")
+
+    return response_imposed_wage
+
+async def create_wage_advances_settlements(client, start_date: str, wageCalculationIds: List[str]) -> Dict:
+    """
+    Helper for creating wage advances settlements.
+    """
+    #post settlement
+    settlement_data = {
+        "paymentExecutionDate":  start_date,
+        "wageCalculationIds": wageCalculationIds
+    }
+    logger.info(f"Creating wage advances settlements with data: {settlement_data}")
+    response = await SettlementService.v1.wage_advances_settlements.post(client,settlement_data)
+    if response.status !=201:
+        raise ExecutionException(f"Failed to post settlement: {response.status} - {response.text}")
+
+    return response

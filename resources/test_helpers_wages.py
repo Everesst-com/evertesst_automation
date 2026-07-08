@@ -1,10 +1,10 @@
 import asyncio
 from typing import Dict, Optional, List
 
-from utils.date_helpers import convert_to_datetime, get_now
+from resources.utils.date_helpers import convert_to_datetime, get_now
 from libraries.factory import BuilderFactory
 from resources.actions.wages import WageProcessWorkflow
-from services.wage_document_component import service as WageDocumentComponentService
+from resources.services.wage_document_component import service as WageDocumentComponentService
 
 import logging
 logger = logging.getLogger(__name__)
