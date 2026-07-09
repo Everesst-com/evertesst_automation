@@ -71,10 +71,17 @@
         "WECH",
         "worktime",
         "workbonus",
-        "ZIMA"
+        "ZIMA",
+        "lijn",
+        "MIVB",
+        "BRUPASS",
+        "BRUPASS_XL",
     ],
     "cSpell.ignorePaths": [
         "**/bankcodes**",
         "**/bics**",
     ],
+    "cSpell.ignoreRegExpList": [
+        "tst"
+    ]
 }
