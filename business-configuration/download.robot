@@ -14,7 +14,7 @@ Verify that CONFIGURATOR can download Basisloon
     Given Login As Role    ${ENV}    CONFIGURATOR
     When I navigate to the download page
     And I select the wage element Basisloon
-    And I fill in the agreement id    {result}[agreement][agreement_id]
+    And I fill in the agreement id    ${result}[agreement][agreement_id]
     Then I can download the active configurations
 
 Verify that PAYROLL_OFFICER can download Basisloon
@@ -22,7 +22,7 @@ Verify that PAYROLL_OFFICER can download Basisloon
     Given Login As Role    ${ENV}    PAYROLL_OFFICER
     When I navigate to the download page
     And I select the wage element Basisloon
-    And I fill in the agreement id    {result}[agreement][agreement_id]
+    And I fill in the agreement id    ${result}[agreement][agreement_id]
     Then I can download the active configurations
 
 Verify that OPERATOR can download Basisloon
@@ -30,7 +30,7 @@ Verify that OPERATOR can download Basisloon
     Given Login As Role    ${ENV}    OPERATOR
     When I navigate to the download page
     And I select the wage element Basisloon
-    And I fill in the agreement id    {result}[agreement][agreement_id]
+    And I fill in the agreement id    ${result}[agreement][agreement_id]
     Then I can download the active configurations
 
 *** Keywords ***
