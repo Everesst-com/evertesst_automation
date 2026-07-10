@@ -13,14 +13,21 @@ ${client}
 ${wage_result}
 
 *** Test Cases ***
-
 Verify that I can change the config of Meal voucher when I'm logged in as configurator
     [Tags]  UI
     Given Login As Role  ${ENV}   CONFIGURATOR
     And I create a company and an agreement
     When I select the wage element meal voucher
     And I fill in the details of the company
-        
+
+Verify I can toggle Automatisch bereken for Maaltijdcheque
+    [Tags]  UI
+    [Documentation]    Verify toggling the "Automatisch bereken" option for the wage element Maaltijdcheque
+    Given Login As Role    ${ENV}    CONFIGURATOR
+    And I create a company and an agreement
+    When I select the wage element meal voucher
+    Then I can change the automatic calculate property 
+
 *** Keywords ***
 I select the wage element meal voucher
     ${element}=  Get Element  id=mat-select-value-0
@@ -45,3 +52,8 @@ I fill in the details of the company
     Click  ${element}
     ${element}  Get Element  xpath=//span[contains(text(),'200')]
     Click  ${element}
+
+I can change the automatic calculate property
+    Wait For Elements State    xpath=//mat-checkbox[.//span[contains(.,'Automatisch bereken')]]    visible    timeout=10s
+    ${checkbox}=    Get Element    xpath=//mat-checkbox[.//span[contains(.,'Automatisch bereken')]]
+    Click    ${checkbox}
