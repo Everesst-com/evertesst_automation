@@ -29,6 +29,10 @@ Login As Role
     Click    ${submit}
 
 Login in as dev
+    New Browser  ${BROWSER}  headless=false
+    New Context  acceptDownloads=true
+    Set Browser Timeout  10s
+    New Page  url=https://${env}.svevrsclsd001.everesst.kubeport.cegeka.com/business-configuration-ui
     ${element}=  Get Element By Role  textbox  name=username
     Wait For Elements State  ${element}  state=visible  timeout=1s  message="Username field not visible"
     Fill Text  ${element}  dev1
