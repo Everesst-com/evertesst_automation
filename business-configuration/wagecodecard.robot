@@ -51,6 +51,14 @@ Verify PAYROLL_OFFICER can view wage code card
     And I search for company ${result}[company][company_ess_reference]
     Then Wagecodes should be visible
 
+Verify that DEV can edit wage code description
+    [Tags]  UI
+    Given Login in as dev
+    When I navigate to the wage code card
+    And I search for company ${result}[company][company_ess_reference]
+    And I edit the description of a wage code to test
+    Then The changes are confirmed successfully
+
 *** Keywords ***
 I navigate to the wage code card
     Click    role=link[name="Looncodekaart"]
