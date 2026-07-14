@@ -27,7 +27,7 @@ ${start_date}
 Verify that all the public events are generated for a basic white collar employee after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6003  WhiteCollar   PublicEvents  Regression  Pulsar
-    Given I create a company, an employee and an white collar contract for that employee
+    Given I create a company, an employee and a white collar contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar ContractValidatedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
@@ -51,7 +51,7 @@ Verify that all the public events are generated for a basic white collar employe
 Verify that all the public events are generated for a basic white collar employee with company car after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization for a white collar employee with a company car
     [Tags]  C_8427   WhiteCollar   CompanyCar  PublicEvents  Regression  Pulsar
-    Given I create a company, an employee and an white collar contract with company car for that employee
+    Given I create a company, an employee and a white collar contract with company car for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar CompanyCarValidatedPublicEvent events should contain data for the company
@@ -80,7 +80,7 @@ Verify that all the public events are generated for a basic white collar employe
 Verify that the different public events are generated for a basic white collar employee with debts after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization for a white collar employee with debts
     [Tags]  C_8456   WhiteCollar   debts  PublicEvents  Regression  Pulsar
-    Given I create a company, an employee and an white collar contract for that employee
+    Given I create a company, an employee and a white collar contract for that employee
     And I create a debt for the person with mannerOfCalculationWithScales and juridicalProcedure activeWageDelegation
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
@@ -164,7 +164,7 @@ Verify that the different public events are generated for a Managing Director af
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
 
 *** Keywords ***
-I create a company, an employee and an white collar contract for that employee
+I create a company, an employee and a white collar contract for that employee
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
     ${wage_validation_end_date}=  Get Date  year=2025   month=4  day=30
@@ -185,7 +185,7 @@ I create a company, an employee and an white collar contract for that employee
     Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
     Set Suite Variable  ${start_date}  ${start_date}
 
-I create a company, an employee and an white collar contract with company car for that employee
+I create a company, an employee and a white collar contract with company car for that employee
     ${random_car_reference}=    Random Car Reference
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
