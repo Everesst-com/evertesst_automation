@@ -35,6 +35,7 @@ tools:
   - playwright-test/browser_wait_for
   - playwright-test/generator_read_log
   - playwright-test/generator_setup_page
+  - playwright-test/test_debug
 model: Claude Sonnet 4.6
 mcp-servers:
   playwright-test:
@@ -87,6 +88,7 @@ live page into the generated `.robot` test.
     *** Settings ***
     Library          Browser
     Resource         login.resource
+    *** Variables ***
     ```
   - Test case name must match the scenario name exactly.
   - Test case must live under a `*** Test Cases ***` section, with the top-level test plan item name recorded as
