@@ -48,7 +48,7 @@ def ui(c, tag_name=None, env_name="test"):
 
     c.run(
         'robot -P ./libraries -P ./resources -P ./ -P ./business-configuration '
-        +f'{filtered} -d ui-results -x junit-report.xml -T -v ENV:{env_name} '
+        +f'{filtered} -d ui-results -x junit-report.xml -T -v ENV:{env_name} -v report_created:1 '
         +'--listener EndpointCoverageListener ./business-configuration',
         env=env
     )

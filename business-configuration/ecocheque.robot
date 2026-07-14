@@ -4,6 +4,7 @@ Library          Browser
 Library          Collections
 Resource         login.resource
 Resource         company_and_agreement.resource
+Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
 *** Variables ***
 ${ENV}
@@ -11,7 +12,7 @@ ${result}
 
 *** Test Cases ***
 Verify that I can change the config of Ecocheque when I'm logged in as configurator
-    [Tags]  UI
+    [Tags]  UI  C_7799
     Given Login As Role    ${ENV}    CONFIGURATOR
     And I create a company and an agreement
     When I select the wage element ecocheque
@@ -24,6 +25,9 @@ I select the wage element ecocheque
     Click          ${element}
     ${element}=    Get Element    xpath=//span[contains(text(),"Ecocheque")]
     Click          ${element}
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I change the ecocheque company settings
     ${element}=    Get Element    id=mat-select-value-1

@@ -50,3 +50,20 @@ Verify Elements has value
     FOR  ${element}  IN  @{elements}
         Verify Element  ${element}\[@value="${value}"]
     END
+
+Search Wage Concept By Name Joint Committee And Company
+    [Arguments]    ${name}    ${joint_committee}    ${company}=${None}
+    Click    [data-testid="wage-concept-name-search-input"] svg
+    Click    role=option[name="${name}"]
+    Click    [data-testid="joint-committee-search-input"] svg
+    Click    role=option[name="${joint_committee}"]
+    IF   ${{$company is not None}}
+        Log  message=Will use the company: ${company}
+        Click    [data-testid="company-search-input"]
+        Fill Text    [data-testid="company-search-input"]     ${company}
+        Click    [data-testid="company-search-dropdown-option"] >> nth=0 
+    END
+    Click    [data-testid="search-submit-button"]
+
+I click on first period available
+    Click    css=[data-testid="wage-concept-search-results-accordion-header"] >> nth=0

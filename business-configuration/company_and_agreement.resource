@@ -7,6 +7,8 @@ Library    Collections
 *** Variables ***
 ${result}
 ${client}
+${report_created}
+${ui_tests}
 
 *** Keywords ***
 I create a company and an agreement
