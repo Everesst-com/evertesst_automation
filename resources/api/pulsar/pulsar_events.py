@@ -55,6 +55,7 @@ class pulsar_events :
         "ImposedTaxWithholdingsValidatedPublicEvent": "imposed-tax-withholdings-v1",
         "ImposedWageAdvancesValidatedPublicEvent": "imposed-wage-advances-v1",
         "IndividualAccountCreatedPublicEvent": "individual-account-v2",
+        "IndividualVocationalTrainingAgreementValidatedPublicEvent": "individual-vocational-training-agreement-v1",
         "InvalidEmployerSocialSecurityCalculationPublicEvent": "employersocialsecuritycalculation-v1",
         "InvalidWageAdvanceSettlementCreatedPublicEvent": "wage-advances-settlement-v1",
         "InvalidWageCalculationCalculatedPublicEvent": "wage-calculation-v6",

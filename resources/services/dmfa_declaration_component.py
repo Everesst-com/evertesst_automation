@@ -571,58 +571,6 @@ class service:
                 #     "amount": 0.0
                 # }
 
-        class completeness_checks:
-            class create:
-                @staticmethod
-                async def post_create_completeness_check(client, data=None) -> dict:
-                    """
-                    POST /test-support/completeness-checks/create
-                    Summary: Create completeness check
-                    """
-                    url = service.BASE_PATH + '/test-support/completeness-checks/create'
-                    query_params = None
-                    return await client.request(
-                        'POST', url, json=data, params=query_params,
-                    )
-                    # Example request body:
-                    # {
-                    #     "quarter": 20201,
-                    #     "essReference": "Employer123"
-                    # }
-
-            @staticmethod
-            async def get_find_all__completeness_check(client, data=None) -> dict:
-                """
-                GET /test-support/completeness-checks
-                Summary: Find all CompletenessCheck
-                """
-                url = service.BASE_PATH + '/test-support/completeness-checks'
-                query_params = None
-                return await client.request(
-                    'GET', url, json=data, params=query_params,
-                )
-
-            class employer_id:
-                class by_employer_id:
-                    class quarter:
-                        class by_quarter:
-                            @staticmethod
-                            async def get_find__completeness_check_by_employer_id_and_quarter(client, employer_id, quarter, data=None) -> dict:
-                                """
-                                GET /test-support/completeness-checks/employerId/{employerId}/quarter/{quarter}
-                                Summary: Find CompletenessCheck by employerId and quarter
-                                Path params: employerId (required), quarter (required)
-                                """
-                                path_params = {
-                                    'employerId': employer_id,
-                                    'quarter': quarter,
-                                }
-                                url = (service.BASE_PATH + '/test-support/completeness-checks/employerId/{employerId}/quarter/{quarter}').format(**path_params)
-                                query_params = None
-                                return await client.request(
-                                    'GET', url, json=data, params=query_params,
-                                )
-
         class bundles:
             @staticmethod
             async def get_find_all_bundles(client, data=None) -> dict:
@@ -792,6 +740,40 @@ class service:
                                     'quarter': quarter,
                                 }
                                 url = (service.BASE_PATH + '/test-support/contribution-and-deduction-calculation/employerId/{employerId}/quarter/{quarter}').format(**path_params)
+                                query_params = None
+                                return await client.request(
+                                    'GET', url, json=data, params=query_params,
+                                )
+
+        class completeness_checks:
+            @staticmethod
+            async def get_find_all__completeness_check(client, data=None) -> dict:
+                """
+                GET /test-support/completeness-checks
+                Summary: Find all CompletenessCheck
+                """
+                url = service.BASE_PATH + '/test-support/completeness-checks'
+                query_params = None
+                return await client.request(
+                    'GET', url, json=data, params=query_params,
+                )
+
+            class employer_id:
+                class by_employer_id:
+                    class quarter:
+                        class by_quarter:
+                            @staticmethod
+                            async def get_find__completeness_check_by_employer_id_and_quarter(client, employer_id, quarter, data=None) -> dict:
+                                """
+                                GET /test-support/completeness-checks/employerId/{employerId}/quarter/{quarter}
+                                Summary: Find CompletenessCheck by employerId and quarter
+                                Path params: employerId (required), quarter (required)
+                                """
+                                path_params = {
+                                    'employerId': employer_id,
+                                    'quarter': quarter,
+                                }
+                                url = (service.BASE_PATH + '/test-support/completeness-checks/employerId/{employerId}/quarter/{quarter}').format(**path_params)
                                 query_params = None
                                 return await client.request(
                                     'GET', url, json=data, params=query_params,
@@ -1049,6 +1031,24 @@ class service:
                         'GET', url, json=data, params=query_params,
                     )
 
+        class manual_creation:
+            @staticmethod
+            async def post_manually_create_a_new_declaration_in_progress___for_operator_ui_(client, data=None) -> dict:
+                """
+                POST /dmfa-declarations-in-progress/manual-creation
+                Summary: Manually create a new declaration in progress. For operator-ui.
+                """
+                url = service.BASE_PATH + '/dmfa-declarations-in-progress/manual-creation'
+                query_params = None
+                return await client.request(
+                    'POST', url, json=data, params=query_params,
+                )
+                # Example request body:
+                # {
+                #     "quarter": "string",
+                #     "essReference": "string"
+                # }
+
         @staticmethod
         async def get(client, pageable, quarter_year=None, quarter_ordinal=None, ess_reference=None, is_original=None, completeness_check_passed=None, has_active_dmfa_todos=None, data=None) -> dict:
             """
@@ -1072,41 +1072,6 @@ class service:
             return await client.request(
                 'GET', url, json=data, params=query_params,
             )
-
-        @staticmethod
-        async def post_create_new_declaration_in_progress(client, data=None) -> dict:
-            """
-            POST /dmfa-declarations-in-progress
-            Summary: Create new declaration in progress
-            """
-            url = service.BASE_PATH + '/dmfa-declarations-in-progress'
-            query_params = None
-            return await client.request(
-                'POST', url, json=data, params=query_params,
-            )
-            # Example request body:
-            # {
-            #     "quarter": "string",
-            #     "essReference": "string"
-            # }
-
-        class manual_creation:
-            @staticmethod
-            async def post_manually_create_a_new_declaration_in_progress___for_operator_ui_(client, data=None) -> dict:
-                """
-                POST /dmfa-declarations-in-progress/manual-creation
-                Summary: Manually create a new declaration in progress. For operator-ui.
-                """
-                url = service.BASE_PATH + '/dmfa-declarations-in-progress/manual-creation'
-                query_params = None
-                return await client.request(
-                    'POST', url, json=data, params=query_params,
-                )
-                # Example request body:
-                # {
-                #     "quarter": "string",
-                #     "essReference": "string"
-                # }
 
         class worker_record_details:
             @staticmethod
@@ -1513,6 +1478,46 @@ class service:
                 GET /dmfa-nsso-declarations/statuses
                 """
                 url = service.BASE_PATH + '/dmfa-nsso-declarations/statuses'
+                query_params = None
+                return await client.request(
+                    'GET', url, json=data, params=query_params,
+                )
+
+    class dmfa_flexi_wage_declarations:
+        @staticmethod
+        async def get(client, pageable, wage_period=None, employee_agreement_ess_reference=None, employer_ess_reference=None, inss=None, data=None) -> dict:
+            """
+            GET /dmfa-flexi-wage-declarations
+            Query params: wagePeriod (optional), employeeAgreementEssReference (optional), employerEssReference (optional), inss (optional), pageable (required)
+            """
+            url = service.BASE_PATH + '/dmfa-flexi-wage-declarations'
+            query_params = {
+                'wagePeriod': wage_period,
+                'employeeAgreementEssReference': employee_agreement_ess_reference,
+                'employerEssReference': employer_ess_reference,
+                'inss': inss,
+                'pageable': pageable,
+            }
+            # Remove optional query params with None
+            query_params = {k: v for k, v in query_params.items() if v is not None} or None
+            if pageable is None:
+                raise ValueError('Query parameter "pageable" is required')
+            return await client.request(
+                'GET', url, json=data, params=query_params,
+            )
+
+    class dmfa_flexi_wage_declaration_files:
+        class by_flexi_wage_declaration_id:
+            @staticmethod
+            async def get(client, flexi_wage_declaration_id, data=None) -> dict:
+                """
+                GET /dmfa-flexi-wage-declaration-files/{flexiWageDeclarationId}
+                Path params: flexiWageDeclarationId (required)
+                """
+                path_params = {
+                    'flexiWageDeclarationId': flexi_wage_declaration_id,
+                }
+                url = (service.BASE_PATH + '/dmfa-flexi-wage-declaration-files/{flexiWageDeclarationId}').format(**path_params)
                 query_params = None
                 return await client.request(
                     'GET', url, json=data, params=query_params,
