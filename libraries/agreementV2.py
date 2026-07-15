@@ -53,6 +53,7 @@ class AgreementV2:
             "nssoEmployerClassCode": "",
             "jointCommittee": "",
             "retired": False,
+            "salesRepresentative": False
         },
         "forceMajeureLegalVacationTransferByCalendarYear": {}
     }
