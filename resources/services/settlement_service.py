@@ -110,23 +110,43 @@ class service:
                     # }
 
         class wage_advances_settlements:
-            @staticmethod
-            async def post(client, data=None) -> dict:
-                """
-                POST /v1/wage-advances-settlements
-                """
-                url = service.BASE_PATH + '/v1/wage-advances-settlements'
-                query_params = None
-                return await client.request(
-                    'POST', url, json=data, params=query_params,
-                )
-                # Example request body:
-                # {
-                #     "wageCalculationIds": [
-                #         "string"
-                #     ],
-                #     "paymentExecutionDate": "string"
-                # }
+            class all_wage_calculations:
+                @staticmethod
+                async def post(client, data=None) -> dict:
+                    """
+                    POST /v1/wage-advances-settlements/all-wage-calculations
+                    """
+                    url = service.BASE_PATH + '/v1/wage-advances-settlements/all-wage-calculations'
+                    query_params = None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+                    # Example request body:
+                    # {
+                    #     "wageCalculationIds": [
+                    #         "string"
+                    #     ],
+                    #     "paymentExecutionDate": "string"
+                    # }
+
+            class all_possible_wage_calculations:
+                @staticmethod
+                async def post(client, data=None) -> dict:
+                    """
+                    POST /v1/wage-advances-settlements/all-possible-wage-calculations
+                    """
+                    url = service.BASE_PATH + '/v1/wage-advances-settlements/all-possible-wage-calculations'
+                    query_params = None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+                    # Example request body:
+                    # {
+                    #     "wageCalculationIds": [
+                    #         "string"
+                    #     ],
+                    #     "paymentExecutionDate": "string"
+                    # }
 
         class wages_ui:
             class net_amounts_to_recover:
