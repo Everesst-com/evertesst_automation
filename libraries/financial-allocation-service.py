@@ -57,12 +57,18 @@ async def get_financial_allocation_event(client, topic_name:str|None=None, filte
 
     return events
 
-def check_allocation_event_contains_correct_allocation(event:Dict, input:Dict, cost_allocation:Dict) -> bool:
+def check_allocation_event_contains_correct_allocation(
+    event:Dict,
+    input:Dict,
+    cost_allocation:Dict,
+    check_wage:bool = True
+) -> bool:
     """
     Check that the financial allocation event contains the correct allocation based on the input data and cost allocation data.
     :param event: The financial allocation event to check.
     :param input: The calculated wages
     :param cost_allocation: The cost allocation data used to create the financial allocation.
+    :param check_wage: Indication to check wages
     :return: True if the event contains the correct allocation, False otherwise.
     """
 
@@ -111,11 +117,12 @@ def check_allocation_event_contains_correct_allocation(event:Dict, input:Dict, c
             logger.debug(f'Checking wage element: {wage}')
             if wage.get('wageCode') == event.get('code'):
                 wages.append(wage)
-    
-    if len(wages) == 0:
-        logger.error(f'No wage details found in input matching event code {event["code"]}')
-        return False
-    else:
+
+    if(check_wage):
+        if len(wages) == 0:
+            logger.error(f'No wage details found in input matching event code {event["code"]}')
+            return False
+
         logger.info(f'Found the following wage details matching event code {event["code"]}: {wages}')
         if len(alloc_results) ==1:
             if alloc_results[0].get('amount')  == wages[0].get('deltaAmount'):
@@ -123,7 +130,7 @@ def check_allocation_event_contains_correct_allocation(event:Dict, input:Dict, c
             else:
                 logger.error(f'Allocation amount {alloc_results[0].get("amount")} does not match wage deltaAmount {wages[0].get("deltaAmount")}')
                 return False
-        else:                
+        else:
             logger.info(f"Checking allocation results: {alloc_results}")
             total_amount:float = 0
             for allocation in alloc_results:
@@ -136,4 +143,4 @@ def check_allocation_event_contains_correct_allocation(event:Dict, input:Dict, c
                 return True
             else:
                 logger.error(f'Total allocation amount {total_amount} does not match wage deltaAmount {wages[0].get("deltaAmount")}')
-                return False
+            return False
