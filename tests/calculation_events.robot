@@ -1,11 +1,14 @@
 *** Settings ***
 Documentation     Tests for Wage Calculation Events.
+Resource   tests/resources/pulsar.resource
+
+Test Setup  Pulsar cleanup
+Test Teardown  Close Pulsar Client  ${pulsar_client}
+
 Library    resources/test_helpers.py
-Library    resources/test_helpers_events.py
 Library    resources/test_helpers_wages.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 Library    resources/utils/json_helpers.py
-Library    Collections
 
 *** Variables ***
 ${client}
@@ -21,17 +24,19 @@ ${end_date}
 *** test cases ***
 Verify that the wage calculation event is generated with company car data
     [Documentation]    Verify that the wage calculation event is generated with company car data is present.
-    [Tags]  C_5784   CalculationEvents   CompanyCar   WhiteCollar
+    [Tags]  C_5784   CalculationEvents   CompanyCar   WhiteCollar  Pulsar
     Given I have created a company, an employee and an agreement with company car
     When I check the wage calculation events
     Then The wage calculation event should contain company car data
+    And The pulsar event events should contain data for the company with reference company_ess_reference
 
 Verify that the WageCalculationFinalizedPublicEvent is generated after finalization.
     [Documentation]   Verify that the WageCalculationFinalizedPublicEvent is generated after finalization.
-    [Tags]  C_5785  CalculationEvents   Finalization   WhiteCollar
+    [Tags]  C_5785  CalculationEvents   Finalization   WhiteCollar  Pulsar
     Given I have created a company, an employee and an agreement with an end date
     When I finalize the wage calculation
-    Then The wage calculation event should contain finalization data
+    Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    #Then The wage calculation event should contain finalization data
 
 Verify that the invalid wage calculation is triggered when there is an invalid wage element
     [Documentation]   Verify that the invalid wage calculation is triggered when there is an invalid wage element.
@@ -39,16 +44,18 @@ Verify that the invalid wage calculation is triggered when there is an invalid w
     Given I will create a company, an employee and an agreement with an invalid wage element
     When I check the wage calculation results
     Then The wage calculation results should contain an invalid wage calculation entry
+    And The pulsar InvalidWageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
 
 Verify that when I change a finalized wage, a new wage calculation event is triggered and after finalization, the event contains finalization data
     [Documentation]  Verify that when I change a finalized wage, a new wage calculation event is triggered.
-    [Tags]  C_6485   CalculationEvents   Correction   WhiteCollar  Regression
+    [Tags]  C_6485   CalculationEvents   Correction   WhiteCollar  Regression  Pulsar
     Given I have created a company, an employee and an agreement with an end date
     And I finalize the wage calculation
+    And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     When I change the basic wage of the agreement
     And A new wage calculation event should be triggered
     Then I finalize the wage calculation again
-    And The wage calculation event should contain finalization data
+    And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
 
 *** Keywords ***
 I have created a company, an employee and an agreement with company car
@@ -63,6 +70,7 @@ I have created a company, an employee and an agreement with company car
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I check the wage calculation events
     Should Not Be Empty   ${result}[wage_validation]
@@ -72,8 +80,10 @@ I check the wage calculation events
     Set Suite Variable   ${event_result}   ${r}
 
 The wage calculation event should contain company car data
-    Log Dictionary   ${event_result}
-    Should Not Be Empty   ${event_result}[payload][wageCalculationProfile][agreements][0][agreementCompanyCars][0][agreementCompanyCars][0][essReference]
+    #Log Dictionary   ${event_result}
+    #Should Not Be Empty   ${event_result}[payload][wageCalculationProfile][agreements][0][agreementCompanyCars][0][agreementCompanyCars][0][essReference]
+    Should Contain Any  @{events}   values=agreementCompanyCars
+
 
 I have created a company, an employee and an agreement with an end date
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31

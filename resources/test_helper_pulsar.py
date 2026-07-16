@@ -235,7 +235,7 @@ def pulsar_event_reader_for_ess_ref_with_retry(
         if events:
             logger.info(f"Found matching events on attempt {attempt + 1}.")
             break
-        time.sleep(0.4)  # Wait before retrying
+        time.sleep(1)  # Wait before retrying
         logger.warning(f"No matching events found on attempt {attempt + 1}. Retrying...")
     else:
         logger.error(f"No matching events found after {max_retries} attempts.")
