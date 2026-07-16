@@ -3,7 +3,11 @@ from resources.api.mock_client import MockAsyncClient
 from resources.config.loader import ConfigLoader
 
 
-async def init_client(env:str, use_mock:bool) -> AsyncClient | MockAsyncClient:
+async def init_client(
+    env:str,
+    use_mock:bool,
+    ess_correlation_id:str|None = None
+) -> AsyncClient | MockAsyncClient:
     """Initialize and return an API client, either real or mock based on the use_mock flag."""
     if use_mock:
         return MockAsyncClient()
@@ -17,6 +21,7 @@ async def init_client(env:str, use_mock:bool) -> AsyncClient | MockAsyncClient:
             client_id=config["client_id"],
             client_secret=config["client_secret"],
             base_delay=config.get("base_delay", 0.5),
+            ess_correlation_id=ess_correlation_id
         )
 
         await c.auth.get_token()

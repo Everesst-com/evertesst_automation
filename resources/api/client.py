@@ -21,10 +21,12 @@ class AsyncClient:
         client_id,
         client_secret,
         base_delay=0,
+        ess_correlation_id:str|None = None
     ):
         self.base_url = base_url
         self.base_delay = base_delay
         self.client = httpx.AsyncClient(base_url=base_url, timeout=10.0)
+        self.ess_correlation_id = ess_correlation_id
         self.auth = AuthManager(
             client=self.client,
             token_url=token_url,
@@ -111,6 +113,9 @@ class AsyncClient:
         return self.base_url
 
     async def request(self, method, url, **kwargs):
+        """
+        The Request
+        """
         max_retries = 3
         backoff = 1
         base_delay = kwargs.pop("base_delay", self.base_delay)
@@ -118,6 +123,8 @@ class AsyncClient:
         for attempt in range(max_retries):
             token = await self.auth.get_token()
             headers = kwargs.pop("headers", {})
+            if self.ess_correlation_id:
+                headers["ess_correlation_id"] = self.ess_correlation_id
             headers["Authorization"] = f"Bearer {token}"
             kwargs["headers"] = headers
 
