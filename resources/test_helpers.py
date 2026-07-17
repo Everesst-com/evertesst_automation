@@ -896,9 +896,9 @@ async def impose_advances(
 
     return response_imposed_wage
 
-async def create_wage_advances_settlements(client, start_date: str, wageCalculationIds: List[str]) -> Dict:
+async def create_all_possible_wage_advances_settlements(client, start_date: str, wageCalculationIds: List[str]) -> Dict:
     """
-    Helper for creating wage advances settlements.
+    Helper for creating wage advances settlements using the as good as possible way.
     """
     #post settlement
     settlement_data = {
@@ -906,7 +906,23 @@ async def create_wage_advances_settlements(client, start_date: str, wageCalculat
         "wageCalculationIds": wageCalculationIds
     }
     logger.info(f"Creating wage advances settlements with data: {settlement_data}")
-    response = await SettlementService.v1.wage_advances_settlements.post(client,settlement_data)
+    response = await SettlementService.v1.wage_advances_settlements.all_possible_wage_calculations.post(client,settlement_data)
+    if response.status !=201:
+        raise ExecutionException(f"Failed to post settlement: {response.status} - {response.text}")
+
+    return response
+
+async def create_all_wage_advances_settlements(client, start_date: str, wageCalculationIds: List[str]) -> Dict:
+    """
+    Helper for creating wage advances settlements using the all or nothing way.
+    """
+    #post settlement
+    settlement_data = {
+        "paymentExecutionDate":  start_date,
+        "wageCalculationIds": wageCalculationIds
+    }
+    logger.info(f"Creating wage advances settlements with data: {settlement_data}")
+    response = await SettlementService.v1.wage_advances_settlements.all_wage_calculations.post(client,settlement_data)
     if response.status !=201:
         raise ExecutionException(f"Failed to post settlement: {response.status} - {response.text}")
 

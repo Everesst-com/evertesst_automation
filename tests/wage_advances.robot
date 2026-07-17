@@ -28,7 +28,6 @@ Verify that when I don't have a advance for a person the correct public event is
     [Documentation]  This test verifies that when I don't have a advance for a person the correct public event is generated.
     [Tags]  C_10476   wage_advance  pulsar
     Given I create a company, an employee with a structural agreement
-    And I finalize the wages for the employee
     When I create the wage advance settlement for the employee
     Then The pulsar InvalidWageAdvanceSettlementCreatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And The invalid event contains the validation error information NO_WAGE_ADVANCE
@@ -37,7 +36,6 @@ Verify that when I advance the wages for a person the correct public events are 
     [Documentation]  This test verifies that when I advance the wages for a person the correct public events are generated.
     [Tags]  C_10477   wage_advance  pulsar
     Given I create a company, an employee with a structural agreement
-    And I finalize the wages for the employee
     When I advance the wages for the employee
     And The pulsar ImposedWageAdvancesValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And I recalculate the wage
@@ -70,7 +68,7 @@ I advance the wages for the employee
 
 I create the wage advance settlement for the employee
     ${list_of_calculations}=  Create List  ${wageCalculationId}
-    ${settlement_result}=  Create Wage Advances Settlements   client=${client}   start_date=${start_date}   wageCalculationIds=${list_of_calculations}
+    ${settlement_result}=  Create All Possible Wage Advances Settlements   client=${client}   start_date=${start_date}   wageCalculationIds=${list_of_calculations}
     Should Be Equal As Integers  ${settlement_result.status}  201
 
 I finalize the wages for the employee
