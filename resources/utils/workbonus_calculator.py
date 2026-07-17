@@ -9,6 +9,13 @@ WEEKS_PER_YEAR = 52
 MONTHS_PER_YEAR = 12
 MONTHLY_HOURS = (HOURS_PER_WEEK * WEEKS_PER_YEAR) / MONTHS_PER_YEAR  # 173.33
 
+def determine_quarter(date_str: str) -> str:
+    """Determine the quarter for a given date string."""
+    month = int(date_str[5:7])
+    year = date_str[:4]
+    quarter = (month - 1) // 3 + 1
+    return f"{year}{quarter}"
+
 class WorkBonusCalculator:
     """
     A class to calculate the work bonus based on the basic wage, calculation date, and type of employment.
@@ -30,16 +37,9 @@ class WorkBonusCalculator:
         self.calculation_date = calculation_date
         self.type_of_employment = type_of_employment
 
-    def determine_quarter(self, date_str: str) -> str:
-        """Determine the quarter for a given date string."""
-        month = int(date_str[5:7])
-        year = date_str[:4]
-        quarter = (month - 1) // 3 + 1
-        return f"{year}{quarter}"
-
     def _calculatePartA(self):
         """Calculate part A of the work bonus."""
-        quarter = self.determine_quarter(self.calculation_date)
+        quarter = determine_quarter(self.calculation_date)
         thresholds = _get_wage_thresholds(quarter)
         lower = thresholds["part_a_lower"]
         upper = thresholds["part_a_upper"]
@@ -65,7 +65,7 @@ class WorkBonusCalculator:
 
     def _calculatePartB(self):
         """Calculate part B of the work bonus based on the basic wage and type of employment."""
-        quarter = self.determine_quarter(self.calculation_date)
+        quarter = determine_quarter(self.calculation_date)
         thresholds = _get_wage_thresholds(quarter)
         lower = thresholds["part_b_lower"]
         upper = thresholds["part_b_upper"]
@@ -162,6 +162,21 @@ def _get_wage_thresholds(quarter: str) -> dict:
                 "part_b_blue_collar_amount": 179.14,
                 "part_b_blue_collar_rate": 0.2915,
             }
+        case "20262":
+            return {
+                "part_a_lower": 2550.50,
+                "part_a_upper": 2880.32,
+                "part_a_white_collar_amount": 168.62,
+                "part_a_white_collar_rate": 0.2699,
+                "part_a_blue_collar_amount": 182.11,
+                "part_a_blue_collar_rate": 0.2915,
+                "part_b_lower": 2880.32,
+                "part_b_upper": 3336.98,
+                "part_b_white_collar_amount": 125.04,
+                "part_b_white_collar_rate": 0.2738,
+                "part_b_blue_collar_amount": 135.04,
+                "part_b_blue_collar_rate": 0.2957,
+            }
         case "20263":
             return {
                 "part_a_lower": 2937.93,
@@ -221,7 +236,7 @@ def give_basic_wage(
                 random.uniform(thresholds["part_a_lower"], thresholds["part_a_upper"]), 2
             )
         case "PART_B_LOWER":
-            monthly_wage = thresholds["part_b_lower"]
+            monthly_wage = thresholds["part_b_lower"]-float(0.5)
         case "PART_B_MIDDLE":
             monthly_wage = round(
                 random.uniform(thresholds["part_b_lower"], thresholds["part_b_upper"]), 2
