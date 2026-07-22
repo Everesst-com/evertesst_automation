@@ -125,8 +125,9 @@ class AsyncClient:
             token = await self.auth.get_token()
             headers = kwargs.pop("headers", {})
             if method != "GET":
-                logger.debug(f'The correlation_id id will be: {self.ess_correlation_id}')
-                headers["ess_correlation_id"] = self.ess_correlation_id
+                if not self.ess_correlation_id:
+                    logger.debug(f'The correlation_id id will be: {self.ess_correlation_id}')
+                    headers["ess_correlation_id"] = self.ess_correlation_id
             headers["Authorization"] = f"Bearer {token}"
             kwargs["headers"] = headers
 
