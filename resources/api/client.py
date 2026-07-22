@@ -110,6 +110,7 @@ class AsyncClient:
             logger.warning("Failed to log request/response details: %s", ex)
 
     def get_base_url(self) -> str:
+        """Get url"""
         return self.base_url
 
     async def request(self, method, url, **kwargs):
@@ -123,7 +124,8 @@ class AsyncClient:
         for attempt in range(max_retries):
             token = await self.auth.get_token()
             headers = kwargs.pop("headers", {})
-            if self.ess_correlation_id:
+            if method != "GET":
+                logger.debug(f'The correlation_id id will be: {self.ess_correlation_id}')
                 headers["ess_correlation_id"] = self.ess_correlation_id
             headers["Authorization"] = f"Bearer {token}"
             kwargs["headers"] = headers
@@ -153,7 +155,7 @@ class AsyncClient:
                 if req_body:
                     logger.debug("Request body: %s", req_body)
 
-                logger.debug(
+                logger.info(
                     "HTTP %s %s completed in %.2fs → %d",
                     method.upper(),
                     url,
