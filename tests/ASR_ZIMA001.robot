@@ -14,6 +14,8 @@ ${result}
 ${wage_period_end_date}
 ${wage_results}
 ${start_of_illness}
+${start_date}
+${end_date}
 
 *** Test Cases ***
 Verify that the ZIMA001 is triggered correctly for a illness
@@ -34,10 +36,11 @@ Verify that the ZIMA001 is triggered correctly for a maternity leave
 
 *** Keywords ***
 I have a company, a contract and an agreement in place
-    ${start_date}=  Get Date   months=-5   day=1
-    ${initial_wage_period_end_date}=  Get Date    months=2   day=31
+    ${dates}=  Get Performance Period
+    Set Test Variable  ${start_date}  ${dates}[0]
+    Set Test Variable  ${end_date}    ${dates}[1]
     ${c}=  Create Asr Base Setup   client=${client}  start_date=${start_date}  end_date=${EMPTY}
-    ...    initial_wage_period_end_date=${initial_wage_period_end_date}
+    ...    initial_wage_period_end_date=${end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
@@ -49,9 +52,6 @@ I have a company, a contract and an agreement in place
     Should Not Be Empty  ${result}[wage_validation][results][0]
 
 I add a performance with code ${code}
-    ${dates}=  Get Performance Period
-    ${start_date}=  Set Variable  ${dates}[0]
-    ${end_date}=    Set Variable  ${dates}[1]
     ${r}=  Add Performance For Agreement   factory=${factory}
     ...    agreement_id=${result}[agreement][agreement_id]  
     ...    code=${code}  start_date=${start_date}  end_date=${end_date}   hours=8
@@ -70,9 +70,8 @@ I recalculate the wage
     Set Test Variable  ${wage_results}  ${r}[0]
 
 I finalize the wages for the employee
-    ${start_date}=  Get Date   months=-5   day=1
     ${wage_period_end_date}=  Get End Of Month  ${start_of_illness}
-    ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
+    ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_of_illness}
     Should Not Be Empty  ${r}   msg='Wage finalization failed'
     Log Dictionary  ${r}
 
