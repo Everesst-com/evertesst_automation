@@ -570,7 +570,7 @@ class WageProcessWorkflow:
         cancel: bool = False,
     ) -> Dict:
         """Finalize employee wages or process corrections month by month up to the specified end date."""
-        logger.info(f"Starting employee wage finalization for period ending {wage_period_end_date} and start date {start_date} with finalization type {finalization_type}")
+        logger.info(f"Starting emp wage finalization period {start_date} until {wage_period_end_date} with type {finalization_type}")
         if finalization_type is None:
             finalization_type = "CURRENT_WAGE_PERIOD_AND_CORRECTIONS"
 
@@ -877,12 +877,10 @@ class WageProcessWorkflow:
                         "reason": skip_reason,
                     })
                     continue
-
                 # Create or retrieve finalization
                 finalization_id, initial_status, validated_status = await self._create_or_retrieve_finalization(
                     period_end, finalization_type, finalization_group_id, excluded_ess_agreements, use_individual_agreement
                 )
-
                 # Execute finalization action
                 finalized_status = await self._execute_finalization_action(
                     finalization_id, period_end, cancel
@@ -900,9 +898,10 @@ class WageProcessWorkflow:
                     "validated_status": validated_status,
                     "finalized_status": finalized_status,
                 })
-                return results
             except ExecutionException as e:
                 logger.error(f"Error processing period {period_end}: {e}")
+
+        return results
 
     # Legacy method aliases for backward compatibility
     async def process_employee_corrections(
