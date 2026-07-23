@@ -80,17 +80,6 @@ I open the Loonbegrip tab
     Click    role=link[name="Loonbegrip"]
     Wait For Elements State    [data-testid="wage-concept-name-search-input"]    visible    timeout=10s
 
-Search Wage Concept By Name Joint Committee And Company
-    [Arguments]    ${name}    ${joint_committee}    ${company}
-    Click    [data-testid="wage-concept-name-search-input"] svg
-    Click    role=option[name="${name}"]
-    Click    [data-testid="joint-committee-search-input"] svg
-    Click    role=option[name="${joint_committee}"]
-    Click    [data-testid="company-search-input"]
-    Fill Text    [data-testid="company-search-input"]    ${company}
-    Click    [data-testid="company-search-dropdown-option"]
-    Click    [data-testid="search-submit-button"]
-
 Then I can press Afwijken
     ${afwijken_button}=    Get Element By Role    button    name=Afwijken
     Wait For Elements State    ${afwijken_button}    visible    timeout=10s

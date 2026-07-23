@@ -11,8 +11,6 @@ Verify that BUSINESS_ANALYST cannot view wage concepts
     Given Login As Role    ${ENV}    BUSINESS_ANALYST
     Then Acces to wage concepts should be denied
 
-
-
 *** Keywords ***
 I navigate to the wage code card
     Click    role=link[name="Looncodekaart"]
