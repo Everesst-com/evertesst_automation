@@ -10,7 +10,8 @@ logger = logging.getLogger(__name__)
 
 CLEANUP_SUBSCRIPTION_SUFFIX = "cleanup"  # stable name — broker remembers cursor between runs
 MAX_WORKERS = 10                          # how many events to drain in parallel
-DRAIN_TIMEOUT_SECONDS = 5                # per event: how long to wait for messages
+DRAIN_TIMEOUT_SECONDS = 7                # per event: how long to wait for messages
+TIME_OUT_MILS= 700
 
 
 def drain_event(client: Client, env: str, pulsar_event: str) -> str:
@@ -22,17 +23,18 @@ def drain_event(client: Client, env: str, pulsar_event: str) -> str:
         consumer = client.subscribe(
             f"persistent://serviceBrokerPublic/{env}.pulsar-public-instance/{pulsar_event}",
             subscription,
-            consumer_type=ConsumerType.KeyShared,
+            consumer_type=ConsumerType.Exclusive,
             initial_position=InitialPosition.Earliest
         )
         try:
             start = time.time()
             while time.time() - start < DRAIN_TIMEOUT_SECONDS:
                 try:
-                    msg = consumer.receive(timeout_millis=500)
+                    msg = consumer.receive(timeout_millis=TIME_OUT_MILS)
                     consumer.acknowledge(msg)
                     acked += 1
                 except Timeout:
+                    logger.info(f'No more messages after {TIME_OUT_MILS}ms')
                     break  # no more messages, done draining
                 except Exception as e:
                     logger.error(f"[{pulsar_event}] Error processing message: {e}")
@@ -40,6 +42,7 @@ def drain_event(client: Client, env: str, pulsar_event: str) -> str:
             else:
                 logger.error(f"Time out after: {DRAIN_TIMEOUT_SECONDS}s")
         finally:
+            logger.info('unsubscribing consumer and closing consumer')
             consumer.unsubscribe()
             consumer.close()
     except Exception as e:

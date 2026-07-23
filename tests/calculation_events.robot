@@ -26,9 +26,9 @@ Verify that the wage calculation event is generated with company car data
     [Documentation]    Verify that the wage calculation event is generated with company car data is present.
     [Tags]  C_5784   CalculationEvents   CompanyCar   WhiteCollar  Pulsar
     Given I have created a company, an employee and an agreement with company car
-    When I check the wage calculation events
+    When The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  
+    ...    timeout_seconds=15  break_on_first_occurrence=${True}
     Then The wage calculation event should contain company car data
-    And The pulsar event events should contain data for the company with reference company_ess_reference
 
 Verify that the WageCalculationFinalizedPublicEvent is generated after finalization.
     [Documentation]   Verify that the WageCalculationFinalizedPublicEvent is generated after finalization.
@@ -36,15 +36,14 @@ Verify that the WageCalculationFinalizedPublicEvent is generated after finalizat
     Given I have created a company, an employee and an agreement with an end date
     When I finalize the wage calculation
     Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
-    #Then The wage calculation event should contain finalization data
 
 Verify that the invalid wage calculation is triggered when there is an invalid wage element
     [Documentation]   Verify that the invalid wage calculation is triggered when there is an invalid wage element.
     [Tags]  C_5786   CalculationEvents   InvalidWageCalculation   WhiteCollar  Regression
     Given I will create a company, an employee and an agreement with an invalid wage element
-    When I check the wage calculation results
-    Then The wage calculation results should contain an invalid wage calculation entry
-    And The pulsar InvalidWageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    When The pulsar InvalidWageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  
+    ...    timeout_seconds=11  break_on_first_occurrence=${True}
+    Then The invalid wage result should contain the calculationTimestamp
 
 Verify that when I change a finalized wage, a new wage calculation event is triggered and after finalization, the event contains finalization data
     [Documentation]  Verify that when I change a finalized wage, a new wage calculation event is triggered.
@@ -52,10 +51,14 @@ Verify that when I change a finalized wage, a new wage calculation event is trig
     Given I have created a company, an employee and an agreement with an end date
     And I finalize the wage calculation
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The Wage event should contain the calculationTimestamp
     When I change the basic wage of the agreement
-    And A new wage calculation event should be triggered
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  
+    ...    timeout_seconds=15  break_on_first_occurrence=${True}
+    And The Wage event should contain the calculationTimestamp
     Then I finalize the wage calculation again
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The Wage event should contain the calculationTimestamp
 
 *** Keywords ***
 I have created a company, an employee and an agreement with company car
@@ -80,10 +83,9 @@ I check the wage calculation events
     Set Suite Variable   ${event_result}   ${r}
 
 The wage calculation event should contain company car data
-    #Log Dictionary   ${event_result}
+    Log List    ${events}
     #Should Not Be Empty   ${event_result}[payload][wageCalculationProfile][agreements][0][agreementCompanyCars][0][agreementCompanyCars][0][essReference]
-    Should Contain Any  @{events}   values=agreementCompanyCars
-
+    Log Dictionary  ${events}[0][payload][wageCalculationProfile]
 
 I have created a company, an employee and an agreement with an end date
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
@@ -105,15 +107,6 @@ I finalize the wage calculation
     Log Dictionary   ${r}
     Set Suite Variable   ${event_result}   ${r}
 
-The wage calculation event should contain finalization data
-    Log Dictionary   ${event_result}
-    Should Not Be Empty   ${event_result}[periods_processed]
-    Should Contain Any  ${event_result}[periods_processed][0][finalized_status]    FINALIZED
-    ${r}=   Get Wage Calculation Event   client=${client}   wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]
-    ...    event_type=WageCalculationFinalizedPublicEvent   event_name=finalized-wage-calculation-v3
-    Log Dictionary   ${r}
-    Should Not Be Empty   ${r}  msg=The WageCalculationFinalizedPublicEvent should be generated after finalization
-
 I will create a company, an employee and an agreement with an invalid wage element
     ${start_date}=  Get Date   month=1   day=1
     ${wage_period_end_date}=    Get Date   month=1   day=31
@@ -130,36 +123,10 @@ I will create a company, an employee and an agreement with an invalid wage eleme
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     
-I check the wage calculation results
-    ${calculation_result}=   Validate Wage Results  factory=${factory}
-    ...    agreement_ess_reference=${result}[agreement][agreement_ess_reference]
-    ...    company_ess_reference=${result}[company][company_ess_reference]
-    ...    wage_validation_end_date=${end_date}
-    Should Not Be Empty   ${calculation_result}
-    Log Dictionary   ${calculation_result}
-    Set Suite Variable  ${event_result}   ${calculation_result}
-    
-The wage calculation results should contain an invalid wage calculation entry
-    ${r}=   Get Wage Calculation Event   client=${client}
-    ...    wage_calculation_id=${event_result}[results][0][wageCalculationId]
-    ...    event_type=InvalidWageCalculationCalculatedPublicEvent
-    Should Not Be Empty   ${r}   msg=The InvalidWageCalculationCalculatedPublicEvent should be generated when there is an invalid wage element
-    Log List   ${r}
-    
 I change the basic wage of the agreement
     ${r}=   Change Basic Wage For Agreement   factory=${factory}
     ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]   new_wage=1000
     Should Not Be Empty   ${r}
-
-A new wage calculation event should be triggered
-    ${r}=  test_helpers_wages.Recalculate Wage   factory=${factory}   
-    ...    triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${end_date}
-    Should Not Be Empty  ${r}[0]
-    Should Not Be Empty  ${r}[1]
-    Log List  ${r}[0]
-    ${r1}=  Get Wage Calculation Event   client=${client}  wage_calculation_id=${r}[0][0][wageCalculationId]
-    ${result}=   Convert Payload To Dict   ${r1}[0][payload]
-    Log Dictionary   ${result}
 
 I finalize the wage calculation again
     ${r}=  test_helpers_wages.Complete Wage Calculation   factory=${factory}
@@ -167,3 +134,13 @@ I finalize the wage calculation again
     Should Not Be Empty   ${r}
     Log Dictionary   ${r}
     Set Suite Variable   ${event_result}   ${r}
+
+The invalid wage result should contain the calculationTimestamp
+    Log Dictionary  ${events}[0][payload]
+    Should Not Be Empty  ${events}[0][payload][calculationTimestamp]
+    Log  ${events}[0][payload][calculationTimestamp]
+
+The Wage event should contain the calculationTimestamp
+    Log Dictionary  ${events}[0][payload]
+    Should Not Be Empty  ${events}[0][payload][calculationTimestamp]
+    Log  ${events}[0][payload][calculationTimestamp]

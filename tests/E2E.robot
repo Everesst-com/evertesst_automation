@@ -22,6 +22,7 @@ ${factory}
 ${wage_result}
 ${wage_validation_end_date}
 ${start_date}
+${event_data}
 
 *** Test Cases ***
 Verify that all the public events are generated for a basic white collar employee after wage finalization
@@ -32,6 +33,8 @@ Verify that all the public events are generated for a basic white collar employe
     And The pulsar ContractValidatedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company  timeout_seconds=10  break_on_first_occurrence=${True}
+    And The Wage event should contain the calculationTimestamp
     And The pulsar PersonValidatedPublicEvent event should contain data for the employee
     And The pulsar BasicWagesValidatedPublicEvent event should contain data for the employee
     And The pulsar ImposedGrossWageElementsValidatedPublicEvent event should contain data for the employee
@@ -41,6 +44,7 @@ Verify that all the public events are generated for a basic white collar employe
     And The Wage document public events should contain data
     And The settlements event should contain data
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
+    And The Wage event should contain the calculationTimestamp
     And The pulsar EmployerSocialSecurityCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
@@ -319,7 +323,10 @@ The settlements event should contain data
     Log List  ${unique_events}
 
 The pulsar ${event} events should contain data for the company
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=700
+    [Arguments]  ${timeout_milliseconds}=700   ${timeout_seconds}=2  ${break_on_first_occurrence}=${False}
+    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  
+    ...    ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=${timeout_milliseconds}  
+    ...    timeout_seconds=${timeout_seconds}  break_on_first_occurrence=${break_on_first_occurrence}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event found for company: ${result}[company][company_ess_reference]"
     Log List  ${events}
@@ -329,9 +336,13 @@ The pulsar ${event} events should contain data for the company
     FOR  ${data}  IN  @{events}
         Log Dictionary  ${data}
     END
+    Set Test Variable   ${event_data}  ${events}[0][payload]
 
 The pulsar ${event} event should contain data for the employee
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  ess_reference=${result}[person][person_ess_reference]  timeout_milliseconds=700
+    [Arguments]  ${timeout_milliseconds}=700   ${timeout_seconds}=2
+    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  
+    ...    event_name=${event}  ess_reference=${result}[person][person_ess_reference]  timeout_milliseconds=${timeout_milliseconds}  
+    ...    timeout_seconds=${timeout_seconds}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No pulsar event found for person with person ess_ref: ${result}[person][person_ess_reference]"
     Log List  ${events}
@@ -341,3 +352,9 @@ The pulsar ${event} event should contain data for the employee
     FOR  ${event}  IN  @{events}
         Log Dictionary  ${event}
     END
+
+The Wage event should contain the calculationTimestamp
+    Log Dictionary  ${event_data}
+    Should Not Be Empty  ${event_data}[calculationTimestamp]
+    Should Not Be Empty  ${event_data}[agreementType]
+    Should Be Equal  ${event_data}[companyEssReference]  ${result}[company][company_ess_reference]  msg="The message is not for the correct company"
