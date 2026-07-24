@@ -1,9 +1,9 @@
 *** Settings ***
-Library          Browser
+Suite Setup      I create a company and an agreement
 Resource         login.resource
 Resource         company_and_agreement.resource
 Resource         CommonAction.robot
-Suite Setup      I create a company and an agreement
+Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
 *** Variables ***
 ${ENV}
@@ -11,9 +11,10 @@ ${afwijken_button}
 
 *** Test Cases ***
 Verify Afwijken cannot save invalid berekeningsmaand for Vakantiegeld
-    [Documentation]    Open Business Configuration UI on TST with credentials dev1, search Vakantiegeld with Paritair comité 313 and a werkgever, then verify Afwijken cannot save with invalid berekeningsmaand
-    [Tags]    UI
-    Given Login in as dev
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1, search Vakantiegeld with Paritair comité 313
+    ...    and a werkgever, then verify Afwijken cannot save with invalid berekeningsmaand
+    [Tags]    UI  C_6496
+    Given Login as dev
     And I open the Loonbegrip tab
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Vakantiegeld
@@ -24,9 +25,10 @@ Verify Afwijken cannot save invalid berekeningsmaand for Vakantiegeld
     Then I cannot save the changes
 
 Verify Afwijken cannot save invalid Forfaitair percentage verrekening for Vakantiegeld
-    [Documentation]    Open Business Configuration UI on TST with credentials dev1, search Vakantiegeld with Paritair comité 313 and a werkgever, then verify Afwijken cannot save with invalid berekeningsmaand
-    [Tags]    UI
-    Given Login in as dev
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1, search Vakantiegeld with Paritair comité 313
+    ...    and a werkgever, then verify Afwijken cannot save with invalid percentage
+    [Tags]    UI  C_10504
+    Given Login as dev
     And I open the Loonbegrip tab
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Vakantiegeld
@@ -37,10 +39,12 @@ Verify Afwijken cannot save invalid Forfaitair percentage verrekening for Vakant
     Then I cannot save the changes
 
 *** Keywords ***
-
 I open the Loonbegrip tab
     Click    role=link[name="Loonbegrip"]
     Wait For Elements State    [data-testid="wage-concept-name-search-input"]    visible    timeout=10s
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I can press Afwijken
     ${afwijken_button}=    Get Element By Role    button    name=Afwijken

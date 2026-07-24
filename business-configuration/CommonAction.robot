@@ -60,8 +60,8 @@ Search Wage Concept By Name Joint Committee And Company
     IF   ${{$company is not None}}
         Log  message=Will use the company: ${company}
         Click    [data-testid="company-search-input"]
-        Fill Text    [data-testid="company-search-input"]    ${company}
-        Click    [data-testid="company-search-dropdown-option"]
+        Fill Text    [data-testid="company-search-input"]     ${company}
+        Click    [data-testid="company-search-dropdown-option"] >> nth=0 
     END
     Click    [data-testid="search-submit-button"]
 

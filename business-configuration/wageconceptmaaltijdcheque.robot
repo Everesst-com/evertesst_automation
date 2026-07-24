@@ -1,10 +1,10 @@
 *** Settings ***
 Documentation  This suite tests the meal voucher configuration in the business configuration application.
-Library          Browser
+Suite Setup      I create a company and an agreement
 Resource         login.resource
 Resource         company_and_agreement.resource
 Resource         CommonAction.robot
-Suite Setup      I create a company and an agreement
+Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
 *** Variables ***
 ${result}
@@ -16,8 +16,8 @@ ${afwijken_button}
 Verify I can toggle Automatisch bereken for Maaltijdcheque
     [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1), search Maaltijdcheque with Paritair comité 200 and a werkgever, 
     ...    then verify if I can select the automatic calculate property
-    [Tags]    UI
-    Given Login in as dev
+    [Tags]    UI  C_10503
+    Given Login as dev
     And I open the Loonbegrip tab
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Maaltijdcheque

@@ -1,23 +1,24 @@
 *** Settings ***
 Documentation    This suite tests the edit capability of the "Looncodekaart" for different roles.
+Suite Setup      I create a company and an agreement
 Library          Browser
 Resource         login.resource    
 Resource         company_and_agreement.resource
-Suite Setup      I create a company and an agreement
+Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
 *** Variables ***
 ${ENV}
 
 *** Test Cases ***
 Verify that OPERATOR can view wage code card
-    [Tags]  UI
+    [Tags]  UI  C_7794
     Given Login As Role    ${ENV}    OPERATOR
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
     Then Wagecodes should be visible
 
 Verify that OPERATOR can edit wage code description
-    [Tags]  UI
+    [Tags]  UI  C_7791
     Given Login As Role    ${ENV}    OPERATOR
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
@@ -25,35 +26,36 @@ Verify that OPERATOR can edit wage code description
     Then The changes are confirmed successfully
 
 Verify that CONFIGURATOR cannot edit wage code
-    [Tags]  UI
+    [Tags]  UI  C_7790
     Given Login As Role    ${ENV}    CONFIGURATOR
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
     Then The edit button is not visible
 
 Verify CONFIGURATOR can view wage code card
+    [Tags]  UI  C_7793
     Given Login As Role    ${ENV}    CONFIGURATOR
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
     Then Wagecodes should be visible
 
 Verify that PAYROLL_OFFICER cannot edit wage code
-    [Tags]  UI
+    [Tags]  UI  C_7789
     Given Login As Role    ${ENV}    PAYROLL_OFFICER
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
     Then The edit button is not visible
 
 Verify PAYROLL_OFFICER can view wage code card
-    [Tags]  UI
+    [Tags]  UI  C_7792
     Given Login As Role    ${ENV}    PAYROLL_OFFICER
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
     Then Wagecodes should be visible
 
 Verify that DEV can edit wage code description
-    [Tags]  UI
-    Given Login in as dev
+    [Tags]  UI  C_11091
+    Given Login as dev
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
     And I edit the description of a wage code to test
@@ -63,6 +65,9 @@ Verify that DEV can edit wage code description
 I navigate to the wage code card
     Click    role=link[name="Looncodekaart"]
     Wait For Elements State    [data-testid="company-search-input"]    visible    timeout=10s
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I search for company ${company_ess_reference}
     Click    [data-testid="company-search-input"]

@@ -1,9 +1,10 @@
 *** Settings ***
-Library          Browser
+Suite Setup      I create a company and an agreement
 Resource         login.resource
 Resource         company_and_agreement.resource
 Resource         CommonAction.robot
-Suite Setup      I create a company and an agreement
+Library          Browser
+Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
 *** Variables ***
 ${ENV}
@@ -12,9 +13,11 @@ ${seniority_field}
 
 *** Test Cases ***
 Verify Afwijken cannot save negative anciënniteit for Eindejaarspremie
-    [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1), search Eindejaarspremie with Paritair comité 200 and a werkgever, then verify Afwijken cannot save when anciënniteit (Anciënniteitsvoorwaarde in dienst) is negative
-    [Tags]    UI
-    Given Login in as dev
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1),
+    ...    search Eindejaarspremie with Paritair comité 200 and a werkgever, then verify Afwijken cannot save
+    ...    when anciënniteit (Anciënniteitsvoorwaarde in dienst) is negative
+    [Tags]    UI  C_6498
+    Given Login as dev
     And I open the Loonbegrip tab
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Eindejaarspremie
@@ -25,9 +28,11 @@ Verify Afwijken cannot save negative anciënniteit for Eindejaarspremie
     Then I cannot save the changes
 
 Verify Afwijken cannot save zero anciënniteit for Eindejaarspremie
-    [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1), search Eindejaarspremie with Paritair comité 200 and a werkgever, then verify Afwijken cannot save when anciënniteit (Anciënniteitsvoorwaarde in dienst) is zero
-    [Tags]    UI
-    Given Login in as dev
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1),
+    ...    search Eindejaarspremie with Paritair comité 200 and a werkgever, then verify Afwijken cannot save
+    ...    when anciënniteit (Anciënniteitsvoorwaarde in dienst) is zero
+    [Tags]    UI  C_6499
+    Given Login as dev
     And I open the Loonbegrip tab
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Eindejaarspremie
@@ -38,9 +43,11 @@ Verify Afwijken cannot save zero anciënniteit for Eindejaarspremie
     Then I cannot save the changes
 
 Verify Afwijken cannot save negative anciënniteitsvoorwaarde reden uit for Eindejaarspremie
-    [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1), search Eindejaarspremie with Paritair comité 200 and a werkgever, then verify Afwijken cannot save when anciënniteit (minimumanciënniteit (in maanden)) is negative
-    [Tags]    UI
-    Given Login in as dev
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1),
+    ...    search Eindejaarspremie with Paritair comité 200 and a werkgever, then verify Afwijken
+    ...    cannot save when anciënniteit (minimumanciënniteit (in maanden)) is negative
+    [Tags]    UI  C_6489
+    Given Login as dev
     And I open the Loonbegrip tab
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Eindejaarspremie
@@ -51,9 +58,11 @@ Verify Afwijken cannot save negative anciënniteitsvoorwaarde reden uit for Eind
     Then I cannot save the changes
 
 Verify Afwijken cannot save zero anciënniteitsvoorwaarde reden uit dienst for Eindejaarspremie
-    [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1), search Eindejaarspremie with Paritair comité 200 and a werkgever, then verify Afwijken cannot save when anciënniteit (Anciënniteitsvoorwaarde in dienst) is zero
-    [Tags]    UI
-    Given Login in as dev
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1),
+    ...    search Eindejaarspremie with Paritair comité 200 and a werkgever, then verify Afwijken
+    ...    cannot save when anciënniteit (Anciënniteitsvoorwaarde in dienst) is zero
+    [Tags]    UI  C_6499
+    Given Login as dev
     And I open the Loonbegrip tab
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Eindejaarspremie
@@ -68,6 +77,9 @@ Verify Afwijken cannot save zero anciënniteitsvoorwaarde reden uit dienst for E
 I open the Loonbegrip tab
     Click    role=link[name="Loonbegrip"]
     Wait For Elements State    [data-testid="wage-concept-name-search-input"]    visible    timeout=10s
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I can press Afwijken
     ${afwijken_button}=    Get Element By Role    button    name=Afwijken

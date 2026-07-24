@@ -4,6 +4,7 @@ Library     Collections
 Variables   credentials.yaml
 
 *** Variables ***
+${env}
 ${BROWSER}  chromium
 ${page}
 
@@ -28,7 +29,7 @@ Login As Role
     ${submit}=    Get Element    id=kc-login
     Click    ${submit}
 
-Login in as dev
+Login as dev
     New Browser  ${BROWSER}  headless=false
     New Context  acceptDownloads=true
     Set Browser Timeout  10s

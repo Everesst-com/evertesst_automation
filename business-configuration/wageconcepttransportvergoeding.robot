@@ -1,9 +1,9 @@
 *** Settings ***
-Library          Browser
+Suite Setup      I create a company and an agreement
 Resource         login.resource
 Resource         company_and_agreement.resource
 Resource         CommonAction.robot
-Suite Setup      I create a company and an agreement
+Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
 *** Variables ***
 ${ENV}
@@ -11,9 +11,11 @@ ${afwijken_button}
 
 *** Test Cases ***
 Verify Afwijken cannot save negative minimum aantal km for Transportvergoeding
-    [Documentation]    Open Business Configuration UI on TST with credentials dev1, search Transportvergoeding with Paritair comité 100 and a werkgever, click zoeken, open Afwijken and enter a negative value for minimum aantal km then verify save is disabled
-    [Tags]    UI
-    Given Login in as dev
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1,
+    ...    search Transportvergoeding with Paritair comité 100 and a werkgever, click zoeken,
+    ...    open Afwijken and enter a negative value for minimum aantal km then verify save is disabled
+    [Tags]    UI  C_6494
+    Given Login as dev
     And I open the Loonbegrip tab
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Transportvergoeding
@@ -25,9 +27,11 @@ Verify Afwijken cannot save negative minimum aantal km for Transportvergoeding
     Then I cannot save the changes
 
 Verify Afwijken cannot save negative maximum dagelijkse afstand for Transportvergoeding
-    [Documentation]    Open Business Configuration UI on TST with credentials dev1, search Transportvergoeding with Paritair comité 100 and a werkgever, click zoeken, open Afwijken and enter a negative value for minimum aantal km then verify save is disabled
-    [Tags]    UI
-    Given Login in as dev
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1,
+    ...    search Transportvergoeding with Paritair comité 100 and a werkgever, click zoeken,
+    ...    open Afwijken and enter a negative value for minimum aantal km then verify save is disabled
+    [Tags]    UI  C_6495
+    Given Login as dev
     And I open the Loonbegrip tab
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Transportvergoeding
@@ -39,10 +43,12 @@ Verify Afwijken cannot save negative maximum dagelijkse afstand for Transportver
     Then I cannot save the changes   
 
 *** Keywords ***
-
 I open the Loonbegrip tab
     Click    role=link[name="Loonbegrip"]
     Wait For Elements State    [data-testid="wage-concept-name-search-input"]    visible    timeout=10s
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I click zoeken
     ${search_button}=    Get Element By Role    button    name=Zoeken

@@ -1,16 +1,16 @@
 *** Settings ***
 Documentation    This suite tests the download functionality for different roles.
-Library          Browser
+Suite Setup      I create a company and an agreement
 Resource         login.resource
 Resource         company_and_agreement.resource
-Suite Setup      I create a company and an agreement
+Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
 *** Variables ***
 ${ENV}
 
 *** Test Cases ***
 Verify that CONFIGURATOR can download Basisloon
-    [Tags]  UI
+    [Tags]  UI  C_11084
     Given Login As Role    ${ENV}    CONFIGURATOR
     When I navigate to the download page
     And I select the wage element Basisloon
@@ -18,7 +18,7 @@ Verify that CONFIGURATOR can download Basisloon
     Then I can download the active configurations
 
 Verify that PAYROLL_OFFICER can download Basisloon
-    [Tags]  UI
+    [Tags]  UI  C_11085
     Given Login As Role    ${ENV}    PAYROLL_OFFICER
     When I navigate to the download page
     And I select the wage element Basisloon
@@ -26,7 +26,7 @@ Verify that PAYROLL_OFFICER can download Basisloon
     Then I can download the active configurations
 
 Verify that OPERATOR can download Basisloon
-    [Tags]  UI
+    [Tags]  UI  C_11086
     Given Login As Role    ${ENV}    OPERATOR
     When I navigate to the download page
     And I select the wage element Basisloon
@@ -37,6 +37,9 @@ Verify that OPERATOR can download Basisloon
 I navigate to the download page
     Click    role=link[name="Download"]
     Wait For Elements State    [data-testid="get-active-configurations-button"]    visible    timeout=10s
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 I select the wage element Basisloon
     Click    div:has-text("Selecteer...") >> nth=5

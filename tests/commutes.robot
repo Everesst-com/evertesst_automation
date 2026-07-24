@@ -31,7 +31,7 @@ Verify that the wage calculation is correct when I add commute type private
 
 Verify that the wage calculation is correct when I add commute type train
     [Documentation]    Verify that the wage calculation is correct when I add commute type train.
-    [Tags]  C_10496 Commute  WageCalculation  WhiteCollar
+    [Tags]  C_10496  Commute  WageCalculation  WhiteCollar
     Given I have created a company, an employee and an agreement
     When I add commute type TRAIN for 10 km with MONTH and NO_CONVERSION
     And I finalize the wages for the employee
