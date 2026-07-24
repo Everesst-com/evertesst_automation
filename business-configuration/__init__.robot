@@ -9,7 +9,7 @@ ${BROWSER}  chromium
 ${page}
 ${env}  test
 ${correlation_id}
-${report_created}   1
+${report_created}   0
 ${ui_tests}  ${True}
 
 *** Keywords ***
