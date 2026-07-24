@@ -156,7 +156,6 @@ def process_report(report_dir: Path, report_date: str, suite_id: int, testrail: 
         if case_id:
             case_ids.append(int(case_id[2:]))  # Remove "C_" prefix to get the numeric ID
             case['case_id'] = int(case_id[2:])
-
     run = testrail.create_test_run(project_id, suite_id, name=f"Automated Test Run_{report_date}", include_all=False, case_ids=case_ids)
     print(f"Created test run in TestRail with ID: {run}")
     #Will report results to the created run, mapping test cases by their case_id

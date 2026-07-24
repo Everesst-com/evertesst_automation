@@ -1,9 +1,9 @@
 *** Settings ***
-Library          Browser
+Suite Setup      I create a company and an agreement
 Resource         login.resource
 Resource         company_and_agreement.resource
 Resource         CommonAction.robot
-Suite Setup      I create a company and an agreement
+Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
 *** Variables ***
 ${ENV}
@@ -11,9 +11,10 @@ ${afwijken_button}
 
 *** Test Cases ***
 Verify Afwijken cannot save invalid loonbegrip period
-    [Documentation]    Open Business Configuration UI on TST with credentials dev1, search Basisloon with Paritair comité 200 and a werkgever, then verify Afwijken cannot be pressed
-    [Tags]    UI
-    Given Login in as dev
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1,
+    ...    search Basisloon with Paritair comité 200 and a werkgever, then verify Afwijken cannot be pressed
+    [Tags]    UI  C_6493
+    Given Login as dev
     And I open the Loonbegrip tab
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Onkosten
@@ -27,6 +28,9 @@ Verify Afwijken cannot save invalid loonbegrip period
 I open the Loonbegrip tab
     Click    role=link[name="Loonbegrip"]
     Wait For Elements State    [data-testid="wage-concept-name-search-input"]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 And I click zoeken
     ${search_button}=    Get Element By Role    button    name=Zoeken
