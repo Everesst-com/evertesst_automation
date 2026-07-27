@@ -384,3 +384,23 @@ async def set_region_for_employee(factory: BuilderFactory, person_id:str, region
         ]
     }
     return await ee_service.v2.persons.by_id.belgian_regions.put(factory.client,person_id, region_data)
+
+async def set_previous_social_risk_dates(client,
+    setup:dict,
+    wech002_start_date:str|None = None,
+    wech009_start_date:str|None = None
+)-> Dict:
+    """
+    Helper to transfer social risk dates
+    """
+    from resources.test_helpers import post_agreement_data
+    transferred_date = {
+        "lastWech002RiskStartDate": wech002_start_date,
+        "lastWech009RiskStartDate": wech009_start_date
+    }
+    response = await post_agreement_data(client=client,
+        setup=setup,
+        data=transferred_date,
+        endpoint_path="transferred_social_risk_declarations"
+    )
+    return response

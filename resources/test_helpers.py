@@ -629,7 +629,6 @@ async def put_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict
     """
     agreement_reference = setup["agreement"]["agreement_id"]
     endpoint = await get_agreement_endpoint(setup, endpoint_path)
-    logger.info(f"Putting data to endpoint {endpoint_path} with data: {data}")
     return await endpoint.put(client, agreement_reference, data=data)
 
 async def post_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict):
@@ -645,7 +644,7 @@ async def post_agreement_data(client, setup: Dict, endpoint_path: str, data: Dic
     Returns:
         Response object
     """
-    agreement_reference = setup["agreement"]["agreement_ess_reference"]
+    agreement_reference = setup["agreement"]["agreement_id"]
     endpoint = await get_agreement_endpoint(setup, endpoint_path)
     return await endpoint.post(client, agreement_reference, data=data)
 
