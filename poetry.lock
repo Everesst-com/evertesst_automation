@@ -1039,6 +1039,24 @@ jsonschema = ">=2.5.1"
 robotframework = ">=3.0"
 
 [[package]]
+name = "robotframework-pabot"
+version = "5.2.2"
+description = "Parallel test runner for Robot Framework"
+optional = false
+python-versions = ">=3.6"
+groups = ["main"]
+files = [
+    {file = "robotframework_pabot-5.2.2-py3-none-any.whl", hash = "sha256:e7b95d031e9f04b77312b04a1fd835b9791f022b3436b63b507a720bfec05bb4"},
+    {file = "robotframework_pabot-5.2.2.tar.gz", hash = "sha256:497c3d72551c76eda21029df6a28c6b2ed227e63c4a8510e1c6a0690b9e2be91"},
+]
+
+[package.dependencies]
+robotframework = ">=3.2"
+
+[package.extras]
+stacktrace = ["robotframework-stacktrace (>=0.4.1)"]
+
+[[package]]
 name = "robotframework-pythonlibcore"
 version = "4.6.0"
 description = "Tools to ease creating larger test libraries for Robot Framework using Python."
@@ -1369,4 +1387,4 @@ dev = ["pytest", "setuptools"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<4.0"
-content-hash = "694a70156d68736f373fa7959c579850e1a817e39826ce442aa33c293d2819d0"
+content-hash = "1484cab64f7276db17423dccab53897d03afd82ca83790c3bc81827be7adbdfc"
