@@ -450,7 +450,7 @@ class _CompanyBuilder:
             body = {
                 "rights": {
                     "firstEmployeeTargetGroupDeductionRight": {
-                        "actionRight": "AWAITING_INFO_CUSTOMER"
+                        "actionRight": "APPLY"
                     },
                     "secondEmployeeTargetGroupDeductionRight": {
                         "actionRight": "AWAITING_INFO_CUSTOMER"
@@ -475,7 +475,7 @@ class _CompanyBuilder:
                     }
                 ],
             }
-        
+
         body = self._merge_overrides(body, "target_group_deductions")
         response = await self.service.v1.companies.by_ess_reference.transferred_employer_target_group_deductions.post(
             self.client, self.company_ess_reference, body
@@ -559,6 +559,7 @@ class _CompanyBuilder:
                 quarter_year=quarter[:4],
                 quarter_ordinal=quarter[4:]
             )
+            logger.info(f'response is: {response.body}')
             return response.body is not None and response.body != {}
         except Exception:
             return False
@@ -567,9 +568,7 @@ class _CompanyBuilder:
         """Create employer target group deduction rights."""
         from resources.utils.date_helpers import convert_to_iso_format
         quarter = self.determine_quarter(self.start_date)
-        if self.skip_if_exists and await self._check_target_group_deduction_rights_exist(quarter):
-            return self
-
+        
         body = {
             "quarter": quarter,
             "essReference": self.company_ess_reference,
