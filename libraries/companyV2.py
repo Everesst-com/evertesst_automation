@@ -463,7 +463,7 @@ class CompanyV2:
             body = {
                 "rights": {
                     "firstEmployeeTargetGroupDeductionRight": {
-                        "actionRight": "AWAITING_INFO_CUSTOMER"
+                        "actionRight": "APPLY"
                     },
                     "secondEmployeeTargetGroupDeductionRight": {
                         "actionRight": "AWAITING_INFO_CUSTOMER"
@@ -488,7 +488,7 @@ class CompanyV2:
                     }
                 ],
             }
-        
+
         body = self._merge_overrides(body, "target_group_deductions")
         response = await self.service.v2.companies.by_id.transferred_employer_target_group_deductions.post(
             self.client, self.company_id, body
@@ -584,6 +584,7 @@ class CompanyV2:
                 quarter_year=quarter[:4],
                 quarter_ordinal=quarter[4:]
             )
+            logger.info(f'response is: {response.body}')
             return response.body is not None and response.body != {}
         except httpx.HTTPError:
             return False
@@ -592,8 +593,6 @@ class CompanyV2:
         """Create employer target group deduction rights."""
         from resources.utils.date_helpers import convert_to_iso_format
         quarter = self.determine_quarter(self.start_date)
-        if self.skip_if_exists and await self._check_target_group_deduction_rights_exist(quarter):
-            return self
 
         body = {
             "quarter": quarter,
