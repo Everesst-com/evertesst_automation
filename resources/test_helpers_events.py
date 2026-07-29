@@ -2,6 +2,7 @@ import logging
 from typing import Optional, Dict, List
 from resources.actions.events import EventsWorkflow
 from resources.services.todo_service import service as TodoService
+from resources.actions.wages import WageProcessWorkflow
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +15,7 @@ def find_in_todo_event(todo_events: List[Dict], ess_ref:str, validation_err:str)
         if len(find_in_dictionary(event, ess_ref)) > 0:
             if len(find_in_dictionary(event, validation_err)) >0:
                 return event
-    
+
     return {}
 
 def filter_in_pulsar_event(pulsar_event: List[Dict], ess_ref:str, filtered_event_type:str) -> Dict:
@@ -26,7 +27,7 @@ def filter_in_pulsar_event(pulsar_event: List[Dict], ess_ref:str, filtered_event
         if find_in_dictionary(event, ess_ref):
             if find_in_dictionary(event, filtered_event_type):
                 return event
-    
+
     return {}
 
 def find_event_in_payloads(event_payloads: List[Dict], event_type: str, entity_id: str, id_field: Optional[str] = None) -> Dict:
@@ -273,3 +274,19 @@ def check_wages_calculation_event_for_agreement_type(events: List[Dict], agreeme
         if event.get('agreementType') == agreement_type:
             return True
     return False
+
+async def get_public_events_for_company(client, company_ess_reference: str, agreement_ess_reference: str|None = None):
+    """
+    This will retrieve public events for a given company and optionally filter by agreement ESS reference.
+    :param client: The API client to use for making requests
+    :type client: Any
+    :param company_ess_reference: The ESS reference of the company to retrieve events for
+    :type company_ess_reference: str
+    :param agreement_ess_reference: The ESS reference of the agreement to filter events by (default: None)
+    :type agreement_ess_reference: str | None
+    :return: A list of public events for the company that match the given criteria
+    :rtype: List[Dict]
+    """
+    wagesV2 = WageProcessWorkflow(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
+    events = await wagesV2.get_wage_determination_events(company_ess_reference=company_ess_reference)
+    return events

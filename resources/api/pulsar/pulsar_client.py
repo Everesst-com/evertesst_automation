@@ -1,8 +1,7 @@
 import logging
-
-from pulsar import Client, AuthenticationTLS
 from pathlib import Path
 from typing import Optional
+from pulsar import Client, AuthenticationTLS
 
 logger = logging.getLogger(__name__)
 BASE = Path(__file__).parent
