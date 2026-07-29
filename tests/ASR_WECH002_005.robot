@@ -101,6 +101,7 @@ I have a company, a contract and an agreement in place with a blue collar employ
     ...    nature_of_work=BLUE_COLLAR
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable     ${start_date}  ${start_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
