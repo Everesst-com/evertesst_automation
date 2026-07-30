@@ -118,6 +118,69 @@ async def add_performance_for_agreement(
 
     return await perf_builder.build()
 
+async def add_guaranteed_income_with_period(
+    factory: BuilderFactory,
+    person_ess_ref: str,
+    start_date:str,
+    end_date:str|None = None
+) -> Dict:
+    """
+    helper for adding IPT
+    """
+    return await factory.update_person_involuntary_part_times(
+            person_ess_reference=person_ess_ref,
+            involuntary_part_times=[
+                {
+                    "code": "WITH_GUARANTEED_INCOME_BENEFIT",
+                    "period": {
+                        "startDate": start_date,
+                        "endDate": end_date
+                    }
+                }
+            ],
+        )
+
+async def create_working_time(
+    factory: BuilderFactory,
+    agreement_id: str,
+    start_agreement:str,
+    fraction_change_start:str,
+    fraction_change_stop:str
+) -> Dict:
+    """
+    Helper to build working time based on parameters
+    """
+    current_date = convert_to_datetime(fraction_change_start)
+    stop_date = current_date + timedelta(-1)
+    date_fraction = convert_to_datetime(fraction_change_stop)
+    new_period =  date_fraction + timedelta(1)
+
+    wt_builder = factory.create_working_times(agreement_id=agreement_id)
+
+    wt_builder.add_simple_weekly_schedule(
+        start_date=start_agreement,
+        end_date=stop_date.strftime("%Y-%m-%d"),
+        hours_per_day={1: 8.0, 2: 8.0, 3: 8.0, 4: 8.0, 5: 8.0, 6: None, 7: None},
+        denominator=40.0,
+    )
+
+    wt_builder.add_simple_weekly_schedule(
+        start_date=fraction_change_start,
+        end_date=fraction_change_stop,
+        hours_per_day={1: None, 2: 8.0, 3: 8.0, 4: 8.0, 5: None, 6: None, 7: None},
+        denominator=40.0,
+    )
+
+    wt_builder.add_simple_weekly_schedule(
+        start_date=new_period.strftime("%Y-%m-%d"),
+        end_date="",
+        hours_per_day={1: 8.0, 2: 8.0, 3: 8.0, 4: 8.0, 5: 8.0, 6: None, 7: None},
+        denominator=40.0,
+    )
+
+    result = await wt_builder.build()
+    return result
+
 async def update_working_time_add_guaranteed_income(
     factory: BuilderFactory,
     person_ess_ref: str,
