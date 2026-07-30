@@ -38,11 +38,12 @@ Verify that the WECH009 and WECH010 are triggered correctly when a senior person
     And The Social risk declaration should contain both WECH009 and WECH010 with the sub risk SUB_RISK_002
 
 Verify that the WECH009 is not triggered when a previous WECH009 exists
-    Skip  msg="Issue found in implementation"
-    [Documentation]   This test will check that is a previous WECH009 exist a new WECH009 is existing
+    [Documentation]   This test will check that if there is a previous WECH009 existing a new WECH009 will not be created
     [Tags]  ASR  PYP-1142
     Given I have a company, a contract and an agreement in place for a youth person starting in April
     And I register the previous WECH009 date
+    And I transfer the previous social risk record
+    And I transfer the previous wage and performance info
     When I add a performance with code 0462 in May
     And I recalculate the wage
     Then I finalize the wages for the employee
@@ -70,12 +71,13 @@ I have a company, a contract and an agreement in place for a ${age_category} per
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I have a company, a contract and an agreement in place for a ${age_category} person starting in April
+    ${agreement_start_date}=  Get Date  year=2026  month=1  day=1
     ${start_date}=   Get Date    month=4  day=1
     ${wage_period_end_date}=  Get Date    month=5   day=31
     ${c}=  Create Asr Setup   client=${client}
     ...    prefix=wech910    start_date=${start_date}
     ...    wage_period_end_date=${wage_period_end_date}
-    ...    age_category=${age_category}
+    ...    age_category=${age_category}  agreement_start_date=${agreement_start_date}
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable   ${triggered_at}  ${c}[2]
@@ -92,7 +94,13 @@ I have a company, a contract and an agreement in place for a ${age_category} per
 I register the previous WECH009 date
     ${wech009_prev_date}=  Get Date  year=2026  month=1  day=1
     ${result}=  Set Previous Social Risk Dates  client=${client}  setup=${result}   wech009_start_date=${wech009_prev_date}
-    Should Be Equal As Integers  ${result.status}  201  msg="Failed updating updating of transferred social risk not"
+    Should Be Equal As Integers  ${result.status}  201  msg="Failed updating pervious WECH009 date"
+
+I transfer the previous social risk record
+    ${start_date}=  Get Date  year=2026  month=1  day=1
+    ${end_date}=  Get Date  year=2026  month=3   day=31
+    ${result}=  Register Transferred Social Risk Wr  client=${client}  setup=${result}  start_date=${start_date}  end_date=${end_date}
+    Should Be Equal As Integers  ${result.status}  201  msg="Failed updating social risk record"
 
 I add a performance with code ${code}
     ${start_date}=  Get Date    months=-5   day=1
@@ -162,3 +170,9 @@ The Social risk declaration should not contain the risk
     ${WECH009}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH009
     ${length}=  Get Length  ${WECH009}
     Should Be True  ${length}==0   msg="The ASR still contains the WECH009"
+
+I transfer the previous wage and performance info
+    ${start_date}=  Get Date  year=2026  month=1  day=1
+    ${end_date}=  Get Date  year=2026  month=3   day=31
+    ${result}=  Register Transferred Wages  client=${client}  setup=${result}  basic_wage=2500  start_date=${start_date}  end_date=${end_date}
+    Should Be Equal As Integers  ${result.status}  201  msg="Failed updating performances and wages"
