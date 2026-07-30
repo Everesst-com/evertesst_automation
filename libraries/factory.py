@@ -495,7 +495,7 @@ class BuilderFactory:
         transferred_employer_target_group_deductions: Optional[Dict] = None,
         joint_committee: Optional[str] = None,
         nsso_worker_code: Optional[str] = None,
-        nsso_employer_class_code: Optional[str] = None
+        nsso_employer_class_code: Optional[str] = None,
     ) -> Dict:
         """Create a complete setup with company, person, agreement, and optionally a company car.
         

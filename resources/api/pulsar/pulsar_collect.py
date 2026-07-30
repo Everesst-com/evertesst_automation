@@ -4,7 +4,7 @@ import traceback
 import time
 import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from pulsar import ConsumerType, InitialPosition, Timeout
+from pulsar import ConsumerType, InitialPosition, Timeout, PulsarException
 from resources.api.pulsar.pulsar_events import pulsar_events
 from resources.api.pulsar.pulsar_client import PulsarClient
 
@@ -54,35 +54,26 @@ def collect_event(
         subscription,
         search_ref,
     )
+    consumer = pulsar_client.subscribe(
+        topic,
+        subscription,
+        consumer_type=ConsumerType.KeyShared,
+        initial_position=InitialPosition.Earliest,
+    )
     try:
-        consumer = pulsar_client.subscribe(
-            topic,
-            subscription,
-            consumer_type=ConsumerType.KeyShared,
-            initial_position=InitialPosition.Earliest,
-        )
-        try:
-            start = time.time()
-            while time.time() - start < DRAIN_TIMEOUT_SECONDS:
-                try:
-                    msg = consumer.receive(timeout_millis=500)
-
-                    try:
-                        payload = json.loads(msg.data().decode('utf-8'))
-                    except UnicodeDecodeError:
-                        payload = msg.data().hex()
-                    if search_ref:
-                        if len(find_in_dictionary(payload, search_ref)) > 0:
-                            collected.append({
-                                "topic": topic,
-                                "event": pulsar_event,
-                                "message_id": str(msg.message_id()),
-                                "publish_time": msg.publish_timestamp(),
-                                "payload": payload,
-                                "properties": msg.properties(),
-                                "acknowledged": acknowledge,
-                            })
-                    else:
+        start = time.time()
+        while time.time() - start < DRAIN_TIMEOUT_SECONDS:
+            try:
+                msg = consumer.receive(timeout_millis=500)
+            except Timeout:
+                break  # no more messages in this window
+            try:
+                payload = json.loads(msg.data().decode('utf-8'))
+            except UnicodeDecodeError:
+                payload = msg.data().hex()
+            try:
+                if search_ref:
+                    if len(find_in_dictionary(payload, search_ref)) > 0:
                         collected.append({
                             "topic": topic,
                             "event": pulsar_event,
@@ -92,27 +83,31 @@ def collect_event(
                             "properties": msg.properties(),
                             "acknowledged": acknowledge,
                         })
-
-                    if acknowledge:
-                        consumer.acknowledge(msg)
-                    else:
-                        consumer.negative_acknowledge(msg)  # return message to queue
-
-                except Timeout:
-                    break  # no more messages in this window
-                except Exception as e:
-                    logger.error(
-                        "[%s] Error processing message: %s\n%s",
-                        pulsar_event, e, traceback.format_exc()
-                    )
-                    break
-            else:
-                logger.warning(f"[{pulsar_event}] Timed out after {DRAIN_TIMEOUT_SECONDS}s — some messages may remain")
-        finally:
-            consumer.unsubscribe()
-            consumer.close()
-    except Exception as e:
-        logger.error(f"[{pulsar_event}] FAILED to connect: {e}\n{traceback.format_exc()}")
+                else:
+                    collected.append({
+                        "topic": topic,
+                        "event": pulsar_event,
+                        "message_id": str(msg.message_id()),
+                        "publish_time": msg.publish_timestamp(),
+                        "payload": payload,
+                        "properties": msg.properties(),
+                        "acknowledged": acknowledge,
+                    })
+                if acknowledge:
+                    consumer.acknowledge(msg)
+                else:
+                    consumer.negative_acknowledge(msg)  # return message to queue
+            except PulsarException as e:
+                logger.error(
+                    "[%s] Error processing message: %s\n%s",
+                    pulsar_event, e, traceback.format_exc()
+                )
+                break
+        else:
+            logger.warning(f"[{pulsar_event}] Timed out after {DRAIN_TIMEOUT_SECONDS}s — some messages may remain")
+    finally:
+        consumer.unsubscribe()
+        consumer.close()
 
     logger.info(f"[{pulsar_event}] Collected {len(collected)} message(s) (acknowledged={acknowledge})")
     return collected
@@ -163,7 +158,7 @@ def collect_all_events(env: str,
 
         elapsed = time.time() - start
         logger.info(f"Collection done in {elapsed:.1f}s — {len(all_messages)} total message(s) collected")
-    
+
     except Exception as e:
         logger.error(f"Unexpected error during collection: {e}\n{traceback.format_exc()}")
     finally:

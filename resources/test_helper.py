@@ -243,22 +243,6 @@ async def validate_wage_results(
     logger.info(f"Retrieved wage calculation events: {events}")
     return events
 
-async def get_public_events_for_company(client, company_ess_reference: str, agreement_ess_reference: str|None = None):
-    """
-    This will retrieve public events for a given company and optionally filter by agreement ESS reference.
-    :param client: The API client to use for making requests
-    :type client: Any
-    :param company_ess_reference: The ESS reference of the company to retrieve events for
-    :type company_ess_reference: str
-    :param agreement_ess_reference: The ESS reference of the agreement to filter events by (default: None)
-    :type agreement_ess_reference: str | None
-    :return: A list of public events for the company that match the given criteria
-    :rtype: List[Dict]
-    """
-    wagesV2 = WageProcessWorkflow(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
-    events = await wagesV2.get_wage_determination_events(company_ess_reference=company_ess_reference)
-    return events
-
 async def get_company_data(client, company_ess_reference: str) -> Dict:
     """
     This will retrieve company data for a given company ESS reference.

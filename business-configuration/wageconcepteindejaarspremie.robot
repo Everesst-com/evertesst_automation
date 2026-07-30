@@ -3,7 +3,6 @@ Suite Setup      I create a company and an agreement
 Resource         login.resource
 Resource         company_and_agreement.resource
 Resource         CommonAction.robot
-Library          Browser
 Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
 *** Variables ***

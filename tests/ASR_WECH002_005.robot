@@ -44,10 +44,11 @@ Verify that the WECH002 and WECH005 are triggered correctly for economic unemplo
     And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_001
 
 Verify that the WECH002 is not triggered when a previous WECH002 exists
-    Skip  msg="Issue found in implementation"
     [Tags]  ASR  PYP-1142
     Given I have a company, a contract and an agreement in place starting the 1 of January
     And I register the previous WECH002 date
+    And I transfer the previous social risk record
+    And I transfer the previous wage and performance info
     When I add a performance with code 0471 and period is March
     And I finalize the wages for the employee
     Then The Social risk declaration should not contain any risk
@@ -73,12 +74,13 @@ I have a company, a contract and an agreement in place
     Capture Created Data    agreement   ${result}[agreement]
 
 I have a company, a contract and an agreement in place starting the 1 of January
+    ${agreement_start_date}=  Get Date  day=1  month=10  year=2025
     ${start_date}=  Get Date    day=1  month=1
     ${initial_wage_period_end_date}=  Get Date    months=2   day=31
     ${wage_period_end_date}=  Get Date    months=-4   day=31
-    ${c}=  Create Asr Base Setup   client=${client}  
-    ...    start_date=${start_date}  end_date=${EMPTY}  
-    ...    initial_wage_period_end_date=${initial_wage_period_end_date}
+    ${c}=  Create Asr Setup   client=${client}  prefix=wech25
+    ...    wage_period_end_date=${wage_period_end_date}
+    ...    start_date=${start_date}   agreement_start_date=${agreement_start_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Set Test Variable     ${start_date}  ${start_date}
@@ -101,6 +103,7 @@ I have a company, a contract and an agreement in place with a blue collar employ
     ...    nature_of_work=BLUE_COLLAR
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable     ${start_date}  ${start_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -111,9 +114,20 @@ I have a company, a contract and an agreement in place with a blue collar employ
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I register the previous WECH002 date
-    ${wech002_prev_date}=  Get Date  year=2025  month=10  day=1
+    ${wech002_prev_date}=  Get Date  day=1  month=10  year=2025
     ${result}=  Set Previous Social Risk Dates  client=${client}  setup=${result}   wech002_start_date=${wech002_prev_date}
     Should Be Equal As Integers  ${result.status}  201  msg="Failed updating updating of transferred social risk not"
+
+I transfer the previous social risk record
+    ${start_date}=  Get Date  day=1  month=10  year=2025
+    ${end_date}=  Get Date   day=31  month=12  year=2025
+    ${result}=  Register Transferred Social Risk Wr  client=${client}  setup=${result}  start_date=${start_date}  end_date=${end_date}
+
+I transfer the previous wage and performance info
+    ${start_date}=  Get Date  day=1  month=10  year=2025
+    ${end_date}=  Get Date   day=31  month=12  year=2025
+    ${result}=  Register Transferred Wages  client=${client}  setup=${result}  basic_wage=2500  start_date=${start_date}  end_date=${end_date}
+    Should Be Equal As Integers  ${result.status}  201  msg="Failed updating performances and wages"
 
 I add a performance with code ${code}
     ${start_date}=  Get Date    months=-4   day=1
