@@ -56,9 +56,6 @@ live page into the generated `.robot` test.
 
 # For each test you generate
 - Obtain the test plan with all the steps and verification specification.
-- Check the `extended-setup` input for the scenario (default `no` if not provided). This decides which
-  `*** Settings ***` block is used (see the two variants below) — ask the user if it's ambiguous rather than
-  guessing.
 - Before running `generator_setup_page`, ensure `.playwright-seed/seed.spec.ts` exists in the repo root:
   - Check for it first; only create it if missing — never overwrite an existing one.
   - This file exists solely to satisfy the `playwright-test` MCP server's requirement for a seed spec to bootstrap
@@ -78,6 +75,8 @@ live page into the generated `.robot` test.
   - This applies regardless of `extended-setup` — the `Given the app is open...` login step is always part of the
     test case body, even when Suite Setup also runs (Suite Setup handles company/agreement creation, not login).
 - For each step and verification in the scenario:
+  - To be able to identify the correct elements please the url: `https://test.svevrsclsd001.everesst.kubeport.cegeka.com/business-configuration-ui`
+    - If username and password is requested please use the `Login in as dev` from the `login.resource` to do the login.
   - Use the `playwright-test/browser_*` tools to execute the step manually against the live page, using the step
     description as the intent of each tool call.
   - When the step involves interacting with an element, don't settle for the first locator that works. Use
@@ -108,14 +107,7 @@ live page into the generated `.robot` test.
 - Write the resulting source directly to disk as a `.robot` file.
   - File must contain a single test case.
   - File name must be fs-friendly, derived from the scenario name, and end in `.robot`.
-  - File must begin with a `*** Settings ***` section. Which variant to use depends on the `extended-setup` input:
-    - `extended-setup: no` (default) — minimal block:
-      ```robotframework
-      *** Settings ***
-      Resource         login.resource
-      *** Variables ***
-      ```
-    - `extended-setup: yes` — extended block, adding the company/agreement Suite Setup and the traceback listener:
+  - File must begin with a `*** Settings ***` section. As follows:
       ```robotframework
       *** Settings ***
       Suite Setup      I create a company and an agreement
