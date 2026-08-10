@@ -7,11 +7,9 @@ ${ENV}
 
 *** Test Cases ***
 Verify that BUSINESS_ANALYST cannot view wage concepts
-    [Tags]  UI
+    [Tags]  UI  C_7801
     Given Login As Role    ${ENV}    BUSINESS_ANALYST
     Then Acces to wage concepts should be denied
-
-
 
 *** Keywords ***
 I navigate to the wage code card

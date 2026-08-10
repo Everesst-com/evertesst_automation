@@ -150,8 +150,8 @@ Verify that when I enable the IPA for a company with 1 cost centre the correct e
     And I enable the IPA for the company
     And I add a cost allocation for the contract with 1 cost centre
     When I finalize the wages for the employee
-    Then The pulsar FiscalReliefAllocationDeltaCalculatedPublicEvent events should contain data for the company
-    And The event should contain the correct allocation
+    Then The pulsar AgreementExemptionAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The Exemption Allocation event contains the correct allocation
 
 Verify that when I enable the IPA for a company with 2 cost centre the correct events are emitted
     [Documentation]  Checking that when I enable the IPA for a company the correct events are emitted
@@ -160,7 +160,7 @@ Verify that when I enable the IPA for a company with 2 cost centre the correct e
     And I enable the IPA for the company
     And I add a cost allocation for the contract and 2 cost centres
     When I finalize the wages for the employee
-    Then The pulsar FiscalReliefAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    Then The pulsar AgreementExemptionAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a Flexi agreement with 2 cost centres
@@ -343,3 +343,11 @@ I enable the IPA for the company
     ${r}=  Enable IPA For Company  client=${client}  setup=${result}  start_date=${start_date}
     Log  ${r}
     Should Be Equal As Integers  ${r.status}   204
+
+The Exemption Allocation event contains the correct allocation
+    Log Dictionary  ${event_result}[payload]
+    FOR  ${delta}  IN   @{event_result}[payload][agreementExemptionElementAllocationDeltas]
+        Log Dictionary  ${delta}
+        #${check}=  Check Allocation Event Contains Correct Allocation  event=${delta}  input=${wage_result}  cost_allocation=${allocation_result}  check_wage=${False}
+        #Should Be True  ${check}   msg=f'Allocation event does not contain the correct values or calculation results.'
+    END

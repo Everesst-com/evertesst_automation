@@ -8,6 +8,7 @@ Library    Collections
 ${client}
 ${pulsar_client}
 ${ENV}
+${events}
 
 *** Keywords ***
 Pulsar cleanup
@@ -26,19 +27,29 @@ The pulsar event ${event_type} is created for ${entity_id} checking on error ${k
     Should Be True   ${length} > 0  msg="No validation error found for: ${key_to_check}"
 
 The pulsar ${event} events should contain data for the company with reference ${company_ess_reference}
-    Sleep  2s
+    [Arguments]  ${timeout_milliseconds}=700   ${timeout_seconds}=2  ${break_on_first_occurrence}=${False}
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  
-    ...    ess_reference=${company_ess_reference}  timeout_milliseconds=800  timeout_seconds=3
+    ...    ess_reference=${company_ess_reference}  timeout_milliseconds=${timeout_milliseconds}  timeout_seconds=${timeout_seconds}  
+    ...    break_on_first_occurrence=${break_on_first_occurrence}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for company: ${company_ess_reference}"
     Log List  ${events}
     Set Suite Variable  ${events}  ${events}
 
 The pulsar ${event} events should contain data for the person with reference ${person_ess_reference}
-    Sleep  2s
+    [Arguments]  ${timeout_milliseconds}=700   ${timeout_seconds}=2  ${break_on_first_occurrence}=${False}
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  
-    ...    ess_reference=${person_ess_reference}  timeout_milliseconds=800  timeout_seconds=3
+    ...    ess_reference=${person_ess_reference}  timeout_milliseconds=${timeout_milliseconds}  timeout_seconds=${timeout_seconds}  
+    ...    break_on_first_occurrence=${break_on_first_occurrence}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for company: ${person_ess_reference}"
+    Log List  ${events}
+    Set Suite Variable  ${events}  ${events}
+
+The pulsar ${event} events should contain data for the reference ${ess_reference} with retry
+    [Arguments]  ${timeout_milliseconds}=600   ${timeout_sec}=1
+    ${events}=  Pulsar Event Reader For Ess Ref With Retry  
+    ...    pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  ess_reference=${ess_reference}
+    ...    timeout_seconds=${timeout_sec}  timeout_milliseconds=${timeout_milliseconds}
     Log List  ${events}
     Set Suite Variable  ${events}  ${events}

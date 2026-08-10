@@ -22,16 +22,19 @@ ${factory}
 ${wage_result}
 ${wage_validation_end_date}
 ${start_date}
+${event_data}
 
 *** Test Cases ***
 Verify that all the public events are generated for a basic white collar employee after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6003  WhiteCollar   PublicEvents  Regression  Pulsar
-    Given I create a company, an employee and an white collar contract for that employee
+    Given I create a company, an employee and a white collar contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar ContractValidatedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company  timeout_seconds=10  break_on_first_occurrence=${True}
+    And The Wage event should contain the calculationTimestamp
     And The pulsar PersonValidatedPublicEvent event should contain data for the employee
     And The pulsar BasicWagesValidatedPublicEvent event should contain data for the employee
     And The pulsar ImposedGrossWageElementsValidatedPublicEvent event should contain data for the employee
@@ -41,6 +44,7 @@ Verify that all the public events are generated for a basic white collar employe
     And The Wage document public events should contain data
     And The settlements event should contain data
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
+    And The Wage event should contain the calculationTimestamp
     And The pulsar EmployerSocialSecurityCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
@@ -51,7 +55,7 @@ Verify that all the public events are generated for a basic white collar employe
 Verify that all the public events are generated for a basic white collar employee with company car after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization for a white collar employee with a company car
     [Tags]  C_8427   WhiteCollar   CompanyCar  PublicEvents  Regression  Pulsar
-    Given I create a company, an employee and an white collar contract with company car for that employee
+    Given I create a company, an employee and a white collar contract with company car for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar CompanyCarValidatedPublicEvent events should contain data for the company
@@ -80,7 +84,7 @@ Verify that all the public events are generated for a basic white collar employe
 Verify that the different public events are generated for a basic white collar employee with debts after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization for a white collar employee with debts
     [Tags]  C_8456   WhiteCollar   debts  PublicEvents  Regression  Pulsar
-    Given I create a company, an employee and an white collar contract for that employee
+    Given I create a company, an employee and a white collar contract for that employee
     And I create a debt for the person with mannerOfCalculationWithScales and juridicalProcedure activeWageDelegation
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
@@ -164,7 +168,7 @@ Verify that the different public events are generated for a Managing Director af
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
 
 *** Keywords ***
-I create a company, an employee and an white collar contract for that employee
+I create a company, an employee and a white collar contract for that employee
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
     ${wage_validation_end_date}=  Get Date  year=2025   month=4  day=30
@@ -185,7 +189,7 @@ I create a company, an employee and an white collar contract for that employee
     Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
     Set Suite Variable  ${start_date}  ${start_date}
 
-I create a company, an employee and an white collar contract with company car for that employee
+I create a company, an employee and a white collar contract with company car for that employee
     ${random_car_reference}=    Random Car Reference
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
@@ -319,7 +323,10 @@ The settlements event should contain data
     Log List  ${unique_events}
 
 The pulsar ${event} events should contain data for the company
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=700
+    [Arguments]  ${timeout_milliseconds}=700   ${timeout_seconds}=2  ${break_on_first_occurrence}=${False}
+    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  
+    ...    ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=${timeout_milliseconds}  
+    ...    timeout_seconds=${timeout_seconds}  break_on_first_occurrence=${break_on_first_occurrence}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event found for company: ${result}[company][company_ess_reference]"
     Log List  ${events}
@@ -329,9 +336,13 @@ The pulsar ${event} events should contain data for the company
     FOR  ${data}  IN  @{events}
         Log Dictionary  ${data}
     END
+    Set Test Variable   ${event_data}  ${events}[0][payload]
 
 The pulsar ${event} event should contain data for the employee
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  ess_reference=${result}[person][person_ess_reference]  timeout_milliseconds=700
+    [Arguments]  ${timeout_milliseconds}=700   ${timeout_seconds}=2
+    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  
+    ...    event_name=${event}  ess_reference=${result}[person][person_ess_reference]  timeout_milliseconds=${timeout_milliseconds}  
+    ...    timeout_seconds=${timeout_seconds}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No pulsar event found for person with person ess_ref: ${result}[person][person_ess_reference]"
     Log List  ${events}
@@ -341,3 +352,9 @@ The pulsar ${event} event should contain data for the employee
     FOR  ${event}  IN  @{events}
         Log Dictionary  ${event}
     END
+
+The Wage event should contain the calculationTimestamp
+    Log Dictionary  ${event_data}
+    Should Not Be Empty  ${event_data}[calculationTimestamp]
+    Should Not Be Empty  ${event_data}[agreementType]
+    Should Be Equal  ${event_data}[companyEssReference]  ${result}[company][company_ess_reference]  msg="The message is not for the correct company"

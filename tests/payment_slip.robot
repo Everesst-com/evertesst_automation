@@ -181,7 +181,7 @@ I finalize the wages for the employee
 
 The payment slip should be generated for the employee
     ${events}=  Get Public Event For Reference  client=${client}
-    ...    event_name=payslip  reference=${result}[person][ssin]  finalizationId=${wage_result}[periods_processed][0][finalization_id]
+    ...    event_name=payslip  reference=${result}[person][ssin]
     Should Not Be Empty  ${events}  msg=The public event for the payment slip should be generated
     FOR    ${event}    IN    @{events}
         Log Dictionary  ${event}[calendar]

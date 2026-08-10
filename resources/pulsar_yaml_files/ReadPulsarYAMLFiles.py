@@ -28,6 +28,15 @@ def get_highest_version_files(folder: str) -> list[str]:
     return [os.path.join(folder, entry[1]) for entry in groups.values()]
 
 
+def strip_event_version(event_name: str) -> str:
+    """Strip a trailing version suffix like 'V1'/'V2' from an event name.
+
+    E.g. 'SomeEventV2' -> 'SomeEvent'. Only strips a trailing 'V' followed by
+    digits with no separator; leaves everything else untouched.
+    """
+    return re.sub(r'V\d+$', '', event_name)
+
+
 def pick_topic_address(channels: dict) -> str:
     """Pick the best channel address: prefer versioned ones (ending in -vN), else take the first."""
     versioned = {k: v for k, v in channels.items() if re.search(r'-v\d+$', v.get('address', ''))}
@@ -70,8 +79,68 @@ def extract_events_from_file(filepath: str) -> list[tuple[str, str]]:
     return results
 
 
+def find_repo_root(start_dir: str) -> str:
+    """Walk up from start_dir until a directory containing 'resources/api/pulsar'
+    is found, and return that directory (the repo root).
+
+    Falls back to start_dir if no such ancestor is found.
+    """
+    current = os.path.abspath(start_dir)
+    while True:
+        candidate = os.path.join(current, 'resources', 'api', 'pulsar')
+        if os.path.isdir(candidate):
+            return current
+        parent = os.path.dirname(current)
+        if parent == current:
+            # Reached filesystem root without finding it
+            return os.path.abspath(start_dir)
+        current = parent
+
+
+def render_supported_events_block(supported_events: dict[str, str], indent: str) -> str:
+    """Render the supported_events dict as Python source, matching the given
+    indentation (e.g. '    ' if it's a class attribute), with no trailing newline.
+    """
+    entry_indent = indent + "    "
+    lines = [f"{indent}supported_events = {{"]
+    for event_name, topic in sorted(supported_events.items()):
+        lines.append(f'{entry_indent}"{event_name}": "{topic}",')
+    lines.append(f"{indent}}}")
+    return "\n".join(lines)
+
+
+def write_supported_events(supported_events: dict[str, str], output_path: str) -> None:
+    """Replace only the supported_events = {...} block inside output_path,
+    leaving the rest of the file's content untouched.
+
+    Raises FileNotFoundError if output_path doesn't exist yet, and ValueError
+    if an existing supported_events block can't be found in it.
+    """
+    if not os.path.isfile(output_path):
+        raise FileNotFoundError(
+            f"{output_path} does not exist. Create it with a supported_events "
+            f"dict first, then re-run this script."
+        )
+
+    with open(output_path, 'r', encoding='utf-8') as f:
+        content = f.read()
+
+    pattern = re.compile(r'(?P<indent>[ \t]*)supported_events\s*=\s*\{.*?\n(?P=indent)\}', re.DOTALL)
+    match = pattern.search(content)
+    if not match:
+        raise ValueError(
+            f"Could not find a 'supported_events = {{...}}' block in {output_path}."
+        )
+
+    new_block = render_supported_events_block(supported_events, match.group('indent'))
+    new_content = pattern.sub(lambda m: new_block, content, count=1)
+
+    with open(output_path, 'w', encoding='utf-8') as f:
+        f.write(new_content)
+
+
 def main():
-    """Main function to process YAML files and print supported events."""
+    """Main function to process YAML files and write supported events to pulsar_events.py."""
     folder = os.path.dirname(os.path.abspath(__file__))
 
     highest_version_files = get_highest_version_files(folder)
@@ -81,14 +150,15 @@ def main():
         try:
             pairs = extract_events_from_file(filepath)
             for event_name, topic in pairs:
-                supported_events[event_name] = topic
+                supported_events[strip_event_version(event_name)] = topic
         except Exception as e:
             print(f"Warning: could not parse {os.path.basename(filepath)}: {e}")
 
-    print("\nsupported_events = {")
-    for event_name, topic in sorted(supported_events.items()):
-        print(f'    "{event_name}": "{topic}",')
-    print("}")
+    repo_root = find_repo_root(folder)
+    output_path = os.path.join(repo_root, 'resources', 'api', 'pulsar', 'pulsar_events.py')
+
+    write_supported_events(supported_events, output_path)
+    print(f"Wrote {len(supported_events)} events to {output_path}")
 
 
 if __name__ == "__main__":

@@ -2,12 +2,13 @@ import asyncio
 import secrets
 import logging
 from typing import Dict, List, Literal
-
+from datetime import timedelta
 from libraries.factory import BuilderFactory
 
 from resources.services.social_risk_declaration_service import service as SocialRiskDeclarationService
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from resources.utils.date_helpers import get_date, convert_to_datetime, get_workdays, get_weekdays, get_end_of_month, get_performance_period
+from resources.test_helpers import post_agreement_data
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +65,8 @@ async def create_asr_base_setup(
     end_date:str,
     initial_wage_period_end_date:str,
     nature_of_work:str="WHITE_COLLAR",
-    age_category:Literal['youth', 'senior'] | None = None
+    age_category:Literal['youth', 'senior'] | None = None,
+    **kwargs
 ) -> tuple[BuilderFactory, Dict]:
     """ 
     This function creates a base setup for ASR testing,
@@ -77,6 +79,8 @@ async def create_asr_base_setup(
         finalization_group="FG_1",
         skip_if_exists=True,
     )
+    company_start_date = kwargs.pop("company_start_date", None)
+    agreement_start_date = kwargs.pop("agreement_start_date", None)
 
     random_hash = secrets.token_hex(2)
     setup = await factory.create_full_setup(
@@ -85,7 +89,9 @@ async def create_asr_base_setup(
         agreement_type="employee",
         nature_of_work=nature_of_work,
         wage_validation_end_date=initial_wage_period_end_date,
-        age_category=age_category
+        age_category=age_category,
+        company_start_date=company_start_date,
+        agreement_start_date=agreement_start_date
     )
     return factory, setup
 
@@ -111,6 +117,69 @@ async def add_performance_for_agreement(
     )
 
     return await perf_builder.build()
+
+async def add_guaranteed_income_with_period(
+    factory: BuilderFactory,
+    person_ess_ref: str,
+    start_date:str,
+    end_date:str|None = None
+) -> Dict:
+    """
+    helper for adding IPT
+    """
+    return await factory.update_person_involuntary_part_times(
+            person_ess_reference=person_ess_ref,
+            involuntary_part_times=[
+                {
+                    "code": "WITH_GUARANTEED_INCOME_BENEFIT",
+                    "period": {
+                        "startDate": start_date,
+                        "endDate": end_date
+                    }
+                }
+            ],
+        )
+
+async def create_working_time(
+    factory: BuilderFactory,
+    agreement_id: str,
+    start_agreement:str,
+    fraction_change_start:str,
+    fraction_change_stop:str
+) -> Dict:
+    """
+    Helper to build working time based on parameters
+    """
+    current_date = convert_to_datetime(fraction_change_start)
+    stop_date = current_date + timedelta(-1)
+    date_fraction = convert_to_datetime(fraction_change_stop)
+    new_period =  date_fraction + timedelta(1)
+
+    wt_builder = factory.create_working_times(agreement_id=agreement_id)
+
+    wt_builder.add_simple_weekly_schedule(
+        start_date=start_agreement,
+        end_date=stop_date.strftime("%Y-%m-%d"),
+        hours_per_day={1: 8.0, 2: 8.0, 3: 8.0, 4: 8.0, 5: 8.0, 6: None, 7: None},
+        denominator=40.0,
+    )
+
+    wt_builder.add_simple_weekly_schedule(
+        start_date=fraction_change_start,
+        end_date=fraction_change_stop,
+        hours_per_day={1: None, 2: 8.0, 3: 8.0, 4: 8.0, 5: None, 6: None, 7: None},
+        denominator=40.0,
+    )
+
+    wt_builder.add_simple_weekly_schedule(
+        start_date=new_period.strftime("%Y-%m-%d"),
+        end_date="",
+        hours_per_day={1: 8.0, 2: 8.0, 3: 8.0, 4: 8.0, 5: 8.0, 6: None, 7: None},
+        denominator=40.0,
+    )
+
+    result = await wt_builder.build()
+    return result
 
 async def update_working_time_add_guaranteed_income(
     factory: BuilderFactory,
@@ -384,3 +453,121 @@ async def set_region_for_employee(factory: BuilderFactory, person_id:str, region
         ]
     }
     return await ee_service.v2.persons.by_id.belgian_regions.put(factory.client,person_id, region_data)
+
+async def set_previous_social_risk_dates(client,
+    setup:dict,
+    wech002_start_date:str|None = None,
+    wech009_start_date:str|None = None
+)-> Dict:
+    """
+    Helper to transfer social risk dates
+    """
+    transferred_date = {
+        "lastWech002RiskStartDate": wech002_start_date,
+        "lastWech009RiskStartDate": wech009_start_date
+    }
+    response = await post_agreement_data(client=client,
+        setup=setup,
+        data=transferred_date,
+        endpoint_path="transferred_social_risk_declarations"
+    )
+    return response
+
+async def register_transferred_social_risk_wr(
+    client,
+    setup:dict,
+    start_date:str,
+    end_date:str
+) -> Dict:
+    """
+    helper to transfer social risk worker record
+    """
+    transferred_social_risk_data = {
+        "transferSocialRiskWorkerRecords":[
+            {
+                "nssoEmployerClassCode": "495",
+                "nssoWorkerCode": "010",
+                "period": {
+                    "startDate": start_date,
+                    "endDate": end_date
+                },
+                "transferSocialRiskOccupationRecord": {
+                    "period": {
+                        "startDate": start_date,
+                        "endDate": end_date
+                    },
+                    "jointCommittee": "200",
+                    "workingDaysSystem": 5,
+                    "employmentFraction": {
+                        "numerator": 40,
+                        "denominator": 40
+                    },
+                    "contractType": "FULL_TIME",
+                    "retired": False,
+                    "apprenticeship": False,
+                    "establishmentUnitNumber": "2123456789",
+                    "contractEmploymentFraction": {
+                        "numerator": 40,
+                        "denominator": 40
+                    }
+                }
+            }
+        ]
+    }
+    response = await post_agreement_data(client=client,
+            setup=setup,
+            data=transferred_social_risk_data,
+            endpoint_path="transferred_social_risk_worker_records"
+        )
+    return response
+
+async def register_transferred_wages(
+    client,
+    setup,
+    basic_wage:float,
+    start_date:str,
+    end_date:str
+) -> Dict:
+    """
+    Helper to transfer old wages and performances
+    """
+    day_entry = {
+        "entries" : [ 
+            {
+                "workTimeElementCode" : "0100",
+                "numberOfHours" : 8
+            }
+        ],
+        "medicalAbsenceEntries" : []
+    }
+
+    calculated_performances_by_day = {}
+    current_date = convert_to_datetime(start_date)
+    end_date_dt = convert_to_datetime(end_date)
+    while current_date <= end_date_dt:
+        if current_date.weekday() < 5:  # Monday=0 ... Sunday=6, skip Sat/Sun
+            calculated_performances_by_day[current_date.strftime("%Y-%m-%d")] = day_entry
+        current_date += timedelta(days=1)
+
+    transferred_wage_data = {
+        "baremicTaxableWagesByPeriods" : None,
+        "basicWagePartsByPeriod" : [ 
+        {
+            "basicWagePart" : {
+                "fullTimeBasicWage" : basic_wage,
+                "wageType" : "MONTHLY_WAGE"
+            },
+            "period" : {
+                "endDate" : end_date,
+                "startDate" : start_date
+            }
+        }],
+        "calculatedPerformancesByDay" : calculated_performances_by_day
+    }
+    logger.info(f'Will transfer wages with this payload: {transferred_wage_data}')
+    response = await post_agreement_data(client=client,
+                setup=setup,
+                data=transferred_wage_data,
+                endpoint_path="transferred_wages_and_performances"
+    )
+    return response

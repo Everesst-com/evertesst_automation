@@ -84,7 +84,7 @@ def pulsar_event_reader(
     consumer = pulsar_client.subscribe(
         f"persistent://serviceBrokerPublic/{env}.pulsar-public-instance/{pulsar_event}",
         subscription,
-        consumer_type=ConsumerType.KeyShared,
+        consumer_type=ConsumerType.Shared,
         initial_position=InitialPosition.Earliest,
     )
     logger.info(f"Connected to {pulsar_event} with subscription: {subscription}")
@@ -117,6 +117,7 @@ def pulsar_event_reader_for_ess_ref(
     ess_reference: str,
     timeout_seconds: int = 2,
     timeout_milliseconds: int = 500,
+    break_on_first_occurrence:bool = False
 ) -> List[Dict]:
     """
     Read Pulsar events for a specific event type and stop when a message
@@ -151,7 +152,7 @@ def pulsar_event_reader_for_ess_ref(
     consumer = pulsar_client.subscribe(
         f"persistent://serviceBrokerPublic/{env}.pulsar-public-instance/{pulsar_event}",
         subscription,
-        consumer_type=ConsumerType.KeyShared,
+        consumer_type=ConsumerType.Exclusive,
         initial_position=InitialPosition.Earliest,
     )
     logger.info(f"Connected to {pulsar_event} with subscription: {subscription}")
@@ -169,10 +170,11 @@ def pulsar_event_reader_for_ess_ref(
                 break
             try:
                 json_data = json.loads(msg.data().decode("utf-8"))
+                logger.debug(f'msg received: {json_data}')
                 if event_name and not json_data.get("@type", "").startswith(event_name):
+                    consumer.negative_acknowledge(msg)
                     continue  # Skip messages that don't match the event type
                 if matching_keys(json_data, ess_reference):
-                    logger.info(f"Received message: {json_data}")
                     events.append({
                         "topic": pulsar_event,
                         "event": event_name,
@@ -183,14 +185,20 @@ def pulsar_event_reader_for_ess_ref(
                     })
                     consumer.acknowledge(msg)
                     logger.info(f"Message acknowledged: {json_data}")
+                    if break_on_first_occurrence:
+                        break
                 else:
                     consumer.negative_acknowledge(msg)
             except ValueError as e:
                 logger.error(f"Error processing message: {e}")
                 consumer.negative_acknowledge(msg)
+        else:
+            logger.error(f'No more messages after timeout of {timeout_seconds}s')
+            logger.info(f'amount of msg: {len(events)}')
     except PulsarException as e:
         logger.error(f"Unexpected error during message consumption: {e}")
     finally:
+        logger.info('unsubscribing consumer and closing consumer')
         consumer.unsubscribe()
         consumer.close()
 
@@ -235,7 +243,7 @@ def pulsar_event_reader_for_ess_ref_with_retry(
         if events:
             logger.info(f"Found matching events on attempt {attempt + 1}.")
             break
-        time.sleep(0.4)  # Wait before retrying
+        time.sleep(1)  # Wait before retrying
         logger.warning(f"No matching events found on attempt {attempt + 1}. Retrying...")
     else:
         logger.error(f"No matching events found after {max_retries} attempts.")

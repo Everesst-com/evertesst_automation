@@ -1,10 +1,10 @@
+import logging
 import re
 import os
 import json
-import httpx
-import logging
 import copy
 from urllib.parse import urljoin, urlparse
+import httpx
 from bs4 import BeautifulSoup
 
 try:
@@ -28,6 +28,7 @@ logger.propagate = False
 # HTTP helpers
 # -------------------------
 def fetch_page(url):
+    """Fetching all"""
     logger.debug(f"Fetching: {url}")
     r = httpx.get(url, timeout=15)
     r.raise_for_status()
@@ -35,6 +36,7 @@ def fetch_page(url):
 
 
 def derive_initializer_url(swagger_ui_url):
+    """split"""
     if swagger_ui_url.endswith("index.html"):
         initializer_url = swagger_ui_url.rsplit("/", 1)[0] + "/swagger-initializer.js"
     else:
@@ -144,6 +146,7 @@ def download_and_merge_specs(urls, target_dir, client_name):
 # Extract /api-docs URLs
 # -------------------------
 def extract_spec_urls(swagger_ui_url):
+    """extract urls"""
     initializer_url = derive_initializer_url(swagger_ui_url)
     logger.info(f"Processing Swagger-UI: {swagger_ui_url}")
 
@@ -196,6 +199,7 @@ def extract_spec_urls(swagger_ui_url):
 # Listing page helpers
 # -------------------------
 def extract_swagger_ui_links(listing_page_url):
+    """extractor"""
     logger.info(f"Fetching listing page: {listing_page_url}")
     html = fetch_page(listing_page_url)
     soup = BeautifulSoup(html, "html.parser")
@@ -214,6 +218,7 @@ def extract_swagger_ui_links(listing_page_url):
 def fetch_specs_from_listing(
     listing_page_url, out_dir="specs", service_name: str | None = None
 ):
+    """fetching specs"""
     os.makedirs(out_dir, exist_ok=True)
     swagger_ui_links = extract_swagger_ui_links(listing_page_url)
 

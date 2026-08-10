@@ -9,6 +9,7 @@ Library    Collections
 *** Variables ***
 ${client}
 ${report_created}
+${start_date}
 ${factory}
 ${result}
 ${wage_period_end_date}
@@ -42,6 +43,16 @@ Verify that the WECH002 and WECH005 are triggered correctly for economic unemplo
     Then I finalize the wages for the employee
     And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_001
 
+Verify that the WECH002 is not triggered when a previous WECH002 exists
+    [Tags]  ASR  PYP-1142
+    Given I have a company, a contract and an agreement in place starting the 1 of January
+    And I register the previous WECH002 date
+    And I transfer the previous social risk record
+    And I transfer the previous wage and performance info
+    When I add a performance with code 0471 and period is March
+    And I finalize the wages for the employee
+    Then The Social risk declaration should not contain any risk
+
 *** Keywords ***
 I have a company, a contract and an agreement in place
     ${start_date}=  Get Date    months=-6   day=1
@@ -52,6 +63,27 @@ I have a company, a contract and an agreement in place
     ...    initial_wage_period_end_date=${initial_wage_period_end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable     ${start_date}  ${start_date}
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[wage_validation][results][0]
+    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
+
+I have a company, a contract and an agreement in place starting the 1 of January
+    ${agreement_start_date}=  Get Date  day=1  month=10  year=2025
+    ${start_date}=  Get Date    day=1  month=1
+    ${initial_wage_period_end_date}=  Get Date    months=2   day=31
+    ${wage_period_end_date}=  Get Date    months=-4   day=31
+    ${c}=  Create Asr Setup   client=${client}  prefix=wech25
+    ...    wage_period_end_date=${wage_period_end_date}
+    ...    start_date=${start_date}   agreement_start_date=${agreement_start_date}
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable     ${start_date}  ${start_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -71,6 +103,7 @@ I have a company, a contract and an agreement in place with a blue collar employ
     ...    nature_of_work=BLUE_COLLAR
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable     ${start_date}  ${start_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -80,9 +113,34 @@ I have a company, a contract and an agreement in place with a blue collar employ
     Should Not Be Empty  ${result}[wage_validation][results][0]
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
+I register the previous WECH002 date
+    ${wech002_prev_date}=  Get Date  day=1  month=10  year=2025
+    ${result}=  Set Previous Social Risk Dates  client=${client}  setup=${result}   wech002_start_date=${wech002_prev_date}
+    Should Be Equal As Integers  ${result.status}  201  msg="Failed updating updating of transferred social risk not"
+
+I transfer the previous social risk record
+    ${start_date}=  Get Date  day=1  month=10  year=2025
+    ${end_date}=  Get Date   day=31  month=12  year=2025
+    ${result}=  Register Transferred Social Risk Wr  client=${client}  setup=${result}  start_date=${start_date}  end_date=${end_date}
+
+I transfer the previous wage and performance info
+    ${start_date}=  Get Date  day=1  month=10  year=2025
+    ${end_date}=  Get Date   day=31  month=12  year=2025
+    ${result}=  Register Transferred Wages  client=${client}  setup=${result}  basic_wage=2500  start_date=${start_date}  end_date=${end_date}
+    Should Be Equal As Integers  ${result.status}  201  msg="Failed updating performances and wages"
+
 I add a performance with code ${code}
     ${start_date}=  Get Date    months=-4   day=1
     ${end_date}=  Get Date  months=-4  day=7
+    ${r}=  Add Performance For Agreement   factory=${factory}
+    ...    agreement_id=${result}[agreement][agreement_id]  hours=8
+    ...    code=${code}  start_date=${start_date}  end_date=${end_date}
+    Log Dictionary  ${r}
+    Should Not Be Empty  ${r}
+
+I add a performance with code ${code} and period is March
+    ${start_date}=  Get Date    month=3   day=1
+    ${end_date}=  Get Date  month=3  day=7
     ${r}=  Add Performance For Agreement   factory=${factory}
     ...    agreement_id=${result}[agreement][agreement_id]  hours=8
     ...    code=${code}  start_date=${start_date}  end_date=${end_date}
@@ -153,7 +211,6 @@ The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for ${employee_t
     END
 
 I finalize the wages for the employee
-    ${start_date}=  Get Date    months=-6   day=1
     ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
     Should Not Be Empty  ${r}   msg='Wage finalization failed'
     Log Dictionary  ${r}
@@ -168,3 +225,11 @@ The Social risk declaration should contain both WECH002 and WECH005 with the ris
     ${WECH005}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH005
     Should Not Be Empty  ${WECH005}
     Should Contain  ${WECH005}[subRisks][0]   ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH005 event
+
+The Social risk declaration should not contain any risk
+    ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
+    Should Not Be Empty  ${event}
+    Log Dictionary  ${event}
+    ${WECH002}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
+    ${length}=  Get Length  ${WECH002}
+    Should Be True  ${length}==0   msg="The ASR still contains the WECH002"

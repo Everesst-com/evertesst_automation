@@ -17,6 +17,7 @@ class ExceptionTracebackListener:
         self,
         report_created:str,
         exception_details_log_level: Literal["DEBUG", "INFO", "WARN", "ERROR"] = "INFO",
+        ui_tests:bool= False
     ):
         match exception_details_log_level:
             case "DEBUG":
@@ -35,7 +36,10 @@ class ExceptionTracebackListener:
         # This makes Robot Framework use THIS instance as the listener too
         self.ROBOT_LIBRARY_LISTENER = self
         date_str = datetime.now().strftime("%Y%m%d")
-        self._entity_report_dir = Path("results") / f"entity-reports-{date_str}"
+        if ui_tests:
+            self._entity_report_dir = Path("ui-results") / f"entity-reports-{date_str}"
+        else:
+            self._entity_report_dir = Path("results") / f"entity-reports-{date_str}"
         self._entity_report_dir.mkdir(parents=True, exist_ok=True)
         self._report_created = int(report_created) if str(report_created).strip().isdigit() else 0
 

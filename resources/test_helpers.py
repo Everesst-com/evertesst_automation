@@ -629,7 +629,6 @@ async def put_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict
     """
     agreement_reference = setup["agreement"]["agreement_id"]
     endpoint = await get_agreement_endpoint(setup, endpoint_path)
-    logger.info(f"Putting data to endpoint {endpoint_path} with data: {data}")
     return await endpoint.put(client, agreement_reference, data=data)
 
 async def post_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict):
@@ -645,7 +644,7 @@ async def post_agreement_data(client, setup: Dict, endpoint_path: str, data: Dic
     Returns:
         Response object
     """
-    agreement_reference = setup["agreement"]["agreement_ess_reference"]
+    agreement_reference = setup["agreement"]["agreement_id"]
     endpoint = await get_agreement_endpoint(setup, endpoint_path)
     return await endpoint.post(client, agreement_reference, data=data)
 
@@ -896,9 +895,9 @@ async def impose_advances(
 
     return response_imposed_wage
 
-async def create_wage_advances_settlements(client, start_date: str, wageCalculationIds: List[str]) -> Dict:
+async def create_all_possible_wage_advances_settlements(client, start_date: str, wageCalculationIds: List[str]) -> Dict:
     """
-    Helper for creating wage advances settlements.
+    Helper for creating wage advances settlements using the as good as possible way.
     """
     #post settlement
     settlement_data = {
@@ -906,8 +905,91 @@ async def create_wage_advances_settlements(client, start_date: str, wageCalculat
         "wageCalculationIds": wageCalculationIds
     }
     logger.info(f"Creating wage advances settlements with data: {settlement_data}")
-    response = await SettlementService.v1.wage_advances_settlements.post(client,settlement_data)
+    response = await SettlementService.v1.wage_advances_settlements.all_possible_wage_calculations.post(client,settlement_data)
     if response.status !=201:
         raise ExecutionException(f"Failed to post settlement: {response.status} - {response.text}")
 
+    return response
+
+async def create_all_wage_advances_settlements(client, start_date: str, wageCalculationIds: List[str]) -> Dict:
+    """
+    Helper for creating wage advances settlements using the all or nothing way.
+    """
+    #post settlement
+    settlement_data = {
+        "paymentExecutionDate":  start_date,
+        "wageCalculationIds": wageCalculationIds
+    }
+    logger.info(f"Creating wage advances settlements with data: {settlement_data}")
+    response = await SettlementService.v1.wage_advances_settlements.all_wage_calculations.post(client,settlement_data)
+    if response.status !=201:
+        raise ExecutionException(f"Failed to post settlement: {response.status} - {response.text}")
+
+    return response
+
+async def add_commute_to_agreement(
+    client,
+    setup: Dict,
+    start_date:str,
+    commute_type:str,
+    distance:int,
+    rate_type: Literal['MONTH','WEEK','QUARTER','YEAR'],
+    calculation_method: Literal['NO_CONVERSION','MONTHLY_AMOUNT','DAILY_AMOUNT_IN_6_DAY_WEEK','DAILY_AMOUNT_IN_5_DAY_WEEK'],
+    pay_out_rate:float = 100,
+    frequency:Literal['WORKING_DAYS'] = 'WORKING_DAYS',
+    end_date:Optional[str]=None,
+) -> Dict:
+    """
+    Helper for setting the commute to an agreement
+    """
+    commute_data={
+        "impactedPeriod": {
+            "startDate": start_date,
+            "endDate": end_date or "",
+        },
+        "commutes": [
+            {
+                "distance": distance,
+                "payoutRate": pay_out_rate,
+                "frequency": frequency,
+                "period": {
+                    "startDate": start_date,
+                    "endDate": end_date or "",
+                },
+                "rateType": rate_type,
+                "calculationMethod": calculation_method,
+                "transportType": commute_type
+            }
+        ]
+    }
+    result = await put_agreement_data(client=client, setup=setup,endpoint_path="commutes",data=commute_data)
+    return result
+
+async def add_bicycle_allowances(
+    client,
+    setup: Dict,
+    start_date:str,
+    distance:int,
+    end_date:Optional[str]=None
+) -> Dict:
+    """
+    Helper to add bicyle allowance for an agreement
+
+    """
+    add_bicyle_data= {
+        "period": {
+            "startDate": start_date,
+            "endDate": end_date or "",
+        },
+        "bicycleAllowances": [
+            {
+                "distance": distance,
+                "period": {
+                    "startDate": start_date,
+                    "endDate": end_date or "",
+                }
+            }
+        ]
+    }
+    response = await put_agreement_data(client=client, setup=setup, endpoint_path="bicycle_allowances", data=add_bicyle_data)
     return response

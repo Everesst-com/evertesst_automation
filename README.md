@@ -19,6 +19,8 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Unrestricted
 ```
 
 Or start a python Terminal
+### First time use for Web
+```rfbrowser init```
 
 ## Task Commands
 The project uses [PyInvoke](https://www.pyinvoke.org/) for task automation, ensuring cross-platform compatibility on Windows and Linux. Available commands are defined in `tasks.py`.

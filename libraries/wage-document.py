@@ -1,17 +1,18 @@
+import logging
+from typing import Dict, List
+
 from resources.services.wage_document_component import service as wage_document_service
 from resources.utils.json_helpers import convert_payload_to_dict
-from typing import Dict, List
 from config import static
 from resources.api.decode_payload import decode_payload
-import logging
+
 logger = logging.getLogger(__name__)
 
 async def get_public_event_for_reference(
     client,
     event_name:str,
     reference:str,
-    maxAmountOfResults:int=10,
-    finalizationId:str|None = None
+    maxAmountOfResults:int=10
 ) -> List[Dict]:
     """
     Get public event by event name and reference (could be SSN or company ESS reference).
@@ -20,7 +21,6 @@ async def get_public_event_for_reference(
     :param event_name: The name of the event to search for.
     :param reference: The reference to search for.
     :param maxAmountOfResults: The maximum number of results to return.
-    :param finalizationId: The finalizationId to filter the events on, if applicable.
     :return: A list of public events matching the criteria.
     """
     saved_event_name = event_name

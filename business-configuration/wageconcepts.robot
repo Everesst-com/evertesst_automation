@@ -1,16 +1,18 @@
 *** Settings ***
-Library          Browser
+Suite Setup      I create a company and an agreement
 Resource         login.resource
 Resource         company_and_agreement.resource
-Suite Setup      I create a company and an agreement
+Resource         CommonAction.robot
+Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
 *** Variables ***
 ${ENV}
 
 *** Test Cases ***
 Verify that OPERATOR can view Wage concept "basisloon"
-    [Tags]  UI
+    [Tags]  UI  C_7800
     Given Login As Role    ${ENV}    OPERATOR
+    When I navigate to the wage concept overview
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Basisloon
     ...    joint_committee=200
@@ -18,8 +20,9 @@ Verify that OPERATOR can view Wage concept "basisloon"
     Then Wage concept search results should be visible
 
 Verify that OPERATOR can change Wage concepts on Joint Committee level
-    [Tags]  UI
+    [Tags]  UI  C_7788
     Given Login As Role    ${ENV}    OPERATOR
+    When I navigate to the wage concept overview
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Transportvergoeding
     ...    joint_committee=200
@@ -28,8 +31,9 @@ Verify that OPERATOR can change Wage concepts on Joint Committee level
     Then I adjust the bicycle allowance
 
 Verify that CONFIGURATOR can view Wage concept "basisloon"
-    [Tags]  UI
+    [Tags]  UI  C_7799
     Given Login As Role    ${ENV}    CONFIGURATOR
+    When I navigate to the wage concept overview
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Basisloon
     ...    joint_committee=200
@@ -37,8 +41,9 @@ Verify that CONFIGURATOR can view Wage concept "basisloon"
     Then Wage concept search results should be visible
 
 Verify that CONFIGURATOR can change Wage concepts on Joint Committee level
-    [Tags]  UI
+    [Tags]  UI  C_7787
     Given Login As Role    ${ENV}    CONFIGURATOR
+    When I navigate to the wage concept overview
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Transportvergoeding
     ...    joint_committee=200
@@ -47,8 +52,9 @@ Verify that CONFIGURATOR can change Wage concepts on Joint Committee level
     Then I adjust the bicycle allowance
 
 Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
-    [Tags]  UI
+    [Tags]  UI  C_7798
     Given Login As Role    ${ENV}    PAYROLL_OFFICER
+    When I navigate to the wage concept overview
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Basisloon
     ...    joint_committee=200
@@ -56,8 +62,9 @@ Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
     Then Wage concept search results should be visible
 
 Verify that PAYROLL_OFFICER cannot change Wage concepts on Joint Committee level
-    [Tags]  UI
+    [Tags]  UI  C_7786
     Given Login As Role    ${ENV}    PAYROLL_OFFICER
+    When I navigate to the wage concept overview
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Transportvergoeding
     ...    joint_committee=200
@@ -66,21 +73,12 @@ Verify that PAYROLL_OFFICER cannot change Wage concepts on Joint Committee level
     Then The edit button is not visible
 
 *** Keywords ***
-
-Search Wage Concept By Name Joint Committee And Company
-    [Arguments]    ${name}    ${joint_committee}    ${company}
-    Click    [data-testid="wage-concept-name-search-input"] svg
-    Click    role=option[name="${name}"]
-    Click    [data-testid="joint-committee-search-input"] svg
-    Click    role=option[name="${joint_committee}"]
-    Click    [data-testid="company-search-input"]
-    Fill Text    [data-testid="company-search-input"]    ${company}
-    Click    [data-testid="company-search-dropdown-option"]
-    Click    [data-testid="search-submit-button"]
-
 I navigate to the wage concept overview
     Click    role=link[name="Loonbegrip"]
     Wait For Elements State    [data-testid="wage-concept-name-search-input"]    visible    timeout=10s
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 Wage concept search results should be visible
     Wait For Elements State    [data-testid="wage-concept-search-results-header"]    visible

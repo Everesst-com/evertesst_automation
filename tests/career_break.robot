@@ -1,10 +1,8 @@
 *** Settings ***
 Documentation     Tests for Career Break scenarios.
 
-Resource    tests/resources/career_breaks.resource
-
-Library    resources/test_helpers_wages.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
+Resource       tests/resources/career_breaks.resource
+Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}

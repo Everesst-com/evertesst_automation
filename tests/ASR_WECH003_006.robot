@@ -24,6 +24,16 @@ Verify that the WECH003 and WECH006 are triggered correctly
     Then I finalize the wages for the employee
     And The Social risk declaration should contain both WECH003 and WECH006 with the sub risk SUB_RISK_001
 
+Verify that the WECH003 is not triggered when there is a previous IPT period existing
+    [Documentation]  This test will test if when there is a previous IPT period available no new WECH003 will be triggered
+    [Tags]  ASR   PYP-1142
+    Given I have a company, a contract and an agreement in place with a previous contract start date
+    When I gave the person a guaranteed income starting in the past
+    And I change the fraction for the employee
+    And I transfer the previous wage and performance info
+    Then I finalize the wages for the employee
+    And The Social risk declaration should not contain the WECH003
+
 *** Keywords ***
 I have a company, a contract and an agreement in place
     ${start_date}=  Get Date    months=-6   day=1
@@ -43,6 +53,25 @@ I have a company, a contract and an agreement in place
     Should Not Be Empty  ${result}[wage_validation][results][0]
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
+I have a company, a contract and an agreement in place with a previous contract start date
+    ${start_date}=  Get Date    month=1  day=1
+    ${agreement_start_date}=  Get Date  day=1  month=9  year=2025
+    ${initial_wage_period_end_date}=  Get Date    months=2   day=31
+    ${wage_period_end_date}=  Get Date    month=1   day=31
+    ${c}=  Create Asr Base Setup   client=${client}  
+    ...    start_date=${start_date}  end_date=${EMPTY}  
+    ...    initial_wage_period_end_date=${initial_wage_period_end_date}    age_category=youth  agreement_start_date=${agreement_start_date}
+    Set Suite Variable    ${result}   ${c}[1]
+    Set Suite Variable    ${factory}   ${c}[0]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
+    Should Not Be Empty  ${result}[wage_validation][results][0]
+    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+
 I gave the person a guaranteed income
     ${r}=  Update Working Time Add Guaranteed Income   factory=${factory}  
     ...    person_ess_ref=${result}[person][person_ess_reference] 
@@ -50,6 +79,20 @@ I gave the person a guaranteed income
     ${length}=  Get Length  ${r}
     Should Be True  ${length}>0  msg="Unable to add working time"
     Log Dictionary  ${r}
+
+I gave the person a guaranteed income starting in the past
+    ${start_date_IPT}=  Get Date  day=1  month=11  year=2025
+    ${result}=  Add Guaranteed Income With Period  factory=${factory}  person_ess_ref=${result}[person][person_ess_reference]
+    ...  start_date=${start_date_IPT}
+    Log Dictionary  ${result}
+
+I change the fraction for the employee
+    ${start_agreement}=  Get Date  day=1  month=9  year=2025
+    ${start_faction}=  Get Date  day=15  month=1
+    ${end_fraction}=   Get Date  day=31  month=1
+    ${result}=  Create Working Time  factory=${factory}  agreement_id=${result}[agreement][agreement_id]
+    ...  start_agreement=${start_agreement}   fraction_change_start=${start_faction}  fraction_change_stop=${end_fraction}
+    Log Dictionary  ${result}
 
 I recalculate the wage
     Log Dictionary  ${result}[wage_validation][results][0]
@@ -97,3 +140,17 @@ The Social risk declaration should contain both WECH003 and WECH006 with the sub
     ${WECH006}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH006
     Should Not Be Empty  ${WECH006}
     Should Contain  ${WECH006}[subRisks][0]  ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH006 event
+
+I transfer the previous wage and performance info
+    ${start_date}=  Get Date  day=1  month=09  year=2025
+    ${end_date}=  Get Date   day=31  month=12  year=2025
+    ${result}=  Register Transferred Wages  client=${client}  setup=${result}  basic_wage=2500  start_date=${start_date}  end_date=${end_date}
+    Should Be Equal As Integers  ${result.status}  201  msg="Failed updating performances and wages"
+
+The Social risk declaration should not contain the WECH003
+    ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
+    Should Not Be Empty  ${event}
+    Log Dictionary  ${event}
+    ${WECH003}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH003
+    ${length}=  Get Length  ${WECH003}
+    Should Be True  ${length}==0   msg="The ASR still contains the WECH003"
