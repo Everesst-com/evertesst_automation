@@ -356,8 +356,8 @@ class service:
                         #         "referencePeriods": [
                         #             {
                         #                 "calculationMonth": 0,
-                        #                 "referencePeriodLength": 0,
-                        #                 "referencePeriodStartMonthOffset": 0
+                        #                 "referencePeriodStartMonthOffset": 0,
+                        #                 "referencePeriodLength": 0
                         #             }
                         #         ]
                         #     },
@@ -435,8 +435,8 @@ class service:
                             #         "referencePeriods": [
                             #             {
                             #                 "calculationMonth": 0,
-                            #                 "referencePeriodLength": 0,
-                            #                 "referencePeriodStartMonthOffset": 0
+                            #                 "referencePeriodStartMonthOffset": 0,
+                            #                 "referencePeriodLength": 0
                             #             }
                             #         ]
                             #     },

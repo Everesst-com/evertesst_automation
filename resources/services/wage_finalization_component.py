@@ -286,13 +286,13 @@ class service:
                             'GET', url, json=data, params=query_params,
                         )
 
-            class synchronize:
+            class synchronize_finalized:
                 @staticmethod
                 async def post(client, data=None) -> dict:
                     """
-                    POST /v1/completewagefinalizations/synchronize
+                    POST /v1/completewagefinalizations/synchronize-finalized
                     """
-                    url = service.BASE_PATH + '/v1/completewagefinalizations/synchronize'
+                    url = service.BASE_PATH + '/v1/completewagefinalizations/synchronize-finalized'
                     query_params = None
                     return await client.request(
                         'POST', url, json=data, params=query_params,
@@ -303,6 +303,18 @@ class service:
                     #         "string"
                     #     ]
                     # }
+
+            class synchronize_finalization_results:
+                @staticmethod
+                async def post(client, data=None) -> dict:
+                    """
+                    POST /v1/completewagefinalizations/synchronize-finalization-results
+                    """
+                    url = service.BASE_PATH + '/v1/completewagefinalizations/synchronize-finalization-results'
+                    query_params = None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
 
             class automatic_finalize:
                 @staticmethod
@@ -397,6 +409,55 @@ class service:
                     return await client.request(
                         'GET', url, json=data, params=query_params,
                     )
+
+        class agreements:
+            class all_employer_social_security:
+                class synchronize:
+                    @staticmethod
+                    async def post(client, data=None) -> dict:
+                        """
+                        POST /v1/agreements/all-employer-social-security/synchronize
+                        """
+                        url = service.BASE_PATH + '/v1/agreements/all-employer-social-security/synchronize'
+                        query_params = None
+                        return await client.request(
+                            'POST', url, json=data, params=query_params,
+                        )
+
+            @staticmethod
+            async def get(client, ess_agreement, data=None) -> dict:
+                """
+                GET /v1/agreements
+                Query params: essAgreement (required)
+                """
+                url = service.BASE_PATH + '/v1/agreements'
+                query_params = {
+                    'essAgreement': ess_agreement,
+                }
+                # Remove optional query params with None
+                query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                if ess_agreement is None:
+                    raise ValueError('Query parameter "essAgreement" is required')
+                return await client.request(
+                    'GET', url, json=data, params=query_params,
+                )
+
+            class by_ess_agreement:
+                class current_wage_period:
+                    @staticmethod
+                    async def get(client, ess_agreement, data=None) -> dict:
+                        """
+                        GET /v1/agreements/{essAgreement}/current-wage-period
+                        Path params: essAgreement (required)
+                        """
+                        path_params = {
+                            'essAgreement': ess_agreement,
+                        }
+                        url = (service.BASE_PATH + '/v1/agreements/{essAgreement}/current-wage-period').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
 
         class global_statistics:
             class by_finalization_group_id:
@@ -557,42 +618,6 @@ class service:
                     return await client.request(
                         'GET', url, json=data, params=query_params,
                     )
-
-        class agreements:
-            @staticmethod
-            async def get(client, ess_agreement, data=None) -> dict:
-                """
-                GET /v1/agreements
-                Query params: essAgreement (required)
-                """
-                url = service.BASE_PATH + '/v1/agreements'
-                query_params = {
-                    'essAgreement': ess_agreement,
-                }
-                # Remove optional query params with None
-                query_params = {k: v for k, v in query_params.items() if v is not None} or None
-                if ess_agreement is None:
-                    raise ValueError('Query parameter "essAgreement" is required')
-                return await client.request(
-                    'GET', url, json=data, params=query_params,
-                )
-
-            class by_ess_agreement:
-                class current_wage_period:
-                    @staticmethod
-                    async def get(client, ess_agreement, data=None) -> dict:
-                        """
-                        GET /v1/agreements/{essAgreement}/current-wage-period
-                        Path params: essAgreement (required)
-                        """
-                        path_params = {
-                            'essAgreement': ess_agreement,
-                        }
-                        url = (service.BASE_PATH + '/v1/agreements/{essAgreement}/current-wage-period').format(**path_params)
-                        query_params = None
-                        return await client.request(
-                            'GET', url, json=data, params=query_params,
-                        )
 
     class test_support:
         class event:

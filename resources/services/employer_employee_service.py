@@ -514,6 +514,49 @@ class service:
                         # }
 
                 class financial_products:
+                    class synchronize:
+                        @staticmethod
+                        async def put(client, id, data=None) -> dict:
+                            """
+                            PUT /v2/structural-employee-agreements/{id}/financial-products/synchronize
+                            Path params: id (required)
+                            """
+                            path_params = {
+                                'id': id,
+                            }
+                            url = (service.BASE_PATH + '/v2/structural-employee-agreements/{id}/financial-products/synchronize').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "stockOptions": [
+                            #         {
+                            #             "calculationDate": "2021-01-01",
+                            #             "value": 55.0,
+                            #             "taxWithholdingAtSource": 55.0,
+                            #             "valuatedPercentage": 99.01
+                            #         }
+                            #     ],
+                            #     "stockOptionsByPeriod": [
+                            #         {
+                            #             "period": {
+                            #                 "startDate": "2021-01-01",
+                            #                 "endDate": "2025-01-01"
+                            #             },
+                            #             "stockOptions": [
+                            #                 {
+                            #                     "value": 55.0,
+                            #                     "taxWithholdingAtSource": 55.0,
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
+                            #                 }
+                            #             ]
+                            #         }
+                            #     ]
+                            # }
+
                     class stock_options:
                         @staticmethod
                         async def put(client, id, data=None) -> dict:
@@ -550,7 +593,8 @@ class service:
                             #                 {
                             #                     "value": 55.0,
                             #                     "taxWithholdingAtSource": 55.0,
-                            #                     "valuatedPercentage": 99.01
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
                             #                 }
                             #             ]
                             #         }
@@ -1912,6 +1956,49 @@ class service:
                         # }
 
                 class financial_products:
+                    class synchronize:
+                        @staticmethod
+                        async def put(client, id, data=None) -> dict:
+                            """
+                            PUT /v2/occasional-employee-agreements/{id}/financial-products/synchronize
+                            Path params: id (required)
+                            """
+                            path_params = {
+                                'id': id,
+                            }
+                            url = (service.BASE_PATH + '/v2/occasional-employee-agreements/{id}/financial-products/synchronize').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "stockOptions": [
+                            #         {
+                            #             "calculationDate": "2021-01-01",
+                            #             "value": 55.0,
+                            #             "taxWithholdingAtSource": 55.0,
+                            #             "valuatedPercentage": 99.01
+                            #         }
+                            #     ],
+                            #     "stockOptionsByPeriod": [
+                            #         {
+                            #             "period": {
+                            #                 "startDate": "2021-01-01",
+                            #                 "endDate": "2025-01-01"
+                            #             },
+                            #             "stockOptions": [
+                            #                 {
+                            #                     "value": 55.0,
+                            #                     "taxWithholdingAtSource": 55.0,
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
+                            #                 }
+                            #             ]
+                            #         }
+                            #     ]
+                            # }
+
                     class stock_options:
                         @staticmethod
                         async def put(client, id, data=None) -> dict:
@@ -1948,7 +2035,8 @@ class service:
                             #                 {
                             #                     "value": 55.0,
                             #                     "taxWithholdingAtSource": 55.0,
-                            #                     "valuatedPercentage": 99.01
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
                             #                 }
                             #             ]
                             #         }
@@ -2643,6 +2731,49 @@ class service:
                         # }
 
                 class financial_products:
+                    class synchronize:
+                        @staticmethod
+                        async def put(client, id, data=None) -> dict:
+                            """
+                            PUT /v2/managing-director-agreements/{id}/financial-products/synchronize
+                            Path params: id (required)
+                            """
+                            path_params = {
+                                'id': id,
+                            }
+                            url = (service.BASE_PATH + '/v2/managing-director-agreements/{id}/financial-products/synchronize').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "stockOptions": [
+                            #         {
+                            #             "calculationDate": "2021-01-01",
+                            #             "value": 55.0,
+                            #             "taxWithholdingAtSource": 55.0,
+                            #             "valuatedPercentage": 99.01
+                            #         }
+                            #     ],
+                            #     "stockOptionsByPeriod": [
+                            #         {
+                            #             "period": {
+                            #                 "startDate": "2021-01-01",
+                            #                 "endDate": "2025-01-01"
+                            #             },
+                            #             "stockOptions": [
+                            #                 {
+                            #                     "value": 55.0,
+                            #                     "taxWithholdingAtSource": 55.0,
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
+                            #                 }
+                            #             ]
+                            #         }
+                            #     ]
+                            # }
+
                     class stock_options:
                         @staticmethod
                         async def put(client, id, data=None) -> dict:
@@ -2679,7 +2810,8 @@ class service:
                             #                 {
                             #                     "value": 55.0,
                             #                     "taxWithholdingAtSource": 55.0,
-                            #                     "valuatedPercentage": 99.01
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
                             #                 }
                             #             ]
                             #         }
@@ -3216,6 +3348,24 @@ class service:
                         return await client.request(
                             'PUT', url, json=data, params=query_params,
                         )
+
+                class calendar:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v2/individual-vocational-training-agreements/{id}/calendar
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v2/individual-vocational-training-agreements/{id}/calendar').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {}
 
                 class bicycle_allowances:
                     @staticmethod
@@ -4959,6 +5109,49 @@ class service:
                         # }
 
                 class financial_products:
+                    class synchronize:
+                        @staticmethod
+                        async def put(client, ess_reference, data=None) -> dict:
+                            """
+                            PUT /v1/structural-employee-agreements/{essReference}/financial-products/synchronize
+                            Path params: essReference (required)
+                            """
+                            path_params = {
+                                'essReference': ess_reference,
+                            }
+                            url = (service.BASE_PATH + '/v1/structural-employee-agreements/{essReference}/financial-products/synchronize').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "stockOptions": [
+                            #         {
+                            #             "calculationDate": "2021-01-01",
+                            #             "value": 55.0,
+                            #             "taxWithholdingAtSource": 55.0,
+                            #             "valuatedPercentage": 99.01
+                            #         }
+                            #     ],
+                            #     "stockOptionsByPeriod": [
+                            #         {
+                            #             "period": {
+                            #                 "startDate": "2021-01-01",
+                            #                 "endDate": "2025-01-01"
+                            #             },
+                            #             "stockOptions": [
+                            #                 {
+                            #                     "value": 55.0,
+                            #                     "taxWithholdingAtSource": 55.0,
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
+                            #                 }
+                            #             ]
+                            #         }
+                            #     ]
+                            # }
+
                     class stock_options:
                         @staticmethod
                         async def put(client, ess_reference, data=None) -> dict:
@@ -4995,7 +5188,8 @@ class service:
                             #                 {
                             #                     "value": 55.0,
                             #                     "taxWithholdingAtSource": 55.0,
-                            #                     "valuatedPercentage": 99.01
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
                             #                 }
                             #             ]
                             #         }
@@ -6360,6 +6554,49 @@ class service:
                         # }
 
                 class financial_products:
+                    class synchronize:
+                        @staticmethod
+                        async def put(client, ess_reference, data=None) -> dict:
+                            """
+                            PUT /v1/occasional-employee-agreements/{essReference}/financial-products/synchronize
+                            Path params: essReference (required)
+                            """
+                            path_params = {
+                                'essReference': ess_reference,
+                            }
+                            url = (service.BASE_PATH + '/v1/occasional-employee-agreements/{essReference}/financial-products/synchronize').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "stockOptions": [
+                            #         {
+                            #             "calculationDate": "2021-01-01",
+                            #             "value": 55.0,
+                            #             "taxWithholdingAtSource": 55.0,
+                            #             "valuatedPercentage": 99.01
+                            #         }
+                            #     ],
+                            #     "stockOptionsByPeriod": [
+                            #         {
+                            #             "period": {
+                            #                 "startDate": "2021-01-01",
+                            #                 "endDate": "2025-01-01"
+                            #             },
+                            #             "stockOptions": [
+                            #                 {
+                            #                     "value": 55.0,
+                            #                     "taxWithholdingAtSource": 55.0,
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
+                            #                 }
+                            #             ]
+                            #         }
+                            #     ]
+                            # }
+
                     class stock_options:
                         @staticmethod
                         async def put(client, ess_reference, data=None) -> dict:
@@ -6396,7 +6633,8 @@ class service:
                             #                 {
                             #                     "value": 55.0,
                             #                     "taxWithholdingAtSource": 55.0,
-                            #                     "valuatedPercentage": 99.01
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
                             #                 }
                             #             ]
                             #         }
@@ -7109,6 +7347,49 @@ class service:
                         # }
 
                 class financial_products:
+                    class synchronize:
+                        @staticmethod
+                        async def put(client, ess_reference, data=None) -> dict:
+                            """
+                            PUT /v1/managing-director-agreements/{essReference}/financial-products/synchronize
+                            Path params: essReference (required)
+                            """
+                            path_params = {
+                                'essReference': ess_reference,
+                            }
+                            url = (service.BASE_PATH + '/v1/managing-director-agreements/{essReference}/financial-products/synchronize').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "stockOptions": [
+                            #         {
+                            #             "calculationDate": "2021-01-01",
+                            #             "value": 55.0,
+                            #             "taxWithholdingAtSource": 55.0,
+                            #             "valuatedPercentage": 99.01
+                            #         }
+                            #     ],
+                            #     "stockOptionsByPeriod": [
+                            #         {
+                            #             "period": {
+                            #                 "startDate": "2021-01-01",
+                            #                 "endDate": "2025-01-01"
+                            #             },
+                            #             "stockOptions": [
+                            #                 {
+                            #                     "value": 55.0,
+                            #                     "taxWithholdingAtSource": 55.0,
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
+                            #                 }
+                            #             ]
+                            #         }
+                            #     ]
+                            # }
+
                     class stock_options:
                         @staticmethod
                         async def put(client, ess_reference, data=None) -> dict:
@@ -7145,7 +7426,8 @@ class service:
                             #                 {
                             #                     "value": 55.0,
                             #                     "taxWithholdingAtSource": 55.0,
-                            #                     "valuatedPercentage": 99.01
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
                             #                 }
                             #             ]
                             #         }
@@ -7700,6 +7982,24 @@ class service:
                         return await client.request(
                             'PUT', url, json=data, params=query_params,
                         )
+
+                class calendar:
+                    @staticmethod
+                    async def put(client, ess_reference, data=None) -> dict:
+                        """
+                        PUT /v1/individual-vocational-training-agreements/{essReference}/calendar
+                        Path params: essReference (required)
+                        """
+                        path_params = {
+                            'essReference': ess_reference,
+                        }
+                        url = (service.BASE_PATH + '/v1/individual-vocational-training-agreements/{essReference}/calendar').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {}
 
                 class bicycle_allowances:
                     @staticmethod

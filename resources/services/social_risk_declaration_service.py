@@ -47,39 +47,82 @@ class service:
                 #             "workerRecordId": "string",
                 #             "workerCode": "string",
                 #             "employerClassCode": "string",
+                #             "firstDayOfQuarter": "string",
+                #             "lastDayOfQuarter": "string",
                 #             "occupations": [
                 #                 {
                 #                     "occupationId": "string",
-                #                     "initialPeriod": {
-                #                         "startDate": "string",
-                #                         "endDate": "string"
-                #                     },
-                #                     "period": null,
-                #                     "jointCommissionNbr": "string",
-                #                     "workingDaysSystem": 0.0,
-                #                     "occupationalEmploymentFraction": {
+                #                     "employmentId": "string",
+                #                     "contractType": "string",
+                #                     "employmentFraction": {
                 #                         "numerator": 0.0,
                 #                         "denominator": 0.0
                 #                     },
-                #                     "contractType": "string",
-                #                     "workerStatus": "string",
+                #                     "essAgreement": "string",
+                #                     "jointCommissionNbr": "string",
+                #                     "period": {
+                #                         "startDate": "string",
+                #                         "endDate": "string"
+                #                     },
                 #                     "remunerationMethod": 0,
                 #                     "retired": true,
-                #                     "apprenticeship": true,
-                #                     "referencePeriod": {
-                #                         "refStartingDate": "string",
-                #                         "refEndingDate": "string"
-                #                     },
-                #                     "initialReferencePeriod": null,
-                #                     "essAgreement": "string",
                 #                     "severancePayment": {
                 #                         "startDate": "string",
                 #                         "endDate": "string",
                 #                         "remuneration": 0.0
                 #                     },
-                #                     "exceptSituationCalculBase": {
-                #                         "workingDaysSystem": 0.0,
-                #                         "meanWorkingHours": 0.0
+                #                     "workerStatus": "string",
+                #                     "workingDaysSystem": 0.0,
+                #                     "calculBaseRefPeriod": {
+                #                         "startDate": "string",
+                #                         "endDate": "string",
+                #                         "exceptRemunMethodCalculBase": {
+                #                             "remunerationBasisAmount": 0.0,
+                #                             "assimilatedNumberOfDays": 0.0
+                #                         },
+                #                         "childsitterCalculBase": {
+                #                             "assimilatedNumberOfHours": 0.0
+                #                         }
+                #                     },
+                #                     "daysJustification": 0,
+                #                     "localUnitId": "string",
+                #                     "positionCode": 0,
+                #                     "referencePeriod": {
+                #                         "refStartingDate": "string",
+                #                         "refEndingDate": "string",
+                #                         "lastWorkingDate": "string",
+                #                         "natureOfDayList": [
+                #                             {
+                #                                 "start": "string",
+                #                                 "title": "string"
+                #                             }
+                #                         ]
+                #                     },
+                #                     "reorganisationMeasure": "string",
+                #                     "theoreticalWage": {
+                #                         "calculationBaseAllowance": {
+                #                             "remunerationTimeUnit": "string",
+                #                             "remunerationBasisAmount": 0.0,
+                #                             "stableOccupationIndicator": true
+                #                         },
+                #                         "partTimeCalculBase": {
+                #                             "remunerationTimeUnit": "string",
+                #                             "partTimeGrossSalary": 0.0
+                #                         },
+                #                         "natureAdvantage": {
+                #                             "dayAmount": 0.0,
+                #                             "startingDate": "string"
+                #                         },
+                #                         "horecaSupplHoursCalculBase": {
+                #                             "remunerationTimeUnit": "string",
+                #                             "amount": 0.0,
+                #                             "period": null
+                #                         },
+                #                         "nonHorecaSupplHoursCalculBase": null,
+                #                         "exceptSituationCalculBase": {
+                #                             "workingDaysSystem": 0.0,
+                #                             "meanWorkingHours": 0.0
+                #                         }
                 #                     }
                 #                 }
                 #             ]
@@ -973,7 +1016,17 @@ class service:
                 #                     "apprenticeship": true,
                 #                     "referencePeriod": {
                 #                         "refStartingDate": "string",
-                #                         "refEndingDate": "string"
+                #                         "refEndingDate": "string",
+                #                         "calendarFields": [
+                #                             {
+                #                                 "date": "string",
+                #                                 "firstCalendarEntry": {
+                #                                     "amount": 0.0,
+                #                                     "code": "string"
+                #                                 },
+                #                                 "secondCalendarEntry": null
+                #                             }
+                #                         ]
                 #                     },
                 #                     "initialReferencePeriod": null,
                 #                     "essAgreement": "string",
