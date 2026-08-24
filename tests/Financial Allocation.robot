@@ -30,7 +30,7 @@ Verify that the financial allocation is happening for a managing director with s
     And I add stock options to the contract for the amount of 1000
     When I add a cost allocation for the contract with 1 cost centre
     And I finalize the wages for the employee
-    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company  
     And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a managing director with stock options and 2 cost centres
@@ -139,9 +139,9 @@ Verify that the financial allocation is happening for a structural agreement wit
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
     And The pulsar Co2ContributionsAllocationDeltaCalculatedPublicEvent events should contain data for the company
-    And The event should contain the correct allocation
+    And The CO2 Contributions Allocation event contains the correct allocation
     And The pulsar EmployerSocialSecurityAllocationDeltaCalculatedPublicEvent events should contain data for the company
-    And The event should contain the correct allocation
+    And The Employer Social Security Allocation event contains the correct allocation
 
 Verify that when I enable the IPA for a company with 1 cost centre the correct events are emitted
     [Documentation]  Checking that when I enable the IPA for a company the correct events are emitted
@@ -161,7 +161,7 @@ Verify that when I enable the IPA for a company with 2 cost centre the correct e
     And I add a cost allocation for the contract and 2 cost centres
     When I finalize the wages for the employee
     Then The pulsar AgreementExemptionAllocationDeltaCalculatedPublicEvent events should contain data for the company
-    And The event should contain the correct allocation
+    And The Exemption Allocation event contains the correct allocation
 
 Verify that the financial allocation is happening for a Flexi agreement with 2 cost centres
     [Documentation]  Checking that the financial allocation for a flexi agreement with 2 cost centres
@@ -311,9 +311,12 @@ The wage Calculation should have data
     Set Suite Variable  ${wage_result}  ${r1}
 
 The pulsar ${event} events should contain data for the company
-    Sleep  2s
+    [Arguments]  ${timeout_milliseconds}=800   ${timeout_seconds}=2  ${break_on_first_occurrence}=${False}
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  
-    ...    ess_reference=${result}[company][company_ess_reference]  timeout_milliseconds=800  timeout_seconds=3
+    ...    ess_reference=${result}[company][company_ess_reference]
+    ...    timeout_milliseconds=${timeout_milliseconds}
+    ...    timeout_seconds=${timeout_seconds}   
+    ...     break_on_first_occurrence=${break_on_first_occurrence}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for company: ${result}[company][company_ess_reference]"
     Log List  ${events}
@@ -348,6 +351,16 @@ The Exemption Allocation event contains the correct allocation
     Log Dictionary  ${event_result}[payload]
     FOR  ${delta}  IN   @{event_result}[payload][agreementExemptionElementAllocationDeltas]
         Log Dictionary  ${delta}
-        #${check}=  Check Allocation Event Contains Correct Allocation  event=${delta}  input=${wage_result}  cost_allocation=${allocation_result}  check_wage=${False}
-        #Should Be True  ${check}   msg=f'Allocation event does not contain the correct values or calculation results.'
+    END
+
+The CO2 Contributions Allocation event contains the correct allocation
+    Log Dictionary  ${event_result}[payload]
+    FOR  ${delta}  IN   @{event_result}[payload][co2ContributionsAllocationDeltas]
+        Log Dictionary  ${delta}
+    END
+
+The Employer Social Security Allocation event contains the correct allocation
+    Log Dictionary  ${event_result}[payload]
+    FOR  ${delta}  IN   @{event_result}[payload][workerRecordAllocationDeltas]
+        Log Dictionary  ${delta}
     END

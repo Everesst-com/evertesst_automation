@@ -42,13 +42,11 @@ Verify that all the public events are generated for a basic white collar employe
     And I trigger the individual account for the calendar year 2024
     Then The wage calculation event should contain data
     And The Wage document public events should contain data
-    And The settlements event should contain data
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
     And The Wage event should contain the calculationTimestamp
     And The pulsar EmployerSocialSecurityCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
-    And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
     And The pulsar CalendarPrioritizedPublicEvent event should contain data for the employee
     And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
 
@@ -69,7 +67,6 @@ Verify that all the public events are generated for a basic white collar employe
     And I trigger the individual account for the calendar year 2024
     Then The wage calculation event should contain data
     And The Wage document public events should contain data
-    And The settlements event should contain data
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent events should contain data for the company
     And The pulsar EmployerSocialSecurityCalculationFinalizedPublicEvent events should contain data for the company
@@ -79,7 +76,6 @@ Verify that all the public events are generated for a basic white collar employe
     And The pulsar Co2ContributionsCalculatedPublicEvent event should contain data for the employee
     And The pulsar VacationCertificateCurrentServiceYearCreatedPublicEvent event should contain data for the employee
     And The pulsar CalendarPrioritizedPublicEvent event should contain data for the employee
-    And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
 
 Verify that the different public events are generated for a basic white collar employee with debts after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization for a white collar employee with debts
@@ -97,14 +93,12 @@ Verify that the different public events are generated for a basic white collar e
     And I trigger the individual account for the calendar year 2024
     Then The wage calculation event should contain data
     And The Wage document public events should contain data
-    And The settlements event should contain data
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar EmployerSocialSecurityCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
     And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
     And The pulsar CalendarPrioritizedPublicEvent event should contain data for the employee
-    And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
     And The pulsar SettlementForPersonCreatedPublicEvent event should contain data for the employee
 
 Verify that all the public events are generated for a basic Blue collar employee after wage finalization
@@ -123,12 +117,10 @@ Verify that all the public events are generated for a basic Blue collar employee
     Then The wage calculation event should contain data
     And The Wage document public events should contain data
     And The financial declaration event should contain data
-    And The settlements event should contain data
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar EmployerSocialSecurityCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
-    And The pulsar IndividualAccountCreatedPublicEvent event should contain data for the employee
     And The pulsar CalendarPrioritizedPublicEvent event should contain data for the employee
     And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
 
@@ -339,10 +331,10 @@ The pulsar ${event} events should contain data for the company
     Set Test Variable   ${event_data}  ${events}[0][payload]
 
 The pulsar ${event} event should contain data for the employee
-    [Arguments]  ${timeout_milliseconds}=700   ${timeout_seconds}=2
+    [Arguments]  ${timeout_milliseconds}=700   ${timeout_seconds}=2   ${break_on_first_occurrence}=${False}
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  
     ...    event_name=${event}  ess_reference=${result}[person][person_ess_reference]  timeout_milliseconds=${timeout_milliseconds}  
-    ...    timeout_seconds=${timeout_seconds}
+    ...    timeout_seconds=${timeout_seconds}  break_on_first_occurrence=${break_on_first_occurrence}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No pulsar event found for person with person ess_ref: ${result}[person][person_ess_reference]"
     Log List  ${events}

@@ -65,6 +65,8 @@ class EventsWorkflow:
                 payload = decode_payload(obj["payload"])
 
             logger.info(f"Parsed payload: {payload}")
+            if payload is None:
+                continue  # Skip events with no payload
             if wage_calculation_id and payload.get("wageCalculationId") != wage_calculation_id:
                 continue
             if event_type and payload.get("@type") != event_type:
