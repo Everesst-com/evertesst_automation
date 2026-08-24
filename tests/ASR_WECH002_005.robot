@@ -53,6 +53,17 @@ Verify that the WECH002 is not triggered when a previous WECH002 exists
     And I finalize the wages for the employee
     Then The Social risk declaration should not contain any risk
 
+Verify that the WECH002 is triggered when a previous WECH002 exists
+    [Tags]  ASR  PYP-1142
+    Given I have a company, a contract and an agreement in place starting the 1 of January
+    And I add the Full-time credit leave to the agreement
+    And I register the previous WECH002 date
+    And I transfer the previous social risk record
+    And I transfer the previous wage and performance info
+    When I add a performance with code 0471 and period is February
+    And I finalize the wages for the employee
+    Then The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_004
+
 *** Keywords ***
 I have a company, a contract and an agreement in place
     ${start_date}=  Get Date    months=-6   day=1
@@ -147,6 +158,15 @@ I add a performance with code ${code} and period is March
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
 
+I add a performance with code ${code} and period is February
+    ${start_date}=  Get Date    month=2   day=1
+    ${end_date}=  Get Date  month=2  day=7
+    ${r}=  Add Performance For Agreement   factory=${factory}
+    ...    agreement_id=${result}[agreement][agreement_id]  hours=8
+    ...    code=${code}  start_date=${start_date}  end_date=${end_date}
+    Log Dictionary  ${r}
+    Should Not Be Empty  ${r}
+
 I recalculate the wage
     Log Dictionary  ${result}[wage_validation][results][0]
     ${r}=  Recalculate Wage   factory=${factory}   
@@ -233,3 +253,32 @@ The Social risk declaration should not contain any risk
     ${WECH002}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
     ${length}=  Get Length  ${WECH002}
     Should Be True  ${length}==0   msg="The ASR still contains the WECH002"
+
+I add the Full-time credit leave to the agreement
+    ${start_day}=  Get Date  day=1  month=1
+    ${end_day}=  Get Date  day=31  month=1
+    ${career_break}=  Create Dictionary  type  FULL_TIME_TIME_CREDIT  hours  8
+    ${day1}=  Create Day  day_number=1  employmentHour=8  careerBreaks=${career_break}
+    ${day2}=  Create Day  day_number=2  employmentHour=8  careerBreaks=${career_break}
+    ${day3}=  Create Day  day_number=3  employmentHour=8  careerBreaks=${career_break}
+    ${day4}=  Create Day  day_number=4  employmentHour=8  careerBreaks=${career_break}
+    ${day5}=  Create Day  day_number=5  employmentHour=8  careerBreaks=${career_break}
+    ${day6}=  Create Day  day_number=6
+    ${day7}=  Create Day  day_number=7
+    ${days}=  Create List  ${day1}  ${day2}  ${day3}  ${day4}  ${day5}  ${day6}  ${day7}
+    ${working_time_1}=  Create Work Time  start_date=${start_day}  end_date=${end_day}   days=${days}  denominator=40.0
+    ${start_day}=  Get Date  day=1  month=2
+    ${day1}=  Create Day  day_number=1  employmentHour=8
+    ${day2}=  Create Day  day_number=2  employmentHour=8
+    ${day3}=  Create Day  day_number=3  employmentHour=8
+    ${day4}=  Create Day  day_number=4  employmentHour=8
+    ${day5}=  Create Day  day_number=5  employmentHour=8
+    ${day6}=  Create Day  day_number=6
+    ${day7}=  Create Day  day_number=7
+    ${days}=  Create List  ${day1}  ${day2}  ${day3}  ${day4}  ${day5}  ${day6}  ${day7}
+    ${working_time_2}=  Create Work Time  start_date=${start_day}  end_date=${None}   days=${days}  denominator=40.0
+    ${schedule}=  Create List  ${working_time_1}  ${working_time_2}
+    ${r}=   Add Working Times With Schedule  factory=${factory}
+    ...    agreement_id=${result}[agreement][agreement_id]  working_schedule=${schedule}
+    Log Dictionary  ${r}
+    Should Not Be Empty  ${r}[working_times]

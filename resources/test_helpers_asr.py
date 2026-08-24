@@ -1,7 +1,7 @@
 import asyncio
 import secrets
 import logging
-from typing import Dict, List, Literal
+from typing import Dict, List, Literal, Optional
 from datetime import timedelta
 from libraries.factory import BuilderFactory
 
@@ -571,3 +571,46 @@ async def register_transferred_wages(
                 endpoint_path="transferred_wages_and_performances"
     )
     return response
+
+def create_day(
+    day_number:int,
+    employmentHour: Optional[float]=None,
+    careerBreaks: Optional[Dict]=None,
+    workSuspensions: Optional[Dict]=None
+)-> Dict:
+    """Will returns a Dict with the day info"""
+    working_time = {
+        "dayNumber": day_number,
+        "employmentHours": employmentHour,
+    }
+    if careerBreaks:
+        working_time["careerBreaks"] = [careerBreaks]
+    if workSuspensions:
+        working_time["workSuspensions"] = [workSuspensions]
+    return working_time
+
+def create_work_time(
+    start_date:str,
+    days:List[Dict],
+    denominator:float,
+    end_date:Optional[str]=None,
+)-> Dict:
+    """This will return a Dic with the working time"""
+    return{
+        "start_date": start_date, 
+        "end_date": end_date,
+        "referenceDate": "1990-01-01",
+        "denominator": denominator,
+        "days": days
+    }
+
+async def add_working_times_with_schedule(
+    factory:BuilderFactory,
+    agreement_id:str,
+    working_schedule:List[Dict]
+)->Dict:
+    """This will add a list of working times to a contract"""
+    wt_builder = factory.create_working_times(agreement_id=agreement_id)
+    wt_builder.add_working_times(working_schedule)
+    result = await wt_builder.build()
+    return result
