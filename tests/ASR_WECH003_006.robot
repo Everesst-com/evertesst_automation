@@ -30,6 +30,7 @@ Verify that the WECH003 is not triggered when there is a previous IPT period exi
     Given I have a company, a contract and an agreement in place with a previous contract start date
     When I gave the person a guaranteed income starting in the past
     And I change the fraction for the employee
+    And I transfer the previous social risk record
     And I transfer the previous wage and performance info
     Then I finalize the wages for the employee
     And The Social risk declaration should not contain the WECH003
@@ -154,3 +155,8 @@ The Social risk declaration should not contain the WECH003
     ${WECH003}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH003
     ${length}=  Get Length  ${WECH003}
     Should Be True  ${length}==0   msg="The ASR still contains the WECH003"
+
+I transfer the previous social risk record
+    ${start_date}=  Get Date  day=1  month=10  year=2025
+    ${end_date}=  Get Date   day=31  month=12  year=2025
+    ${result}=  Register Transferred Social Risk Wr  client=${client}  setup=${result}  start_date=${start_date}  end_date=${end_date}
