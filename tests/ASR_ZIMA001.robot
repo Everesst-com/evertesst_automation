@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation    Testing for the ZIMA001 are triggered correctly in ASR.
 Library    resources/test_helpers_asr.py
+Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 Library    utils/json_helpers.py
@@ -39,8 +40,11 @@ I have a company, a contract and an agreement in place
     ${dates}=  Get Performance Period
     Set Test Variable  ${start_date}  ${dates}[0]
     Set Test Variable  ${end_date}    ${dates}[1]
-    ${c}=  Create Asr Base Setup   client=${client}  start_date=${start_date}  end_date=${EMPTY}
-    ...    initial_wage_period_end_date=${end_date}
+    ${c}=  Create Base Setup
+    ...    client=${client}
+    ...    prefix=ztst
+    ...    start_date=${start_date}  end_date=${EMPTY}
+    ...    wage_validation_end_date=${end_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]

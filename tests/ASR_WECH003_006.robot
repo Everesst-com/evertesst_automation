@@ -1,8 +1,8 @@
 *** Settings ***
 Documentation    Testing for the WECH003 and WECH006 are triggered correctly in ASR.
 Library    resources/test_helpers_asr.py
+Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
-Library    utils/json_helpers.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 Library    Collections
 
@@ -37,12 +37,16 @@ Verify that the WECH003 is not triggered when there is a previous IPT period exi
 
 *** Keywords ***
 I have a company, a contract and an agreement in place
-    ${start_date}=  Get Date    months=-6   day=1
-    ${initial_wage_period_end_date}=  Get Date    months=2   day=31
-    ${wage_period_end_date}=  Get Date    months=-5   day=31
-    ${c}=  Create Asr Base Setup   client=${client}  
-    ...    start_date=${start_date}  end_date=${EMPTY}  
-    ...    initial_wage_period_end_date=${initial_wage_period_end_date}    age_category=youth
+    ${start_date}=  test_helpers.Get Date    months=-6   day=1
+    ${initial_wage_period_end_date}=  test_helpers.Get Date    months=2   day=31
+    ${wage_period_end_date}=  test_helpers.Get Date    months=-5   day=31
+    ${c}=   Create Base Setup
+    ...    client=${client}
+    ...    prefix=atst
+    ...    start_date=${start_date}
+    ...    end_date=${EMPTY}
+    ...    wage_validation_end_date=${initial_wage_period_end_date}
+    ...    age_category=youth
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
@@ -55,13 +59,17 @@ I have a company, a contract and an agreement in place
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I have a company, a contract and an agreement in place with a previous contract start date
-    ${start_date}=  Get Date    month=1  day=1
-    ${agreement_start_date}=  Get Date  day=1  month=9  year=2025
-    ${initial_wage_period_end_date}=  Get Date    months=2   day=31
-    ${wage_period_end_date}=  Get Date    month=1   day=31
-    ${c}=  Create Asr Base Setup   client=${client}  
-    ...    start_date=${start_date}  end_date=${EMPTY}  
-    ...    initial_wage_period_end_date=${initial_wage_period_end_date}    age_category=youth  agreement_start_date=${agreement_start_date}
+    ${start_date}=  test_helpers.Get Date    month=1  day=1
+    ${agreement_start_date}=  test_helpers.Get Date  day=1  month=9  year=2025
+    ${initial_wage_period_end_date}=  test_helpers.Get Date    months=2   day=31
+    ${wage_period_end_date}=  test_helpers.Get Date    month=1   day=31
+    ${c}=  Create Base Setup
+    ...    client=${client}
+    ...    prefix=atst
+    ...    start_date=${start_date}
+    ...    end_date=${EMPTY}
+    ...    age_category=youth
+    ...    agreement_start_date=${agreement_start_date}
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
@@ -82,16 +90,16 @@ I gave the person a guaranteed income
     Log Dictionary  ${r}
 
 I gave the person a guaranteed income starting in the past
-    ${start_date_IPT}=  Get Date  day=1  month=11  year=2025
+    ${start_date_IPT}=  test_helpers.Get Date  day=1  month=11  year=2025
     ${result}=  Add Guaranteed Income With Period  factory=${factory}  person_ess_ref=${result}[person][person_ess_reference]
     ...  start_date=${start_date_IPT}
     Log Dictionary  ${result}
 
 I change the fraction for the employee
-    ${start_agreement}=  Get Date  day=1  month=9  year=2025
-    ${start_faction}=  Get Date  day=15  month=1
-    ${end_fraction}=   Get Date  day=31  month=1
-    ${result}=  Create Working Time  factory=${factory}  agreement_id=${result}[agreement][agreement_id]
+    ${start_agreement}=  test_helpers.Get Date  day=1  month=9  year=2025
+    ${start_faction}=  test_helpers.Get Date  day=15  month=1
+    ${end_fraction}=   test_helpers.Get Date  day=31  month=1
+    ${result}=  Create Working Time Without Career Break  factory=${factory}  agreement_id=${result}[agreement][agreement_id]
     ...  start_agreement=${start_agreement}   fraction_change_start=${start_faction}  fraction_change_stop=${end_fraction}
     Log Dictionary  ${result}
 
@@ -104,10 +112,10 @@ I recalculate the wage
     Set Test Variable  ${wage_results}  ${r}[0]
 
 The wage calculation should have a change in working hours
-    ${start_date}=   Get Date    months=-5   day=1
-    ${end_date}=  Get Date  months=-4  day=1
+    ${start_date}=   test_helpers.Get Date    months=-5   day=1
+    ${end_date}=  test_helpers.Get Date  months=-5  day=31
     ${excluded_days}=  Create List  Mon  Fri
-    ${work_info}=   Get Weekdays In Period  start_date=${start_date}  end_date=${end_date}  excluded_days=@{excluded_days}
+    ${work_info}=   Get Weekdays In Period  start_date=${start_date}  end_date=${end_date}  excluded_days=@{excluded_days}  hours_per_day=8
     Log Dictionary  ${work_info}
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
@@ -126,7 +134,7 @@ The wage calculation should have a change in working hours
     END
 
 I finalize the wages for the employee
-    ${start_date}=  Get Date    months=-6   day=1
+    ${start_date}=  test_helpers.Get Date    months=-6   day=1
     ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}  start_date=${start_date}
     Should Not Be Empty  ${r}   msg='Wage finalization failed'
     Log Dictionary  ${r}
@@ -143,8 +151,8 @@ The Social risk declaration should contain both WECH003 and WECH006 with the sub
     Should Contain  ${WECH006}[subRisks][0]  ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH006 event
 
 I transfer the previous wage and performance info
-    ${start_date}=  Get Date  day=1  month=09  year=2025
-    ${end_date}=  Get Date   day=31  month=12  year=2025
+    ${start_date}=  test_helpers.Get Date  day=1  month=09  year=2025
+    ${end_date}=  test_helpers.Get Date   day=31  month=12  year=2025
     ${result}=  Register Transferred Wages  client=${client}  setup=${result}  basic_wage=2500  start_date=${start_date}  end_date=${end_date}
     Should Be Equal As Integers  ${result.status}  201  msg="Failed updating performances and wages"
 
@@ -157,6 +165,6 @@ The Social risk declaration should not contain the WECH003
     Should Be True  ${length}==0   msg="The ASR still contains the WECH003"
 
 I transfer the previous social risk record
-    ${start_date}=  Get Date  day=1  month=10  year=2025
-    ${end_date}=  Get Date   day=31  month=12  year=2025
+    ${start_date}=  test_helpers.Get Date  day=1  month=10  year=2025
+    ${end_date}=  test_helpers.Get Date   day=31  month=12  year=2025
     ${result}=  Register Transferred Social Risk Wr  client=${client}  setup=${result}  start_date=${start_date}  end_date=${end_date}
