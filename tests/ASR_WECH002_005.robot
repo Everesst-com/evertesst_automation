@@ -44,7 +44,7 @@ Verify that the WECH002 and WECH005 are triggered correctly for economic unemplo
     And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_001
 
 Verify that the WECH002 is not triggered when a previous WECH002 exists
-    [Tags]  ASR  PYP-1142
+    [Tags]  ASR  PYP-1142  C_12197
     Given I have a company, a contract and an agreement in place starting the 1 of January
     And I register the previous WECH002 date
     And I transfer the previous social risk record
@@ -54,7 +54,7 @@ Verify that the WECH002 is not triggered when a previous WECH002 exists
     Then The Social risk declaration should not contain any risk
 
 Verify that the WECH002 is triggered when a previous WECH002 exists
-    [Tags]  ASR  PYP-1142
+    [Tags]  ASR  PYP-1142  C_12198
     Given I have a company, a contract and an agreement in place starting the 1 of January
     And I add the Full-time credit leave to the agreement
     And I register the previous WECH002 date

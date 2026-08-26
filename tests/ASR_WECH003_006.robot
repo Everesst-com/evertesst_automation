@@ -26,7 +26,7 @@ Verify that the WECH003 and WECH006 are triggered correctly
 
 Verify that the WECH003 is not triggered when there is a previous IPT period existing
     [Documentation]  This test will test if when there is a previous IPT period available no new WECH003 will be triggered
-    [Tags]  ASR   PYP-1142
+    [Tags]  ASR   PYP-1142  C_12199
     Given I have a company, a contract and an agreement in place with a previous contract start date
     When I gave the person a guaranteed income starting in the past
     And I change the fraction for the employee

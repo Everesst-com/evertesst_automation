@@ -39,7 +39,7 @@ Verify that the WECH009 and WECH010 are triggered correctly when a senior person
 
 Verify that the WECH009 is not triggered when a previous WECH009 exists
     [Documentation]   This test will check that if there is a previous WECH009 existing a new WECH009 will not be created
-    [Tags]  ASR  PYP-1142
+    [Tags]  ASR  PYP-1142  C_12200
     Given I have a company, a contract and an agreement in place for a youth person starting in April
     And I register the previous WECH009 date
     And I transfer the previous social risk record
