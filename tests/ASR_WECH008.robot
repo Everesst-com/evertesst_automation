@@ -1,9 +1,9 @@
 *** Settings ***
 Documentation    Testing for the WECH008 is triggered correctly in ASR.
 Library    resources/test_helpers_asr.py
+Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    utils/json_helpers.py
 Library    Collections
 
 *** Variables ***
@@ -48,11 +48,15 @@ Verify that the WECH008 is triggered correctly when there is an activation allow
 
 *** Keywords ***
 I have a company, a contract and an agreement in place
-    ${start_date}=   Get Date    months=-6   day=1
-    ${wage_period_end_date}=  Get Date    months=-5   day=31
-    ${c}=  Create Asr Setup   client=${client}   prefix=wech8  postal_code=1000
+    ${start_date}=   test_helpers.Get Date    months=-6   day=1
+    ${wage_period_end_date}=  test_helpers.Get Date    months=-5   day=31
+    ${c}=  Create Base Setup
+    ...    client=${client}
+    ...    prefix=wech8
     ...    start_date=${start_date}
-    ...    wage_period_end_date=${wage_period_end_date}
+    ...    end_date=${EMPTY}
+    ...    postal_code=1000
+    ...    wage_validation_end_date=${wage_period_end_date}
     Set Suite Variable    ${factory}   ${c}[0]
     Set Suite Variable    ${result}   ${c}[1]
     Set Suite Variable   ${triggered_at}  ${c}[2]
@@ -66,7 +70,7 @@ I have a company, a contract and an agreement in place
     Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I add the region ${region} to the person
-    ${start_date}=   Get Date    months=-6   day=1
+    ${start_date}=   test_helpers.Get Date    months=-6   day=1
     ${r}=  Set Region For Employee  factory=${factory}  person_id=${result}[person][person_id]  region=${region}  start_date=${start_date}
     Should Be Equal As Integers  ${r.status}   204
     
@@ -92,7 +96,7 @@ The wage calculation should have the correct wage code
     END
 
 I finalize the wages for the employee
-    ${start_date}=  Get Date    months=-6   day=1
+    ${start_date}=  test_helpers.Get Date    months=-6   day=1
     ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
     Should Not Be Empty  ${r}   msg='Wage finalization failed'
     Log Dictionary  ${r}
