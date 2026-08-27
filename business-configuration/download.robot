@@ -11,7 +11,7 @@ ${ENV}
 *** Test Cases ***
 Verify that CONFIGURATOR can download Basisloon
     [Tags]  UI  C_11084
-    Given Login As Role    ${ENV}    CONFIGURATOR
+    Given Login as Role    ${ENV}    CONFIGURATOR
     When I navigate to the download page
     And I select the wage element Basisloon
     And I fill in the agreement id    ${result}[agreement][agreement_id]
@@ -19,7 +19,7 @@ Verify that CONFIGURATOR can download Basisloon
 
 Verify that PAYROLL_OFFICER can download Basisloon
     [Tags]  UI  C_11085
-    Given Login As Role    ${ENV}    PAYROLL_OFFICER
+    Given Login as Role    ${ENV}    PAYROLL_OFFICER
     When I navigate to the download page
     And I select the wage element Basisloon
     And I fill in the agreement id    ${result}[agreement][agreement_id]
@@ -27,7 +27,7 @@ Verify that PAYROLL_OFFICER can download Basisloon
 
 Verify that OPERATOR can download Basisloon
     [Tags]  UI  C_11086
-    Given Login As Role    ${ENV}    OPERATOR
+    Given Login as Role    ${ENV}    OPERATOR
     When I navigate to the download page
     And I select the wage element Basisloon
     And I fill in the agreement id    ${result}[agreement][agreement_id]
