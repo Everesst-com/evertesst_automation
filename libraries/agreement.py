@@ -8,7 +8,7 @@ from libraries.execution_exception import ExecutionException
 import logging
 logger = logging.getLogger(__name__)
 
-class AgreementBuilder:
+class _AgreementBuilder:
     """Builder for creating employee and managing director agreements."""
 
     EMPLOYEE_AGREEMENT_TEMPLATE = {

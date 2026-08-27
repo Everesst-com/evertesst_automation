@@ -8,7 +8,7 @@ from resources.services.employer_employee_service import service as EmployerEmpl
 from libraries.execution_exception import ExecutionException
 logger = logging.getLogger(__name__)
 
-class CompanyCarBuilder:
+class _CompanyCarBuilder:
     """Builder for creating company cars and assigning them to agreements."""
 
     COMPANY_CAR_TEMPLATE = {
