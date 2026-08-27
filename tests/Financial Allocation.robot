@@ -143,6 +143,21 @@ Verify that the financial allocation is happening for a structural agreement wit
     And The pulsar EmployerSocialSecurityAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The Employer Social Security Allocation event contains the correct allocation
 
+Verify that the financial allocation for a structural agreement is correct when I change the stock options and the reimbursement after finalization and finalize again
+    [Documentation]  Checking that the calculation results in the financial allocation event are correct after changing the stock options and reimbursement and finalizing again
+    [Tags]  C_12201  FAS  Correction  WhiteCollar  Regression
+    Given I create a company, an employee with a structural agreement
+    And I add a cost allocation for the contract and 2 cost centres
+    And I add stock options to the contract for the amount of 1000
+    And I add a reimbursement to the contract for the amount of 500
+    And I finalize the wages for the employee
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+    When I add stock options to the contract for the amount of 500
+    And I add a reimbursement to the contract for the amount of 1000
+    And I finalize the wage calculation again
+    And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
 Verify that when I enable the IPA for a company with 1 cost centre the correct events are emitted
     [Documentation]  Checking that when I enable the IPA for a company the correct events are emitted
     [Tags]  C_7214  FAS  IPA  WhiteCollar  Regression
