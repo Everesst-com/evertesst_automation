@@ -17,7 +17,7 @@ ${wage_results}
 *** test cases ***
 Verify that a vacation certificate with single and double hours can be created for a white collar employee
     [Documentation]    Verify that a vacation certificate with single and double hours can be created for a white collar employee.
-    [Tags]  VacationCertificate   WhiteCollar
+    [Tags]  C_12202   VacationCertificate   WhiteCollar
     Given I have created a company, an employee and a white collar agreement
     When I create a vacation certificate for the employee with a previous WhiteCollar employment that has 3000, 2000 and 250 pay
     And I recalculate the wage
@@ -25,7 +25,7 @@ Verify that a vacation certificate with single and double hours can be created f
 
 Verify that a vacation certificate with total gross and gross year wage can be created for a blue collar employee
     [Documentation]    Verify that a vacation certificate with total gross and gross year wage can be created for a blue collar employee.
-    [Tags]  VacationCertificate   BlueCollar
+    [Tags]  C_12203   VacationCertificate   BlueCollar
     Given I have created a company, an employee and a white collar agreement
     When I create a vacation certificate for the employee with a previous BlueCollar employment that has 800 and 900 pay
     And I recalculate the wage
