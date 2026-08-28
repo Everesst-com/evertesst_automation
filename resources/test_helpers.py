@@ -135,58 +135,9 @@ async def create_secondary_person_and_agreement(
     )
     return setup
 
-async def verify_events(events_workflow, **kwargs) -> List[Dict]:
-    """Get events - caller should verify them."""
-    if 'wage_calculation_id' in kwargs:
-        events = await events_workflow.get_wage_calculation_public_events(**kwargs)
-    else:
-        events = await events_workflow.get_employer_social_security_public_events(**kwargs)
-
-    return events
-
 def get_triggered_at(setup: Dict):
     """Extract triggered_at timestamp from setup."""
     return convert_to_datetime(setup["wage_validation"]["results"][0]["creationTime"])
-
-async def verify_todo_event(client, event_type: str, entity_id: str, expected_field: str) -> Dict:
-    """
-    Find and verify a TODO validation event.
-    
-    Args:
-        client: Test client
-        event_type: Type of event (e.g., "PersonValidatedPublicEvent")
-        entity_id: ID of the entity (person_id, company_id, agreement_ess_reference, etc.)
-        expected_field: Expected valueByKey in validation error
-        
-    Returns:
-        The found event
-        
-    Raises:
-        AssertionError if event not found or field doesn't match
-    """
-    todo_events = await TodoService.test_support.public_events.get(client)
-
-    # Determine the ID field name based on event type
-    if "Person" in event_type:
-        id_field = "personId"
-    elif "Company" in event_type and "CompanyCar" not in event_type:
-        id_field = "companyId"
-    elif "CompanyCar" in event_type:
-        id_field = "companyCarId"
-    else:
-        # Most agreement-related events use agreementEssReference
-        id_field = "agreementEssReference"
-
-    test_event = next((e for e in todo_events
-            if e["@type"] == event_type
-            and e.get(id_field) == entity_id), None)
-
-    assert test_event, f"Event {event_type} not found for {id_field}={entity_id}"
-    assert test_event["validationErrors"], "No validation errors in event"
-    assert expected_field in test_event["validationErrors"][0]["valueByKey"], \
-        f"Expected field {expected_field}, got {test_event['validationErrors'][0]['valueByKey'][0]}"
-
-    return test_event
 
 async def create_reimbursement_for_agreement(
     client,
@@ -994,3 +945,56 @@ async def add_bicycle_allowances(
     }
     response = await put_agreement_data(client=client, setup=setup, endpoint_path="bicycle_allowances", data=add_bicyle_data)
     return response
+
+async def terminate_agreement(
+    client,
+    setup: Dict,
+    start_date: str,
+    termination_date: str,
+    termination_reason: Literal[
+        'NOTICE_BY_EMPLOYER',
+        'NOTICE_BY_EMPLOYEE',
+        'TERMINATION_BY_EMPLOYEE',
+        'MUTUAL_AGREEMENT',
+        'TERMINATION_BY_EMPLOYER_URGENT_REASON',
+        'TERMINATION_BY_EMPLOYEE_URGENT_REASON',
+        'FORCE_MAJEURE_OR_DEATH',
+        'RETIREMENT',
+        'TERMINATION_BY_EMPLOYER'],
+    public_holiday_after_termination: list[str] | None = None,
+
+) -> Dict:
+    """
+    Helper to terminate an agreement.
+
+    :param client: Test client
+    :param setup: Agreement setup dict
+    :param termination_date: The date of termination
+    :param termination_reason: The reason for termination
+    :return: Response object from the PUT request
+    """
+    termination_data = {
+        "structuralEmploymentPeriod":{
+            "contractualStartDate": start_date,
+            "@type": "undefinedStructuralEmploymentPeriod",
+            "contractualEndDate": termination_date,
+            "termination":{
+                "@type": "structuralEmploymentPeriodTermination",
+                "date": termination_date,
+                "publicHolidaysAfterTermination": public_holiday_after_termination or [],
+                "reason": termination_reason
+            }
+        }
+    }
+    response = await put_agreement_data(client, setup, "structural_employment_period", termination_data)
+    return response
+
+async def start_new_agreement(
+    factory:BuilderFactory,
+    agreement_ess_ref:str,
+    start_date: str
+)-> Dict:
+    """
+    Helper to start a new agreement for the same person and company.
+    """
+    return await factory.create_second_agreement(agreement_ess_ref, start_date)

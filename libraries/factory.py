@@ -1,3 +1,4 @@
+import logging
 from typing import Optional, Dict, Literal, List
 
 from libraries.companyV2 import CompanyV2
@@ -10,7 +11,7 @@ from libraries.working_times import WorkingTimesBuilder
 from resources.utils.date_helpers import get_date
 from resources.actions.wages import WageProcessWorkflow
 from resources.actions.events import EventsWorkflow
-import logging
+
 logger = logging.getLogger(__name__)
 
 class BuilderFactory:
@@ -843,3 +844,44 @@ class BuilderFactory:
             "response_status": response["status"],
             "response_body": response["body"],
         }
+
+    async def create_second_agreement(
+        self,
+        agreement_ess_reference: str,
+        start_date: str,
+        end_date: Optional[str] = None,
+    ) -> Dict:
+        """Create a second agreement for the same person with a new ESS reference.
+        
+        This method modifies the ESS reference of the agreement to create a second
+        agreement for the same person. It uses the existing agreement's details
+        and creates a new agreement with a modified ESS reference.
+        
+        Parameters:
+            agreement_ess_reference: The ESS reference of the existing agreement
+            start_date: The start date for the new agreement
+            end_date: Optional end date for the new agreement (default: None)
+
+        Returns:
+            Dict containing the result of the new agreement creation
+        """
+        agreement_data = self._get_tracked_agreement(agreement_ess_reference)
+        logger.info(f'found agreement data for {agreement_ess_reference}: {agreement_data}')
+        if agreement_data["end_date"] is None:
+            raise ValueError("Cannot create a second agreement for an open agreement.")
+
+        builder = AgreementV2(
+            client=self.client,
+            ess_agreement=agreement_data["ess_agreement"],
+            person_id=agreement_data["person_id"],
+            service_group_id=agreement_data["service_group_id"],
+            company_id=agreement_data["company_id"],
+            agreement_id=agreement_data["agreement_id"],
+            agreement_type=agreement_data["agreement_type"],
+            nature_of_work=agreement_data.get("nature_of_work", None),
+            is_flexi=agreement_data.get("is_flexi", False),
+            is_student=agreement_data.get("is_student", False),
+            agreement_ess_reference=agreement_ess_reference,
+            validate_responses=self.validate_responses,
+        )
+        return await builder.create_2nd_agreement(start_date=start_date, end_date=end_date)
