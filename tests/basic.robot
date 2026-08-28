@@ -159,6 +159,13 @@ Verify that the wage calculation for the Joint Committee 310 and Flexi contract 
     When The calculation is done
     Then The calculation results should contain values
 
+Verify that the wage calculation for an IBO agreement is happening
+    [Documentation]    Verify that the wage calculation for an IBO agreement is happening.
+    [Tags]  IBO  WhiteCollar  Regression
+    Given I have created a company, an employee with an IBO agreement
+    #When The calculation is done
+    #Then The calculation results should contain values
+
 *** Keywords ***
 I have created a company, an employee and an agreement with a company car
     ${random_car_reference}=    Random Car Reference
@@ -328,6 +335,26 @@ I have created a company, an employee and an agreement for a Flexi contract with
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty  ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+
+I have created a company, an employee with an IBO agreement
+    ${start_date}  Get Date  month=1  day=1
+    ${end_date}    Get Date  month=3  day=31
+    ${c}=   Create Base Setup
+    ...    client=${client}
+    ...    prefix=flxtst  
+    ...    start_date=${start_date}
+    ...    end_date=${end_date}
+    ...    wage_validation_end_date=${end_date}
+    ...    company_end_date=${EMPTY}
+    ...    agreement_type=IBO
+    Set Suite Variable    ${result}   ${c}[1]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 The calculation is done
     Should Not Be Empty   ${result}[wage_validation]

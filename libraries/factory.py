@@ -477,7 +477,7 @@ class BuilderFactory:
         with_partner: bool = False,
         age_category: Optional[Literal["youth", "senior"]] = None,
         postal_code: Optional[str] = None,
-        agreement_type: Literal["employee", "managing_director"] = "employee",
+        agreement_type: Literal["employee", "IBO", "managing_director"] = "employee",
         is_flexi: bool = False,
         full_time_basic_wage: Optional[float] = None,
         wage_category_name: Optional[str] = None,
@@ -610,7 +610,9 @@ class BuilderFactory:
             )
             self._created_resources["company_cars"].append(car_result)
             result["company_car"] = car_result
-
+        if agreement_type == "IBO":
+            # For IBO agreements, we don't validate wages, because there is no basic wage info
+            validate_wages = False
         if validate_wages:
             logging.info(f'Validating wage results for created setup... using wage_validation_end_date: {wage_validation_end_date}')
             validation_result = await self.validate_wage_results(
