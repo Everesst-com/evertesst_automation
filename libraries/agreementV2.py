@@ -1,11 +1,11 @@
 import json
+import logging
 from typing import Dict, Optional, Literal, List
 import copy
 from resources.helpers import fake
-from libraries.execution_exception import ExecutionException
 from resources.services.employer_employee_service import service as EmployerEmployeeService
+from libraries.execution_exception import ExecutionException
 from libraries.utils import calculate_global_period
-import logging
 logger = logging.getLogger(__name__)
 
 
@@ -248,8 +248,7 @@ class AgreementV2:
         self.company_id = company_id
         self.agreement_type = agreement_type
         self.is_flexi = is_flexi
-        self.ess_agreement = ess_agreement
-        self.agreement_ess_reference = agreement_ess_reference
+        self.ess_agreement = ess_agreement or person_id
         self.overrides: Dict = {}
         self.skip_if_exists = skip_if_exists
         self.was_skipped: bool = False
@@ -259,7 +258,6 @@ class AgreementV2:
         self.agreement_id = agreement_id
         self.person_id = person_id
         self.service_group_id = service_group_id
-        self.ess_agreement = ess_agreement or person_id
 
         if agreement_ess_reference:
             self.agreement_ess_reference = agreement_ess_reference
@@ -533,7 +531,7 @@ class AgreementV2:
             if self.end_date:
                 body["workingTimes"][0]["period"]["startDate"] = self.start_date
             else:
-                body["workingTimes"][0]["period"]["startDate"] = ""
+                body["workingTimes"][0]["period"]["startDate"] = None
 
             body["workingTimes"][0]["period"]["endDate"] = self.end_date
             body["workingTimes"][0]["denominator"] = self.working_times_denominator
@@ -735,6 +733,41 @@ class AgreementV2:
 
         return {"status": response.status, "body": response.body}
 
+    async def create_2nd_agreement(self, start_date: str, end_date: Optional[str] = None) -> Dict:
+        """
+        Creates a second agreement for the same person with a new ESS reference.
+        """
+        agreement_sequence = int(self.agreement_ess_reference[-1])+1
+        self.agreement_ess_reference = f"{self.ess_agreement[:-2]}-{agreement_sequence}"
+        logger.info(f"Creating second agreement with ESS reference: {self.agreement_ess_reference}")
+        self.start_date = start_date
+        self.end_date = end_date
+
+        await self.create_agreement()
+
+        if not self.was_skipped:
+            if self.agreement_type == "employee":
+                await self.add_basic_wages()
+
+        if self.imposed_wage_elements or not self.was_skipped:
+            await self.add_imposed_gross_wage_elements()
+
+        return {
+            "agreement_id": self.agreement_id,
+            "company_id": self.company_id,
+            "agreement_ess_reference": self.agreement_ess_reference,
+            "ess_agreement": self.ess_agreement,
+            "agreement_type": self.agreement_type,
+            "is_flexi": self.is_flexi,
+            "person_id": self.person_id,
+            "service_group_id": self.service_group_id,
+            "start_date": self.start_date,
+            "end_date": self.end_date,
+            "termination_reason": self.termination_reason,
+            "finalization_group": self.finalization_group,
+            "skipped": self.was_skipped,
+        }
+
     async def build(self) -> Dict:
         """Builds the agreement and applies all specified configurations."""
         await self.create_agreement()
@@ -752,6 +785,7 @@ class AgreementV2:
             "agreement_ess_reference": self.agreement_ess_reference,
             "ess_agreement": self.ess_agreement,
             "agreement_type": self.agreement_type,
+            "nature_of_work": self.nature_of_work,
             "is_flexi": self.is_flexi,
             "person_id": self.person_id,
             "service_group_id": self.service_group_id,
