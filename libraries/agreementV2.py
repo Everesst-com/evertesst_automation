@@ -8,7 +8,6 @@ from libraries.execution_exception import ExecutionException
 from libraries.utils import calculate_global_period
 logger = logging.getLogger(__name__)
 
-
 class AgreementV2:
     """Builder for creating employee and managing director agreements."""
 
@@ -102,6 +101,41 @@ class AgreementV2:
         },
     }
 
+    IBO_AGREEMENT_TEMPLATE = {
+        "individualVocationalTrainingAgreementEssReference": "",
+        "essAgreement": "",
+        "individualVocationalTrainingDefinedEmploymentPeriod": {},
+        "establishmentUnits": [
+            {
+                "period": {},
+                "establishmentUnitNumber": "2194823651",
+                "region": "FLANDERS",
+            }
+        ],
+        "paymentInformation": {
+            "paymentType": "BANK_TRANSFER",
+            "companyBankAccount": {"iban": "", "bic": ""},
+            "personBankAccount": {"iban": "", "bic": ""},
+        },
+        "finalizationGroup": "",
+        "workingTimes": [
+            {
+                "period": {"startDate": "", "endDate": ""},
+                "referenceDate": "1990-01-01",
+                "denominator": 0,
+                "days": [
+                    {"dayNumber": 1, "employmentHours": 0},
+                    {"dayNumber": 2, "employmentHours": 0},
+                    {"dayNumber": 3, "employmentHours": 0},
+                    {"dayNumber": 4, "employmentHours": 0},
+                    {"dayNumber": 5, "employmentHours": 0},
+                    {"dayNumber": 6},
+                    {"dayNumber": 7},
+                ],
+            }
+        ]
+    }
+
     MANAGING_DIRECTOR_AGREEMENT_TEMPLATE = {
         "managingDirectorAgreementEssReference": "",
         "essAgreement": "",
@@ -154,7 +188,7 @@ class AgreementV2:
         service_group_id: str,
         company_id: str,
         agreement_id: Optional[str] = None,
-        agreement_type: Literal["employee", "managing_director"] = "employee",
+        agreement_type: Literal["employee", "IBO", "managing_director"] = "employee",
         is_flexi: bool = False,
         ess_agreement: Optional[str] = None,
         agreement_ess_reference: Optional[str] = None,
@@ -192,7 +226,7 @@ class AgreementV2:
         :param company_id: The ID of the company
         :type company_id: str
         :param agreement_type: The type of agreement
-        :type agreement_type: Literal["employee", "managing_director"]
+        :type agreement_type: Literal["employee", "IBO", "managing_director"]
         :param is_flexi: Indicates if the agreement is flexi
         :type is_flexi: bool
         :param ess_agreement: The ESS agreement identifier
@@ -369,6 +403,10 @@ class AgreementV2:
                     self.full_time_basic_wage = float(self.faker.random_int(min=15, max=20))
                     self.wage_type = wage_type or "HOURLY_WAGE"
                 self.wage_category_name = ""
+        elif agreement_type == "IBO":
+            self.joint_committee = joint_committee or "200"
+            self.working_times_denominator = working_times_denominator or 40.0
+            self.employment_hours = employment_hours or 8.0
         else:
             self.full_time_basic_wage = full_time_basic_wage or float(2500)
 
@@ -472,6 +510,10 @@ class AgreementV2:
                     response = await self.service.test_support.structural_employee_agreements.by_ess_reference.get(
                         self.client, self.agreement_ess_reference
                     )
+            elif self.agreement_type == "IBO":
+                response = await self.service.test_support.individual_vocational_training_agreements.by_ess_reference.get(
+                    self.client, self.agreement_ess_reference
+                )
             else:
                 response = await self.service.test_support.managing_director_agreements.by_ess_reference.get(
                     self.client, self.agreement_ess_reference
@@ -495,6 +537,10 @@ class AgreementV2:
                     response = await self.service.test_support.structural_employee_agreements.by_ess_reference.get(
                         self.client, self.agreement_ess_reference
                     )
+            elif self.agreement_type == "IBO":
+                response = await self.service.test_support.individual_vocational_training_agreements.by_ess_reference.get(
+                    self.client, self.agreement_ess_reference
+                )
             else:
                 response = await self.service.test_support.managing_director_agreements.by_ess_reference.get(
                     self.client, self.agreement_ess_reference
@@ -560,6 +606,47 @@ class AgreementV2:
                     )
                     logger.info(f'Structural agreement data retrieved: {agreement_data.body}')
                     self.agreement_id = agreement_data.body.get("agreementId") if agreement_data.body else None
+        elif self.agreement_type == "IBO":
+            body = copy.deepcopy(self.IBO_AGREEMENT_TEMPLATE)
+            body["individualVocationalTrainingAgreementEssReference"] = self.agreement_ess_reference
+            body["essAgreement"] = self.ess_agreement
+            body["personId"] = self.person_id
+            body["serviceGroupId"] = self.service_group_id
+            body["finalizationGroup"] = self.finalization_group
+            # Payment info:
+            body["paymentInformation"]["companyBankAccount"]["iban"] = self.faker.iban_number()
+            body["paymentInformation"]["companyBankAccount"]["bic"] = self.faker.bic_code()
+            body["paymentInformation"]["personBankAccount"]["iban"] = self.faker.iban_number()
+            body["paymentInformation"]["personBankAccount"]["bic"] = self.faker.bic_code()
+            # Joint committee
+            body["jointCommittee"] = self.joint_committee
+            # NSSO codes and nature of work are not applicable for IBO agreements, so they are omitted here.
+            # Employment period
+            body["individualVocationalTrainingDefinedEmploymentPeriod"]= {
+                "startDate": self.start_date,
+                "endDate": self.end_date,
+            }
+            # Working times
+            if self.end_date:
+                body["workingTimes"][0]["period"]["startDate"] = self.start_date
+            else:
+                body["workingTimes"][0]["period"]["startDate"] = None
+            body["workingTimes"][0]["period"]["endDate"] = self.end_date
+            body["workingTimes"][0]["denominator"] = self.working_times_denominator
+            for i in range(5):
+                body["workingTimes"][0]["days"][i]["employmentHours"] = self.employment_hours
+            # Create the agreement
+            body = self._merge_overrides(body, "agreement")
+            logger.info(f'The agreement body to be created: {json.dumps(body)}')
+            #response = await self.service.v2.individual_vocational_training_agreements.post(self.client, body)
+            #if self.validate_responses and response.status != 201:
+            #    raise ExecutionException(f"Failed to create IBO agreement. Status: {response.status}, Body: {response.body}")
+            #if response.status == 201:
+            #    agreement_data = await self.service.test_support.individual_vocational_training_agreements.by_ess_reference.get(
+            #        self.client, self.agreement_ess_reference
+            #    )
+            #    logger.info(f'IBO agreement data retrieved: {agreement_data.body}')
+            #    self.agreement_id = agreement_data.body.get("agreementId") if agreement_data.body else None
         else:
             body = copy.deepcopy(self.MANAGING_DIRECTOR_AGREEMENT_TEMPLATE)
             body["managingDirectorAgreementEssReference"] = self.agreement_ess_reference
@@ -772,12 +859,14 @@ class AgreementV2:
         """Builds the agreement and applies all specified configurations."""
         await self.create_agreement()
 
-        if not self.was_skipped:
-            if self.agreement_type == "employee":
-                await self.add_basic_wages()
+        # Only employee and managing director agreements can have basic wages and imposed gross wage elements
+        if self.agreement_type != "IBO":
+            if not self.was_skipped:
+                if self.agreement_type == "employee":
+                    await self.add_basic_wages()
 
-        if self.imposed_wage_elements or not self.was_skipped:
-            await self.add_imposed_gross_wage_elements()
+            if self.imposed_wage_elements or not self.was_skipped:
+                await self.add_imposed_gross_wage_elements()
 
         return {
             "agreement_id": self.agreement_id,
@@ -785,8 +874,8 @@ class AgreementV2:
             "agreement_ess_reference": self.agreement_ess_reference,
             "ess_agreement": self.ess_agreement,
             "agreement_type": self.agreement_type,
-            "nature_of_work": self.nature_of_work,
-            "is_flexi": self.is_flexi,
+            "nature_of_work": self.nature_of_work if self.agreement_type == "employee" else None,
+            "is_flexi": self.is_flexi if self.agreement_type == "employee" else None,
             "person_id": self.person_id,
             "service_group_id": self.service_group_id,
             "start_date": self.start_date,
