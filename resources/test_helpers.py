@@ -745,7 +745,7 @@ async def add_commute_to_contract(
                     "endDate": end_date or ""
                 },
                 "rateType": "MONTH",
-                "calculationMethod": "NO_CONVERSION",
+                "calculationMethod": "DAILY_AMOUNT_IN_5_DAY_WEEK",
                 "transportType": commute
             }
         ]

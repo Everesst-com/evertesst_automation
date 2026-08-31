@@ -27,8 +27,10 @@ Verify that the payment slip is generated for a WITE COLLAR employee
     [Tags]  C_6130   PaymentSlip   WhiteCollar  Pulsar
     Given I have created a company, an employee and a agreement
     When I finalize the wages for the employee
-    Then The payment slip should be generated for the employee
-    And The pulsar payment slip event should be generated for the employee
+    Then The pulsar payment slip event should be generated for the employee
+    And The payment slip contains the correct code 100
+    And The payment slip contains the correct code 591
+    And The payment slip contains the correct code 691
 
 Verify that the payment slip contains the otherTransportCommutingExemption
     [Documentation]    Verify that the payment slip is generated otherTransportCommutingExemption.
@@ -46,31 +48,36 @@ Verify that the payment slip contains the correct Reimbursement
     When I add the reimbursement with code 510 and amount 10
     And I finalize the wages for the employee
     Then The pulsar payment slip event should be generated for the employee
-    And The payment slip contains the reimbursement with code ${reimbursement_code}
+    And The payment slip contains the correct code ${reimbursement_code}
 
 Verify that the payment slip is generated for a BLUE COLLAR employee
     [Documentation]    Verify that the payment slip is generated for a BLUE COLLAR employee.
     [Tags]  C_6131   PaymentSlip   BlueCollar  Pulsar
     Given I have created a company, an employee and an agreement for a blue collar employee
     When I finalize the wages for the employee
-    Then The payment slip should be generated for the employee
-    And The pulsar payment slip event should be generated for the employee
+    Then The pulsar payment slip event should be generated for the employee
+    And The payment slip contains the correct code 100
+    And The payment slip contains the correct code 591
+    And The payment slip contains the correct code 691
 
 Verify that the payment slip is generated for an employee with a company car
     [Documentation]    Verify that the payment slip is generated for an employee with a company car.
     [Tags]  C_6132   PaymentSlip   WhiteCollar  CompanyCar  Pulsar
     Given I have created a company, an employee and an agreement with a company car for that employee
     When I finalize the wages for the employee
-    Then The payment slip should be generated for the employee
-    And The pulsar payment slip event should be generated for the employee
+    Then The pulsar payment slip event should be generated for the employee
+    And The payment slip contains the correct code 100
+    And The payment slip contains the correct code 591
+    And The payment slip contains the correct code 691
+    And The payment slip contains the correct code 381
 
 Verify that the payment slip is generated for a FLEXI employee
     [Documentation]  Verify that the payment slip is generated for a FLEXI employee
     [Tags]  C_8353   PaymentSlip  Flexi  Pulsar
     Given I have created a company, an employee and a FLEXI agreement
     When I finalize the wages for the employee
-    Then The payment slip should be generated for the employee
-    And The pulsar payment slip event should be generated for the employee
+    Then The pulsar payment slip event should be generated for the employee
+    And The payment slip contains the correct code 100
 
 Verify that the payment slip contains the correct reimbursement for a FLEXI employee
     [Documentation]  Verify that the payment slip contains the correct reimbursement for a FLEXI employee
@@ -79,7 +86,7 @@ Verify that the payment slip contains the correct reimbursement for a FLEXI empl
     When I add the reimbursement with code 510 and amount 10
     And I finalize the wages for the employee
     Then The pulsar payment slip event should be generated for the employee
-    And The payment slip contains the reimbursement with code ${reimbursement_code}
+    And The payment slip contains the correct code ${reimbursement_code}
 
 *** Keywords ***
 Pulsar cleanup
@@ -192,7 +199,13 @@ The payment slip should be generated for the employee
     END
     
 The pulsar payment slip event should be generated for the employee
-    ${pulsar_events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=PayslipCreatedPublicEvent  ess_reference=${result}[person][ssin]
+    ${pulsar_events}=  Pulsar Event Reader For Ess Ref
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event_name=PayslipCreatedPublicEvent
+    ...    ess_reference=${result}[person][ssin]
+    ...    timeout_milliseconds=800
+    ...    break_on_first_occurrence=${True}
     ${length}=  Get Length  ${pulsar_events}
     Should Be True   ${length} > 0  msg=f"No public event found for person ssin: ${result}[person][ssin]"
     Log List  ${pulsar_events}
@@ -205,7 +218,7 @@ The payment slip contains the ${commute}
         Should Not Be Empty  ${result}  msg="The ${commute} can not be found in the public event"
     END
     
-The payment slip contains the reimbursement with code ${code}
+The payment slip contains the correct code ${code}
     FOR    ${event}    IN    @{events}
         Log Dictionary  ${event}
         ${length}=    Get Length   ${code}
