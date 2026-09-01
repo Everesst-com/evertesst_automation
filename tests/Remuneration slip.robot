@@ -56,7 +56,7 @@ Verify that the remuneration slip contains the correct Reimbursement
 
 Verify that the remuneration slip contains the correct Stock Options
     [Documentation]    Verify that the remuneration slip contains the correct stock options.
-    [Tags]  C_8670  RemunerationSlip  StockOptions  Pulsar
+    [Tags]  C_12214  RemunerationSlip  StockOptions  Pulsar
     Given I have a company and an employee with a managing director contract
     And I add stock options to the contract for the amount of 1000
     When I finalize the wages for the managing director
