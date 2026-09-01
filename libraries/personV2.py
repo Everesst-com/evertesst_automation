@@ -1,10 +1,12 @@
+import logging
+import copy
 from typing import Dict, Optional, Literal, List
+import httpx
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from libraries.utils import calculate_global_period
 from libraries.execution_exception import ExecutionException
-import copy
-import logging
+
 logger = logging.getLogger(__name__)
 
 class PersonV2:
@@ -250,7 +252,7 @@ class PersonV2:
                 self.client, self.person_ess_reference
             )
             return response.body is not None and response.body != {}
-        except Exception:
+        except httpx.RequestError:
             return False
 
     async def add_involuntary_part_times(

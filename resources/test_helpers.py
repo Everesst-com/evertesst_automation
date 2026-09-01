@@ -4,7 +4,7 @@ import logging
 import asyncio
 from typing import Optional, Dict, List, Literal
 
-from resources.services.todo_service import service as TodoService
+#from resources.services.todo_service import service as TodoService
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from resources.services.settlement_service import service as SettlementService
 from resources.utils.date_helpers import get_date, convert_to_datetime, get_now, subtract_days, get_workdays_in_period, get_weekdays_in_period
@@ -68,6 +68,54 @@ def is_wage_code_present(wage_results: list[Dict], wage_code: str) -> bool:
         if element.get("wageCode") == wage_code:
             return True
     return False
+
+async def create_base_setup_onbarding(
+    client,
+        prefix: str,
+        start_date: Optional[str] = None,
+        end_date: str = "",
+        wage_validation_end_date: Optional[str] = None,
+        company_start_date: Optional[str] = None,
+        company_end_date: Optional[str] = None,
+        **kwargs
+    ) -> tuple[BuilderFactory, Dict, str]:
+    """
+    Create a base setup with company, person, and agreement with person onboarding.
+
+    Returns:
+        Tuple of (factory, setup dict, start_date)
+    """
+    start_date = start_date or get_date(month=1, day=1)
+    wage_validation_end_date = wage_validation_end_date or get_date(months=2, day=31)
+
+    factory = BuilderFactory(
+        client=client,
+        finalization_group=kwargs.pop('finalization_group', DEFAULT_FINALIZATION_GROUP),
+        global_start_date=start_date,
+        global_end_date=end_date,
+        skip_if_exists=True,
+    )
+
+    random_hash = secrets.token_hex(2)
+
+    setup_kwargs = {
+        'company_ess_reference': f"{prefix}{random_hash}",
+        'person_ess_reference': f"w{prefix}{random_hash}",
+        'agreement_type': 'employee',
+        'nature_of_work': 'WHITE_COLLAR',
+        'wage_validation_end_date': wage_validation_end_date,
+        **kwargs
+    }
+
+    # Add company date overrides if provided
+    if company_start_date is not None:
+        setup_kwargs['company_start_date'] = company_start_date
+    if company_end_date is not None:
+        setup_kwargs['company_end_date'] = company_end_date
+    logging.info(f"Creating base setup with arguments: {setup_kwargs}")
+
+    setup = await factory.create_full_setup_with_onboarding(**setup_kwargs)
+    return factory, setup, start_date
 
 async def create_base_setup(
     client,
