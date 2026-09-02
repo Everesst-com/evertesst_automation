@@ -6,7 +6,6 @@ Resource   tests/resources/career_breaks.resource
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library        resources/test_helpers_wages.py
 Library        libraries/financial-allocation-service.py
 Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 Library        JSONLibrary
@@ -180,7 +179,7 @@ Verify that when I enable the IPA for a company with 2 cost centre the correct e
 
 Verify that the financial allocation is happening for a Flexi agreement with 2 cost centres
     [Documentation]  Checking that the financial allocation for a flexi agreement with 2 cost centres
-    [Tags]  C_9180  FAS  Flexi
+    [Tags]  C_9180  FAS  Flexi  Regression
     Given I have created a company, an employee and a flexi agreement
     When I add a cost allocation for the contract and 2 cost centres
     And I finalize the wages for the employee

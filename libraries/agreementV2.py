@@ -112,6 +112,7 @@ class AgreementV2:
                 "region": "FLANDERS",
             }
         ],
+        "payFrequency": "MONTH",
         "paymentInformation": {
             "paymentType": "BANK_TRANSFER",
             "companyBankAccount": {"iban": "", "bic": ""},
