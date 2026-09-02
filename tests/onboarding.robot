@@ -38,14 +38,59 @@ Verify that the Onboarding process with a Person is working correctly and is gen
     And The pulsar VacationBalanceCalculatedForEmployeePublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
 
+Verify that onboarding with a person also works for a person with a flexi contract
+    [Documentation]    This test case verifies the onboarding process with a person for a flexi contract
+    [Tags]  onboarding  flexi  C_12234  Regression
+    Given I have created a company, an employee and an agreement using the person onboarding with a flexi contract
+    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar ContractValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar PersonValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar OccasionalEmployeeAgreementValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    When The calculation is done
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  timeout_seconds=10  break_on_first_occurrence=${True}
+    And The pulsar BasicWagesValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    Then I finalize the wages for the employee
+    And The pulsar PayslipCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar VacationBalanceCalculatedForEmployeePublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+
 *** Keywords ***
 I have created a company, an employee and an agreement using the person onboarding
     ${start_date}=  Get Date  day=1  month=1
+    ${wage_validation_end_date}=  Get Date  day=1  month=31
     ${c}=  Create Base Setup Onbarding  client=${client}  
     ...    prefix=otst  start_date=${start_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${wage_validation_end_date}   ${wage_validation_end_date}
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
+    Should Not Be Empty  ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+
+I have created a company, an employee and an agreement using the person onboarding with a flexi contract
+    ${start_date}=  Get Date  month=4   day=1
+    ${end_date}=  Get Date  month=4  day=30
+    ${wage_validation_end_date}=  Get Date  month=4  day=30
+    ${c}=  Create Base Setup Onbarding  client=${client}  
+    ...    prefix=fotst
+    ...    start_date=${start_date}
+    ...    end_date=${end_date}
+    ...    is_flexi=${True}
+    ...    wage_validation_end_date=${end_date}
+    ...    company_end_date=${EMPTY}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${wage_validation_end_date}   ${wage_validation_end_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -63,7 +108,6 @@ The calculation is done
     Should Be True  ${result}  msg=The wage calculation should be valid
 
 I finalize the wages for the employee
-    ${wage_validation_end_date}=  Get Date  day=31  month=1
     ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}  end_date=${wage_validation_end_date}  start_date=${start_date}
     Should Not Be Empty  ${r}
-    Set Suite Variable  ${wage_result}  ${r}
+    Set Test Variable  ${wage_result}  ${r}
