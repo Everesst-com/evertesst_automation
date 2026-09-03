@@ -1,10 +1,8 @@
 *** Settings ***
 Documentation    Testing for the ZIMA002 and ZIMA006 are triggered correctly in ASR.
+Resource       resources/wages.resource
 Library    resources/test_helpers_asr.py
-Library    resources/test_helpers.py
-Library    resources/test_helpers_wages.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
 
 *** Variables ***
 ${client}
@@ -33,8 +31,9 @@ I have a company, a contract and an agreement
     ...    start_date=${start_date}
     ...    end_date=${EMPTY}
     ...    wage_validation_end_date=${initial_wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}  ${c}[2]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -50,14 +49,9 @@ I add the progressive work resumption to the agreement
     ...    person_ess_ref=${result}[person][person_ess_reference]
     Should Not Be Empty   ${r}
     Log Dictionary   ${r}
-    Set Suite Variable  ${start_of_illness}  ${start_date}
-
-I finalize the wages for the employee
-    ${start_date}=  test_helpers.Get Date   months=-5   day=1
+    Set Test Variable  ${start_of_illness}  ${start_date}
     ${wage_period_end_date}=  Get End Of Month  ${start_of_illness}
-    ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
-    Should Not Be Empty  ${r}   msg='Wage finalization failed'
-    Log Dictionary  ${r}
+    Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 The Social risk declaration should contain the ZIMA002 and the ZIMA006 with the risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]

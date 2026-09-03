@@ -177,15 +177,15 @@ Verify that an error event is created when there is an invalid transferred wages
 *** Keywords ***
 I have created a company and an agreement for a structural employee
     ${c}=  Create Basic Agreement Setup  client=${client}
-    Set Suite Variable    ${setup}   ${c}[1]
-    Set Suite Variable    ${factory}  ${c}[0]
+    Set Test Variable    ${setup}   ${c}[1]
+    Set Test Variable    ${factory}  ${c}[0]
     Log Dictionary   ${setup}[company]
     Log Dictionary   ${setup}[person]
     Log Dictionary   ${setup}[agreement]
     Capture Created Data    company   ${setup}[company]
     Capture Created Data    person   ${setup}[person]
     Capture Created Data    agreement   ${setup}[agreement]
-    Set Suite Variable    ${agreement_reference}   ${setup}[agreement][agreement_ess_reference]
+    Set Test Variable    ${agreement_reference}   ${setup}[agreement][agreement_ess_reference]
 
 I set an invalid wage element for the structural employee agreement
     ${r}=   Set Incorrect Basic Wage For Agreement   client=${client}   setup=${setup}  basic_wage=-1
@@ -267,7 +267,7 @@ an error event is created internally
     ${event}=   Get Todo event For Company   client=${client}   company_id=${setup}[company][company_id]
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the company
-    Set Suite Variable   ${events}   ${event}
+    Set Test Variable   ${events}   ${event}
 
 The TODO event contains the correct error ${error_to_check}
     ${event}=  Find Todo Event For Company  todo_events=${events}   company_ess_reference=${setup}[company][company_ess_reference]

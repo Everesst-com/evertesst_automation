@@ -1,13 +1,12 @@
 *** Settings ***
 Documentation     Tests for wage calculation for different employee types and the result in the social security event
 
+Resource       resources/wages.resource
 Resource   tests/resources/pulsar.resource
 
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library    resources/test_helpers.py
-Library    resources/test_helpers_wages.py
 Library    libraries/social_security.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 
@@ -29,7 +28,7 @@ Verify that after the wage calculation is finalized, the social security event c
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event
     [Tags]   C_5798   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  Regression  Pulsar
     Given I have created a company, an employee and an agreement
-    When I finalize the wage calculation
+    When I finalize the wages for the employee
     Then The wage calculation event should contain finalization data
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
     And The calculation added event should contain the correct data
@@ -40,7 +39,7 @@ Verify that after the wage calculation is finalized, the social security event c
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for an employee with a company car
     [Tags]    C_5799   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  CompanyCar  Regression  Pulsar
     Given I have created a company, an employee and an agreement with a company car
-    When I finalize the wage calculation
+    When I finalize the wages for the employee
     Then The wage calculation event should contain finalization data
     And The social security event Co2ContributionsCalculatedPublicEvent should contain data for the company
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
@@ -52,7 +51,7 @@ Verify that after the wage calculation is finalized, the social security event c
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for an employee with a Wage Scale
     [Tags]  C_5800   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  WageScale  Regression  Pulsar
     Given I have created a company, an employee and an agreement with a wage scale
-    When I finalize the wage calculation
+    When I finalize the wages for the employee
     Then The wage calculation event should contain finalization data
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
     And The calculation added event should contain the correct data
@@ -63,7 +62,7 @@ Verify that after the wage calculation is finalized, the social security event c
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a Flexi employee
     [Tags]  C_5801  EmployerSocialSecurityPublicEvent   Finalization   Flexi  Regression  Pulsar
     Given I have created a company, a flexi employee and an agreement
-    When I finalize the wage calculation
+    When I finalize the wages for the employee
     Then The wage calculation event should contain finalization data
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
     And The calculation added event should contain the correct data
@@ -74,7 +73,7 @@ Verify that after the wage calculation is finalized, the social security event c
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a managing director with a company car
     [Tags]  C_5802   EmployerSocialSecurityPublicEvent   Finalization   ManagingDirector   CompanyCar  Regression  Pulsar
     Given I have created a company, a managing director with a company car
-    When I finalize the wage calculation
+    When I finalize the wages for the employee
     Then The wage calculation event should contain finalization data
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
     And The calculation added event should contain the correct data
@@ -82,11 +81,11 @@ Verify that after the wage calculation is finalized, the social security event c
 I have created a company, an employee and an agreement
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}  prefix=tst   wage_validation_end_date=${wage_period_end_date}   
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${start_date}   ${c}[2]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable   ${agreement_type}  WHITE_COLLAR
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable   ${agreement_type}  WHITE_COLLAR
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -107,11 +106,11 @@ I have created a company, an employee and an agreement with a company car
     ...    prefix=dmfa
     ...    wage_validation_end_date=${wage_period_end_date}
     ...    with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=DIESEL
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${start_date}   ${c}[2]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable   ${agreement_type}  WHITE_COLLAR
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${agreement_type}  WHITE_COLLAR
+    Set Test Variable    ${wage_period_end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -130,11 +129,11 @@ I have created a company, a flexi employee and an agreement
     ${c}=   Create Base Setup  client=${client}  prefix=fltst
     ...    start_date=${start_date}  end_date=${end_date}
     ...    wage_validation_end_date=${end_date}  company_end_date=${EMPTY}  is_flexi=True
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${start_date}   ${c}[2]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable   ${agreement_type}   FLEXI
-    Set Suite Variable   ${wage_period_end_date}   ${end_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable   ${agreement_type}   FLEXI
+    Set Test Variable   ${wage_period_end_date}   ${end_date}
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -154,11 +153,11 @@ I have created a company, a managing director with a company car
     ...    agreement_type=managing_director
     ...    wage_validation_end_date=${wage_period_end_date}
     ...    with_company_car=True   company_car_ess_reference=${random_car_reference}   fuel_type=DIESEL
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${start_date}   ${c}[2]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable   ${agreement_type}  MANAGING_DIRECTOR
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable   ${agreement_type}  MANAGING_DIRECTOR
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -174,11 +173,11 @@ I have created a company, a managing director with a company car
 I have created a company, an employee and an agreement with a wage scale
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}  prefix=wtst   wage_validation_end_date=${wage_period_end_date}   wage_category_name=D
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${start_date}   ${c}[2]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable   ${agreement_type}  WHITE_COLLAR
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable   ${agreement_type}  WHITE_COLLAR
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -191,17 +190,10 @@ I have created a company, an employee and an agreement with a wage scale
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I finalize the wage calculation
-    ${r}=  Complete Wage Calculation   factory=${factory}
-    ...    setup=${result}   end_date=${wage_period_end_date}   start_date=${start_date}
-    Should Not Be Empty   ${r}   msg='Wage finalization failed'
-    Log Dictionary   ${r}
-    Set Suite Variable   ${event_result}   ${r}
-
 The wage calculation event should contain finalization data
-    Log Dictionary   ${event_result}
-    Should Not Be Empty   ${event_result}[periods_processed]
-    Should Contain Any  ${event_result}[periods_processed][0][finalized_status]    FINALIZED
+    Log Dictionary   ${wage_result}
+    Should Not Be Empty   ${wage_result}[periods_processed]
+    Should Contain Any  ${wage_result}[periods_processed][0][finalized_status]    FINALIZED
     ${r}=   Get Wage Calculation Event   client=${client}
     ...    wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]
     ...    event_type=WageCalculationFinalizedPublicEvent
@@ -209,23 +201,7 @@ The wage calculation event should contain finalization data
     Log Dictionary   ${r}
     ${length}=  Get Length   ${r}
     Should Be True   ${length} > 0    msg=There should be at least one wage calculation finalized event for the wage calculation
-    Set Suite Variable  ${wage_result}   ${r}[payload]
-
-The integration event contains the correct data
-    ${r}=   Get Integration Event For Calculation   client=${client}  wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]
-    Log List   ${r}
-    ${length}=  Get Length   ${r}
-    Should Be True   ${length} > 0    msg=There should be at least one integration event for the wage calculation
-    FOR  ${event}  IN  @{r}
-        Log List   ${event}[payload][employerSocialSecurityCalculations]
-        FOR  ${calculation}  IN  @{event}[payload][employerSocialSecurityCalculations]
-            Log List   ${calculation}[directlyAssignedDeductions]
-            FOR  ${deduction}  IN  @{calculation}[directlyAssignedDeductions]
-                ${deductions}=   Transpose  ${calculation}[directlyAssignedDeductions][0][justifications]
-                Log List   ${deductions}
-            END
-        END
-    END
+    Set Test Variable  ${wage_result}   ${r}[payload]
 
 The social security event ${event_type} should contain data for the company
     Sleep  2s  #Wait for the pulsar message to be sent
@@ -236,7 +212,7 @@ The social security event ${event_type} should contain data for the company
     ${dmfa_result}=  Filter In Pulsar Event  pulsar_event=${r}  ess_ref=${result}[company][company_id]  filtered_event_type=${event_type}
     ${length}=  Get Length  ${dmfa_result}
     Should Be True  ${length}>0  msg="No pulsar event found for event type: ${event_type}"
-    Set Suite Variable  ${dmfa_result}  ${dmfa_result}
+    Set Test Variable  ${dmfa_result}  ${dmfa_result}
     Log Dictionary   ${dmfa_result}
 
 The calculation added event should contain the correct data
