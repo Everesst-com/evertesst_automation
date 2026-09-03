@@ -679,3 +679,20 @@ class service:
                 return await client.request(
                     'GET', url, json=data, params=query_params,
                 )
+
+            class get_everesst_wage_finalization_id:
+                class by_complete_wage_finalization_id:
+                    @staticmethod
+                    async def get(client, complete_wage_finalization_id, data=None) -> dict:
+                        """
+                        GET /test-support/complete-wage-finalization/get-everesst-wage-finalization-id/{completeWageFinalizationId}
+                        Path params: completeWageFinalizationId (required)
+                        """
+                        path_params = {
+                            'completeWageFinalizationId': complete_wage_finalization_id,
+                        }
+                        url = (service.BASE_PATH + '/test-support/complete-wage-finalization/get-everesst-wage-finalization-id/{completeWageFinalizationId}').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'GET', url, json=data, params=query_params,
+                        )
