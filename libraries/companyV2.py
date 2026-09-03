@@ -116,6 +116,7 @@ class CompanyV2:
             response = await self.service.test_support.companies.by_ess_reference.get(
                 self.client, self.company_ess_reference
             )
+            logger.info(f"Check company exists response: {response.body}")
             return response.body is not None and response.body != {}
         except httpx.HTTPError:
             return False
@@ -126,6 +127,7 @@ class CompanyV2:
             response = await self.service.test_support.contracts.by_ess_reference.get(
                 self.client, self.contract_ess_reference
             )
+            logger.info(f"Check contract exists response: {response.body}")
             return response.body is not None and response.body != {}
         except httpx.HTTPError:
             return False
@@ -556,6 +558,7 @@ class CompanyV2:
                 self.client, self.contract_ess_reference
             )
             self.contract_id = response.body.get("contractId") if response.body else None
+            self.contract_data = response.body
             return self
 
         self.service_group = f"SG-{self.company_ess_reference}"

@@ -2,12 +2,11 @@
 Documentation     Tests around wages with advances
 
 Resource   tests/resources/pulsar.resource
+Resource   tests/resources/wages.resource
 
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library    resources/test_helpers.py
-Library    resources/test_helpers_wages.py
 Library    resources/utils/json_helpers.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 
@@ -76,14 +75,6 @@ I finalize the wages for the employee
     Should Not Be Empty  ${r}
     Set Test Variable  ${wage_result}  ${r}
     Set Test Variable  ${wageCalculationId}  ${r}[periods_processed][0][wageCalculationId]
-
-I recalculate the wage
-    Log Dictionary  ${result}[wage_validation][results][0]
-    ${r}=  Recalculate Wage   factory=${factory}  triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
-    Should Not Be Empty  ${r}[0]
-    Should Not Be Empty  ${r}[1]
-    Log List  ${r}[0]
-    Set Test Variable  ${wageCalculationId}  ${r}[0][0][wageCalculationId]
 
 The event contains the advance information
     Log Dictionary  ${events}[0][payload]

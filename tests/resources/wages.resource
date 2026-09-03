@@ -11,6 +11,8 @@ ${wage_period_end_date}
 ${start_date}
 ${wage_result}
 ${event_result}
+${wageCalculationId}
+${finalization_result}
 
 *** Keywords ***
 I recalculate the wage
@@ -21,6 +23,14 @@ I recalculate the wage
     Should Not Be Empty  ${r}[1]
     Log List  ${r}[0]
     Set Test Variable  ${wage_results}  ${r}[0]
+    Set Test Variable  ${wageCalculationId}  ${r}[0][0][wageCalculationId]
+
+I cancel the wage calculation
+    ${wage_period_end_date}=  Get Date   month=1   day=31
+    ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}
+    ...    start_date=${start_date}   end_date=${wage_period_end_date}   cancel=True
+    Log Dictionary   ${r}
+    Set Test Variable  ${finalization_result}  ${r}
 
 The calculation is done
     Should Not Be Empty   ${result}[wage_validation]
@@ -31,10 +41,11 @@ I wait for the wage calculation
     ${r}=  Wait For Wage Calculation   factory=${factory}   setup=${result}   wage_period_end_date=${wage_period_end_date}
     Log Dictionary   ${r}[1]
     Log List   ${r}[0]
-    Should Not Be Empty   ${r}[0]
-    Should Be True  ${r}[0][total_calculations] > 0   msg="The wage calculation results are empty."
-    Should Not Be Empty   ${r}[1][details][0]
+    Should Not Be Empty   ${r}[0]   msg=The wage calculation results should not be empty.
+    Should Be True  ${r}[1][total_calculations] > 0   msg="The wage calculation results are empty."
+    Should Not Be Empty   ${r}[1][details][0]   msg=The wage calculation details should not be empty.
     Set Test Variable  ${wage_results}  ${r}[0]
+    Set Test Variable  ${wage_calculation_id}  ${r}[0][0][wageCalculationId]
 
 I finalize the wages for the employee
     ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
