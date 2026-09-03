@@ -1,10 +1,8 @@
 *** Settings ***
 Documentation    Testing for the WECH003 and WECH006 are triggered correctly in ASR.
-Library    resources/test_helpers_asr.py
-Library    resources/test_helpers.py
-Library    resources/test_helpers_wages.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
+Resource       resources/wages.resource
+Library        resources/test_helpers_asr.py
+Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}
@@ -47,8 +45,8 @@ I have a company, a contract and an agreement in place
     ...    end_date=${EMPTY}
     ...    wage_validation_end_date=${initial_wage_period_end_date}
     ...    age_category=youth
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -56,7 +54,7 @@ I have a company, a contract and an agreement in place
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I have a company, a contract and an agreement in place with a previous contract start date
     ${start_date}=  test_helpers.Get Date    month=1  day=1
@@ -70,8 +68,8 @@ I have a company, a contract and an agreement in place with a previous contract 
     ...    end_date=${EMPTY}
     ...    age_category=youth
     ...    agreement_start_date=${agreement_start_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -79,7 +77,7 @@ I have a company, a contract and an agreement in place with a previous contract 
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I gave the person a guaranteed income
     ${r}=  Update Working Time Add Guaranteed Income   factory=${factory}  
@@ -102,14 +100,6 @@ I change the fraction for the employee
     ${result}=  Create Working Time Without Career Break  factory=${factory}  agreement_id=${result}[agreement][agreement_id]
     ...  start_agreement=${start_agreement}   fraction_change_start=${start_faction}  fraction_change_stop=${end_fraction}
     Log Dictionary  ${result}
-
-I recalculate the wage
-    Log Dictionary  ${result}[wage_validation][results][0]
-    ${r}=  Recalculate Wage   factory=${factory}  triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
-    Should Not Be Empty  ${r}[0]
-    Should Not Be Empty  ${r}[1]
-    Log List  ${r}[0]
-    Set Test Variable  ${wage_results}  ${r}[0]
 
 The wage calculation should have a change in working hours
     ${start_date}=   test_helpers.Get Date    months=-5   day=1

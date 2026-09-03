@@ -72,10 +72,10 @@ Verify that there will be an error event per error when multiple errors are pres
 *** Keywords ***
 I have a created an employee
     ${c}=    Create Basic Person   client=${client}
-    Set Suite Variable    ${person}   ${c}[1]
-    Set Suite Variable    ${factory}  ${c}[0]
-    Set Suite Variable    ${company}  ${c}[2]
-    Set Suite Variable    ${person_id}  ${person}[person_id]
+    Set Test Variable    ${person}   ${c}[1]
+    Set Test Variable    ${factory}  ${c}[0]
+    Set Test Variable    ${company}  ${c}[2]
+    Set Test Variable    ${person_id}  ${person}[person_id]
     Capture Created Data    company   ${company}
     Capture Created Data    person   ${person}
 
@@ -107,7 +107,7 @@ an error event is created internally
     ${event}=   Get Todo Event For Company  client=${client}   company_id=${company}[company_id]
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the person
-    Set Suite Variable   ${events}   ${event}
+    Set Test Variable   ${events}   ${event}
 
 The TODO event contains the correct error ${error_to_check}
     ${event}=  Find Todo Event For Company  todo_events=${events}   company_ess_reference=${company}[company_ess_reference]

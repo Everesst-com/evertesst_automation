@@ -1,0 +1,72 @@
+*** Settings ***
+Library    resources/test_helpers.py
+Library    resources/test_helpers_wages.py
+Library    Collections
+
+*** Variables ***
+${factory}
+${result}
+${wage_results}
+${wage_period_end_date}
+${start_date}
+${wage_result}
+${event_result}
+
+*** Keywords ***
+I recalculate the wage
+    Log Dictionary  ${result}[wage_validation][results][0]
+    ${r}=  Recalculate Wage   factory=${factory}   
+    ...    triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
+    Should Not Be Empty  ${r}[0]
+    Should Not Be Empty  ${r}[1]
+    Log List  ${r}[0]
+    Set Test Variable  ${wage_results}  ${r}[0]
+
+The calculation is done
+    Should Not Be Empty   ${result}[wage_validation]
+    ${result}=  Check Wage Calculation Is Valid  ${result}[wage_validation][details][0]
+    Should Be True  ${result}  msg=The wage calculation should be valid
+
+I wait for the wage calculation
+    ${r}=  Wait For Wage Calculation   factory=${factory}   setup=${result}   wage_period_end_date=${wage_period_end_date}
+    Log Dictionary   ${r}[1]
+    Log List   ${r}[0]
+    Should Not Be Empty   ${r}[0]
+    Should Be True  ${r}[0][total_calculations] > 0   msg="The wage calculation results are empty."
+    Should Not Be Empty   ${r}[1][details][0]
+    Set Test Variable  ${wage_results}  ${r}[0]
+
+I finalize the wages for the employee
+    ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
+    Should Not Be Empty  ${r}   msg='Wage finalization failed'
+    Log Dictionary  ${r}
+    Log List  ${r}[periods_processed]
+    Set Suite Variable  ${wage_result}  ${r}
+    Should Not Be Empty  ${r}[periods_processed]
+
+I complete the wages calculation for the employee
+    ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}   end_date=${wage_period_end_date}   start_date=${start_date}
+    Should Not Be Empty   ${r}   msg='Wage finalization failed'
+    Log Dictionary   ${r}
+    Set Suite Variable   ${event_result}   ${r}
+    ${r1}=  Get Wage Calculation Details   factory=${factory}   calculation_id=${event_result}[periods_processed][0][wageCalculationId]
+    Log Dictionary  ${r1}
+    Set Suite Variable  ${wage_result}  ${r1}
+
+I finalize the wage calculation again
+    ${r}=  Complete Wage Calculation   factory=${factory}
+    ...    setup=${result}  end_date=${wage_period_end_date}   start_date=${start_date}  finalization_type=CORRECTIONS_ONLY
+    Should Not Be Empty   ${r}   msg='Wage finalization failed'
+    Log Dictionary   ${r}
+    Set Suite Variable   ${event_result}   ${r}
+    ${r1}=  Get Wage Calculation Details  factory=${factory}   calculation_id=${event_result}[periods_processed][0][wageCalculationId]
+    Log Dictionary  ${r1}
+    Set Suite Variable  ${wage_result}  ${r1}
+
+The wage calculation is done
+    Should Not Be Empty   ${result}[wage_validation]
+    Log Dictionary   ${result}[wage_validation][results][0]
+    ${r}=   Wait For Wage Calculation   factory=${factory}   setup=${result}   wage_period_end_date=${wage_period_end_date}
+    Set Suite Variable   ${event_result}   ${r}
+    Log List   ${event_result}
+    Log Dictionary   ${event_result}[1]

@@ -3,7 +3,7 @@ Suite Setup   Setup Client
 Library    resources/robot_client.py
 
 *** Variables ***
-${ENV}    test
+${ENV}    test2
 ${report_created}   0
 ${client}
 ${correlation_id}

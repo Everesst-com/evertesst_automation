@@ -38,9 +38,9 @@ I create a company, an employee and a white collar contract for that employee
     ...    end_date=${end_date}
     ...    agreement_end_date=${end_date}
     ...    company_end_date=${EMPTY}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]

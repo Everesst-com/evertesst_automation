@@ -48,9 +48,9 @@ Verify that when I advance the wages for a person the correct public events are 
 I create a company, an employee with a structural agreement
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}  prefix=adtst   wage_validation_end_date=${wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -58,7 +58,7 @@ I create a company, an employee with a structural agreement
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
-    Set Suite Variable  ${wage_period_end_date}  ${wage_period_end_date}
+    Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
     Set Test Variable  ${wageCalculationId}  ${result}[wage_validation][results][0][wageCalculationId]
 
 I advance the wages for the employee
@@ -74,7 +74,7 @@ I create the wage advance settlement for the employee
 I finalize the wages for the employee
     ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}  end_date=${wage_period_end_date}  start_date=${start_date}
     Should Not Be Empty  ${r}
-    Set Suite Variable  ${wage_result}  ${r}
+    Set Test Variable  ${wage_result}  ${r}
     Set Test Variable  ${wageCalculationId}  ${r}[periods_processed][0][wageCalculationId]
 
 I recalculate the wage

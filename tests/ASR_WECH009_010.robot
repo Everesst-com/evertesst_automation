@@ -1,10 +1,8 @@
 *** Settings ***
 Documentation    Testing for the WECH009 and WECH010 are triggered correctly in ASR.
-Library    resources/test_helpers_asr.py
-Library    resources/test_helpers.py
-Library    resources/test_helpers_wages.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
+Resource       resources/wages.resource
+Library        resources/test_helpers_asr.py
+Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}
@@ -59,9 +57,9 @@ I have a company, a contract and an agreement in place for a ${age_category} per
     ...    start_date=${start_date}
     ...    end_date=${EMPTY}
     ...    age_category=${age_category}
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable   ${triggered_at}  ${c}[2]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable   ${triggered_at}  ${c}[2]
     Set Test Variable     ${start_date}  ${start_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -70,7 +68,7 @@ I have a company, a contract and an agreement in place for a ${age_category} per
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I have a company, a contract and an agreement in place for a ${age_category} person starting in April
     ${agreement_start_date}=  test_helpers.Get Date  year=2026  month=1  day=1
@@ -83,9 +81,9 @@ I have a company, a contract and an agreement in place for a ${age_category} per
     ...    end_date=${EMPTY}
     ...    age_category=${age_category}
     ...    agreement_start_date=${agreement_start_date}
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable   ${triggered_at}  ${c}[2]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable   ${triggered_at}  ${c}[2]
     Set Test Variable     ${start_date}  ${start_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -94,7 +92,7 @@ I have a company, a contract and an agreement in place for a ${age_category} per
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I register the previous WECH009 date
     ${wech009_prev_date}=  test_helpers.Get Date  year=2026  month=1  day=1
@@ -125,14 +123,6 @@ I add a performance with code ${code} in May
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
 
-I recalculate the wage
-    Log Dictionary  ${result}[wage_validation][results][0]
-    ${r}=  Recalculate Wage   factory=${factory}  triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
-    Should Not Be Empty  ${r}[0]
-    Should Not Be Empty  ${r}[1]
-    Log List  ${r}[0]
-    Set Test Variable  ${wage_results}  ${r}[0]
-
 The wage calculation should have the correct wage code for the vacation days
     ${start_date}=   test_helpers.Get Date    months=-5   day=1
     ${end_date}=  test_helpers.Get Date  months=-4  day=1
@@ -154,11 +144,6 @@ The wage calculation should have the correct wage code for the vacation days
         Should Contain  ${excluded_performance}[value]  40/${work_info}[work_hours]  
         ...    msg=The excluded performance fraction should be 40/${work_info}[work_hours]
     END
-
-I finalize the wages for the employee
-    ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
-    Should Not Be Empty  ${r}   msg='Wage finalization failed'
-    Log Dictionary  ${r}
 
 The Social risk declaration should contain both WECH009 and WECH010 with the sub risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]

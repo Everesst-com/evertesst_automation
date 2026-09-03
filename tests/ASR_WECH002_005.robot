@@ -1,10 +1,8 @@
 *** Settings ***
 Documentation    Testing for the WECH002 and WECH005 are triggered correctly in ASR.
-Library    resources/test_helpers_asr.py
-Library    resources/test_helpers.py
-Library    resources/test_helpers_wages.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
+Resource    resources/wages.resource
+Library     resources/test_helpers_asr.py
+Library     ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}
@@ -71,14 +69,14 @@ I have a company, a contract and an agreement in place
     ${wage_period_end_date}=  test_helpers.Get Date    months=-4   day=31
     ${c}=   test_helpers.Create Base Setup  client=${client}  prefix=atst  start_date=${start_date}  
     ...    end_date=${EMPTY}   wage_validation_end_date=${initial_wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
     Set Test Variable     ${start_date}  ${start_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
@@ -93,14 +91,14 @@ I have a company, a contract and an agreement in place starting the 1 of January
     ...    start_date=${start_date}
     ...    agreement_start_date=${agreement_start_date}
     ...    wage_validation_end_date=${wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
     Set Test Variable     ${start_date}  ${start_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
@@ -112,8 +110,8 @@ I have a company, a contract and an agreement in place with a blue collar employ
     ${c}=   test_helpers.Create Base Setup  client=${client}  
     ...    prefix=atst  start_date=${start_date}  
     ...    end_date=${EMPTY}   wage_validation_end_date=${initial_wage_period_end_date}  nature_of_work=BLUE_COLLAR
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
     Set Test Variable     ${start_date}  ${start_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -122,7 +120,7 @@ I have a company, a contract and an agreement in place with a blue collar employ
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I register the previous WECH002 date
     ${wech002_prev_date}=  test_helpers.Get Date  day=1  month=10  year=2025
@@ -166,15 +164,6 @@ I add a performance with code ${code} and period is February
     ...    code=${code}  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
-
-I recalculate the wage
-    Log Dictionary  ${result}[wage_validation][results][0]
-    ${r}=  Recalculate Wage   factory=${factory}   
-    ...    triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
-    Should Not Be Empty  ${r}[0]
-    Should Not Be Empty  ${r}[1]
-    Log List  ${r}[0]
-    Set Test Variable  ${wage_results}  ${r}[0]
 
 The wage calculation should have an UNEMPLOYMENT_FORCE_MAJEURE entry
     ${start_date}=   test_helpers.Get Date    months=-4   day=1
