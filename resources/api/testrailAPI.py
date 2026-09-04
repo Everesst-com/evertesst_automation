@@ -19,6 +19,21 @@ class TestRailAPI:
         uri = f"get_cases/{project_id}&suite_id={suite_id}"
         return self.send_get(uri)
 
+    def get_suites(self, project_id: int) -> list:
+        """Get a list of test suites for a project."""
+        uri = f"get_suites/{project_id}"
+        return self.send_get(uri)
+
+    def get_sections(self, project_id: int, suite_id: int) -> list:
+        """Get a list of sections for a project and suite."""
+        uri = f"get_sections/{project_id}&suite_id={suite_id}"
+        return self.send_get(uri)
+
+    def get_case_types(self) -> list:
+        """Get a list of available case types (used e.g. for the Type field)."""
+        uri = "get_case_types"
+        return self.send_get(uri)
+
     def create_test_case(self,
         section_id: int,
         title: str,
@@ -140,7 +155,7 @@ class TestRailAPI:
         if response.status_code > 201:
             try:
                 error = response.json()
-            except Exception:
+            except json.JSONDecodeError:
                 error = response.text
             raise APIError(f'TestRail API returned HTTP {response.status_code} ({error})')
 
@@ -153,7 +168,7 @@ class TestRailAPI:
 
         try:
             return response.json()
-        except Exception:
+        except json.JSONDecodeError:
             return {}
 
 class APIError(Exception):
