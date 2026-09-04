@@ -934,7 +934,7 @@ async def add_commute_to_agreement(
     commute_type:str,
     distance:int,
     rate_type: Literal['MONTH','WEEK','QUARTER','YEAR'],
-    calculation_method: Literal['NO_CONVERSION','MONTHLY_AMOUNT','DAILY_AMOUNT_IN_6_DAY_WEEK','DAILY_AMOUNT_IN_5_DAY_WEEK'],
+    calculation_method: Literal['MONTHLY_AMOUNT','DAILY_AMOUNT_IN_6_DAY_WEEK','DAILY_AMOUNT_IN_5_DAY_WEEK'],
     pay_out_rate:float = 100,
     frequency:Literal['WORKING_DAYS'] = 'WORKING_DAYS',
     end_date:Optional[str]=None,

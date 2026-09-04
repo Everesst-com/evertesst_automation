@@ -111,18 +111,6 @@ I finalize the wages for the managing director
     Should Not Be Empty  ${r}  msg=The wage finalization result should not be empty
     Set Suite Variable  ${wage_result}  ${r}
 
-The remuneration slip event should be generated
-    ${events}=  Get Public Event For Reference  client=${client}
-    ...    event_name=remuneration-slip  reference=${result}[person][ssin]
-    Should Not Be Empty  ${events}  msg=The public event for the payment slip should be generated
-    FOR    ${event}    IN    @{events}
-        Log Dictionary  ${event}
-        Log Dictionary  ${event}[companyInformation]
-        Log Dictionary  ${event}[managingDirectorAgreementInformation]
-        Log Dictionary  ${event}[paymentInformation]
-        Log Dictionary  ${event}[personInformation]
-    END
-
 The pulsar remuneration slip event should be generated for the employee
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=RemunerationSlipCreatedPublicEvent  ess_reference=${result}[person][ssin]
     ${length}=  Get Length  ${events}
