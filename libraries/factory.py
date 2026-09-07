@@ -679,7 +679,7 @@ class BuilderFactory:
         company = self.create_company(company_ess_reference, **company_kwargs)
         company_result = await company.build()
         self._created_resources["companies"].append(company_result)
-        self.service_group_id= company_result["contract_data"]["serviceGroupIds"][f"SG-{company_result["company_ess_reference"]}"]
+        self.service_group_id= company_result["contract_data"]["serviceGroups"][0]["serviceGroupId"]
 
         person = self.create_person(
             company_id=company_result["company_id"],

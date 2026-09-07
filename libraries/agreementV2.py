@@ -527,7 +527,7 @@ class AgreementV2:
                     self.client, self.agreement_ess_reference
                 )
             return response.body is not None and response.body != {}
-        except Exception:
+        except ExecutionException:
             return False
 
     async def create_agreement(self) -> "AgreementV2":
