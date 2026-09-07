@@ -182,6 +182,13 @@ class AgreementV2:
         ],
     }
 
+    IBO_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE = {
+        "period": {"startDate": "", "endDate": ""},
+        "imposedGrossWageElements": [
+            {"code": "REMUNERATION_IVT", "period": {"startDate": "", "endDate": ""}, "baseAmount": 200},
+        ]
+    }
+
     def __init__(
         self,
         client,
@@ -723,6 +730,8 @@ class AgreementV2:
         else:
             if self.agreement_type == "employee":
                 body = copy.deepcopy(self.EMPLOYEE_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE)
+            elif self.agreement_type == "IBO":
+                body = copy.deepcopy(self.IBO_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE)
             else:
                 body = copy.deepcopy(self.MANAGING_DIRECTOR_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE)
                 body["period"]["startDate"] = self.start_date
@@ -767,25 +776,28 @@ class AgreementV2:
         body = self._build_imposed_elements_body()
         body = self._merge_overrides(body, "imposed_gross_wage_elements")
 
-        if not self.is_flexi: # Only structural employee agreements and managing director agreements support imposed gross wage elements
-            if self.agreement_type == "employee":
-                if self.is_flexi:
-                    response = await self.service.v2.occasional_employee_agreements.by_id.imposed_gross_wage_elements.put(
-                        self.client, self.agreement_id, body
-                    )
-                else:
-                    response = await self.service.v2.structural_employee_agreements.by_id.imposed_gross_wage_elements.put(
-                        self.client, self.agreement_id, body
-                    )
-            else:
-                response = await self.service.v2.managing_director_agreements.by_id.imposed_gross_wage_elements.put(
+        if self.agreement_type == "employee":
+            if self.is_flexi:
+                response = await self.service.v2.occasional_employee_agreements.by_id.imposed_gross_wage_elements.put(
                     self.client, self.agreement_id, body
                 )
+            else:
+                response = await self.service.v2.structural_employee_agreements.by_id.imposed_gross_wage_elements.put(
+                    self.client, self.agreement_id, body
+                )
+        elif self.agreement_type == "IBO":
+            response = await self.service.v2.individual_vocational_training_agreements.by_id.imposed_gross_wage_elements.put(
+                self.client, self.agreement_id, body
+            )
+        else:
+            response = await self.service.v2.managing_director_agreements.by_id.imposed_gross_wage_elements.put(
+                self.client, self.agreement_id, body
+            )
 
-            if self.validate_responses and response.status not in [200, 204]:
-                raise ExecutionException(f"Failed to add imposed gross wage elements. Status: {response.status}, Body: {response.body}")
+        if self.validate_responses and response.status not in [200, 204]:
+            raise ExecutionException(f"Failed to add imposed gross wage elements. Status: {response.status}, Body: {response.body}")
 
-            return {"status": response.status, "body": response.body}
+        return {"status": response.status, "body": response.body}
 
     async def add_activation_allowance(
         self,

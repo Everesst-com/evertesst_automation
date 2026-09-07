@@ -120,7 +120,7 @@ Verify that the financial allocation is happening for a structural agreement wit
     And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a structural agreement with change in work-times
-    [Tags]  FAS  WhiteCollar  WorktimeChange
+    [Tags]  C_12399  FAS  WhiteCollar  WorktimeChange
     Given I create a company, an employee with a structural agreement
     When I add a cost allocation for the contract and 2 cost centres
     And I add the Full-time credit leave to the agreement
