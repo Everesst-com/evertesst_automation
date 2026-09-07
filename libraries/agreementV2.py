@@ -639,15 +639,15 @@ class AgreementV2:
             # Create the agreement
             body = self._merge_overrides(body, "agreement")
             logger.info(f'The agreement body to be created: {json.dumps(body)}')
-            #response = await self.service.v2.individual_vocational_training_agreements.post(self.client, body)
-            #if self.validate_responses and response.status != 201:
-            #    raise ExecutionException(f"Failed to create IBO agreement. Status: {response.status}, Body: {response.body}")
-            #if response.status == 201:
-            #    agreement_data = await self.service.test_support.individual_vocational_training_agreements.by_ess_reference.get(
-            #        self.client, self.agreement_ess_reference
-            #    )
-            #    logger.info(f'IBO agreement data retrieved: {agreement_data.body}')
-            #    self.agreement_id = agreement_data.body.get("agreementId") if agreement_data.body else None
+            response = await self.service.v2.individual_vocational_training_agreements.post(self.client, body)
+            if self.validate_responses and response.status != 201:
+                raise ExecutionException(f"Failed to create IBO agreement. Status: {response.status}, Body: {response.body}")
+            if response.status == 201:
+                agreement_data = await self.service.test_support.individual_vocational_training_agreements.by_ess_reference.get(
+                    self.client, self.agreement_ess_reference
+                )
+                logger.info(f'IBO agreement data retrieved: {agreement_data.body}')
+                self.agreement_id = agreement_data.body.get("agreementId") if agreement_data.body else None
         else:
             body = copy.deepcopy(self.MANAGING_DIRECTOR_AGREEMENT_TEMPLATE)
             body["managingDirectorAgreementEssReference"] = self.agreement_ess_reference

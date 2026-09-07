@@ -611,7 +611,7 @@ async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     endpoint = service_path.by_id
     for part in endpoint_parts:
         endpoint = getattr(endpoint, part)
-
+    logger.info(f'using endpoint: {endpoint}')
     return endpoint
 
 async def put_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict):
@@ -1046,3 +1046,29 @@ async def start_new_agreement(
     Helper to start a new agreement for the same person and company.
     """
     return await factory.create_second_agreement(agreement_ess_ref, start_date)
+
+async def change_seniority_date(
+    client,
+    setup: Dict,
+    seniority_date:str
+) -> Dict:
+    """
+    helper to change the seniority date on a contract
+    """
+    change_data = {
+        "period": {
+            "startdate": None,
+            "enddate": None
+        },
+        "fictitiousSeniorityDates": [
+            {
+                "period": {
+                    "startdate": None,
+                    "enddate": None
+                },
+                "date": seniority_date
+            }
+        ]
+    }
+    responce = await put_agreement_data(client, setup, "fictitious_seniority_dates", change_data)
+    return responce
