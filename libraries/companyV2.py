@@ -589,6 +589,8 @@ class CompanyV2:
         response = await self.service.v2.contracts.post(self.client, body)
         if self.validate_responses and response.status != 201:
             raise ExecutionException(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
+        else:
+            response = await self.service.test_support.contracts.by_ess_reference.get(self.client, self.contract_ess_reference)
         self.contract_data = response.body
         return self
 
