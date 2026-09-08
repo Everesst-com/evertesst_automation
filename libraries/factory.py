@@ -532,7 +532,7 @@ class BuilderFactory:
         self._created_resources["companies"].append(company_result)
         person_result = onboarding_result["person"]
         self._created_resources["persons"].append(person_result)
-        self.service_group_id= company_result["contract_data"]["serviceGroupIds"][f"SG-{company_result["company_ess_reference"]}"]
+        self.service_group_id= company_result["contract_data"]["serviceGroups"][0]["serviceGroupId"]
         logger.info(f"will use service_group_id: {self.service_group_id} for agreement creation")
         logger.info(f"Created company {company_result}")
         logger.info(f"Created person {person_result}")

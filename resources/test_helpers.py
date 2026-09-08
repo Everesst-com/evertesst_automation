@@ -310,7 +310,7 @@ async def create_invalid_setup(
     agreement = await factory.build_and_track_agreement(
         person_id=person["person_id"],
         company_id=company["company_id"],
-        service_group_id=company["contract_data"]["serviceGroupIds"][f"SG-{company["company_ess_reference"]}"],
+        service_group_id=company["contract_data"]["serviceGroups"][0]["serviceGroupId"],
         agreement_type="employee",
         nature_of_work="WHITE_COLLAR",
         imposed_wage_elements=[

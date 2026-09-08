@@ -315,7 +315,7 @@ async def create_test_data(
     start_date = start_date or get_date(month=1, day=1)
     company_data = await create_company(client, prefix,start_date=start_date, end_date=company_end_date, generate_end_date=generate_end_date)
     company_id = company_data["company_id"]
-    service_group_id = company_data["contract_data"]["serviceGroupIds"][f"SG-{company_data["company_ess_reference"]}"]
+    service_group_id = company_data["contract_data"]["serviceGroups"][0]["serviceGroupId"]
     person_data = await create_person_for_company(client, company_id, prefix)
     person_id = person_data["person_id"]
 
