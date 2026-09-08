@@ -158,7 +158,7 @@ Verify that the wage calculation for the Joint Committee 310 and Flexi contract 
 
 Verify that the wage calculation for an IBO agreement is happening
     [Documentation]    Verify that the wage calculation for an IBO agreement is happening.
-    [Tags]  IBO
+    [Tags]  IBO  C_12454
     Given I have created a company, an employee with an IBO agreement
     #When The calculation is done
     #Then The calculation results should contain values
