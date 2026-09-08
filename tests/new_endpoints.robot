@@ -78,8 +78,8 @@ Check if I can create a company, employee and contract for a Managing Director
 *** Keywords ***
 I create a company with a unique ESS reference
     ${company_data}=    Create Company   client=${client}   prefix=ctst  generate_end_date=False
-    Set Suite Variable   ${company_data}   ${company_data}
-    Set Suite Variable   ${company_id}   ${company_data}[company_id]
+    Set Test Variable   ${company_data}   ${company_data}
+    Set Test Variable   ${company_id}   ${company_data}[company_id]
     Log Dictionary   ${company_data}
     Capture Created Data    company   ${company_data}
 
@@ -90,7 +90,7 @@ The company should be created successfully with valid IDs
 I create a company car for the company
     ${r}=  Create Company Car For Company   client=${client}   company_id=${company_id}   car_ref=TST
     Should Not Be Empty   ${r}
-    Set Suite Variable   ${company_car_data}   ${r}
+    Set Test Variable   ${company_car_data}   ${r}
 
 The company car should be created successfully with valid data
     Should Not Be Empty  ${company_car_data}[company_car_id]
@@ -98,7 +98,7 @@ The company car should be created successfully with valid data
 I create an employee for the company
     ${r}=  Create Person For Company   client=${client}   company_id=${company_id}   prefix=tst
     Should Not Be Empty   ${r}
-    Set Suite Variable   ${employee_data}   ${r}
+    Set Test Variable   ${employee_data}   ${r}
 
 The employee should be created successfully with valid data
     Should Not Be Empty  ${employee_data}[person_id]
@@ -109,7 +109,7 @@ I update the company name
     ${r}=  Update Company Name   client=${client}   company_id=${company_id}   ess_ref=${company_data}[company_ess_reference]   new_name=TestUpdated
     Should Not Be Empty   ${r}
     Log Dictionary   ${r}
-    Set Suite Variable  ${company_data}   ${r}
+    Set Test Variable  ${company_data}   ${r}
 
 The company name should be updated successfully
     Should Contain   ${company_data}[name]   TestUpdated
@@ -118,24 +118,24 @@ The company name should be updated successfully
 I create a company, an employee and an contract for that employee
     ${r}=  Create Test Data   client=${client}   prefix=tst  generate_end_date=False
     Should Not Be Empty   ${r}
-    Set Suite Variable   ${company_data}   ${r}
+    Set Test Variable   ${company_data}   ${r}
 
 I create a company, an employee and an contract for that employee with a company car
     ${r}=  Create Test Data   client=${client}   prefix=tst  generate_end_date=False   with_company_car=True  fuel_type=ELECTRIC
     Should Not Be Empty   ${r}
-    Set Suite Variable   ${company_data}   ${r}
+    Set Test Variable   ${company_data}   ${r}
 
 I create a company, an employee and a Flexi contract for that employee
     ${start_date}=  Get Date  month=7  day=1
     ${end_date}=  Get Date  month=7  day=31
     ${r}=  Create Test Data   client=${client}   prefix=fltst  start_date=${start_date}  end_date=${end_date}  generate_end_date=False  is_flexi=True  company_end_date=${None}
     Should Not Be Empty   ${r}
-    Set Suite Variable   ${company_data}   ${r}
+    Set Test Variable   ${company_data}   ${r}
 
 I create a company, an employee and a Managing Director contract for that employee  
     ${r}=  Create Test Data   client=${client}   prefix=mdtst  generate_end_date=False  agreement_type=managing_director
     Should Not Be Empty   ${r}
-    Set Suite Variable   ${company_data}   ${r}
+    Set Test Variable   ${company_data}   ${r}
 
 I can see that the employee and contract are created successfully with valid data
     Should Not Be Empty   ${company_data}[person]

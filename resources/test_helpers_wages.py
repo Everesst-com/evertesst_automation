@@ -1,12 +1,12 @@
+import logging
 import asyncio
 from typing import Dict, Optional, List
 
 from resources.utils.date_helpers import convert_to_datetime, get_now
-from libraries.factory import BuilderFactory
 from resources.actions.wages import WageProcessWorkflow
 from resources.services.wage_document_component import service as WageDocumentComponentService
+from libraries.factory import BuilderFactory
 
-import logging
 logger = logging.getLogger(__name__)
 
 DEFAULT_WAIT_TIMEOUT = 60

@@ -9,21 +9,21 @@ ${ENV}
 *** Test Cases ***
 Verify that OPERATOR can view referentietabel BENEFIT_IN_KIND
     [Tags]  UI  C_7797
-    Given Login As Role    ${ENV}    OPERATOR
+    Given Login as Role    ${ENV}    OPERATOR
     When I navigate to the referentietabel
     And I open a referentietabel
     Then I can see the referentietabel
 
 Verify that CONFIGURATOR can view referentietabel BENEFIT_IN_KIND
     [Tags]  UI  C_7796
-    Given Login As Role    ${ENV}    CONFIGURATOR
+    Given Login as Role    ${ENV}    CONFIGURATOR
     When I navigate to the referentietabel
     And I open a referentietabel
     Then I can see the referentietabel
 
 Verify that PAYROLL_OFFICER can view referentietabel BENEFIT_IN_KIND
     [Tags]  UI  C_7795
-    Given Login As Role    ${ENV}    PAYROLL_OFFICER
+    Given Login as Role    ${ENV}    PAYROLL_OFFICER
     When I navigate to the referentietabel
     And I open a referentietabel
     Then I can see the referentietabel

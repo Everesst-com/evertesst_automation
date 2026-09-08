@@ -150,15 +150,15 @@ Verify that an error event is created when there is an invalid seniority date co
 *** Keywords ***
 I have created a company and an agreement for an occasional employee
     ${c}=  Create Basic Agreement Setup  client=${client}   is_flexi=True
-    Set Suite Variable    ${setup}   ${c}[1]
-    Set Suite Variable    ${factory}  ${c}[0]
+    Set Test Variable    ${setup}   ${c}[1]
+    Set Test Variable    ${factory}  ${c}[0]
     Log Dictionary   ${setup}[company]
     Log Dictionary   ${setup}[person]
     Log Dictionary   ${setup}[agreement]
     Capture Created Data    company   ${setup}[company]
     Capture Created Data    person   ${setup}[person]
     Capture Created Data    agreement   ${setup}[agreement]
-    Set Suite Variable    ${agreement_reference}   ${setup}[agreement][agreement_ess_reference]
+    Set Test Variable    ${agreement_reference}   ${setup}[agreement][agreement_ess_reference]
 
 I set an invalid basic wage type for the occasional employee
     ${r}=  Set Incorrect Basic Wage For Agreement  client=${client}   setup=${setup}  basic_wage=-1
@@ -228,4 +228,4 @@ an error event is created internally
     ${event}=   Get Todo event For Company   client=${client}   company_id=${setup}[company][company_id]
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the company
-    Set Suite Variable   ${events}   ${event}
+    Set Test Variable   ${events}   ${event}

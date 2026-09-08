@@ -192,6 +192,21 @@ def _get_wage_thresholds(quarter: str) -> dict:
                 "part_b_blue_collar_amount": 185.75,
                 "part_b_blue_collar_rate": 0.2915,
             }
+        case "20264":
+            return {
+                "part_a_lower": 2937.93,
+                "part_a_upper": 3336.98,
+                "part_a_white_collar_amount": 127.54,
+                "part_a_white_collar_rate": 0.3196,
+                "part_a_blue_collar_amount": 137.74,
+                "part_a_blue_collar_rate": 0.3452,
+                "part_b_lower": 2300.62,
+                "part_b_upper": 2937.93,
+                "part_b_white_collar_amount": 171.99,
+                "part_b_white_collar_rate": 0.2699,
+                "part_b_blue_collar_amount": 185.75,
+                "part_b_blue_collar_rate": 0.2915
+            }
         case _:
             return {
                 "part_a_lower": 2880.32,

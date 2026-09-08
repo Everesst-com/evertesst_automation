@@ -4,6 +4,8 @@ import httpx
 from resources.helpers import fake
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from resources.services.contributions_deductions_component import service as ContributionsDeductionsService
+from resources.utils.date_helpers import convert_to_iso_format
+
 from libraries.execution_exception import ExecutionException
 
 logger = logging.getLogger(__name__)
@@ -114,6 +116,7 @@ class CompanyV2:
             response = await self.service.test_support.companies.by_ess_reference.get(
                 self.client, self.company_ess_reference
             )
+            logger.info(f"Check company exists response: {response.body}")
             return response.body is not None and response.body != {}
         except httpx.HTTPError:
             return False
@@ -124,6 +127,7 @@ class CompanyV2:
             response = await self.service.test_support.contracts.by_ess_reference.get(
                 self.client, self.contract_ess_reference
             )
+            logger.info(f"Check contract exists response: {response.body}")
             return response.body is not None and response.body != {}
         except httpx.HTTPError:
             return False
@@ -182,7 +186,7 @@ class CompanyV2:
         response = await self.service.v1.company_onboardings.post(self.client, body)
         if self.validate_responses and response.status != 201:
             raise ExecutionException(f"Failed to create onboarding. Status: {response.status}, Body: {response.body}")
-        self.onboarding_id = response.body
+        self.onboarding_id = response.body["id"]
         return self
 
     async def create_person_onboarding(self, person_ess_reference: str) -> "CompanyV2":
@@ -190,10 +194,10 @@ class CompanyV2:
         body = {
             "personEssReference": person_ess_reference,
         }
-        response = await self.service.v2.company_onboardings.by_id.person_onboardings.post(self.client, self.company_id, body)
+        response = await self.service.v2.company_onboardings.by_id.person_onboardings.post(self.client, self.onboarding_id, body)
         if self.validate_responses and response.status != 201:
             raise ExecutionException(f"Failed to finish person onboarding. Status: {response.status}, Body: {response.body}")
-        self.person_onboarding_id = response.body
+        self.person_onboarding_id = response.body["id"]
         return self
 
     async def finish_person_onboarding(self, person_ess_reference: str) -> "CompanyV2":
@@ -202,11 +206,22 @@ class CompanyV2:
             "personEssReference": person_ess_reference,
         }
         response = await self.service.v2.company_onboardings.by_id.person_onboardings.by_person_onboarding_id.finish.put(
-            self.client, self.company_ess_reference, self.person_onboarding_id,body
+            self.client, self.onboarding_id, self.person_onboarding_id, body
         )
         if self.validate_responses and response.status != 204:
             raise ExecutionException(f"Failed to finish person onboarding. Status: {response.status}, Body: {response.body}")
-        self.onboarding_id = response.body.get()
+        return self
+
+    async def fail_person_onboarding(self, reason:str):
+        """Fail person onboarding."""
+        body = {
+            "personOnboardingError": reason
+        }
+        response = await self.service.v2.company_onboardings.by_id.person_onboardings.by_person_onboarding_id.fail.put(
+            self.client, self.onboarding_id, self.person_onboarding_id, body
+        )
+        if self.validate_responses and response.status != 204:
+            raise ExecutionException(f"Failed to fail person onboarding. Status: {response.status}, Body: {response.body}")
         return self
 
     async def create_company(self) -> "CompanyV2":
@@ -521,6 +536,20 @@ class CompanyV2:
             raise ExecutionException(f"Failed to approve onboarding. Status: {response.status}, Body: {response.body}")
         return self
 
+    async def fail(self, reason:str):
+        """
+        Fail the company onboarding.
+        """
+        body = {
+            "companyOnboardingError": reason
+        }
+        response = await self.service.v2.company_onboardings.by_id.fail.put(
+            self.client, self.onboarding_id, body
+        )
+        if self.validate_responses and response.status != 204:
+            raise ExecutionException(f"Failed to fail onboarding. Status: {response.status}, Body: {response.body}")
+        return self
+
     async def create_contract(self) -> "CompanyV2":
         """Create a contract for the company."""
         if self.skip_if_exists and await self._check_contract_exists():
@@ -529,6 +558,7 @@ class CompanyV2:
                 self.client, self.contract_ess_reference
             )
             self.contract_id = response.body.get("contractId") if response.body else None
+            self.contract_data = response.body
             return self
 
         self.service_group = f"SG-{self.company_ess_reference}"
@@ -559,6 +589,8 @@ class CompanyV2:
         response = await self.service.v2.contracts.post(self.client, body)
         if self.validate_responses and response.status != 201:
             raise ExecutionException(f"Failed to create contract. Status: {response.status}, Body: {response.body}")
+        else:
+            response = await self.service.test_support.contracts.by_ess_reference.get(self.client, self.contract_ess_reference)
         self.contract_data = response.body
         return self
 
@@ -591,7 +623,6 @@ class CompanyV2:
 
     async def create_employer_target_group_deduction_rights(self) -> "CompanyV2":
         """Create employer target group deduction rights."""
-        from resources.utils.date_helpers import convert_to_iso_format
         quarter = self.determine_quarter(self.start_date)
 
         body = {

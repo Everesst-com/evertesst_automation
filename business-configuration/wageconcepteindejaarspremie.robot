@@ -60,7 +60,7 @@ Verify Afwijken cannot save zero anciënniteitsvoorwaarde reden uit dienst for E
     [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1),
     ...    search Eindejaarspremie with Paritair comité 200 and a werkgever, then verify Afwijken
     ...    cannot save when anciënniteit (Anciënniteitsvoorwaarde in dienst) is zero
-    [Tags]    UI  C_6499
+    [Tags]    UI  C_6488
     Given Login as dev
     And I open the Loonbegrip tab
     And Search Wage Concept By Name Joint Committee And Company

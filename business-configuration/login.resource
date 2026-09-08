@@ -9,7 +9,7 @@ ${BROWSER}  chromium
 ${page}
 
 *** Keywords ***
-Login As Role
+Login as Role
     [Documentation]    Logs in using the credentials mapped to the given role.
     ...                Supported roles: PAYROLL_OFFICER, OPERATOR, BUSINESS_ANALYST, CONFIGURATOR
     [Arguments]        ${env}   ${role}

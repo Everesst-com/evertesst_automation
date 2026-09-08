@@ -1,9 +1,9 @@
 import base64
-from typing import Dict
+from typing import Dict, Optional
 import zlib
 import json
 
-def decode_payload(encoded_payload) -> Dict:
+def decode_payload(encoded_payload) -> Optional[Dict]:
     """
     Decode a base64-encoded and zlib-compressed payload.
     This function takes an payload, decodes it and then parses the resulting string as JSON to return a dictionary.
@@ -14,6 +14,9 @@ def decode_payload(encoded_payload) -> Dict:
     Raises:
         ValueError: If the payload cannot be decoded, decompressed, or parsed as JSON.
     """
+    if encoded_payload is None:
+        return None
+
     try:
         # Decode the base64-encoded payload
         decoded_bytes = base64.b64decode(encoded_payload)

@@ -1,99 +1,17 @@
 import asyncio
-import secrets
+#import secrets
 import logging
-from typing import Dict, List, Literal
+from typing import Dict, List
 from datetime import timedelta
 from libraries.factory import BuilderFactory
 
 from resources.services.social_risk_declaration_service import service as SocialRiskDeclarationService
 from resources.services.employer_employee_service import service as EmployerEmployeeService
-from resources.utils.date_helpers import get_date, convert_to_datetime, get_workdays, get_weekdays, get_end_of_month, get_performance_period
+from resources.utils.date_helpers import convert_to_datetime, get_date, get_performance_period, get_end_of_month
 from resources.test_helpers import post_agreement_data
+from resources.utils.json_helpers import find_object_by_key_value
 
 logger = logging.getLogger(__name__)
-
-def get_workdays_in_period(start_date: str, end_date: str) -> dict:
-    """
-    This function calculates the number of work days and work hours in a given period, as well as the worked hours after subtracting 40 hours.
-    
-    :param start_date: Description
-    :type start_date: str
-    :param end_date: Description
-    :type end_date: str
-    :return: Description
-    :rtype: dict
-    """
-    work_days = get_workdays(start_date=start_date, end_date=end_date)
-    work_hours = work_days * 8
-    worked_hours = work_hours - 40
-    return {
-        "work_days": work_days,
-        "work_hours": work_hours,
-        "worked_hours": worked_hours
-    }
-
-def get_weekdays_in_period(start_date: str, end_date: str, excluded_days: list[str] = None) -> dict:
-    """
-    Calculate the number of work days and work hours in a period, excluding specified days.
-    
-    :param start_date: the start date of the period
-    :type start_date: str
-    :param end_date: The end date of the period
-    :type end_date: str
-    :param excluded_days: The list of days to exclude (e.g., ["Mon", "Fri"])
-    :rtype: dict
-    """
-    all_workdays = get_workdays(start_date=start_date, end_date=end_date)
-    workdays = all_workdays
-    for day in excluded_days:
-        excluded_day = get_weekdays(start_date=start_date, end_date=end_date, day=day)
-        logger.info(f"Excluding for {day}, number:{excluded_day} from total workdays")
-        workdays = workdays - excluded_day
-    logger.info(f"Total workdays between {start_date} and {end_date}: {workdays}")
-    #mondays = get_weekdays(start_date=start_date, end_date=end_date, day="Mon")
-    #fridays = get_weekdays(start_date=start_date, end_date=end_date, day="Fri")
-    #workdays = all_workdays - mondays - fridays
-    work_hours = workdays * 8
-    return {
-        "work_days": workdays,
-        "work_hours": work_hours
-    }
-
-async def create_asr_base_setup(
-    client,
-    start_date:str,
-    end_date:str,
-    initial_wage_period_end_date:str,
-    nature_of_work:str="WHITE_COLLAR",
-    age_category:Literal['youth', 'senior'] | None = None,
-    **kwargs
-) -> tuple[BuilderFactory, Dict]:
-    """ 
-    This function creates a base setup for ASR testing,
-    including a company, person, and agreement with specified parameters.
-    """
-    factory = BuilderFactory(
-        client=client,
-        global_start_date=start_date,
-        global_end_date=end_date,
-        finalization_group="FG_1",
-        skip_if_exists=True,
-    )
-    company_start_date = kwargs.pop("company_start_date", None)
-    agreement_start_date = kwargs.pop("agreement_start_date", None)
-
-    random_hash = secrets.token_hex(2)
-    setup = await factory.create_full_setup(
-        company_ess_reference=f"astst{random_hash}",
-        person_ess_reference=f"watst{random_hash}",
-        agreement_type="employee",
-        nature_of_work=nature_of_work,
-        wage_validation_end_date=initial_wage_period_end_date,
-        age_category=age_category,
-        company_start_date=company_start_date,
-        agreement_start_date=agreement_start_date
-    )
-    return factory, setup
 
 async def add_performance_for_agreement(
     factory: BuilderFactory,
@@ -140,7 +58,7 @@ async def add_guaranteed_income_with_period(
             ],
         )
 
-async def create_working_time(
+async def create_working_time_without_career_break(
     factory: BuilderFactory,
     agreement_id: str,
     start_agreement:str,
@@ -271,116 +189,6 @@ async def update_agreement_activation_allowance(
         type_code=type_code,
     )
 
-async def add_progressive_work_resumption(
-    factory: BuilderFactory,
-    agreement_ess_ref:str,
-    person_ess_ref:str
-):
-    """
-    This function adds progressive work resumption permissions
-    
-    :param factory: The BuilderFactory instance used to create the setup
-    :type factory: BuilderFactory
-    :param agreement_ess_ref: The ESS reference of the agreement to which the permissions will be added
-    :type agreement_ess_ref: str
-    :param person_ess_ref: The ESS reference of the person for whom the permissions will be added
-    :type person_ess_ref: str
-    :param start_date: The start date of the period for which the illness will start
-    :type start_date: str
-    :param end_date: The end date of the period for which the illness will end
-    :type end_date: str
-    """
-    await add_performance_for_agreement(factory=factory,
-        agreement_id=agreement_ess_ref,
-        code="0050",
-        start_date=get_date(month=2, day=15),
-        end_date=get_date(month=2, day=28)
-    )
-
-    # Add progressive work resumption permissions
-    await factory.update_person_progressive_work_resumption_permissions(
-        person_ess_reference=person_ess_ref,
-        progressive_work_resumption_permissions=[
-            {
-                #"initialMedicalAbsenceDate": f"{get_date(month=2, day=15)}",
-                "period": {
-                    "startDate": f"{get_date(month=3, day=1)}",
-                    "endDate": f"{get_date(month=3, day=31)}"
-                },
-                "initialMedicalAbsenceOrigin": "PRIVATE",
-                "initialMedicalAbsenceReason": "ILLNESS"
-            }
-        ],
-    )
-
-    # Add working time with progressive illness
-    wt_builder = factory.create_working_times(agreement_id=agreement_ess_ref)
-    wt_builder.add_working_time(
-        start_date=get_date(month=3, day=1),
-        end_date=get_date(month=3, day=31),
-        days=[
-            {
-                "dayNumber": i,
-                "employmentHours": 8,
-                **({"medicalAbsenceOfProgressiveWorkResumption": {
-                    "type": "PROGRESSIVE_PRIVATE_ILLNESS",
-                    "hours": 4
-                }} if i in [1, 3, 5] else {})
-            } if i < 6 else {"dayNumber": i}
-            for i in range(1, 8)
-        ],
-        denominator=40.0,
-    )
-    result = await wt_builder.build()
-    return result
-
-async def create_asr_setup(
-    client,
-    prefix: str,
-    start_date: str,
-    wage_period_end_date: str | None = None,
-    **kwargs
-) -> tuple[BuilderFactory, Dict, str]:
-    """
-    Create setup for ASR testing.
-    
-    Args:
-        client: Test client
-        prefix: Prefix for ESS references
-        start_date: Global start date
-        wage_period_end_date: Wage validation end date
-        **kwargs: Additional setup parameters
-        
-    Returns:
-        Tuple of (factory, setup, triggered_at)
-    """
-    initial_wage_period_end_date = get_date(months=2, day=31)
-
-    factory = BuilderFactory(
-        client=client,
-        global_start_date=start_date,
-        global_end_date="",
-        finalization_group="FG_1",
-        skip_if_exists=True,
-    )
-
-    random_hash = secrets.token_hex(2)
-    setup = await factory.create_full_setup(
-        company_ess_reference=f"{prefix}{random_hash}",
-        person_ess_reference=f"w{prefix}{random_hash}",
-        agreement_type="employee",
-        nature_of_work=kwargs.pop("nature_of_work", "WHITE_COLLAR"),
-        wage_validation_end_date=initial_wage_period_end_date,
-        **kwargs
-    )
-
-    triggered_at = convert_to_datetime(setup["wage_validation"]["results"][0]["creationTime"])
-
-    assert setup["wage_validation"]["total_calculations"] > 0
-    assert setup["wage_validation"]["valid"]
-
-    return factory, setup, triggered_at
-
 async def finalize_and_verify_declarations(
     client,
     wage_workflow,
@@ -423,7 +231,6 @@ async def finalize_and_verify_declarations(
     declarations = declarations_result.body.get("content")
 
     for scenario, expected_subrisk in expected_scenarios.items():
-        from utils.json_helpers import find_object_by_key_value
         declaration = find_object_by_key_value(declarations, "scenario", scenario)
         assert declaration is not None, f"Declaration for {scenario} not found"
         assert declaration.get("subRisks")[0] == expected_subrisk

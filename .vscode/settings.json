@@ -85,5 +85,6 @@
     ],
     "cSpell.ignoreRegExpList": [
         "tst"
-    ]
+    ],
+    "python-envs.defaultPackageManager": "ms-python.python:poetry"
 }

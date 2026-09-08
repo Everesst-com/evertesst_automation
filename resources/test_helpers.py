@@ -4,7 +4,7 @@ import logging
 import asyncio
 from typing import Optional, Dict, List, Literal
 
-from resources.services.todo_service import service as TodoService
+#from resources.services.todo_service import service as TodoService
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from resources.services.settlement_service import service as SettlementService
 from resources.utils.date_helpers import get_date, convert_to_datetime, get_now, subtract_days, get_workdays_in_period, get_weekdays_in_period
@@ -68,6 +68,54 @@ def is_wage_code_present(wage_results: list[Dict], wage_code: str) -> bool:
         if element.get("wageCode") == wage_code:
             return True
     return False
+
+async def create_base_setup_onbarding(
+    client,
+        prefix: str,
+        start_date: Optional[str] = None,
+        end_date: str = "",
+        wage_validation_end_date: Optional[str] = None,
+        company_start_date: Optional[str] = None,
+        company_end_date: Optional[str] = None,
+        **kwargs
+    ) -> tuple[BuilderFactory, Dict, str]:
+    """
+    Create a base setup with company, person, and agreement with person onboarding.
+
+    Returns:
+        Tuple of (factory, setup dict, start_date)
+    """
+    start_date = start_date or get_date(month=1, day=1)
+    wage_validation_end_date = wage_validation_end_date or get_date(months=2, day=31)
+
+    factory = BuilderFactory(
+        client=client,
+        finalization_group=kwargs.pop('finalization_group', DEFAULT_FINALIZATION_GROUP),
+        global_start_date=start_date,
+        global_end_date=end_date,
+        skip_if_exists=True,
+    )
+
+    random_hash = secrets.token_hex(2)
+
+    setup_kwargs = {
+        'company_ess_reference': f"{prefix}{random_hash}",
+        'person_ess_reference': f"w{prefix}{random_hash}",
+        'agreement_type': 'employee',
+        'nature_of_work': 'WHITE_COLLAR',
+        'wage_validation_end_date': wage_validation_end_date,
+        **kwargs
+    }
+
+    # Add company date overrides if provided
+    if company_start_date is not None:
+        setup_kwargs['company_start_date'] = company_start_date
+    if company_end_date is not None:
+        setup_kwargs['company_end_date'] = company_end_date
+    logging.info(f"Creating base setup with arguments: {setup_kwargs}")
+
+    setup = await factory.create_full_setup_with_onboarding(**setup_kwargs)
+    return factory, setup, start_date
 
 async def create_base_setup(
     client,
@@ -135,58 +183,9 @@ async def create_secondary_person_and_agreement(
     )
     return setup
 
-async def verify_events(events_workflow, **kwargs) -> List[Dict]:
-    """Get events - caller should verify them."""
-    if 'wage_calculation_id' in kwargs:
-        events = await events_workflow.get_wage_calculation_public_events(**kwargs)
-    else:
-        events = await events_workflow.get_employer_social_security_public_events(**kwargs)
-
-    return events
-
 def get_triggered_at(setup: Dict):
     """Extract triggered_at timestamp from setup."""
     return convert_to_datetime(setup["wage_validation"]["results"][0]["creationTime"])
-
-async def verify_todo_event(client, event_type: str, entity_id: str, expected_field: str) -> Dict:
-    """
-    Find and verify a TODO validation event.
-    
-    Args:
-        client: Test client
-        event_type: Type of event (e.g., "PersonValidatedPublicEvent")
-        entity_id: ID of the entity (person_id, company_id, agreement_ess_reference, etc.)
-        expected_field: Expected valueByKey in validation error
-        
-    Returns:
-        The found event
-        
-    Raises:
-        AssertionError if event not found or field doesn't match
-    """
-    todo_events = await TodoService.test_support.public_events.get(client)
-
-    # Determine the ID field name based on event type
-    if "Person" in event_type:
-        id_field = "personId"
-    elif "Company" in event_type and "CompanyCar" not in event_type:
-        id_field = "companyId"
-    elif "CompanyCar" in event_type:
-        id_field = "companyCarId"
-    else:
-        # Most agreement-related events use agreementEssReference
-        id_field = "agreementEssReference"
-
-    test_event = next((e for e in todo_events
-            if e["@type"] == event_type
-            and e.get(id_field) == entity_id), None)
-
-    assert test_event, f"Event {event_type} not found for {id_field}={entity_id}"
-    assert test_event["validationErrors"], "No validation errors in event"
-    assert expected_field in test_event["validationErrors"][0]["valueByKey"], \
-        f"Expected field {expected_field}, got {test_event['validationErrors'][0]['valueByKey'][0]}"
-
-    return test_event
 
 async def create_reimbursement_for_agreement(
     client,
@@ -311,7 +310,7 @@ async def create_invalid_setup(
     agreement = await factory.build_and_track_agreement(
         person_id=person["person_id"],
         company_id=company["company_id"],
-        service_group_id=company["contract_data"]["serviceGroupIds"][f"SG-{company["company_ess_reference"]}"],
+        service_group_id=company["contract_data"]["serviceGroups"][0]["serviceGroupId"],
         agreement_type="employee",
         nature_of_work="WHITE_COLLAR",
         imposed_wage_elements=[
@@ -407,8 +406,8 @@ async def add_progressive_work_resumption(
         agreement_type="employee",
     )
     perf_builder.add_performance(
-        start_date=get_date(month=2, day=15),
-        end_date=get_date(month=2, day=28),
+        start_date=get_date(months=-4, day=14),
+        end_date=get_date(months=-4, day=14),
         code="0050",
     )
     await perf_builder.build()
@@ -418,9 +417,10 @@ async def add_progressive_work_resumption(
         person_ess_reference=person_ess_ref,
         progressive_work_resumption_permissions=[
             {
+                "initialMedicalAbsenceDate": f"{get_date(months=-4, day=15)}",
                 "period": {
-                    "startDate": f"{get_date(month=3, day=1)}",
-                    "endDate": f"{get_date(month=3, day=31)}"
+                    "startDate": f"{get_date(months=-4, day=15)}",
+                    "endDate": f"{get_date(months=-4, day=15)}"
                 },
                 "initialMedicalAbsenceOrigin": "PRIVATE",
                 "initialMedicalAbsenceReason": "ILLNESS"
@@ -431,8 +431,8 @@ async def add_progressive_work_resumption(
     # Add working time with progressive illness
     wt_builder = factory.create_working_times(agreement_id=agreement_id)
     wt_builder.add_working_time(
-        start_date=get_date(month=3, day=1),
-        end_date=get_date(month=3, day=31),
+        start_date=get_date(months=-4, day=1),
+        end_date=get_date(months=-4, day=31),
         days=[
             {
                 "dayNumber": i,
@@ -611,7 +611,7 @@ async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
     endpoint = service_path.by_id
     for part in endpoint_parts:
         endpoint = getattr(endpoint, part)
-
+    logger.info(f'using endpoint: {endpoint}')
     return endpoint
 
 async def put_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict):
@@ -793,7 +793,7 @@ async def add_commute_to_contract(
                     "endDate": end_date or ""
                 },
                 "rateType": "MONTH",
-                "calculationMethod": "NO_CONVERSION",
+                "calculationMethod": "DAILY_AMOUNT_IN_5_DAY_WEEK",
                 "transportType": commute
             }
         ]
@@ -934,7 +934,7 @@ async def add_commute_to_agreement(
     commute_type:str,
     distance:int,
     rate_type: Literal['MONTH','WEEK','QUARTER','YEAR'],
-    calculation_method: Literal['NO_CONVERSION','MONTHLY_AMOUNT','DAILY_AMOUNT_IN_6_DAY_WEEK','DAILY_AMOUNT_IN_5_DAY_WEEK'],
+    calculation_method: Literal['MONTHLY_AMOUNT','DAILY_AMOUNT_IN_6_DAY_WEEK','DAILY_AMOUNT_IN_5_DAY_WEEK'],
     pay_out_rate:float = 100,
     frequency:Literal['WORKING_DAYS'] = 'WORKING_DAYS',
     end_date:Optional[str]=None,
@@ -993,3 +993,82 @@ async def add_bicycle_allowances(
     }
     response = await put_agreement_data(client=client, setup=setup, endpoint_path="bicycle_allowances", data=add_bicyle_data)
     return response
+
+async def terminate_agreement(
+    client,
+    setup: Dict,
+    start_date: str,
+    termination_date: str,
+    termination_reason: Literal[
+        'NOTICE_BY_EMPLOYER',
+        'NOTICE_BY_EMPLOYEE',
+        'TERMINATION_BY_EMPLOYEE',
+        'MUTUAL_AGREEMENT',
+        'TERMINATION_BY_EMPLOYER_URGENT_REASON',
+        'TERMINATION_BY_EMPLOYEE_URGENT_REASON',
+        'FORCE_MAJEURE_OR_DEATH',
+        'RETIREMENT',
+        'TERMINATION_BY_EMPLOYER'],
+    public_holiday_after_termination: list[str] | None = None,
+
+) -> Dict:
+    """
+    Helper to terminate an agreement.
+
+    :param client: Test client
+    :param setup: Agreement setup dict
+    :param termination_date: The date of termination
+    :param termination_reason: The reason for termination
+    :return: Response object from the PUT request
+    """
+    termination_data = {
+        "structuralEmploymentPeriod":{
+            "contractualStartDate": start_date,
+            "@type": "undefinedStructuralEmploymentPeriod",
+            "contractualEndDate": termination_date,
+            "termination":{
+                "@type": "structuralEmploymentPeriodTermination",
+                "date": termination_date,
+                "publicHolidaysAfterTermination": public_holiday_after_termination or [],
+                "reason": termination_reason
+            }
+        }
+    }
+    response = await put_agreement_data(client, setup, "structural_employment_period", termination_data)
+    return response
+
+async def start_new_agreement(
+    factory:BuilderFactory,
+    agreement_ess_ref:str,
+    start_date: str
+)-> Dict:
+    """
+    Helper to start a new agreement for the same person and company.
+    """
+    return await factory.create_second_agreement(agreement_ess_ref, start_date)
+
+async def change_seniority_date(
+    client,
+    setup: Dict,
+    seniority_date:str
+) -> Dict:
+    """
+    helper to change the seniority date on a contract
+    """
+    change_data = {
+        "period": {
+            "startdate": None,
+            "enddate": None
+        },
+        "fictitiousSeniorityDates": [
+            {
+                "period": {
+                    "startdate": None,
+                    "enddate": None
+                },
+                "date": seniority_date
+            }
+        ]
+    }
+    responce = await put_agreement_data(client, setup, "fictitious_seniority_dates", change_data)
+    return responce
