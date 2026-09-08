@@ -178,7 +178,7 @@ async def set_incorrect_region_for_employee(client, person_id:str):
     )
     return response
 
-async def set_incorrect_company_car(client, company_car_id:str):
+async def set_incorrect_company_car_license_plate(client, company_car_id:str):
     """
     This will set an incorrect license plate for a given company car
     """

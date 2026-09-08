@@ -68,7 +68,7 @@ I have created a company and a agreement
     Set Test Variable    ${agreement_reference}   ${setup}[agreement][agreement_ess_reference]
 
 I set an invalid license plate for the company car
-    ${r}=  Set Incorrect Company Car  client=${client}   company_car_id=${car_id}
+    ${r}=  Set Incorrect Company Car License Plate  client=${client}   company_car_id=${car_id}
     Should Be Equal As Integers  ${r.status}   204
 
 I set an incorrect car usage for the company car
