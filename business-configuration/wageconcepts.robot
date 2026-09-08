@@ -11,7 +11,7 @@ ${ENV}
 *** Test Cases ***
 Verify that OPERATOR can view Wage concept "basisloon"
     [Tags]  UI  C_7800
-    Given Login As Role    ${ENV}    OPERATOR
+    Given Login as Role    ${ENV}    OPERATOR
     When I navigate to the wage concept overview
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Basisloon
@@ -21,7 +21,7 @@ Verify that OPERATOR can view Wage concept "basisloon"
 
 Verify that OPERATOR can change Wage concepts on Joint Committee level
     [Tags]  UI  C_7788
-    Given Login As Role    ${ENV}    OPERATOR
+    Given Login as Role    ${ENV}    OPERATOR
     When I navigate to the wage concept overview
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Transportvergoeding
@@ -32,7 +32,7 @@ Verify that OPERATOR can change Wage concepts on Joint Committee level
 
 Verify that CONFIGURATOR can view Wage concept "basisloon"
     [Tags]  UI  C_7799
-    Given Login As Role    ${ENV}    CONFIGURATOR
+    Given Login as Role    ${ENV}    CONFIGURATOR
     When I navigate to the wage concept overview
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Basisloon
@@ -42,7 +42,7 @@ Verify that CONFIGURATOR can view Wage concept "basisloon"
 
 Verify that CONFIGURATOR can change Wage concepts on Joint Committee level
     [Tags]  UI  C_7787
-    Given Login As Role    ${ENV}    CONFIGURATOR
+    Given Login as Role    ${ENV}    CONFIGURATOR
     When I navigate to the wage concept overview
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Transportvergoeding
@@ -53,7 +53,7 @@ Verify that CONFIGURATOR can change Wage concepts on Joint Committee level
 
 Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
     [Tags]  UI  C_7798
-    Given Login As Role    ${ENV}    PAYROLL_OFFICER
+    Given Login as Role    ${ENV}    PAYROLL_OFFICER
     When I navigate to the wage concept overview
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Basisloon
@@ -63,7 +63,7 @@ Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
 
 Verify that PAYROLL_OFFICER cannot change Wage concepts on Joint Committee level
     [Tags]  UI  C_7786
-    Given Login As Role    ${ENV}    PAYROLL_OFFICER
+    Given Login as Role    ${ENV}    PAYROLL_OFFICER
     When I navigate to the wage concept overview
     And Search Wage Concept By Name Joint Committee And Company
     ...    name=Transportvergoeding

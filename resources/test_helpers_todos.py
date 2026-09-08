@@ -178,7 +178,7 @@ async def set_incorrect_region_for_employee(client, person_id:str):
     )
     return response
 
-async def set_incorrect_company_car(client, company_car_id:str):
+async def set_incorrect_company_car_license_plate(client, company_car_id:str):
     """
     This will set an incorrect license plate for a given company car
     """
@@ -186,6 +186,21 @@ async def set_incorrect_company_car(client, company_car_id:str):
         client, company_car_id,
         data={
             "licensePlate": "", "carbonDioxide": 125, "catalogValue": 25000, "fuelType": "DIESEL",
+            "firstRegistrationDate": get_date(month=1, day=1), "purchaseDate": get_date(month=1, day=1),
+            "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "poolCar": False, "lightCommercialVehicle": False
+        }
+    )
+    return response
+
+async def set_negative_values_company_car(client, company_car_id:str):
+    """
+    This will set an incorrect license plate for a given company car
+    """
+    response = await EmployerEmployeeService.v2.company_cars.by_id.put(
+        client, company_car_id,
+        data={
+            "licensePlate": "2-GGD-955", "carbonDioxide": -1, "catalogValue": -1,    "fuelType": "DIESEL",
             "firstRegistrationDate": get_date(month=1, day=1), "purchaseDate": get_date(month=1, day=1),
             "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
             "poolCar": False, "lightCommercialVehicle": False

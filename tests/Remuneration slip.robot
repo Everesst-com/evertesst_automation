@@ -29,15 +29,19 @@ Verify that when I have a contract for a managing director the Remuneration slip
     [Tags]  C_7236  ManagingDirector  RemunerationSlip  Pulsar
     Given I have a company and an employee with a managing director contract
     When I finalize the wages for the managing director
-    Then The remuneration slip event should be generated
-    And The pulsar remuneration slip event should be generated for the employee
+    Then The pulsar remuneration slip event should be generated for the employee
+    And The remuneration slip contains the correct code 205
+    And The remuneration slip contains the correct code 591
+
 Verify that when I have a contract for a managing director with a company car the Remuneration slip event is generated
     [Documentation]  We want to check if the Remuneration slip is generated for a Managing director contract with a company car
     [Tags]  C_7237  ManagingDirector  RemunerationSlip  Pulsar
     Given I have a company and an employee with a managing director contract with a company car
     When I finalize the wages for the managing director
-    Then The remuneration slip event should be generated
-    And The pulsar remuneration slip event should be generated for the employee
+    Then The pulsar remuneration slip event should be generated for the employee
+    And The remuneration slip contains the correct code 205
+    And The remuneration slip contains the correct code 591
+    And The remuneration slip contains the correct code 381
 
 Verify that the remuneration slip contains the correct Reimbursement
     [Documentation]    Verify that the remuneration slip contains the correct reimbursement.
@@ -45,9 +49,21 @@ Verify that the remuneration slip contains the correct Reimbursement
     Given I have a company and an employee with a managing director contract
     When I add the reimbursement with code 510 and amount 10
     When I finalize the wages for the managing director
-    Then The remuneration slip event should be generated
-    And The pulsar remuneration slip event should be generated for the employee
-    And The remuneration slip contains the reimbursement with code ${reimbursement_code}
+    Then The pulsar remuneration slip event should be generated for the employee
+    And The remuneration slip contains the correct code ${reimbursement_code}
+    And The remuneration slip contains the correct code 205
+    And The remuneration slip contains the correct code 591
+
+Verify that the remuneration slip contains the correct Stock Options
+    [Documentation]    Verify that the remuneration slip contains the correct stock options.
+    [Tags]  C_12214  RemunerationSlip  StockOptions  Pulsar
+    Given I have a company and an employee with a managing director contract
+    And I add stock options to the contract for the amount of 1000
+    When I finalize the wages for the managing director
+    Then The pulsar remuneration slip event should be generated for the employee
+    And The remuneration slip contains the correct code 205
+    And The remuneration slip contains the correct code 591
+    And The remuneration slip contains the correct code 3861
 
 *** Keywords ***
 I have a company and an employee with a managing director contract
@@ -95,25 +111,18 @@ I finalize the wages for the managing director
     Should Not Be Empty  ${r}  msg=The wage finalization result should not be empty
     Set Suite Variable  ${wage_result}  ${r}
 
-The remuneration slip event should be generated
-    ${events}=  Get Public Event For Reference  client=${client}
-    ...    event_name=remuneration-slip  reference=${result}[person][ssin]
-    Should Not Be Empty  ${events}  msg=The public event for the payment slip should be generated
-    FOR    ${event}    IN    @{events}
-        Log Dictionary  ${event}
-        Log Dictionary  ${event}[companyInformation]
-        Log Dictionary  ${event}[managingDirectorAgreementInformation]
-        Log Dictionary  ${event}[paymentInformation]
-        Log Dictionary  ${event}[personInformation]
-    END
-
 The pulsar remuneration slip event should be generated for the employee
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=RemunerationSlipCreatedPublicEvent  ess_reference=${result}[person][ssin]
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No remuneration slip is generated for person with ssin: ${result}[person][ssin]"
     Set Suite Variable  ${events}  ${events}
 
-The remuneration slip contains the reimbursement with code ${code}
+I add stock options to the contract for the amount of ${value}
+    ${stock_date}=  Get Date  month=1  day=1
+    ${r}=  Set Stock Options  client=${client}  setup=${result}   calculationDate=${stock_date}   value=${value}  taxWithholdingAtSource=55  valuatedPercentage=9
+    Should Be Equal As Integers  ${r.status}   204
+
+The remuneration slip contains the correct code ${code}
     FOR    ${event}    IN    @{events}
         Log Dictionary  ${event}
         ${length}=    Get Length   ${code}

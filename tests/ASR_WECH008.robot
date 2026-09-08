@@ -1,14 +1,13 @@
 *** Settings ***
 Documentation    Testing for the WECH008 is triggered correctly in ASR.
+Resource       resources/wages.resource
 Library    resources/test_helpers_asr.py
-Library    resources/test_helpers_wages.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    utils/json_helpers.py
-Library    Collections
 
 *** Variables ***
 ${client}
 ${report_created}
+${start_date}
 ${factory}
 ${triggered_at}
 ${result}
@@ -48,25 +47,29 @@ Verify that the WECH008 is triggered correctly when there is an activation allow
 
 *** Keywords ***
 I have a company, a contract and an agreement in place
-    ${start_date}=   Get Date    months=-6   day=1
-    ${wage_period_end_date}=  Get Date    months=-5   day=31
-    ${c}=  Create Asr Setup   client=${client}   prefix=wech8  postal_code=1000
+    ${start_date}=   test_helpers.Get Date    months=-6   day=1
+    ${wage_period_end_date}=  test_helpers.Get Date    months=-5   day=31
+    ${c}=  Create Base Setup
+    ...    client=${client}
+    ...    prefix=wech8
     ...    start_date=${start_date}
-    ...    wage_period_end_date=${wage_period_end_date}
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable   ${triggered_at}  ${c}[2]
+    ...    end_date=${EMPTY}
+    ...    postal_code=1000
+    ...    wage_validation_end_date=${wage_period_end_date}
+    Set Test Variable    ${factory}     ${c}[0]
+    Set Test Variable    ${result}      ${c}[1]
+    Set Test Variable    ${start_date}  ${c}[2]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
-    Capture Created Data    company   ${result}[company]
-    Capture Created Data    person   ${result}[person]
+    Capture Created Data    company     ${result}[company]
+    Capture Created Data    person      ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I add the region ${region} to the person
-    ${start_date}=   Get Date    months=-6   day=1
+    ${start_date}=   test_helpers.Get Date    months=-6   day=1
     ${r}=  Set Region For Employee  factory=${factory}  person_id=${result}[person][person_id]  region=${region}  start_date=${start_date}
     Should Be Equal As Integers  ${r.status}   204
     
@@ -75,14 +78,6 @@ I gave the person an activation allowance ${allowance}
     Should Not Be Empty  ${r}
     Log Dictionary  ${r}
 
-I recalculate the wage
-    Log Dictionary  ${result}[wage_validation][results][0]
-    ${r}=  Recalculate Wage   factory=${factory}   triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
-    Should Not Be Empty  ${r}[0]
-    Should Not Be Empty  ${r}[1]
-    Log List  ${r}[0]
-    Set Test Variable  ${wage_results}  ${r}[0]
-
 The wage calculation should have the correct wage code
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
@@ -90,12 +85,6 @@ The wage calculation should have the correct wage code
         ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=9400
         Should Not Be Empty  ${wage_element}  msg=Wage element with code 9400 not found in wage details
     END
-
-I finalize the wages for the employee
-    ${start_date}=  Get Date    months=-6   day=1
-    ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
-    Should Not Be Empty  ${r}   msg='Wage finalization failed'
-    Log Dictionary  ${r}
 
 The Social risk declaration should contain WECH008 with the sub risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]

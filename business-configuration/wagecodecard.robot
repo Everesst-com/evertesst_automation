@@ -12,14 +12,14 @@ ${ENV}
 *** Test Cases ***
 Verify that OPERATOR can view wage code card
     [Tags]  UI  C_7794
-    Given Login As Role    ${ENV}    OPERATOR
+    Given Login as Role    ${ENV}    OPERATOR
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
     Then Wagecodes should be visible
 
 Verify that OPERATOR can edit wage code description
     [Tags]  UI  C_7791
-    Given Login As Role    ${ENV}    OPERATOR
+    Given Login as Role    ${ENV}    OPERATOR
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
     And I edit the description of a wage code to test
@@ -27,28 +27,28 @@ Verify that OPERATOR can edit wage code description
 
 Verify that CONFIGURATOR cannot edit wage code
     [Tags]  UI  C_7790
-    Given Login As Role    ${ENV}    CONFIGURATOR
+    Given Login as Role    ${ENV}    CONFIGURATOR
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
     Then The edit button is not visible
 
 Verify CONFIGURATOR can view wage code card
     [Tags]  UI  C_7793
-    Given Login As Role    ${ENV}    CONFIGURATOR
+    Given Login as Role    ${ENV}    CONFIGURATOR
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
     Then Wagecodes should be visible
 
 Verify that PAYROLL_OFFICER cannot edit wage code
     [Tags]  UI  C_7789
-    Given Login As Role    ${ENV}    PAYROLL_OFFICER
+    Given Login as Role    ${ENV}    PAYROLL_OFFICER
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
     Then The edit button is not visible
 
 Verify PAYROLL_OFFICER can view wage code card
     [Tags]  UI  C_7792
-    Given Login As Role    ${ENV}    PAYROLL_OFFICER
+    Given Login as Role    ${ENV}    PAYROLL_OFFICER
     When I navigate to the wage code card
     And I search for company ${result}[company][company_ess_reference]
     Then Wagecodes should be visible

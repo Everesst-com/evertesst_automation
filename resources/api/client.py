@@ -1,12 +1,12 @@
+import logging
 import asyncio
 import time
-import httpx
-import logging
 import re
 import json
+from collections import defaultdict
+import httpx
 from resources.api.auth import AuthManager
 from resources.api.response_wrapper import ResponseWrapper
-from collections import defaultdict
 
 logger = logging.getLogger(__name__)
 endpoint_hits = defaultdict(lambda: {"count": 0, "status": []})
@@ -65,7 +65,7 @@ class AsyncClient:
         """Wrap the raw HTTP response into a ResponseWrapper."""
         try:
             body = resp.json() if resp.content else None
-        except Exception as e:
+        except httpx.RequestError as e:
             logger.debug(f"resp.json() failed with: {e}")
             try:
                 # Quote the unquoted base64 payload values
@@ -76,7 +76,7 @@ class AsyncClient:
                 )
                 body = json.loads(fixed_text)
                 logger.debug(f"Successfully parsed after fixing payload fields, type: {type(body)}")
-            except Exception as e2:
+            except json.JSONDecodeError as e2:
                 logger.error(f"json.loads also failed with: {e2}")
                 body = resp.text  # only truly non-JSON responses end up here
 
@@ -106,7 +106,7 @@ class AsyncClient:
             if response is not None:
                 logger.error("Response status: %d", response.status_code)
                 logger.error("Response body: %s", response.text)
-        except Exception as ex:
+        except httpx.RequestError as ex:
             logger.warning("Failed to log request/response details: %s", ex)
 
     def get_base_url(self) -> str:
@@ -149,7 +149,8 @@ class AsyncClient:
                 if resp.content:
                     try:
                         resp_body = json.loads(resp.content)
-                    except Exception:
+                    except json.JSONDecodeError as e:
+                        logger.warning("Failed to decode response body as JSON: %s", e)
                         resp_body = resp.text
 
                 # Log request body before making the request

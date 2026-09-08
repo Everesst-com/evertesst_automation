@@ -1,10 +1,8 @@
 *** Settings ***
 Documentation    Testing for the WECH002 and WECH005 are triggered correctly in ASR.
-Library    resources/test_helpers_asr.py
-Library    resources/test_helpers_wages.py
-Library    utils/json_helpers.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
+Resource    resources/wages.resource
+Library     resources/test_helpers_asr.py
+Library     ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}
@@ -44,7 +42,7 @@ Verify that the WECH002 and WECH005 are triggered correctly for economic unemplo
     And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_001
 
 Verify that the WECH002 is not triggered when a previous WECH002 exists
-    [Tags]  ASR  PYP-1142
+    [Tags]  ASR  PYP-1142  C_12197
     Given I have a company, a contract and an agreement in place starting the 1 of January
     And I register the previous WECH002 date
     And I transfer the previous social risk record
@@ -53,56 +51,67 @@ Verify that the WECH002 is not triggered when a previous WECH002 exists
     And I finalize the wages for the employee
     Then The Social risk declaration should not contain any risk
 
+Verify that the WECH002 is triggered when a previous WECH002 exists
+    [Tags]  ASR  PYP-1142  C_12198
+    Given I have a company, a contract and an agreement in place starting the 1 of January
+    And I add the Full-time credit leave to the agreement
+    And I register the previous WECH002 date
+    And I transfer the previous social risk record
+    And I transfer the previous wage and performance info
+    When I add a performance with code 0471 and period is February
+    And I finalize the wages for the employee
+    Then The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_004
+
 *** Keywords ***
 I have a company, a contract and an agreement in place
-    ${start_date}=  Get Date    months=-6   day=1
-    ${initial_wage_period_end_date}=  Get Date    months=2   day=31
-    ${wage_period_end_date}=  Get Date    months=-4   day=31
-    ${c}=  Create Asr Base Setup   client=${client}  
-    ...    start_date=${start_date}  end_date=${EMPTY}  
-    ...    initial_wage_period_end_date=${initial_wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
+    ${start_date}=  test_helpers.Get Date    months=-6   day=1
+    ${initial_wage_period_end_date}=  test_helpers.Get Date    months=2   day=31
+    ${wage_period_end_date}=  test_helpers.Get Date    months=-4   day=31
+    ${c}=   test_helpers.Create Base Setup  client=${client}  prefix=atst  start_date=${start_date}  
+    ...    end_date=${EMPTY}   wage_validation_end_date=${initial_wage_period_end_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
     Set Test Variable     ${start_date}  ${start_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
 
 I have a company, a contract and an agreement in place starting the 1 of January
-    ${agreement_start_date}=  Get Date  day=1  month=10  year=2025
-    ${start_date}=  Get Date    day=1  month=1
-    ${initial_wage_period_end_date}=  Get Date    months=2   day=31
-    ${wage_period_end_date}=  Get Date    months=-4   day=31
-    ${c}=  Create Asr Setup   client=${client}  prefix=wech25
-    ...    wage_period_end_date=${wage_period_end_date}
-    ...    start_date=${start_date}   agreement_start_date=${agreement_start_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
+    ${agreement_start_date}=  test_helpers.Get Date  day=1  month=10  year=2025
+    ${start_date}=  test_helpers.Get Date    day=1  month=1
+    ${wage_period_end_date}=  test_helpers.Get Date    months=-4   day=31
+    ${c}=  Create Base Setup
+    ...    client=${client}
+    ...    prefix=wech25 
+    ...    start_date=${start_date}
+    ...    agreement_start_date=${agreement_start_date}
+    ...    wage_validation_end_date=${wage_period_end_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
     Set Test Variable     ${start_date}  ${start_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
 
 I have a company, a contract and an agreement in place with a blue collar employee
-    ${start_date}=  Get Date    months=-6   day=1
-    ${initial_wage_period_end_date}=  Get Date    months=2   day=31
-    ${wage_period_end_date}=  Get Date    months=-4   day=31
-    ${c}=  Create Asr Base Setup   client=${client}  
-    ...    start_date=${start_date}  end_date=${EMPTY}  
-    ...    initial_wage_period_end_date=${initial_wage_period_end_date}  
-    ...    nature_of_work=BLUE_COLLAR
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
+    ${start_date}=  test_helpers.Get Date    months=-6   day=1
+    ${initial_wage_period_end_date}=  test_helpers.Get Date    months=2   day=31
+    ${wage_period_end_date}=  test_helpers.Get Date    months=-4   day=31
+    ${c}=   test_helpers.Create Base Setup  client=${client}  
+    ...    prefix=atst  start_date=${start_date}  
+    ...    end_date=${EMPTY}   wage_validation_end_date=${initial_wage_period_end_date}  nature_of_work=BLUE_COLLAR
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
     Set Test Variable     ${start_date}  ${start_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -111,27 +120,27 @@ I have a company, a contract and an agreement in place with a blue collar employ
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
-    Set Suite Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I register the previous WECH002 date
-    ${wech002_prev_date}=  Get Date  day=1  month=10  year=2025
+    ${wech002_prev_date}=  test_helpers.Get Date  day=1  month=10  year=2025
     ${result}=  Set Previous Social Risk Dates  client=${client}  setup=${result}   wech002_start_date=${wech002_prev_date}
     Should Be Equal As Integers  ${result.status}  201  msg="Failed updating updating of transferred social risk not"
 
 I transfer the previous social risk record
-    ${start_date}=  Get Date  day=1  month=10  year=2025
-    ${end_date}=  Get Date   day=31  month=12  year=2025
+    ${start_date}=  test_helpers.Get Date  day=1  month=10  year=2025
+    ${end_date}=  test_helpers.Get Date   day=31  month=12  year=2025
     ${result}=  Register Transferred Social Risk Wr  client=${client}  setup=${result}  start_date=${start_date}  end_date=${end_date}
 
 I transfer the previous wage and performance info
-    ${start_date}=  Get Date  day=1  month=10  year=2025
-    ${end_date}=  Get Date   day=31  month=12  year=2025
+    ${start_date}=  test_helpers.Get Date  day=1  month=10  year=2025
+    ${end_date}=  test_helpers.Get Date   day=31  month=12  year=2025
     ${result}=  Register Transferred Wages  client=${client}  setup=${result}  basic_wage=2500  start_date=${start_date}  end_date=${end_date}
     Should Be Equal As Integers  ${result.status}  201  msg="Failed updating performances and wages"
 
 I add a performance with code ${code}
-    ${start_date}=  Get Date    months=-4   day=1
-    ${end_date}=  Get Date  months=-4  day=7
+    ${start_date}=  test_helpers.Get Date    months=-4   day=1
+    ${end_date}=  test_helpers.Get Date  months=-4  day=7
     ${r}=  Add Performance For Agreement   factory=${factory}
     ...    agreement_id=${result}[agreement][agreement_id]  hours=8
     ...    code=${code}  start_date=${start_date}  end_date=${end_date}
@@ -139,27 +148,27 @@ I add a performance with code ${code}
     Should Not Be Empty  ${r}
 
 I add a performance with code ${code} and period is March
-    ${start_date}=  Get Date    month=3   day=1
-    ${end_date}=  Get Date  month=3  day=7
+    ${start_date}=  test_helpers.Get Date    month=3   day=1
+    ${end_date}=  test_helpers.Get Date  month=3  day=7
     ${r}=  Add Performance For Agreement   factory=${factory}
     ...    agreement_id=${result}[agreement][agreement_id]  hours=8
     ...    code=${code}  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
 
-I recalculate the wage
-    Log Dictionary  ${result}[wage_validation][results][0]
-    ${r}=  Recalculate Wage   factory=${factory}   
-    ...    triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
-    Should Not Be Empty  ${r}[0]
-    Should Not Be Empty  ${r}[1]
-    Log List  ${r}[0]
-    Set Test Variable  ${wage_results}  ${r}[0]
+I add a performance with code ${code} and period is February
+    ${start_date}=  test_helpers.Get Date    month=2   day=1
+    ${end_date}=  test_helpers.Get Date  month=2  day=7
+    ${r}=  Add Performance For Agreement   factory=${factory}
+    ...    agreement_id=${result}[agreement][agreement_id]  hours=8
+    ...    code=${code}  start_date=${start_date}  end_date=${end_date}
+    Log Dictionary  ${r}
+    Should Not Be Empty  ${r}
 
 The wage calculation should have an UNEMPLOYMENT_FORCE_MAJEURE entry
-    ${start_date}=   Get Date    months=-4   day=1
-    ${end_date}=  Get Date  months=-3  day=1
-    ${work_info}=   Get Workdays In Period  start_date=${start_date}  end_date=${end_date}
+    ${start_date}=   test_helpers.Get Date    months=-4   day=1
+    ${end_date}=  test_helpers.Get Date  months=-3  day=1
+    ${work_info}=   test_helpers.Get Workdays In Period  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${work_info}
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
@@ -181,9 +190,9 @@ The wage calculation should have an UNEMPLOYMENT_FORCE_MAJEURE entry
     END
 
 The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for ${employee_type}
-    ${start_date}=   Get Date    months=-4   day=1
-    ${end_date}=  Get Date  months=-3  day=1
-    ${work_info}=   Get Workdays In Period  start_date=${start_date}  end_date=${end_date}
+    ${start_date}=   test_helpers.Get Date    months=-4   day=1
+    ${end_date}=  test_helpers.Get Date  months=-3  day=1
+    ${work_info}=   test_helpers.Get Workdays In Period  start_date=${start_date}  end_date=${end_date}
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
         ${wage_details}=  Get Wage Calculation Details  factory=${factory}   calculation_id=${result}[wageCalculationId]
@@ -233,3 +242,32 @@ The Social risk declaration should not contain any risk
     ${WECH002}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
     ${length}=  Get Length  ${WECH002}
     Should Be True  ${length}==0   msg="The ASR still contains the WECH002"
+
+I add the Full-time credit leave to the agreement
+    ${start_day}=  test_helpers.Get Date  day=1  month=1
+    ${end_day}=  test_helpers.Get Date  day=31  month=1
+    ${career_break}=  Create Dictionary  type  FULL_TIME_TIME_CREDIT  hours  8
+    ${day1}=  Create Day  day_number=1  employmentHour=8  careerBreaks=${career_break}
+    ${day2}=  Create Day  day_number=2  employmentHour=8  careerBreaks=${career_break}
+    ${day3}=  Create Day  day_number=3  employmentHour=8  careerBreaks=${career_break}
+    ${day4}=  Create Day  day_number=4  employmentHour=8  careerBreaks=${career_break}
+    ${day5}=  Create Day  day_number=5  employmentHour=8  careerBreaks=${career_break}
+    ${day6}=  Create Day  day_number=6
+    ${day7}=  Create Day  day_number=7
+    ${days}=  Create List  ${day1}  ${day2}  ${day3}  ${day4}  ${day5}  ${day6}  ${day7}
+    ${working_time_1}=  Create Working Time  start_date=${start_day}  end_date=${end_day}   days=${days}  denominator=40.0
+    ${start_day}=  test_helpers.Get Date  day=1  month=2
+    ${day1}=  Create Day  day_number=1  employmentHour=8
+    ${day2}=  Create Day  day_number=2  employmentHour=8
+    ${day3}=  Create Day  day_number=3  employmentHour=8
+    ${day4}=  Create Day  day_number=4  employmentHour=8
+    ${day5}=  Create Day  day_number=5  employmentHour=8
+    ${day6}=  Create Day  day_number=6
+    ${day7}=  Create Day  day_number=7
+    ${days}=  Create List  ${day1}  ${day2}  ${day3}  ${day4}  ${day5}  ${day6}  ${day7}
+    ${working_time_2}=  Create Working Time  start_date=${start_day}  end_date=${None}   days=${days}  denominator=40.0
+    ${schedule}=  Create List  ${working_time_1}  ${working_time_2}
+    ${r}=   Add Working Times With Schedule  factory=${factory}
+    ...    agreement_id=${result}[agreement][agreement_id]  working_schedule=${schedule}
+    Log Dictionary  ${r}
+    Should Not Be Empty  ${r}[working_times]

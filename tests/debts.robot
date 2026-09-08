@@ -1,11 +1,8 @@
 *** Settings ***
 Documentation      Tests for debts with different manners of calculation
-Library            resources/test_helpers.py
+Resource           resources/wages.resource
 Library            resources/test_helpers_events.py
-Library            resources/test_helpers_wages.py
 Library            ExceptionTracebackListener.py   ${report_created}   ERROR
-Library            Collections
-
 
 *** Variables ***
 ${client}
@@ -99,9 +96,9 @@ Verify that a debt can be created for juridicalProcedure wageConfiscation and th
 I have created a company, an employee and a agreement
     ${wage_validation_end_date}=  Get Date  month=1  day=31
     ${c}=  Create Base Setup    client=${client}  prefix=tst   wage_validation_end_date=${wage_validation_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -109,7 +106,7 @@ I have created a company, an employee and a agreement
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
-    Set Suite Variable  ${wage_validation_end_date}  ${wage_validation_end_date}
+    Set Test Variable  ${wage_period_end_date}  ${wage_validation_end_date}
 
 I create a debt for the person with ${mannerOfCalculation} and juridicalProcedure ${juridicalProcedure}
     ${startDate}=  Get Date  month=1  day=1
@@ -142,7 +139,7 @@ I create a debt for the person with ${mannerOfCalculation} and ${juridicalProced
     Log Dictionary  ${debt}
 
 I create a debt for the person with ${mannerOfCalculation} and ${juridicalProcedure} and WageConfiscationState ${wageConfiscationState} with objected ${objected} and significationDate is ${significationDate} days before finalization date
-    ${signDate}=  Subtract Days  ${wage_validation_end_date}  ${significationDate}
+    ${signDate}=  Subtract Days  ${wage_period_end_date}  ${significationDate}
     ${startDate}=  Get Date  month=1  day=1
     ${debt_ess_reference}=  Random Reference  prefix=tstd
     ${debt}=  Create Debt For Person  client=${client}  person_ess_reference=${result}[person][person_ess_reference]
@@ -153,16 +150,6 @@ I create a debt for the person with ${mannerOfCalculation} and ${juridicalProced
     ...    significationDate=${signDate}
     ...    objected=${objected}
     Log Dictionary  ${debt}
-
-I finalize the wages for the employee
-    ${wage_period_end_date}=    Get Date   month=1   day=31
-    ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}   end_date=${wage_period_end_date}   start_date=${start_date}
-    Should Not Be Empty   ${r}   msg='Wage finalization failed'
-    Log Dictionary   ${r}
-    Set Suite Variable   ${event_result}   ${r}
-    ${r1}=  Get Wage Calculation Details   factory=${factory}   calculation_id=${event_result}[periods_processed][0][wageCalculationId]
-    Log Dictionary  ${r1}
-    Set Suite Variable  ${wage_result}  ${r1}
 
 The settlement event should contain the debt information with the onHold flag set to ${flag_value}
     ${settlement_events}=  Get Settlement Events For Person   client=${client}    

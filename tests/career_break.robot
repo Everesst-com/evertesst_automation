@@ -1,7 +1,7 @@
 *** Settings ***
 Documentation     Tests for Career Break scenarios.
-
-Resource       tests/resources/career_breaks.resource
+Resource       resources/wages.resource
+Resource       resources/career_breaks.resource
 Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
@@ -40,7 +40,7 @@ Verify that the progressive work resumption with medical absence is handled corr
     [Tags]  C_5789   CareerBreak   ProgressiveWorkResumption   WhiteCollar
     Given I have created a company, an employee and an agreement with progressive work resumption
     When I add the progressive work resumption to the agreement
-    Then I recalculate the wage
+    Then I wait for the wage calculation
     And The wage calculation should have a change in working hours
     ...  start_date=${start_date}  end_date=${end_date}
     ...  excluded_days=${excluded_days}  expected_fraction=40/40
@@ -50,7 +50,7 @@ Verify that the part-time credit leave is handled correctly in wage calculation
     [Tags]  C_10077   CareerBreak   PartTime   WhiteCollar
     Given I have created a company, an employee and an agreement with part-time parental leave
     When I add the part-time credit leave to the agreement
-    Then I recalculate the wage
+    Then I wait for the wage calculation
     And The wage calculation should have a change in working hours
     ...  start_date=${start_date}  end_date=${end_date}
     ...  excluded_days=${excluded_days}  expected_fraction=32/40
@@ -59,9 +59,9 @@ Verify that the part-time credit leave is handled correctly in wage calculation
 I have created a company, an employee and an agreement with part-time parental leave
     ${wage_period_end_date}=    Get Date   month=3   day=31
     ${c}=  Create Base Setup   client=${client}   prefix=evt   wage_validation_end_date=${wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${wage_period_end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -73,10 +73,10 @@ I have created a company, an employee and an agreement with part-time parental l
 I have created a company, an employee and an agreement with involuntary part-time work
     ${wage_period_end_date}=    Get Date   month=7   day=31
     ${c}=  Create Base Setup   client=${client}   prefix=ievt   wage_validation_end_date=${wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
+    Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${c}[1][wage_validation]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${wage_period_end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -88,9 +88,9 @@ I have created a company, an employee and an agreement with involuntary part-tim
 I have created a company, an employee and an agreement with progressive work resumption
     ${wage_period_end_date}=    Get Date   month=3   day=31
     ${c}=  Create Base Setup   client=${client}   prefix=pevt   wage_validation_end_date=${wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${wage_period_end_date}   ${wage_period_end_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${wage_period_end_date}   ${wage_period_end_date}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -98,11 +98,3 @@ I have created a company, an employee and an agreement with progressive work res
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
-
-I recalculate the wage 
-    ${r}=  Wait For Wage Calculation   factory=${factory}   setup=${result}   wage_period_end_date=${wage_period_end_date}
-    Log Dictionary   ${r}[1]
-    Log List   ${r}[0]
-    Should Not Be Empty   ${r}[0]
-    Should Not Be Empty   ${r}[1][details][0]
-    Set Test Variable  ${wage_results}  ${r}[0]

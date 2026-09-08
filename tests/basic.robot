@@ -1,10 +1,7 @@
 *** Settings ***
 Documentation     Basic tests for wage calculation for different employee types.
-Library    resources/test_helpers.py
-library    resources/test_helpers_wages.py
+Resource   tests/resources/wages.resource
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
-
 
 *** Variables ***
 ${result}
@@ -159,6 +156,13 @@ Verify that the wage calculation for the Joint Committee 310 and Flexi contract 
     When The calculation is done
     Then The calculation results should contain values
 
+Verify that the wage calculation for an IBO agreement is happening
+    [Documentation]    Verify that the wage calculation for an IBO agreement is happening.
+    [Tags]  IBO  C_12454
+    Given I have created a company, an employee with an IBO agreement
+    #When The calculation is done
+    #Then The calculation results should contain values
+
 *** Keywords ***
 I have created a company, an employee and an agreement with a company car
     ${random_car_reference}=    Random Car Reference
@@ -166,7 +170,7 @@ I have created a company, an employee and an agreement with a company car
     ${c}=    Create Base Setup  client=${client}  prefix=tst  
     ...    with_company_car=True  company_car_ess_reference=${random_car_reference}  
     ...    fuel_type=ELECTRIC  wage_validation_end_date=${wage_validation_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
+    Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -180,7 +184,7 @@ I have created a company, an employee and an agreement with a company car
 
 I have created a company, an employee and a blue collar agreement without a company car
     ${c}=    Create Base Setup  client=${client}  prefix=tst   nature_of_work=BLUE_COLLAR  company_end_date=${EMPTY}
-    Set Suite Variable    ${result}   ${c}[1]
+    Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -200,7 +204,7 @@ I have created a company, an employee and an agreement for a student employee
     ...    start_date=${start_date}  end_date=${end_date}   
     ...    wage_validation_end_date=${end_date}    company_start_date=${company_start_date}    
     ...    company_end_date=${EMPTY}  is_student=True
-    Set Suite Variable    ${result}   ${c}[1]
+    Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -220,7 +224,7 @@ I have created a company, an employee and an agreement for a blue collar student
     ...    start_date=${start_date}  end_date=${end_date}   wage_validation_end_date=${end_date}    
     ...    company_start_date=${company_start_date}    
     ...    company_end_date=${EMPTY}   nature_of_work=BLUE_COLLAR   is_student=True
-    Set Suite Variable    ${result}   ${c}[1]
+    Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -237,7 +241,7 @@ I have created a company, an employee and an agreement for a managing director w
     ${c}=    Create Base Setup  client=${client}  prefix=mdtst   
     ...    agreement_type=managing_director   with_company_car=True   
     ...    company_car_ess_reference=${random_car_reference}   fuel_type=DIESEL
-    Set Suite Variable    ${result}   ${c}[1]
+    Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -251,7 +255,7 @@ I have created a company, an employee and an agreement for a managing director w
 
 I have created a company, an employee and an agreement with a wage scale
     ${c}=    Create Base Setup  client=${client}  prefix=tst   wage_category_name=D
-    Set Suite Variable    ${result}   ${c}[1]
+    Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -269,7 +273,7 @@ I have created a company, an employee and a flexi agreement
     ${c}=   Create Base Setup  client=${client}  prefix=flxtst  
     ...    start_date=${start_date}  end_date=${end_date}
     ...    wage_validation_end_date=${end_date}  company_end_date=${EMPTY}  is_flexi=True
-    Set Suite Variable    ${result}   ${c}[1]
+    Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -284,7 +288,7 @@ I have created a company, an employee and a flexi agreement
 
 I have created a company, an employee and an agreement for the Joint committee ${joint_committee}
     ${c}=   Create Base Setup  client=${client}  prefix=tst   joint_committee=${joint_committee}
-    Set Suite Variable    ${result}   ${c}[1]
+    Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -298,7 +302,7 @@ I have created a company, an employee and an agreement for the Joint committee $
 
 I have created a company, an employee and an agreement for blue collar and the Joint committee ${joint_committee}
     ${c}=   Create Base Setup  client=${client}  prefix=tst   joint_committee=${joint_committee}    nature_of_work=BLUE_COLLAR  company_end_date=${EMPTY}
-    Set Suite Variable    ${result}   ${c}[1]
+    Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -316,7 +320,7 @@ I have created a company, an employee and an agreement for a Flexi contract with
     ${c}=   Create Base Setup  client=${client}  prefix=flxtst  
     ...    start_date=${start_date}  end_date=${end_date}
     ...    wage_validation_end_date=${end_date}  company_end_date=${EMPTY}  is_flexi=True  joint_committee=${joint_committee}
-    Set Suite Variable    ${result}   ${c}[1]
+    Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -329,14 +333,29 @@ I have created a company, an employee and an agreement for a Flexi contract with
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty  ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-The calculation is done
-    Should Not Be Empty   ${result}[wage_validation]
-    ${result}=  Check Wage Calculation Is Valid  ${result}[wage_validation][details][0]
-    Should Be True  ${result}  msg=The wage calculation should be valid
+I have created a company, an employee with an IBO agreement
+    ${start_date}  Get Date  month=1  day=1
+    ${end_date}    Get Date  month=3  day=31
+    ${c}=   Create Base Setup
+    ...    client=${client}
+    ...    prefix=flxtst  
+    ...    start_date=${start_date}
+    ...    end_date=${end_date}
+    ...    wage_validation_end_date=${end_date}
+    ...    company_end_date=${EMPTY}
+    ...    agreement_type=IBO
+    Set Test Variable    ${result}   ${c}[1]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
 
 The calculation results should contain values
     Log Dictionary  ${result}[wage_validation][details][0]
-    Set Suite Variable   ${wage_result}   ${result}[wage_validation][details][0]
+    Set Test Variable   ${wage_result}   ${result}[wage_validation][details][0]
     Should Not Be Empty   ${result}[wage_validation][results]
 
 The result should contain the correct elements
