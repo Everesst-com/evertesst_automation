@@ -222,7 +222,10 @@ class service:
                         #         ]
                         #     },
                         #     "applicableWorkTimeElementDefinitions": [
-                        #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                        #         {
+                        #             "definition": "string",
+                        #             "context": {}
+                        #         }
                         #     ]
                         # }
 
@@ -284,7 +287,10 @@ class service:
                             #         ]
                             #     },
                             #     "applicableWorkTimeElementDefinitions": [
-                            #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                            #         {
+                            #             "definition": "string",
+                            #             "context": {}
+                            #         }
                             #     ]
                             # }
 
@@ -350,6 +356,8 @@ class service:
                         #     ],
                         #     "dayLimitInService": 0,
                         #     "dayLimitOutOfService": 0,
+                        #     "baseAmountAlgorithm": "BASIC_WAGE",
+                        #     "baseAmountMultiplier": 0,
                         #     "referencePeriodData": {
                         #         "frequency": "YEARLY",
                         #         "baseAmount": 0.0,
@@ -369,6 +377,9 @@ class service:
                         #     ],
                         #     "notAssimilatedWorkTimeElements": [
                         #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                        #     ],
+                        #     "applicableWageElementDefinitionsBasedOnHourlyAmount": [
+                        #         "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                         #     ],
                         #     "workTimeAssimilationLimits": [
                         #         {
@@ -429,6 +440,8 @@ class service:
                             #     ],
                             #     "dayLimitInService": 0,
                             #     "dayLimitOutOfService": 0,
+                            #     "baseAmountAlgorithm": "BASIC_WAGE",
+                            #     "baseAmountMultiplier": 0,
                             #     "referencePeriodData": {
                             #         "frequency": "YEARLY",
                             #         "baseAmount": 0.0,
@@ -448,6 +461,9 @@ class service:
                             #     ],
                             #     "notAssimilatedWorkTimeElements": [
                             #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                            #     ],
+                            #     "applicableWageElementDefinitionsBasedOnHourlyAmount": [
+                            #         "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                             #     ],
                             #     "workTimeAssimilationLimits": [
                             #         {
@@ -718,6 +734,7 @@ class service:
                         #     ],
                         #     "dayLimitInService": 0,
                         #     "dayLimitOutOfService": 0,
+                        #     "baseAmountPercentage": 0.0,
                         #     "referencePeriodData": {
                         #         "referencePeriodStartMonthOffset": 0,
                         #         "referencePeriodLength": 0,
@@ -732,7 +749,10 @@ class service:
                         #     "notAssimilatedWorkTimeElements": [
                         #         "ADDITIONAL_HOURS_PARTTIME_WORK"
                         #     ],
-                        #     "basicWageFullTimeWageElements": [
+                        #     "applicableWageElementDefinitionsBasedOnFullTimeAmount": [
+                        #         "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
+                        #     ],
+                        #     "applicableWageElementDefinitionsBasedOnResult": [
                         #         "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                         #     ],
                         #     "workTimeAssimilationLimits": [
@@ -794,6 +814,7 @@ class service:
                             #     ],
                             #     "dayLimitInService": 0,
                             #     "dayLimitOutOfService": 0,
+                            #     "baseAmountPercentage": 0.0,
                             #     "referencePeriodData": {
                             #         "referencePeriodStartMonthOffset": 0,
                             #         "referencePeriodLength": 0,
@@ -808,7 +829,10 @@ class service:
                             #     "notAssimilatedWorkTimeElements": [
                             #         "ADDITIONAL_HOURS_PARTTIME_WORK"
                             #     ],
-                            #     "basicWageFullTimeWageElements": [
+                            #     "applicableWageElementDefinitionsBasedOnFullTimeAmount": [
+                            #         "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
+                            #     ],
+                            #     "applicableWageElementDefinitionsBasedOnResult": [
                             #         "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                             #     ],
                             #     "workTimeAssimilationLimits": [
@@ -845,6 +869,99 @@ class service:
                     )
 
             class eco_voucher:
+                class by_id:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v1/wage-concept/eco-voucher/{id}
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v1/wage-concept/eco-voucher/{id}').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "baseVersionId": {
+                        #         "value": "string"
+                        #     },
+                        #     "period": {
+                        #         "startDate": "string",
+                        #         "endDate": "string",
+                        #         "open": true,
+                        #         "closed": true,
+                        #         "openStarted": true,
+                        #         "openEnded": true
+                        #     },
+                        #     "referencePeriodData": {
+                        #         "referencePeriodStartMonthOffset": 0,
+                        #         "referencePeriodLength": 0,
+                        #         "calculationMonth": 0
+                        #     },
+                        #     "activeWorkTimeElements": [
+                        #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                        #     ],
+                        #     "unlimitedAssimilatedWorkTimeElements": [
+                        #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                        #     ],
+                        #     "notAssimilatedWorkTimeElements": [
+                        #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                        #     ]
+                        # }
+
+                    class deviate:
+                        @staticmethod
+                        async def post(client, id, data=None) -> dict:
+                            """
+                            POST /v1/wage-concept/eco-voucher/{id}/deviate
+                            Path params: id (required)
+                            """
+                            path_params = {
+                                'id': id,
+                            }
+                            url = (service.BASE_PATH + '/v1/wage-concept/eco-voucher/{id}/deviate').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'POST', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "baseVersionId": {
+                            #         "value": "string"
+                            #     },
+                            #     "configurationLevel": {
+                            #         "level": "string",
+                            #         "jointCommittee": "string",
+                            #         "companyId": "string"
+                            #     },
+                            #     "period": {
+                            #         "startDate": "string",
+                            #         "endDate": "string",
+                            #         "open": true,
+                            #         "closed": true,
+                            #         "openStarted": true,
+                            #         "openEnded": true
+                            #     },
+                            #     "referencePeriodData": {
+                            #         "referencePeriodStartMonthOffset": 0,
+                            #         "referencePeriodLength": 0,
+                            #         "calculationMonth": 0
+                            #     },
+                            #     "activeWorkTimeElements": [
+                            #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                            #     ],
+                            #     "unlimitedAssimilatedWorkTimeElements": [
+                            #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                            #     ],
+                            #     "notAssimilatedWorkTimeElements": [
+                            #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                            #     ]
+                            # }
+
                 @staticmethod
                 async def get(client, level, joint_committee=None, company_id=None, data=None) -> dict:
                     """
@@ -1323,21 +1440,17 @@ class service:
 
         class wage_element:
             @staticmethod
-            async def get(client, level, joint_committee=None, company_id=None, data=None) -> dict:
+            async def get(client, company_id=None, data=None) -> dict:
                 """
                 GET /test-support/wage-element
-                Query params: level (required), jointCommittee (optional), companyId (optional)
+                Query params: companyId (optional)
                 """
                 url = service.BASE_PATH + '/test-support/wage-element'
                 query_params = {
-                    'level': level,
-                    'jointCommittee': joint_committee,
                     'companyId': company_id,
                 }
                 # Remove optional query params with None
                 query_params = {k: v for k, v in query_params.items() if v is not None} or None
-                if level is None:
-                    raise ValueError('Query parameter "level" is required')
                 return await client.request(
                     'GET', url, json=data, params=query_params,
                 )

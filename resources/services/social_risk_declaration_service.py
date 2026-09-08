@@ -1266,10 +1266,10 @@ class service:
 
         class declaration_overviews:
             @staticmethod
-            async def get(client, ssin=None, company_ess_reference=None, scenario_subrisks=None, status=None, page=None, size=None, data=None) -> dict:
+            async def get(client, error_filter, ssin=None, company_ess_reference=None, scenario_subrisks=None, status=None, page=None, size=None, data=None) -> dict:
                 """
                 GET /v1/declaration-overviews
-                Query params: ssin (optional), companyEssReference (optional), scenarioSubrisks (optional), status (optional), page (optional), size (optional)
+                Query params: ssin (optional), companyEssReference (optional), scenarioSubrisks (optional), status (optional), errorFilter (required), page (optional), size (optional)
                 """
                 url = service.BASE_PATH + '/v1/declaration-overviews'
                 query_params = {
@@ -1277,14 +1277,29 @@ class service:
                     'companyEssReference': company_ess_reference,
                     'scenarioSubrisks': scenario_subrisks,
                     'status': status,
+                    'errorFilter': error_filter,
                     'page': page,
                     'size': size,
                 }
                 # Remove optional query params with None
                 query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                if error_filter is None:
+                    raise ValueError('Query parameter "errorFilter" is required')
                 return await client.request(
                     'GET', url, json=data, params=query_params,
                 )
+
+            class internal_error_reasons:
+                @staticmethod
+                async def get(client, data=None) -> dict:
+                    """
+                    GET /v1/declaration-overviews/internal-error-reasons
+                    """
+                    url = service.BASE_PATH + '/v1/declaration-overviews/internal-error-reasons'
+                    query_params = None
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
 
             class chain_predecessors:
                 class by_chain_id:

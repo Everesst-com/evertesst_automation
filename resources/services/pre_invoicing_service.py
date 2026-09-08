@@ -61,6 +61,24 @@ class service:
                         'GET', url, json=data, params=query_params,
                     )
 
+        class migration:
+            class migrate_all_empty_wage_calculations:
+                @staticmethod
+                async def post(client, force=None, data=None) -> dict:
+                    """
+                    POST /test-support/migration/migrate-all-empty-wage-calculations
+                    Query params: force (optional)
+                    """
+                    url = service.BASE_PATH + '/test-support/migration/migrate-all-empty-wage-calculations'
+                    query_params = {
+                        'force': force,
+                    }
+                    # Remove optional query params with None
+                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+
         class integration_events:
             class publish:
                 @staticmethod
@@ -124,6 +142,23 @@ class service:
                 """
                 url = service.BASE_PATH + '/migration/migrate-allocation-rules'
                 query_params = None
+                return await client.request(
+                    'POST', url, json=data, params=query_params,
+                )
+
+        class migrate_all_empty_wage_calculations:
+            @staticmethod
+            async def post(client, force=None, data=None) -> dict:
+                """
+                POST /migration/migrate-all-empty-wage-calculations
+                Query params: force (optional)
+                """
+                url = service.BASE_PATH + '/migration/migrate-all-empty-wage-calculations'
+                query_params = {
+                    'force': force,
+                }
+                # Remove optional query params with None
+                query_params = {k: v for k, v in query_params.items() if v is not None} or None
                 return await client.request(
                     'POST', url, json=data, params=query_params,
                 )
