@@ -1,3 +1,4 @@
+import logging
 import json
 import re
 from pathlib import Path
@@ -164,6 +165,7 @@ def process_report(report_dir: Path, report_date: str, suite_id: int, testrail: 
 
 
 if __name__ == '__main__':
+    logging.basicConfig(level=logging.INFO)
     custom_theme = Theme (
         {"info": "bold cyan", "warning": "magenta", "danger": "bold red"}
     )
