@@ -3,7 +3,7 @@ import time
 import json
 import logging
 from typing import List, Dict
-from pulsar import Timeout, ConsumerType, InitialPosition, PulsarException
+from pulsar import Timeout, ConsumerType, InitialPosition, PulsarException, MessageId
 from resources.api.pulsar.pulsar_events import pulsar_events
 from resources.api.pulsar.pulsar_client import PulsarClient
 
@@ -52,6 +52,54 @@ def close_pulsar_client(pulsar_client: PulsarClient) -> None:
     This will close the client
     """
     pulsar_client.close()
+
+def read_pulsar_message(
+    pulsar_client: PulsarClient,
+    env: str,
+    event: str,
+    ess_reference: str,
+    timeout_milliseconds: int = 500,
+) -> List[Dict]:
+    """
+    Helper to read the pulsar messages using a reader
+    """
+    if not pulsar_client.is_open:
+        logger.info("Client was not open opening client")
+        pulsar_client.open()
+
+    events = []
+    supported_events = pulsar_events()
+    pulsar_event = supported_events.get_event_version(event=event)
+    if not pulsar_event:
+        logger.error(f"No version found for event: {event}")
+        return []
+    logger.debug(f"Trying to connect to Pulsar for env: {env} and event: {pulsar_event}")
+    full_topic = f"persistent://serviceBrokerPublic/{env}.pulsar-public-instance/{pulsar_event}"
+    reader = pulsar_client.reader(full_topic, start_message_id=MessageId.earliest)
+    while reader.has_message_available():
+        try:
+            msg = reader.read_next(timeout_milliseconds)
+        except Timeout:
+            logger.info(
+                f"No more messages within {timeout_milliseconds} ms window."
+            )
+            break
+        try:
+            payload = json.loads(msg.data().decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            payload = msg.data().hex()
+        if event and not payload.get("@type", "").startswith(event):
+            continue
+        if matching_keys(payload, ess_reference):
+            events.append({
+                "topic": pulsar_event,
+                "event": event,
+                "message_id": str(msg.message_id()),
+                "publish_time": epoch_ms_to_utc(msg.publish_timestamp()),
+                "payload": payload,
+                "properties": msg.properties()
+            })
+    return events
 
 def pulsar_event_reader(
     pulsar_client: PulsarClient,

@@ -53,3 +53,14 @@ The pulsar ${event} events should contain data for the reference ${ess_reference
     ...    timeout_seconds=${timeout_sec}  timeout_milliseconds=${timeout_milliseconds}
     Log List  ${events}
     Set Suite Variable  ${events}  ${events}
+
+The pulsar ${event} event should contain data with reference ${reference}
+    [Arguments]  ${timeout_milliseconds}=700 
+    ${events}=   Read Pulsar Message
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event=${event}
+    ...    ess_reference=${reference}
+    ...    timeout_milliseconds=${timeout_milliseconds}
+    Log List  ${events}
+    Set Suite Variable  ${events}  ${events}
