@@ -22,36 +22,36 @@ Verify that the Onboarding process with a Person is working correctly and is gen
     [Documentation]    This test case verifies the onboarding process with a person
     [Tags]    onboarding    C_12232   Regression
     Given I have created a company, an employee and an agreement using the person onboarding
-    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
-    And The pulsar ContractValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
-    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
-    And The pulsar PersonValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
-    And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar CompanyOnboardingApprovedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
+    And The pulsar ContractValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
+    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
+    And The pulsar PersonValidatedPublicEvent event should contain data with reference ${result}[person][person_ess_reference]
+    And The pulsar StructuralEmployeeAgreementValidatedPublicEvent event should contain data with reference ${result}[person][person_ess_reference]
     When The calculation is done
-    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  timeout_seconds=10  break_on_first_occurrence=${True}
-    And The pulsar BasicWagesValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
-    And The pulsar ImposedGrossWageElementsValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar WageCalculationCalculatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]  timeout_milliseconds=800
+    And The pulsar BasicWagesValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
+    And The pulsar ImposedGrossWageElementsValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     Then I finalize the wages for the employee
-    And The pulsar PayslipCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
-    And The pulsar VacationBalanceCalculatedForEmployeePublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
-    And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][person_ess_reference]
+    And The pulsar VacationBalanceCalculatedForEmployeePublicEvent event should contain data with reference ${result}[person][person_ess_reference]
+    And The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
 
 Verify that onboarding with a person also works for a person with a flexi contract
     [Documentation]    This test case verifies the onboarding process with a person for a flexi contract
     [Tags]  onboarding  flexi  C_12234  Regression
     Given I have created a company, an employee and an agreement using the person onboarding with a flexi contract
-    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
-    And The pulsar ContractValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
-    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
-    And The pulsar PersonValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
-    And The pulsar OccasionalEmployeeAgreementValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar CompanyOnboardingApprovedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
+    And The pulsar ContractValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
+    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
+    And The pulsar PersonValidatedPublicEvent event should contain data with reference ${result}[person][person_ess_reference]
+    And The pulsar OccasionalEmployeeAgreementValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     When The calculation is done
-    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  timeout_seconds=10  break_on_first_occurrence=${True}
-    And The pulsar BasicWagesValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar WageCalculationCalculatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]  timeout_milliseconds=800
+    And The pulsar BasicWagesValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     Then I finalize the wages for the employee
-    And The pulsar PayslipCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
-    And The pulsar VacationBalanceCalculatedForEmployeePublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
-    And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][person_ess_reference]
+    And The pulsar VacationBalanceCalculatedForEmployeePublicEvent event should contain data with reference ${result}[person][person_ess_reference]
+    And The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
 
 *** Keywords ***
 I have created a company, an employee and an agreement using the person onboarding
