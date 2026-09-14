@@ -40,6 +40,7 @@ Verify that there will be an error event when there is an incorrect reimbursemen
     When I set an incorrect reimbursement amount for the occasional employee
     Then an error event is created internally
     And The pulsar event ReimbursementsValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
+
 Verify that there will be an error event when there is an invalid paid expenses amount
     [Documentation]    Verify that an error event is created when there is an invalid paid expenses amount.
     [Tags]  C_5823   TODO   OccasionalEmployee  Pulsar  PaidExpensesValidatedPublicEvent
@@ -65,7 +66,7 @@ Verify that there will be an error event when there is a non-recurrent definitio
     And The pulsar event NonRecurrentResultRelatedBonusesValidatedPublicEvent is created for ${agreement_reference} checking on error DEFINITION
 
 Verify that there will be an error event when there is an invalid termination reason
-    Skip  msg="Currently not possible"
+    Skip  msg="You can not set the Termination reason when terminating this agreement type"
     [Documentation]    Verify that an error event is created when there is an invalid termination reason.
     [Tags]  C_5826   TODO   OccasionalEmployee
     Given I have created a company and an agreement for an occasional employee
@@ -189,7 +190,7 @@ I set an invalid termination reason for the occasional employee
     Should Be Equal As Integers  ${r.status}   204
 
 I set an invalid joint committee for the occasional employee
-    ${r}=  Set Incorrect Joint Committee For Agreement  client=${client}   setup=${setup}
+    ${r}=  Set Incorrect Joint Committee For IBO Agreement  client=${client}   setup=${setup}
     Should Be Equal As Integers  ${r.status}   204
 
 I set an invalid imposed gross wage for the occasional employee

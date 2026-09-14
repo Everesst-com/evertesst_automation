@@ -26,6 +26,32 @@ The pulsar event ${event_type} is created for ${entity_id} checking on error ${k
     ${length}=  Get Length  ${result}
     Should Be True   ${length} > 0  msg="No validation error found for: ${key_to_check}"
 
+The pulsar event ${event_type} is created for ${entity_id} checking on error ${key_to_check} and ${other_key_to_check}
+    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}
+    Should Not Be Empty  ${events}  msg="No event ${event_type} found for ${entity_id}"
+    ${length}=  Get Length  ${events}
+    Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
+    ${result}=  Find In Todo Event  todo_events=${events}  ess_ref=${entity_id}  validation_err=${key_to_check}
+    Log Dictionary  ${result}
+    ${length}=  Get Length  ${result}
+    Should Be True   ${length} > 0  msg="No validation error found for: ${key_to_check}"
+    ${result}=  Find In Todo Event  todo_events=${events}  ess_ref=${entity_id}  validation_err=${other_key_to_check}
+    Log Dictionary  ${result}
+    ${length}=  Get Length  ${result}
+    Should Be True   ${length} > 0  msg="No validation error found for: ${other_key_to_check}"
+
+The pulsar event ${event} is created for ${entity_id} checking on all errors
+    [Arguments]  ${timeout_milliseconds}=700 
+    ${events}=   Read Pulsar Message
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event=${event}
+    ...    ess_reference=${entity_id}
+    ...    timeout_milliseconds=${timeout_milliseconds}
+    Should Not Be Empty  ${events}  msg="No event ${event} found for ${entity_id}"
+    Log List  ${events}
+
+
 The pulsar ${event} events should contain data for the company with reference ${company_ess_reference}
     [Arguments]  ${timeout_milliseconds}=700   ${timeout_seconds}=2  ${break_on_first_occurrence}=${False}
     ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  
