@@ -68,7 +68,7 @@ Verify that there will be an error event per error when multiple errors are pres
     When There are multiple errors for the employee
     Then an error event is created internally
     And The pulsar event PersonValidatedPublicEvent is created for ${person_id} checking all errors
-    
+
 *** Keywords ***
 I have a created an employee
     ${c}=    Create Basic Person   client=${client}

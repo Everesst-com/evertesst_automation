@@ -157,11 +157,12 @@ Verify that the wage calculation for the Joint Committee 310 and Flexi contract 
     Then The calculation results should contain values
 
 Verify that the wage calculation for an IBO agreement is happening
+    Skip  msg="IBO is not enabled yet"
     [Documentation]    Verify that the wage calculation for an IBO agreement is happening.
     [Tags]  IBO  C_12454
     Given I have created a company, an employee with an IBO agreement
-    #When The calculation is done
-    #Then The calculation results should contain values
+    When The calculation is done
+    Then The calculation results should contain values
 
 *** Keywords ***
 I have created a company, an employee and an agreement with a company car

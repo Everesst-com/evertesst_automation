@@ -63,12 +63,6 @@ I add a performance with code ${code}
     ${wage_period_end_date}=  Get End Of Month  ${start_of_illness}
     Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
-#I finalize the wages for the employee
-#    ${wage_period_end_date}=  Get End Of Month  ${start_of_illness}
-#    ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_of_illness}
-#    Should Not Be Empty  ${r}   msg='Wage finalization failed'
-#    Log Dictionary  ${r}
-
 The Social risk declaration should contain the ZIMA001 with the risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}

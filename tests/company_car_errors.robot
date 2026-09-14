@@ -22,15 +22,23 @@ ${events}
 Verify that there will be an error event when a company car has an invalid license plate
     [Documentation]    Verify that an error event is created when a company car has an invalid license plate.
     [Tags]  C_5790  TODO  Regression  Pulsar  CompanyCar  CompanyCarValidatedPublicEvent
-    Given I have created a company and a agreement
+    Given I have created a company and an agreement
     When I set an invalid license plate for the company car
     Then an error event is created internally
     And The pulsar event CompanyCarValidatedPublicEvent is created for ${car_reference} checking on error LICENSE_PLATE
 
+Verify that there will be an error event when a company car has negative values
+    [Documentation]    Verify that an error event is created when a company car has negative values
+    [Tags]  C_12867  TODO  Regression  Pulsar  CompanyCar  CompanyCarValidatedPublicEvent
+    Given I have created a company and an agreement
+    When I set negative values for the company car
+    Then an error event is created internally
+    And The pulsar event CompanyCarValidatedPublicEvent is created for ${car_reference} checking on error CARBON_DIOXIDE and CATALOG_VALUE
+
 Verify that there will be an error event when there is an incorrect car usage
     [Documentation]    Verify that an error event is created when there is an incorrect car usage.
     [Tags]  C_5791  TODO  Pulsar  CompanyCar  AssignedCompanyCarsValidatedPublicEvent
-    Given I have created a company and a agreement
+    Given I have created a company and an agreement
     When I set an incorrect car usage for the company car
     Then an error event is created internally
     And The pulsar event AssignedCompanyCarsValidatedPublicEvent is created for ${car_reference} checking on error USAGE
@@ -52,7 +60,7 @@ Verify that there will be an error event when there is a company car assigned to
     And The pulsar event AssignedCompanyCarsValidatedPublicEvent is created for ${car_reference} checking on error TYPE_OF_WAGE_CALCULATION
 
 *** Keywords ***
-I have created a company and a agreement
+I have created a company and an agreement
     ${c}=  Create Basic Agreement Setup   client=${client}
     Set Test Variable    ${setup}   ${c}[1]
     Set Test Variable    ${factory}  ${c}[0]
@@ -69,6 +77,10 @@ I have created a company and a agreement
 
 I set an invalid license plate for the company car
     ${r}=  Set Incorrect Company Car License Plate  client=${client}   company_car_id=${car_id}
+    Should Be Equal As Integers  ${r.status}   204
+
+I set negative values for the company car
+    ${r}=  Set Negative Values Company Car  client=${client}  company_car_id=${car_id}
     Should Be Equal As Integers  ${r.status}   204
 
 I set an incorrect car usage for the company car

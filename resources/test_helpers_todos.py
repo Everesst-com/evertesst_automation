@@ -1,6 +1,6 @@
 import logging
 import secrets
-from typing import Dict
+from typing import Dict, Literal
 from libraries.factory import BuilderFactory
 from resources.utils.date_helpers import get_date
 from resources.services.employer_employee_service import service as EmployerEmployeeService
@@ -53,13 +53,17 @@ async def create_basic_person(client) -> Dict:
 
     return factory, person, company
 
-async def create_basic_agreement_setup(client, agreement_type: str = "employee", is_flexi: bool = False) -> Dict:
+async def create_basic_agreement_setup(
+    client,
+    agreement_type: Literal["employee", "managing_director", "IBO"] = "employee",
+    is_flexi: bool = False
+) -> Dict:
     """
     Create a basic agreement setup for TODO testing.
     
     Args:
         client: Test client
-        agreement_type: Type of agreement ("employee" or "managing_director")
+        agreement_type: Type of agreement ("employee", "managing_director" or IBO)
         is_flexi: Whether this is a flexi worker
         
     Returns:
@@ -77,8 +81,7 @@ async def create_basic_agreement_setup(client, agreement_type: str = "employee",
         global_end_date="",
         skip_if_exists=True,
     )
-
-    prefix = "fltst" if is_flexi else "mdtst" if agreement_type == "managing_director" else "wtst"
+    prefix = "fltst" if is_flexi else "mdtst" if agreement_type == "managing_director" else "ibtst" if agreement_type == "IBO"  else "wtst"
     fuel_type = "DIESEL" if agreement_type == "managing_director" else "ELECTRIC"
     logger.info(f'Will create agreement setup with Agreement Type: {agreement_type}, Is Flexi: {is_flexi}')
     setup = await factory.create_full_setup(
@@ -200,7 +203,7 @@ async def set_negative_values_company_car(client, company_car_id:str):
     response = await EmployerEmployeeService.v2.company_cars.by_id.put(
         client, company_car_id,
         data={
-            "licensePlate": "2-GGD-955", "carbonDioxide": -1, "catalogValue": -1,    "fuelType": "DIESEL",
+            "licensePlate": "2-GGD-955", "carbonDioxide": -1, "catalogValue": -1, "fuelType": "DIESEL",
             "firstRegistrationDate": get_date(month=1, day=1), "purchaseDate": get_date(month=1, day=1),
             "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
             "poolCar": False, "lightCommercialVehicle": False
@@ -462,8 +465,17 @@ async def set_incorrect_termination_reason_for_occasional_agreement(client, setu
     })
     return response
 
-async def set_incorrect_joint_committee_for_agreement(client, setup:Dict, jointCommittee:str|None = None):
-    """This function will set an incorrect joint committee for an agreement"""
+async def set_incorrect_joint_committee_for_structural_agreement(client, setup:Dict, jointCommittee:str|None = None):
+    """This function will set an incorrect joint committee for a structural agreement"""
+    response = await put_agreement_data(client, setup, "employment_information", {
+        "natureOfWork": "WHITE_COLLAR", "nssoWorkerCode": "495",
+        "nssoEmployerClassCode": "010", "jointCommittee": jointCommittee, "retired": False,
+        "salesRepresentative": False
+    })
+    return response
+
+async def set_incorrect_joint_committee_for_IBO_agreement(client, setup:Dict, jointCommittee:str|None = None):
+    """This function will set an incorrect joint committee for a IBO agreement"""
     response = await put_agreement_data(client, setup, "employment_information", {
         "natureOfWork": "WHITE_COLLAR", "nssoWorkerCode": "495",
         "nssoEmployerClassCode": "010", "jointCommittee": jointCommittee, "retired": False
@@ -550,6 +562,19 @@ async def set_incorrect_termination_reason_for_agreement(client, setup:Dict):
     })
     return response
 
+async def set_incorrect_termination_reason_for_ibo(client, setup: Dict):
+    """This will set an incorrect termination reason for the IBO agreement"""
+    response = await put_agreement_data(client, setup, "individual_vocational_training_defined_employment_period", {
+        "individualVocationalTrainingDefinedEmploymentPeriod": {
+            "@type": "contractualPeriodTermination",
+            "termination": {
+                "@type": "structuralEmploymentPeriodTermination",
+                "date": get_date(month=1, day=31), "reason": ""
+            }
+        }
+    })
+    return response
+
 async def set_incorrect_allowance_type_for_agreement(client, setup:Dict):
     """This function will set an incorrect allowance type for an agreement"""
     response = await put_agreement_data(client, setup,
@@ -604,6 +629,8 @@ async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
         service_path = EmployerEmployeeService.v2.occasional_employee_agreements
     elif agreement_type.upper() == "MANAGING_DIRECTOR":
         service_path = EmployerEmployeeService.v2.managing_director_agreements
+    elif agreement_type == "IBO":
+        service_path = EmployerEmployeeService.v2.individual_vocational_training_agreements
     else:
         service_path = EmployerEmployeeService.v2.structural_employee_agreements
 
