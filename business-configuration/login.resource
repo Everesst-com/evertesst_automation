@@ -1,5 +1,6 @@
 *** Settings ***
 Library     Browser
+Library     ScreenCapLibrary
 Library     Collections
 Variables   credentials.yaml
 
@@ -41,3 +42,7 @@ Login as dev
     Fill Text  ${element}  dev1
     ${element}=  Get Element  id=kc-login
     Click  ${element}
+
+Test evidence
+   Set Screenshot Directory  path=ui-results
+   ScreenCapLibrary.Take Screenshot
