@@ -9,8 +9,10 @@ from robot.result.model import TestCase, Keyword
 from rich.prompt import Prompt
 from rich.console import Console
 from rich.theme import Theme
-from resources.api.testrailAPI import TestRailAPI
+from resources.api.testrailAPI import TestRailAPI, APIError
 from resources.config.loader import ConfigLoader
+
+logger = logging.getLogger(__name__)
 
 class ReportToTestRailException(Exception):
     def __init__(self,msg:str):
@@ -61,7 +63,7 @@ def load_entities_block(entity_report_dir: Path, test_name: str) -> str:
                 lines.append(f"  {line}")
             lines.append("")
         return "\n".join(lines)
-    except Exception as e:
+    except json.JSONDecodeError as e:
         return f"Created Entities:\n  (failed to load: {e})"
 
 class MyResultVisitor(ResultVisitor):
@@ -127,6 +129,76 @@ class MyResultVisitor(ResultVisitor):
 RESULTS_SUITE_ID = 31
 UI_RESULTS_SUITE_ID = 37
 
+# Screenshots dropped next to the UI output.xml, named after the test that
+# produced them, e.g. "Verify that OPERATOR can download Basisloon_1.png".
+ATTACHMENT_EXTENSION = ".png"
+ATTACHMENT_SUFFIX_PATTERN = re.compile(r"_(\d+)$")
+
+
+def find_attachment(attachment_dir: Path, test_name: str) -> Path | None:
+    """Return the attachment belonging to a test, highest number wins.
+
+    Matches `<test name>.png` and `<test name>_<number>.png`. The unnumbered
+    file counts as number 0, so it is only used when no numbered file exists.
+    Returns None when the test has no attachment.
+    """
+    if not attachment_dir.exists():
+        return None
+
+    candidates: List[tuple[int, Path]] = []
+    for path in attachment_dir.glob(f"*{ATTACHMENT_EXTENSION}"):
+        stem = path.stem
+        if stem == test_name:
+            candidates.append((0, path))
+            continue
+        if not stem.startswith(test_name):
+            continue
+        match = ATTACHMENT_SUFFIX_PATTERN.fullmatch(stem[len(test_name):])
+        if match:
+            candidates.append((int(match.group(1)), path))
+
+    if not candidates:
+        return None
+
+    # max() on the number, so _10 beats _9 (a plain sort on the name would not)
+    return max(candidates, key=lambda candidate: candidate[0])[1]
+
+
+def report_results_with_attachments(
+    testrail: TestRailAPI,
+    run_id: int,
+    attachment_dir: Path,
+    case_info_list: List[Dict]
+) -> None:
+    """Report results one case at a time and attach the test's screenshot.
+
+    Results are posted per case (rather than in one batch) because only
+    `add_result_for_case` returns the result id that
+    `add_attachment_to_result/{result_id}` needs. Failures are logged and
+    skipped so one bad case cannot block the rest of the run.
+    """
+    for case_info in case_info_list:
+        case_id = case_info.get('case_id')
+        if case_id is None:
+            logger.warning(f"Skipping '{case_info['name']}': no C_ tag found, cannot map to a TestRail case")
+            continue
+
+        try:
+            result = testrail.add_result_for_single_case(run_id, case_id, case_info)
+        except APIError as e:
+            logger.warning(f"Failed to report result for case C{case_id} ('{case_info['name']}'): {e}")
+            continue
+
+        attachment = find_attachment(attachment_dir, case_info['name'])
+        if attachment is None:
+            continue
+
+        try:
+            testrail.add_attachment_to_result(result['id'], attachment)
+            print(f"Attached {attachment.name} to result {result['id']} (case C{case_id})")
+        except APIError as e:
+            logger.warning(f"Failed to attach {attachment.name} to result {result['id']}: {e}")
+
 
 def find_report_matches(report_dir: Path, report_date: str) -> List[Path]:
     """Return output-{date}-*.xml matches for a given report directory."""
@@ -135,8 +207,19 @@ def find_report_matches(report_dir: Path, report_date: str) -> List[Path]:
     return list(report_dir.glob(f'output-{report_date}-*.xml'))
 
 
-def process_report(report_dir: Path, report_date: str, suite_id: int, testrail: TestRailAPI, project_id: int = 1) -> None:
-    """Parse the output.xml in report_dir, extract case IDs, and report results to TestRail for the given suite_id."""
+def process_report(
+    report_dir: Path,
+    report_date: str,
+    suite_id: int,
+    testrail: TestRailAPI,
+    project_id: int = 1,
+    upload_attachments: bool = False
+) -> None:
+    """Parse the output.xml in report_dir, extract case IDs, and report results to TestRail for the given suite_id.
+
+    When `upload_attachments` is True, results are posted per case and any
+    matching `.png` in `report_dir` is attached to the result.
+    """
     matches = find_report_matches(report_dir, report_date)
 
     if len(matches) > 1:
@@ -159,6 +242,13 @@ def process_report(report_dir: Path, report_date: str, suite_id: int, testrail: 
             case['case_id'] = int(case_id[2:])
     run = testrail.create_test_run(project_id, suite_id, name=f"Automated Test Run_{report_date}", include_all=False, case_ids=case_ids)
     print(f"Created test run in TestRail with ID: {run}")
+
+    if upload_attachments:
+        # Per-case reporting: needed to get a result id for the attachments
+        report_results_with_attachments(testrail, run['id'], report_dir, case_info_list)
+        print(f"Reported test results and attachments to TestRail for run {run['id']}")
+        return
+
     #Will report results to the created run, mapping test cases by their case_id
     test_reported = testrail.add_result_for_case(run_id=run['id'], test_case_info=case_info_list)
     print(f"Reported test results to TestRail: {test_reported}")
@@ -193,4 +283,4 @@ if __name__ == '__main__':
         process_report(results_dir, report_date, suite_id=RESULTS_SUITE_ID, testrail=testrail)
 
     if ui_results_matches:
-        process_report(ui_results_dir, report_date, suite_id=UI_RESULTS_SUITE_ID, testrail=testrail)
+        process_report(ui_results_dir, report_date, suite_id=UI_RESULTS_SUITE_ID, testrail=testrail, upload_attachments=True)

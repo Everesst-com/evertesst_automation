@@ -96,3 +96,4 @@ Wagecodes should be visible
     Wait For Elements State    role=columnheader[name="Definitie"]    visible    timeout=5s
     Wait For Elements State    role=columnheader[name="Code"]    visible    timeout=5s
     Wait For Elements State    role=columnheader[name="Omschrijvingen"]    visible    timeout=5s
+    Test evidence  ${TEST_NAME}

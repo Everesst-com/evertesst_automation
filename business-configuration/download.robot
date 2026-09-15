@@ -54,5 +54,6 @@ I fill in the agreement id
 I can download the active configurations
     ${download}=    Download    [data-testid="get-wage-concept-configuration-bundle-policies-search-button"]
     Should Not Be Empty    ${download}
+    Test evidence  ${TEST_NAME}
 
 

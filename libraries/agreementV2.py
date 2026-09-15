@@ -185,7 +185,7 @@ class AgreementV2:
     IBO_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE = {
         "period": {"startDate": "", "endDate": ""},
         "imposedGrossWageElements": [
-            {"code": "REMUNERATION_IVT", "period": {"startDate": "", "endDate": ""}, "baseAmount": 200},
+            {"code": "3295", "period": {"startDate": "", "endDate": ""}, "baseAmount": 1500},
         ]
     }
 

@@ -39,3 +39,4 @@ I change the ecocheque company settings
 The ecocheque settings are visible
     Wait For Elements State    text=Ecocheque    visible    timeout=5s
     Wait For Elements State    text=200    visible    timeout=5s
+    Test evidence  ${TEST_NAME}

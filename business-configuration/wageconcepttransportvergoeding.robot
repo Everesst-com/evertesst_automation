@@ -78,3 +78,4 @@ I cannot save the changes
     ${visible}=    Run Keyword And Return Status
     ...    Wait For Elements State    ${save_button}    disabled    timeout=5s
     Should Be True    ${visible}    msg=save button should not be clickable
+    Test evidence  ${TEST_NAME}

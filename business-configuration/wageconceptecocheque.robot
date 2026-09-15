@@ -34,3 +34,4 @@ Afwijken should not be clickable
     ${visible}=    Run Keyword And Return Status
     ...    Wait For Elements State    [data-testid="wage-concept-edit-deviate-button"]    disabled    timeout=5s
     Should Be True    ${visible}    msg=Afwijken button should not be clickable for Ecocheque
+    Test evidence  ${TEST_NAME}

@@ -44,5 +44,6 @@ Login as dev
     Click  ${element}
 
 Test evidence
-   Set Screenshot Directory  path=ui-results
-   ScreenCapLibrary.Take Screenshot
+    [Arguments]  ${test}
+    Set Screenshot Directory  path=ui-results
+    ScreenCapLibrary.Take Screenshot  ${test}

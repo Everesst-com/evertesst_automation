@@ -41,3 +41,4 @@ I can change the automatic calculate property
     Wait For Elements State    xpath=//*[@id="mat-expansion-panel-header-0"]//..//*[@data-testid="calculate-automatically-value"]    visible    timeout=10s
     ${checkbox}=    Get Element    xpath=//*[@id="mat-expansion-panel-header-0"]//..//*[@data-testid="calculate-automatically-value"]
     Click    ${checkbox}
+    Test evidence  ${TEST_NAME}
