@@ -78,44 +78,45 @@ I open the Loonbegrip tab
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
 
-Then I can press Afwijken
+I can press Afwijken
     ${afwijken_button}=    Get Element By Role    button    name=Afwijken
     Wait For Elements State    ${afwijken_button}    visible    timeout=10s
     Set Test Variable    ${afwijken_button}    ${afwijken_button}
 
-When I click Afwijken and enter a negative anciënniteit
+I click Afwijken and enter a negative anciënniteit
     Click    ${afwijken_button}
     # The seniority field id is expected to map to the minimum seniority months configuration.
     ${seniority_field}=    Get element    id=mat-input-6
     Wait For Elements State    ${seniority_field}    visible    timeout=10s
     Fill Text    ${seniority_field}    -1
 
-When I click Afwijken and enter a zero anciënniteit
+I click Afwijken and enter a zero anciënniteit
     Click    ${afwijken_button}
     # The seniority field id is expected to map to the minimum seniority months configuration.
     ${seniority_field}=    Get element    id=mat-input-6
     Wait For Elements State    ${seniority_field}    visible    timeout=10s
     Fill Text    ${seniority_field}    0
 
-When I click Afwijken and enter a negative minimumanciënniteit
+I click Afwijken and enter a negative minimumanciënniteit
     Click    ${afwijken_button}
     # The seniority field id is expected to map to the minimum seniority months configuration.
     ${seniority_field}=    Get element    id=mat-input-9
     Wait For Elements State    ${seniority_field}    visible    timeout=10s
     Fill Text    ${seniority_field}    -1
 
-When I click Afwijken and enter a zero minimumanciënniteit
+I click Afwijken and enter a zero minimumanciënniteit
     Click    ${afwijken_button}
     # The seniority field id is expected to map to the minimum seniority months configuration.
     ${seniority_field}=    Get element    id=mat-input-10
     Wait For Elements State    ${seniority_field}    visible    timeout=10s
     Fill Text    ${seniority_field}    0
 
-Then I cannot save the changes
+I cannot save the changes
     ${save_button}=    Get Element By Role    button    name=Opslaan
-        ${visible}=    Run Keyword And Return Status
-        ...    Wait For Elements State    ${save_button}    disabled    timeout=5s
-        Should Be True    ${visible}    msg=save button should not be clickable when ancienniteit is negative
+    ${visible}=    Run Keyword And Return Status
+    ...    Wait For Elements State    ${save_button}    disabled    timeout=5s
+    Should Be True    ${visible}    msg=save button should not be clickable when ancienniteit is negative
+    Test evidence  ${TEST_NAME}
 
 
 I can find performance element LEAVE_COMPELLING_REASONS in the list of performance elements for Sectorale premie under 'niet gelijkgesteld'
@@ -123,6 +124,7 @@ I can find performance element LEAVE_COMPELLING_REASONS in the list of performan
     ${visible}=    Run Keyword And Return Status
     ...    Wait For Elements State    ${element}    visible    timeout=10s
     Should Be True    ${visible}    msg=Element should be present in the list of performance elements for Sectorale premie under 'niet gelijkgesteld'
+    Test evidence  ${TEST_NAME}
 
 I click on first period available
     Click    css=[data-testid="wage-concept-search-results-accordion-header"] >> nth=0 

@@ -32,17 +32,17 @@ I open the Loonbegrip tab
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
 
-And I click zoeken
+I click zoeken
     ${search_button}=    Get Element By Role    button    name=Zoeken
     Wait For Elements State    ${search_button}    visible    timeout=10s
     Click    ${search_button}
 
-Then I can press Afwijken
+I can press Afwijken
     ${afwijken_button}=    Get Element By Role    button    name=Afwijken
     Wait For Elements State    ${afwijken_button}    visible    timeout=10s
     Set Test Variable    ${afwijken_button}    ${afwijken_button}
 
-When I click Afwijken and enter an invalid period
+I click Afwijken and enter an invalid period
     Click    ${afwijken_button}
     ${start_date_field}=    Get Element By Role    textbox    name=Startdatum
     Wait For Elements State    ${start_date_field}    visible    timeout=10s
@@ -51,10 +51,11 @@ When I click Afwijken and enter an invalid period
     Wait For Elements State    ${end_date_field}    visible    timeout=10s
     Fill Text    ${end_date_field}    2025-12-31
 
-Then I cannot save the changes
+I cannot save the changes
     ${save_button}=    Get Element By Role    button    name=Opslaan
     Wait For Elements State    ${save_button}    disabled    timeout=5s
     ${visible}=    Run Keyword And Return Status
     ...    Wait For Elements State    ${save_button}    disabled    timeout=5s
     Should Be True    ${visible}    msg=save button should not be clickable
+    Test evidence  ${TEST_NAME}
 

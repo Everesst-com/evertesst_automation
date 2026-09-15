@@ -41,3 +41,4 @@ I can see the referentietabel
     Wait For Elements State    role=columnheader[name="Startdatum"]    visible    timeout=5s
     Wait For Elements State    role=columnheader[name="Maandelijks bedrag"]    visible    timeout=5s
     Wait For Elements State    role=columnheader[name="Eenheidsbedrag"]    visible    timeout=5s
+    Test evidence  ${TEST_NAME}

@@ -82,6 +82,23 @@ class TestRailAPI:
 
         return self.send_post(uri, payload)
 
+    @staticmethod
+    def _build_result_payload(case_info: Dict) -> Dict:
+        """Build the result payload for a single Robot Framework test case."""
+        if case_info['status'] == 'PASS':
+            status_id = 1
+        elif case_info['status'] == 'FAIL':
+            status_id = 5
+        else:
+            status_id = 7  # For other statuses, we can use 'Skipped'
+
+        return {
+            "status_id": status_id,
+            "elapsed": case_info['elapsed_time'] if case_info['elapsed_time'] else "0s",
+            "custom_result_automated": 1,
+            "comment": case_info['message']
+        }
+
     def add_result_for_case(
         self,
         run_id: int,
@@ -91,21 +108,36 @@ class TestRailAPI:
         uri = f"add_results_for_cases/{run_id}"
         payload: dict = {"results": []}
         for case_info in test_case_info:
-            if case_info['status'] == 'PASS':
-                status_id = 1
-            elif case_info['status'] == 'FAIL':
-                status_id = 5
-            else:
-                status_id = 7  # For other statuses, we can use 'Skipped'
-
-            payload["results"].append({
-                "case_id" : case_info['case_id'],
-                "status_id": status_id,
-                "elapsed": case_info['elapsed_time'] if case_info['elapsed_time'] else "0s",
-                "custom_result_automated": 1,
-                "comment" : case_info['message']
-            })
+            result = self._build_result_payload(case_info)
+            result["case_id"] = case_info['case_id']
+            payload["results"].append(result)
         return self.send_post(uri, payload)
+
+    def add_result_for_single_case(
+        self,
+        run_id: int,
+        case_id: int,
+        case_info: Dict
+    ) -> Dict:
+        """Add the result for one case and return the created result.
+
+        Unlike `add_result_for_case` (which posts the whole batch to
+        `add_results_for_cases`), this posts a single result and therefore gets
+        back the new result `id`. That id is required by
+        `add_attachment_to_result`.
+        """
+        uri = f"add_result_for_case/{run_id}/{case_id}"
+        return self.send_post(uri, self._build_result_payload(case_info))
+
+    def add_attachment_to_result(self, result_id: int, filepath) -> Dict:
+        """Attach a file to an existing test result.
+
+        Args:
+            result_id: The id returned by `add_result_for_single_case`.
+            filepath: Path to the file to upload.
+        """
+        uri = f"add_attachment_to_result/{result_id}"
+        return self.send_post(uri, str(filepath))
 
     def send_get(self, uri, filepath=None):
         """Issue a GET request (read) against the API.

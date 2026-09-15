@@ -18,6 +18,7 @@ Verify that OPERATOR can view Wage concept "basisloon"
     ...    joint_committee=200
     ...    company=${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
+    And I take test evidence
 
 Verify that OPERATOR can change Wage concepts on Joint Committee level
     [Tags]  UI  C_7788
@@ -29,6 +30,7 @@ Verify that OPERATOR can change Wage concepts on Joint Committee level
     ...    company=${result}[company][company_ess_reference]
     And Wage concept search results should be visible
     Then I adjust the bicycle allowance
+    And I take test evidence
 
 Verify that CONFIGURATOR can view Wage concept "basisloon"
     [Tags]  UI  C_7799
@@ -39,6 +41,7 @@ Verify that CONFIGURATOR can view Wage concept "basisloon"
     ...    joint_committee=200
     ...    company=${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
+    And I take test evidence
 
 Verify that CONFIGURATOR can change Wage concepts on Joint Committee level
     [Tags]  UI  C_7787
@@ -50,6 +53,7 @@ Verify that CONFIGURATOR can change Wage concepts on Joint Committee level
     ...    company=${result}[company][company_ess_reference]
     And Wage concept search results should be visible
     Then I adjust the bicycle allowance
+    And I take test evidence
 
 Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
     [Tags]  UI  C_7798
@@ -60,6 +64,7 @@ Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
     ...    joint_committee=200
     ...    company=${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
+    And I take test evidence
 
 Verify that PAYROLL_OFFICER cannot change Wage concepts on Joint Committee level
     [Tags]  UI  C_7786
@@ -71,6 +76,7 @@ Verify that PAYROLL_OFFICER cannot change Wage concepts on Joint Committee level
     ...    company=${result}[company][company_ess_reference]
     And Wage concept search results should be visible
     Then The edit button is not visible
+    And I take test evidence
 
 *** Keywords ***
 I navigate to the wage concept overview
@@ -94,3 +100,6 @@ The edit button is not visible
     ${visible}=    Run Keyword And Return Status
     ...    Wait For Elements State    [data-testid="wage-concept-edit-deviate-button"]    visible    timeout=5s
     Should Be Equal    ${visible}    ${FALSE}
+
+I take test evidence
+    Test evidence  ${TEST_NAME}
