@@ -5,6 +5,8 @@ Resource         company_and_agreement.resource
 Resource         CommonAction.robot
 Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${ENV}
 
@@ -18,7 +20,6 @@ Verify that OPERATOR can view Wage concept "basisloon"
     ...    joint_committee=200
     ...    company=${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
-    And I take test evidence
 
 Verify that OPERATOR can change Wage concepts on Joint Committee level
     [Tags]  UI  C_7788
@@ -30,7 +31,6 @@ Verify that OPERATOR can change Wage concepts on Joint Committee level
     ...    company=${result}[company][company_ess_reference]
     And Wage concept search results should be visible
     Then I adjust the bicycle allowance
-    And I take test evidence
 
 Verify that CONFIGURATOR can view Wage concept "basisloon"
     [Tags]  UI  C_7799
@@ -41,7 +41,6 @@ Verify that CONFIGURATOR can view Wage concept "basisloon"
     ...    joint_committee=200
     ...    company=${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
-    And I take test evidence
 
 Verify that CONFIGURATOR can change Wage concepts on Joint Committee level
     [Tags]  UI  C_7787
@@ -53,7 +52,6 @@ Verify that CONFIGURATOR can change Wage concepts on Joint Committee level
     ...    company=${result}[company][company_ess_reference]
     And Wage concept search results should be visible
     Then I adjust the bicycle allowance
-    And I take test evidence
 
 Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
     [Tags]  UI  C_7798
@@ -64,7 +62,6 @@ Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
     ...    joint_committee=200
     ...    company=${result}[company][company_ess_reference]
     Then Wage concept search results should be visible
-    And I take test evidence
 
 Verify that PAYROLL_OFFICER cannot change Wage concepts on Joint Committee level
     [Tags]  UI  C_7786
@@ -76,18 +73,17 @@ Verify that PAYROLL_OFFICER cannot change Wage concepts on Joint Committee level
     ...    company=${result}[company][company_ess_reference]
     And Wage concept search results should be visible
     Then The edit button is not visible
-    And I take test evidence
 
 *** Keywords ***
 I navigate to the wage concept overview
     Click    role=link[name="Loonbegrip"]
-    Wait For Elements State    [data-testid="wage-concept-name-search-input"]    visible    timeout=10s
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
 
 Wage concept search results should be visible
     Wait For Elements State    [data-testid="wage-concept-search-results-header"]    visible
+    Scroll To Element  data-testid="wage-concept-search-results-header"
 
 I adjust the bicycle allowance
     Click    [data-testid="wage-concept-edit-deviate-button"]
@@ -95,11 +91,9 @@ I adjust the bicycle allowance
     Fill Text    [data-testid="transport-allowance-amount-per-km-input"]    0.25
     Click    [data-testid="wage-concept-edit-submit-button"]
     Wait For Elements State    text=Aanpassing loonbegrip    visible
+    Scroll To Element  text=Aanpassing loonbegrip
 
 The edit button is not visible
     ${visible}=    Run Keyword And Return Status
     ...    Wait For Elements State    [data-testid="wage-concept-edit-deviate-button"]    visible    timeout=5s
     Should Be Equal    ${visible}    ${FALSE}
-
-I take test evidence
-    Test evidence  ${TEST_NAME}

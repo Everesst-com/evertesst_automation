@@ -5,6 +5,8 @@ Resource         company_and_agreement.resource
 Resource         CommonAction.robot
 Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${ENV}
 ${afwijken_button}
@@ -57,5 +59,3 @@ I cannot save the changes
     ${visible}=    Run Keyword And Return Status
     ...    Wait For Elements State    ${save_button}    disabled    timeout=5s
     Should Be True    ${visible}    msg=save button should not be clickable
-    Test evidence  ${TEST_NAME}
-

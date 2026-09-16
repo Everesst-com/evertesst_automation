@@ -6,6 +6,8 @@ Resource         company_and_agreement.resource
 Resource         CommonAction.robot
 Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${result}
 ${ENV}
@@ -41,4 +43,4 @@ I can change the automatic calculate property
     Wait For Elements State    xpath=//*[@id="mat-expansion-panel-header-0"]//..//*[@data-testid="calculate-automatically-value"]    visible    timeout=10s
     ${checkbox}=    Get Element    xpath=//*[@id="mat-expansion-panel-header-0"]//..//*[@data-testid="calculate-automatically-value"]
     Click    ${checkbox}
-    Test evidence  ${TEST_NAME}
+    Scroll To Element  xpath=//*[@id="mat-expansion-panel-header-0"]//..//*[@data-testid="calculate-automatically-value"]

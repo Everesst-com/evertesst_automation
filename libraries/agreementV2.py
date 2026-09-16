@@ -166,6 +166,7 @@ class AgreementV2:
         "imposedGrossWageElements": [
             {"code": "0591", "period": {"startDate": "", "endDate": ""}, "unitAmount": 1.09},
             {"code": "0691", "period": {"startDate": "", "endDate": ""}, "unitAmount": 6.91},
+            {"code": "0698", "period": {"startDate": "", "endDate": ""}},
         ],
     }
 
@@ -415,6 +416,7 @@ class AgreementV2:
             self.joint_committee = joint_committee or "200"
             self.working_times_denominator = working_times_denominator or 40.0
             self.employment_hours = employment_hours or 8.0
+            self.full_time_basic_wage = full_time_basic_wage or float(2500)
         else:
             self.full_time_basic_wage = full_time_basic_wage or float(2500)
 
@@ -732,6 +734,7 @@ class AgreementV2:
                 body = copy.deepcopy(self.EMPLOYEE_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE)
             elif self.agreement_type == "IBO":
                 body = copy.deepcopy(self.IBO_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE)
+                body["imposedGrossWageElements"][0]["baseAmount"] = self.full_time_basic_wage
             else:
                 body = copy.deepcopy(self.MANAGING_DIRECTOR_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE)
                 body["period"]["startDate"] = self.start_date
