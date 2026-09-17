@@ -5,6 +5,8 @@ Resource         login.resource
 Resource         company_and_agreement.resource
 Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${ENV}
 
@@ -54,6 +56,5 @@ I fill in the agreement id
 I can download the active configurations
     ${download}=    Download    [data-testid="get-wage-concept-configuration-bundle-policies-search-button"]
     Should Not Be Empty    ${download}
-    Test evidence  ${TEST_NAME}
 
 

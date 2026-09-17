@@ -6,6 +6,8 @@ Resource         login.resource
 Resource         company_and_agreement.resource
 Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${ENV}
 ${result}
@@ -39,4 +41,4 @@ I change the ecocheque company settings
 The ecocheque settings are visible
     Wait For Elements State    text=Ecocheque    visible    timeout=5s
     Wait For Elements State    text=200    visible    timeout=5s
-    Test evidence  ${TEST_NAME}
+    Scroll To Element  xpath=//span[contains(text(),"200")]

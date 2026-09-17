@@ -195,7 +195,7 @@ def report_results_with_attachments(
 
         try:
             testrail.add_attachment_to_result(result['id'], attachment)
-            print(f"Attached {attachment.name} to result {result['id']} (case C{case_id})")
+            logger.info(f"Attached {attachment.name} to result {result['id']} (case C{case_id})")
         except APIError as e:
             logger.warning(f"Failed to attach {attachment.name} to result {result['id']}: {e}")
 
@@ -227,8 +227,8 @@ def process_report(
 
     output_file = matches[0]
     entity_report_dir = report_dir / f"entity-reports-{report_date}"
-    print(f"Reading Robot Framework output from: {output_file}")
-    print(f"Reading entity reports from: {entity_report_dir}")
+    logger.info(f"Reading Robot Framework output from: {output_file}")
+    logger.info(f"Reading entity reports from: {entity_report_dir}")
 
     result = ExecutionResult(output_file)
     visitor = MyResultVisitor(entity_report_dir=entity_report_dir)
@@ -241,17 +241,16 @@ def process_report(
             case_ids.append(int(case_id[2:]))  # Remove "C_" prefix to get the numeric ID
             case['case_id'] = int(case_id[2:])
     run = testrail.create_test_run(project_id, suite_id, name=f"Automated Test Run_{report_date}", include_all=False, case_ids=case_ids)
-    print(f"Created test run in TestRail with ID: {run}")
+    logger.info(f"Created test run in TestRail with ID: {run}")
 
     if upload_attachments:
         # Per-case reporting: needed to get a result id for the attachments
         report_results_with_attachments(testrail, run['id'], report_dir, case_info_list)
-        print(f"Reported test results and attachments to TestRail for run {run['id']}")
+        logger.info(f"Reported test results and attachments to TestRail for run {run['id']}")
         return
 
     #Will report results to the created run, mapping test cases by their case_id
-    test_reported = testrail.add_result_for_case(run_id=run['id'], test_case_info=case_info_list)
-    print(f"Reported test results to TestRail: {test_reported}")
+    testrail.add_result_for_case(run_id=run['id'], test_case_info=case_info_list)
 
 
 if __name__ == '__main__':

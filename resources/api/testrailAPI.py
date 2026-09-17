@@ -179,7 +179,7 @@ class TestRailAPI:
             else:
                 headers['Content-Type'] = 'application/json'
                 payload = json.dumps(data)
-                logger.info(f"Sending POST request to TestRail API at {uri} with payload: {payload}")
+                logger.debug(f"Sending POST request to TestRail API at {uri} with payload: {payload}")
                 response = self.client.post(uri, headers=headers, json=data)
         else:
             headers['Content-Type'] = 'application/json'
@@ -196,7 +196,7 @@ class TestRailAPI:
             try:
                 open(data, 'wb').write(response.content)
                 return data
-            except Exception:
+            except httpx.RequestError:
                 return "Error saving attachment."
 
         try:
