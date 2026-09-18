@@ -26,11 +26,11 @@ DEFAULT_SLEEP_TIME = 2
 
 def random_car_reference() -> str:
     """Generate a random car reference string."""
-    return f"ev{secrets.token_hex(2)}-car1"
+    return f"ev{secrets.token_hex(3)}-car1"
 
 def random_reference(prefix: str) -> str:
     """Generate a random reference string with the given prefix."""
-    return f"{prefix}{secrets.token_hex(2)}"
+    return f"{prefix}{secrets.token_hex(3)}"
 
 def create_allocation(allocation_key: str, cost_center: str, fraction: float) -> Dict:
     """This will create an allocation"""
@@ -96,7 +96,7 @@ async def create_base_setup_onbarding(
         skip_if_exists=True,
     )
 
-    random_hash = secrets.token_hex(2)
+    random_hash = secrets.token_hex(3)
 
     setup_kwargs = {
         'company_ess_reference': f"{prefix}{random_hash}",
@@ -144,7 +144,7 @@ async def create_base_setup(
         skip_if_exists=True,
     )
 
-    random_hash = secrets.token_hex(2)
+    random_hash = secrets.token_hex(3)
 
     setup_kwargs = {
         'company_ess_reference': f"{prefix}{random_hash}",

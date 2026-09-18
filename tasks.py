@@ -25,7 +25,7 @@ def api(c, tag_name=None, env_name="test"):
     else:
         filtered=''
     c.run(
-        'pabot --processes 2 --testlevelsplit '
+        'pabot --verbose --processes 4 --testlevelsplit '
         +'-P ./libraries -P ./resources -P ./ -P ./tests '
         +f'{filtered} -d results -x junit-report.xml -T -v ENV:{env_name} -v report_created:1 '
         +'--listener EndpointCoverageListener ./tests',

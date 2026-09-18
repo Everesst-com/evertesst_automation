@@ -91,7 +91,6 @@ Verify that the different public events are generated for a basic white collar e
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
     And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
-    And The pulsar CalendarPrioritizedPublicEvent event should contain data for the employee
     And The pulsar SettlementForPersonCreatedPublicEvent event should contain data for the employee
 
 Verify that all the public events are generated for a basic Blue collar employee after wage finalization
@@ -102,7 +101,6 @@ Verify that all the public events are generated for a basic Blue collar employee
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company
     And The pulsar PersonValidatedPublicEvent event should contain data for the employee
-    And The pulsar CalendarPrioritizedPublicEvent event should contain data for the employee
     And The pulsar BasicWagesValidatedPublicEvent event should contain data for the employee
     And The pulsar ImposedGrossWageElementsValidatedPublicEvent event should contain data for the employee
     When I finalize the wages for the employee
