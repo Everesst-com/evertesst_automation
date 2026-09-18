@@ -41,6 +41,7 @@ Verify that the reimbursement calculation for a student employee with code 516 i
     When The wage calculation is done
     Then The calculation results should contain value  516
 
+#TODO  Add reimbursement for Flexi and IBO
 
 *** Keywords ***
 I have created a company, an employee

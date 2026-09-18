@@ -303,12 +303,13 @@ I add a cost allocation for the contract and 2 cost centres
     Should Be Equal As Integers  ${r.status}   204
 
 The pulsar ${event} events should contain data for the company
-    [Arguments]  ${timeout_milliseconds}=800   ${timeout_seconds}=2  ${break_on_first_occurrence}=${False}
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  
+    [Arguments]  ${timeout_milliseconds}=800
+    ${events}=  Read Pulsar Message
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event=${event}
     ...    ess_reference=${result}[company][company_ess_reference]
     ...    timeout_milliseconds=${timeout_milliseconds}
-    ...    timeout_seconds=${timeout_seconds}   
-    ...    break_on_first_occurrence=${break_on_first_occurrence}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for company: ${result}[company][company_ess_reference]"
     Log List  ${events}

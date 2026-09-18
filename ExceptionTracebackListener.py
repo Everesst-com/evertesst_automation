@@ -2,10 +2,10 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
 from robot import running, result
 from robot.api import logger as robot_logger
 from robot.utils.error import get_error_details
-from typing import Literal
 
 
 class ExceptionTracebackListener:

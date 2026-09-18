@@ -17,14 +17,12 @@ Verify that when I have a wage scale CAT 1 the calcualtion is done correctly
     [Documentation]  This test verifies that when I have a wage scale CAT 1 is calculated correctly.
     [Tags]  C_12346   wage_scale  pulsar
     Given I have created a company, an employee and an agreement for the Joint committee 313 with wage scale CAT 1
-    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
-    ...    timeout_milliseconds=800  timeout_seconds=10  break_on_first_occurrence=${True}
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  timeout_milliseconds=800
     And The wage calclation contains the correct wage scale CAT 1
     And I keep the old wage info
     When I change the seniority date on the contract
     And I wait for the wage calculation
-    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${wage_calculation_id}
-    ...    timeout_milliseconds=800  timeout_seconds=10  break_on_first_occurrence=${True}
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${wage_calculation_id}  timeout_milliseconds=800
     Then The wage calclation contains the correct wage scale CAT 1
     And I compare the old wage with the new one
 
@@ -32,14 +30,12 @@ Verify that when I have a wage scale CAT 2 the calculation is done correctly
     [Documentation]  This test verifies that when I have a wage scale CAT 2 is calculated correctly.
     [Tags]  C_12347   wage_scale  pulsar
     Given I have created a company, an employee and an agreement for the Joint committee 313 with wage scale CAT 2
-    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
-    ...    timeout_milliseconds=800  timeout_seconds=10  break_on_first_occurrence=${True}
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  timeout_milliseconds=800
     And The wage calclation contains the correct wage scale CAT 2
     And I keep the old wage info
     When I change the seniority date on the contract
     And I wait for the wage calculation
-    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${wage_calculation_id}
-    ...    timeout_milliseconds=800  timeout_seconds=10  break_on_first_occurrence=${True}
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${wage_calculation_id}  timeout_milliseconds=800
     Then The wage calclation contains the correct wage scale CAT 2
     And I compare the old wage with the new one
 
@@ -47,14 +43,12 @@ Verify that when I have a wage scale PROVISOR the calculation is done correctly
     [Documentation]  This test verifies that when I have a wage scale PROVISOR is calculated correctly.
     [Tags]  C_12348   wage_scale  pulsar
     Given I have created a company, an employee and an agreement for the Joint committee 313 with wage scale PROVISOR
-    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
-    ...    timeout_milliseconds=800  timeout_seconds=10  break_on_first_occurrence=${True}
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  timeout_milliseconds=800
     And The wage calclation contains the correct wage scale PROVISOR
     And I keep the old wage info
     When I change the seniority date on the contract
     And I wait for the wage calculation
-    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${wage_calculation_id}
-    ...    timeout_milliseconds=800  timeout_seconds=10  break_on_first_occurrence=${True}
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${wage_calculation_id}  timeout_milliseconds=800
     Then The wage calclation contains the correct wage scale PROVISOR
     And I compare the old wage with the new one
 
@@ -62,14 +56,12 @@ Verify that when I have a wage scale ADJUNCT the calculation is done correctly
     [Documentation]  This test verifies that when I have a wage scale ADJUNCT is calculated correctly.
     [Tags]  C_12349   wage_scale  pulsar
     Given I have created a company, an employee and an agreement for the Joint committee 313 with wage scale ADJUNCT
-    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
-    ...    timeout_milliseconds=800  timeout_seconds=10  break_on_first_occurrence=${True}
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  timeout_milliseconds=800
     And The wage calclation contains the correct wage scale ADJUNCT
     And I keep the old wage info
     When I change the seniority date on the contract
     And I wait for the wage calculation
-    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${wage_calculation_id}
-    ...    timeout_milliseconds=800  timeout_seconds=10  break_on_first_occurrence=${True}
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${wage_calculation_id}  timeout_milliseconds=800
     Then The wage calclation contains the correct wage scale ADJUNCT
     And I compare the old wage with the new one
 

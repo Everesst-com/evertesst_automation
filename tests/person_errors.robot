@@ -115,7 +115,11 @@ The TODO event contains the correct error ${error_to_check}
     Log Dictionary   ${event}
 
 The pulsar event ${event_type} is created for ${entity_id} checking all errors
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}
+    ${events}=   Read Pulsar Message
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event=${event_type}
+    ...    ess_reference=${entity_id}
     ${length}=  Get Length  ${events}
     Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
     ${result}=  Find In Todo Event  todo_events=${events}  ess_ref=${entity_id}  validation_err=OTHER_DEPENDENTS

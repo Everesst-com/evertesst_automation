@@ -25,8 +25,7 @@ Verify that the wage calculation event is generated with company car data
     [Documentation]    Verify that the wage calculation event is generated with company car data is present.
     [Tags]  C_5784   CalculationEvents   CompanyCar   WhiteCollar  Pulsar
     Given I have created a company, an employee and an agreement with company car
-    When The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  
-    ...    timeout_seconds=15  break_on_first_occurrence=${True}
+    When The pulsar WageCalculationCalculatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     Then The wage calculation event should contain company car data
 
 Verify that the WageCalculationFinalizedPublicEvent is generated after finalization.
@@ -34,14 +33,13 @@ Verify that the WageCalculationFinalizedPublicEvent is generated after finalizat
     [Tags]  C_5785  CalculationEvents   Finalization   WhiteCollar  Pulsar
     Given I have created a company, an employee and an agreement with an end date
     When I finalize the wages for the employee
-    Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    Then The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
 
 Verify that the invalid wage calculation is triggered when there is an invalid wage element
     [Documentation]   Verify that the invalid wage calculation is triggered when there is an invalid wage element.
     [Tags]  C_5786   CalculationEvents   InvalidWageCalculation   WhiteCollar  Regression  Pulsar
     Given I will create a company, an employee and an agreement with an invalid wage element
-    When The pulsar InvalidWageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  
-    ...    timeout_seconds=11  break_on_first_occurrence=${True}
+    When The pulsar InvalidWageCalculationCalculatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     Then The invalid wage result should contain the calculationTimestamp
 
 Verify that when I change a finalized wage, a new wage calculation event is triggered and after finalization, the event contains finalization data
@@ -49,14 +47,13 @@ Verify that when I change a finalized wage, a new wage calculation event is trig
     [Tags]  C_6485   CalculationEvents   Correction   WhiteCollar  Regression  Pulsar
     Given I have created a company, an employee and an agreement with an end date
     And I finalize the wages for the employee
-    And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The Wage event should contain the calculationTimestamp
     When I change the basic wage of the agreement
-    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]  
-    ...    timeout_seconds=15  break_on_first_occurrence=${True}
+    And The pulsar WageCalculationCalculatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The Wage event should contain the calculationTimestamp
     Then I finalize the wage calculation again
-    And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The Wage event should contain the calculationTimestamp
 
 *** Keywords ***
