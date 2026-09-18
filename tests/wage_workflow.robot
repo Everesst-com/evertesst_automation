@@ -1,10 +1,8 @@
 *** Settings ***
 Documentation     Tests for wage workflow.
-Library    resources/test_helpers.py
-Library    resources/test_helpers_wages.py
+Resource   tests/resources/wages.resource
 Library    utils/json_helpers.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
 
 *** Variables ***
 ${client}
@@ -24,14 +22,14 @@ Verify that the wage workflow with performance additions is handled correctly
     [Tags]  C_5864  WageWorkflow   PerformanceAddition   WhiteCollar
     Given I have created a company, an employee and an agreement with performance additions
     When I add the performance additions to the agreement
-    Then The calculation results should reflect the performance additions correctly
+    Then I wait for the wage calculation
 
 Verify that the wage workflow with working times is handled correctly
     [Documentation]    Verify that the wage workflow with working times (full-time to part-time) is handled correctly.
     [Tags]  C_5865  WageWorkflow   WorkingTimes   WhiteCollar  Regression
     Given I have created a company, an employee and an agreement with working times
     When I add working times to the agreement
-    Then The calculation results should reflect the working times correctly
+    Then I wait for the wage calculation
     And The employment fraction should be correct
 
 Verify that when I cancel the wage calculation, the status is updated correctly
@@ -60,8 +58,8 @@ Verify that when I finalize multiple employees with specific exclusions
 I have created a company, an employee and an agreement with performance additions
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
     ${c}=  Create Base Setup   client=${client}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -69,46 +67,32 @@ I have created a company, an employee and an agreement with performance addition
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
+    ${wage_period_end_date}=    test_helpers.Get Date   month=4   day=30
+    Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I add the performance additions to the agreement
     ${r}=  Add Performance  factory=${factory}    agreement_ess_ref=${result}[agreement][agreement_id]
     Log Dictionary  ${r}
     Should Not Be Empty   ${r}   msg=Performance addition result should not be empty.
 
-The calculation results should reflect the performance additions correctly
-    ${wage_period_end_date}=    test_helpers.Get Date   month=4   day=30
-    ${r}=  Wait For Wage Calculation   factory=${factory}   setup=${result}   wage_period_end_date=${wage_period_end_date}
-    Log Dictionary   ${r}[1]
-    Should Not Be Empty   ${r}[0] msg=The wage calculation results should not be empty.
-    Should Not Be Empty   ${r}[1][details][0]
-    Log List   ${r}[0]
-
 I have created a company, an employee and an agreement with working times
     ${start_date}=  test_helpers.Get Date   day=1  month=1   years=-1
     ${wage_period_end_date}=    test_helpers.Get Date   months=2   day=31
     ${c}=  Create Base Setup   client=${client}   start_date=${start_date}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
+    ${wage_period_end_date}=    test_helpers.Get Date   month=8   day=31  years=-1
+    Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I add working times to the agreement
     ${r}=  Add Working Times   factory=${factory}    agreement_ess_ref=${result}[agreement][agreement_id]
     Log Dictionary  ${r}
     Should Not Be Empty   ${r}   msg=Performance addition result should not be empty.
-
-The calculation results should reflect the working times correctly
-    ${wage_period_end_date}=    test_helpers.Get Date   month=8   day=31  years=-1
-    ${r}=  Wait For Wage Calculation   factory=${factory}   setup=${result}   wage_period_end_date=${wage_period_end_date}
-    Log Dictionary   ${r}[1]
-    Should Not Be Empty   ${r}[0] msg=The wage calculation results should not be empty.
-    Should Not Be Empty   ${r}[1][details]   msg=The wage calculation details List should not be empty.
-    Should Not Be Empty   ${r}[1][details][0]   msg=The wage calculation details should not be empty.
-    Log List   ${r}[0]
-    Set Suite Variable  ${wage_calculation_id}  ${r}[0][0][wageCalculationId]
 
 The employment fraction should be correct
     ${wage_element}=  Get Wage Calculation details   factory=${factory}   calculation_id=${wage_calculation_id}
@@ -128,21 +112,14 @@ The employment fraction should be correct
 I have created a company, an employee and an agreement
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
     ${c}=  Create Base Setup   client=${client}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
     Log Dictionary  ${result}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]   msg=The wage validation results should not be empty.
-
-I cancel the wage calculation
-    ${wage_period_end_date}=  Get Date   month=1   day=31
-    ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}
-    ...    start_date=${start_date}   end_date=${wage_period_end_date}   cancel=True
-    Log Dictionary   ${r}
-    Set Suite Variable  ${finalization_result}  ${r}
 
 The wage calculation status should be ${expected_status}
     FOR    ${period}    IN    @{finalization_result}[periods_processed]
@@ -154,9 +131,9 @@ The wage calculation status should be ${expected_status}
 I have created a company, multiple employees and multiple agreements
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
     ${c}=   Create Base Setup  client=${client}   prefix=wtst   wage_validation_end_date=${wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
     Log Dictionary  ${result}
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -169,7 +146,7 @@ I have created a company, multiple employees and multiple agreements
     Log Dictionary  ${c2}[person]
     Log Dictionary  ${c2}[agreement]
     Log Dictionary  ${c2}[wage_validation]
-    Set Suite Variable    ${agreement}   ${c2}[agreement]
+    Set Test Variable    ${agreement}   ${c2}[agreement]
     Should Not Be Empty   ${c2}[wage_validation][results]   msg=The wage validation results should not be empty.
 
 I finalize the wage calculation
@@ -199,7 +176,7 @@ I finalize the wage calculation with exclusions
     Log Dictionary  ${c3}[agreement]
     Log Dictionary  ${c3}[wage_validation]
     Should Not Be Empty   ${c3}[wage_validation][results]   msg=The wage validation results should not be empty.
-    Set Suite Variable    ${agreement2}   ${c3}[agreement]
+    Set Test Variable    ${agreement2}   ${c3}[agreement]
     ${r}=  Finalize Wage Calculation Group   factory=${factory}   company_ess_reference=${result}[company][company_ess_reference]
     ...    wage_period_end_date=${wage_period_end_date}   start_date=${start_date}  excluded_ess_contract=${c3}[agreement][ess_agreement]
     Log Dictionary   ${r}

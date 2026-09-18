@@ -1,3 +1,4 @@
+import logging
 from typing import Optional, Dict, Literal, List
 
 from libraries.companyV2 import CompanyV2
@@ -6,11 +7,12 @@ from libraries.agreementV2 import AgreementV2
 from libraries.company_carV2 import CompanyCarV2
 from libraries.performances import PerformancesBuilder
 from libraries.working_times import WorkingTimesBuilder
+from libraries.onboarding import OnboardingBuilder
 
 from resources.utils.date_helpers import get_date
 from resources.actions.wages import WageProcessWorkflow
 from resources.actions.events import EventsWorkflow
-import logging
+
 logger = logging.getLogger(__name__)
 
 class BuilderFactory:
@@ -469,14 +471,14 @@ class BuilderFactory:
             poll_interval_seconds=poll_interval_seconds,
         )
 
-    async def create_full_setup(
+    async def create_full_setup_with_onboarding(
         self,
         company_ess_reference: str,
         person_ess_reference: str,
         with_partner: bool = False,
         age_category: Optional[Literal["youth", "senior"]] = None,
         postal_code: Optional[str] = None,
-        agreement_type: Literal["employee", "managing_director"] = "employee",
+        agreement_type: Literal["employee", "IBO", "managing_director"] = "employee",
         is_flexi: bool = False,
         full_time_basic_wage: Optional[float] = None,
         wage_category_name: Optional[str] = None,
@@ -496,6 +498,138 @@ class BuilderFactory:
         joint_committee: Optional[str] = None,
         nsso_worker_code: Optional[str] = None,
         nsso_employer_class_code: Optional[str] = None
+    ) -> Dict:
+        """
+        Create a complete setup with company, person, agreement, and optionally a company car using the OnboardingBuilder.
+
+        """
+        _skip_if_exists = skip_if_exists if skip_if_exists is not None else self.skip_if_exists
+        # Validate that flexi agreements have an end_date
+        _agreement_end_date = agreement_end_date if agreement_end_date is not None else self.global_end_date
+        if is_flexi and not _agreement_end_date:
+            raise ValueError("Flexi agreements require an end_date."+
+                "Set global_end_date in BuilderFactory or provide agreement_end_date parameter")
+        company_start_date = company_start_date if company_start_date is not None else self.global_start_date
+        company_end_date = company_end_date if company_end_date is not None else self.global_end_date
+        transferred_employer_target_group_deductions = transferred_employer_target_group_deductions if transferred_employer_target_group_deductions is not None else None
+
+        onboarding = OnboardingBuilder(
+            client=self.client,
+            company_ess_reference=company_ess_reference,
+            person_ess_reference=person_ess_reference,
+            start_date=company_start_date,
+            end_date=company_end_date,
+            validate_responses=self.validate_responses,
+            transferred_employer_target_group_deductions=transferred_employer_target_group_deductions,
+            order_automatically=True,
+            with_partner=with_partner,
+            age_category=age_category,
+            postal_code=postal_code
+        )
+        onboarding_result = await onboarding.build()
+        logger.info(f"Onboarding result: {onboarding_result}")
+        company_result = onboarding_result["company"]
+        self._created_resources["companies"].append(company_result)
+        person_result = onboarding_result["person"]
+        self._created_resources["persons"].append(person_result)
+        self.service_group_id= company_result["contract_data"]["serviceGroups"][0]["serviceGroupId"]
+        logger.info(f"will use service_group_id: {self.service_group_id} for agreement creation")
+        logger.info(f"Created company {company_result}")
+        logger.info(f"Created person {person_result}")
+
+        agreement_kwargs = {"skip_if_exists": _skip_if_exists}
+        if agreement_start_date is not None:
+            agreement_kwargs["start_date"] = agreement_start_date
+        if agreement_end_date is not None:
+            agreement_kwargs["end_date"] = agreement_end_date
+        if joint_committee is not None:
+            agreement_kwargs["joint_committee"] = joint_committee
+        if nsso_worker_code is not None:
+            agreement_kwargs["nsso_worker_code"] = nsso_worker_code
+        if nsso_employer_class_code is not None:
+            agreement_kwargs["nsso_employer_class_code"] = nsso_employer_class_code
+        logger.info(f"Creating agreement with kwargs: {agreement_kwargs}")
+
+        agreement = self.create_agreement(
+            person_id=person_result["person_id"],
+            company_id=company_result["company_id"],
+            service_group_id=self.service_group_id,
+            ess_agreement=f"{person_ess_reference}",
+            agreement_type=agreement_type,
+            is_flexi=is_flexi,
+            full_time_basic_wage=full_time_basic_wage,
+            wage_category_name=wage_category_name,
+            nature_of_work=nature_of_work,
+            is_student=is_student,
+            **agreement_kwargs
+        )
+        agreement_result = await agreement.build()
+        self._created_resources["agreements"].append(agreement_result)
+
+        result = {
+            "company": company_result,
+            "person": person_result,
+            "agreement": agreement_result,
+        }
+
+        if with_company_car:
+            car_kwargs = {"skip_if_exists": _skip_if_exists}
+            if fuel_type:
+                car_kwargs["fuel_type"] = fuel_type
+
+            car = self.create_company_car(
+                company_id=company_result["company_id"],
+                company_car_ess_reference=company_car_ess_reference,
+                **car_kwargs,
+            )
+            car_result = await car.build(
+                agreement_id=agreement_result["agreement_id"],
+                agreement_type=agreement_type,
+                is_flexi=is_flexi,
+            )
+            self._created_resources["company_cars"].append(car_result)
+            result["company_car"] = car_result
+        if agreement_type == "IBO":
+            # For IBO agreements, we don't validate wages, because there is no basic wage info
+            validate_wages = False
+        if validate_wages:
+            logging.info(f'Validating wage results for created setup... using wage_validation_end_date: {wage_validation_end_date}')
+            validation_result = await self.validate_wage_results(
+                agreement_ess_reference=agreement_result["agreement_ess_reference"],
+                company_ess_reference=company_ess_reference,
+                wage_validation_end_date=wage_validation_end_date,
+            )
+            result["wage_validation"] = validation_result
+
+        return result
+
+    async def create_full_setup(
+        self,
+        company_ess_reference: str,
+        person_ess_reference: str,
+        with_partner: bool = False,
+        age_category: Optional[Literal["youth", "senior"]] = None,
+        postal_code: Optional[str] = None,
+        agreement_type: Literal["employee", "IBO", "managing_director"] = "employee",
+        is_flexi: bool = False,
+        full_time_basic_wage: Optional[float] = None,
+        wage_category_name: Optional[str] = None,
+        nature_of_work: Optional[str] = None,
+        is_student: bool = False,
+        with_company_car: bool = False,
+        company_car_ess_reference: Optional[str] = None,
+        fuel_type: Optional[str] = None,
+        skip_if_exists: Optional[bool] = None,
+        validate_wages: bool = True,
+        wage_validation_end_date: Optional[str] = None,
+        company_start_date: Optional[str] = None,
+        company_end_date: Optional[str] = None,
+        agreement_start_date: Optional[str] = None,
+        agreement_end_date: Optional[str] = None,
+        transferred_employer_target_group_deductions: Optional[Dict] = None,
+        joint_committee: Optional[str] = None,
+        nsso_worker_code: Optional[str] = None,
+        nsso_employer_class_code: Optional[str] = None,
     ) -> Dict:
         """Create a complete setup with company, person, agreement, and optionally a company car.
         
@@ -545,7 +679,7 @@ class BuilderFactory:
         company = self.create_company(company_ess_reference, **company_kwargs)
         company_result = await company.build()
         self._created_resources["companies"].append(company_result)
-        self.service_group_id= company_result["contract_data"]["serviceGroupIds"][f"SG-{company_result["company_ess_reference"]}"]
+        self.service_group_id= company_result["contract_data"]["serviceGroups"][0]["serviceGroupId"]
 
         person = self.create_person(
             company_id=company_result["company_id"],
@@ -609,7 +743,9 @@ class BuilderFactory:
             )
             self._created_resources["company_cars"].append(car_result)
             result["company_car"] = car_result
-
+        if agreement_type == "IBO":
+            # For IBO agreements, we don't validate wages, because there is no basic wage info
+            validate_wages = False
         if validate_wages:
             logging.info(f'Validating wage results for created setup... using wage_validation_end_date: {wage_validation_end_date}')
             validation_result = await self.validate_wage_results(
@@ -843,3 +979,44 @@ class BuilderFactory:
             "response_status": response["status"],
             "response_body": response["body"],
         }
+
+    async def create_second_agreement(
+        self,
+        agreement_ess_reference: str,
+        start_date: str,
+        end_date: Optional[str] = None,
+    ) -> Dict:
+        """Create a second agreement for the same person with a new ESS reference.
+        
+        This method modifies the ESS reference of the agreement to create a second
+        agreement for the same person. It uses the existing agreement's details
+        and creates a new agreement with a modified ESS reference.
+        
+        Parameters:
+            agreement_ess_reference: The ESS reference of the existing agreement
+            start_date: The start date for the new agreement
+            end_date: Optional end date for the new agreement (default: None)
+
+        Returns:
+            Dict containing the result of the new agreement creation
+        """
+        agreement_data = self._get_tracked_agreement(agreement_ess_reference)
+        logger.info(f'found agreement data for {agreement_ess_reference}: {agreement_data}')
+        if agreement_data["end_date"] is None:
+            raise ValueError("Cannot create a second agreement for an open agreement.")
+
+        builder = AgreementV2(
+            client=self.client,
+            ess_agreement=agreement_data["ess_agreement"],
+            person_id=agreement_data["person_id"],
+            service_group_id=agreement_data["service_group_id"],
+            company_id=agreement_data["company_id"],
+            agreement_id=agreement_data["agreement_id"],
+            agreement_type=agreement_data["agreement_type"],
+            nature_of_work=agreement_data.get("nature_of_work", None),
+            is_flexi=agreement_data.get("is_flexi", False),
+            is_student=agreement_data.get("is_student", False),
+            agreement_ess_reference=agreement_ess_reference,
+            validate_responses=self.validate_responses,
+        )
+        return await builder.create_2nd_agreement(start_date=start_date, end_date=end_date)

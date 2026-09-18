@@ -40,6 +40,7 @@ Verify that there will be an error event when there is an incorrect reimbursemen
     When I set an incorrect reimbursement amount for the occasional employee
     Then an error event is created internally
     And The pulsar event ReimbursementsValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
+
 Verify that there will be an error event when there is an invalid paid expenses amount
     [Documentation]    Verify that an error event is created when there is an invalid paid expenses amount.
     [Tags]  C_5823   TODO   OccasionalEmployee  Pulsar  PaidExpensesValidatedPublicEvent
@@ -65,7 +66,7 @@ Verify that there will be an error event when there is a non-recurrent definitio
     And The pulsar event NonRecurrentResultRelatedBonusesValidatedPublicEvent is created for ${agreement_reference} checking on error DEFINITION
 
 Verify that there will be an error event when there is an invalid termination reason
-    Skip  msg="Currently not possible"
+    Skip  msg="You can not set the Termination reason when terminating this agreement type"
     [Documentation]    Verify that an error event is created when there is an invalid termination reason.
     [Tags]  C_5826   TODO   OccasionalEmployee
     Given I have created a company and an agreement for an occasional employee
@@ -150,15 +151,15 @@ Verify that an error event is created when there is an invalid seniority date co
 *** Keywords ***
 I have created a company and an agreement for an occasional employee
     ${c}=  Create Basic Agreement Setup  client=${client}   is_flexi=True
-    Set Suite Variable    ${setup}   ${c}[1]
-    Set Suite Variable    ${factory}  ${c}[0]
+    Set Test Variable    ${setup}   ${c}[1]
+    Set Test Variable    ${factory}  ${c}[0]
     Log Dictionary   ${setup}[company]
     Log Dictionary   ${setup}[person]
     Log Dictionary   ${setup}[agreement]
     Capture Created Data    company   ${setup}[company]
     Capture Created Data    person   ${setup}[person]
     Capture Created Data    agreement   ${setup}[agreement]
-    Set Suite Variable    ${agreement_reference}   ${setup}[agreement][agreement_ess_reference]
+    Set Test Variable    ${agreement_reference}   ${setup}[agreement][agreement_ess_reference]
 
 I set an invalid basic wage type for the occasional employee
     ${r}=  Set Incorrect Basic Wage For Agreement  client=${client}   setup=${setup}  basic_wage=-1
@@ -189,7 +190,7 @@ I set an invalid termination reason for the occasional employee
     Should Be Equal As Integers  ${r.status}   204
 
 I set an invalid joint committee for the occasional employee
-    ${r}=  Set Incorrect Joint Committee For Agreement  client=${client}   setup=${setup}
+    ${r}=  Set Incorrect Joint Committee For IBO Agreement  client=${client}   setup=${setup}
     Should Be Equal As Integers  ${r.status}   204
 
 I set an invalid imposed gross wage for the occasional employee
@@ -228,4 +229,4 @@ an error event is created internally
     ${event}=   Get Todo event For Company   client=${client}   company_id=${setup}[company][company_id]
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the company
-    Set Suite Variable   ${events}   ${event}
+    Set Test Variable   ${events}   ${event}

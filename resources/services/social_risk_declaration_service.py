@@ -47,39 +47,82 @@ class service:
                 #             "workerRecordId": "string",
                 #             "workerCode": "string",
                 #             "employerClassCode": "string",
+                #             "firstDayOfQuarter": "string",
+                #             "lastDayOfQuarter": "string",
                 #             "occupations": [
                 #                 {
                 #                     "occupationId": "string",
-                #                     "initialPeriod": {
-                #                         "startDate": "string",
-                #                         "endDate": "string"
-                #                     },
-                #                     "period": null,
-                #                     "jointCommissionNbr": "string",
-                #                     "workingDaysSystem": 0.0,
-                #                     "occupationalEmploymentFraction": {
+                #                     "employmentId": "string",
+                #                     "contractType": "string",
+                #                     "employmentFraction": {
                 #                         "numerator": 0.0,
                 #                         "denominator": 0.0
                 #                     },
-                #                     "contractType": "string",
-                #                     "workerStatus": "string",
+                #                     "essAgreement": "string",
+                #                     "jointCommissionNbr": "string",
+                #                     "period": {
+                #                         "startDate": "string",
+                #                         "endDate": "string"
+                #                     },
                 #                     "remunerationMethod": 0,
                 #                     "retired": true,
-                #                     "apprenticeship": true,
-                #                     "referencePeriod": {
-                #                         "refStartingDate": "string",
-                #                         "refEndingDate": "string"
-                #                     },
-                #                     "initialReferencePeriod": null,
-                #                     "essAgreement": "string",
                 #                     "severancePayment": {
                 #                         "startDate": "string",
                 #                         "endDate": "string",
                 #                         "remuneration": 0.0
                 #                     },
-                #                     "exceptSituationCalculBase": {
-                #                         "workingDaysSystem": 0.0,
-                #                         "meanWorkingHours": 0.0
+                #                     "workerStatus": "string",
+                #                     "workingDaysSystem": 0.0,
+                #                     "calculBaseRefPeriod": {
+                #                         "startDate": "string",
+                #                         "endDate": "string",
+                #                         "exceptRemunMethodCalculBase": {
+                #                             "remunerationBasisAmount": 0.0,
+                #                             "assimilatedNumberOfDays": 0.0
+                #                         },
+                #                         "childsitterCalculBase": {
+                #                             "assimilatedNumberOfHours": 0.0
+                #                         }
+                #                     },
+                #                     "daysJustification": 0,
+                #                     "localUnitId": "string",
+                #                     "positionCode": 0,
+                #                     "referencePeriod": {
+                #                         "refStartingDate": "string",
+                #                         "refEndingDate": "string",
+                #                         "lastWorkingDate": "string",
+                #                         "natureOfDayList": [
+                #                             {
+                #                                 "start": "string",
+                #                                 "title": "string"
+                #                             }
+                #                         ]
+                #                     },
+                #                     "reorganisationMeasure": "string",
+                #                     "theoreticalWage": {
+                #                         "calculationBaseAllowance": {
+                #                             "remunerationTimeUnit": "string",
+                #                             "remunerationBasisAmount": 0.0,
+                #                             "stableOccupationIndicator": true
+                #                         },
+                #                         "partTimeCalculBase": {
+                #                             "remunerationTimeUnit": "string",
+                #                             "partTimeGrossSalary": 0.0
+                #                         },
+                #                         "natureAdvantage": {
+                #                             "dayAmount": 0.0,
+                #                             "startingDate": "string"
+                #                         },
+                #                         "horecaSupplHoursCalculBase": {
+                #                             "remunerationTimeUnit": "string",
+                #                             "amount": 0.0,
+                #                             "period": null
+                #                         },
+                #                         "nonHorecaSupplHoursCalculBase": null,
+                #                         "exceptSituationCalculBase": {
+                #                             "workingDaysSystem": 0.0,
+                #                             "meanWorkingHours": 0.0
+                #                         }
                 #                     }
                 #                 }
                 #             ]
@@ -973,7 +1016,17 @@ class service:
                 #                     "apprenticeship": true,
                 #                     "referencePeriod": {
                 #                         "refStartingDate": "string",
-                #                         "refEndingDate": "string"
+                #                         "refEndingDate": "string",
+                #                         "calendarFields": [
+                #                             {
+                #                                 "date": "string",
+                #                                 "firstCalendarEntry": {
+                #                                     "amount": 0.0,
+                #                                     "code": "string"
+                #                                 },
+                #                                 "secondCalendarEntry": null
+                #                             }
+                #                         ]
                 #                     },
                 #                     "initialReferencePeriod": null,
                 #                     "essAgreement": "string",
@@ -1213,10 +1266,10 @@ class service:
 
         class declaration_overviews:
             @staticmethod
-            async def get(client, ssin=None, company_ess_reference=None, scenario_subrisks=None, status=None, page=None, size=None, data=None) -> dict:
+            async def get(client, error_filter, ssin=None, company_ess_reference=None, scenario_subrisks=None, status=None, page=None, size=None, data=None) -> dict:
                 """
                 GET /v1/declaration-overviews
-                Query params: ssin (optional), companyEssReference (optional), scenarioSubrisks (optional), status (optional), page (optional), size (optional)
+                Query params: ssin (optional), companyEssReference (optional), scenarioSubrisks (optional), status (optional), errorFilter (required), page (optional), size (optional)
                 """
                 url = service.BASE_PATH + '/v1/declaration-overviews'
                 query_params = {
@@ -1224,14 +1277,29 @@ class service:
                     'companyEssReference': company_ess_reference,
                     'scenarioSubrisks': scenario_subrisks,
                     'status': status,
+                    'errorFilter': error_filter,
                     'page': page,
                     'size': size,
                 }
                 # Remove optional query params with None
                 query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                if error_filter is None:
+                    raise ValueError('Query parameter "errorFilter" is required')
                 return await client.request(
                     'GET', url, json=data, params=query_params,
                 )
+
+            class internal_error_reasons:
+                @staticmethod
+                async def get(client, data=None) -> dict:
+                    """
+                    GET /v1/declaration-overviews/internal-error-reasons
+                    """
+                    url = service.BASE_PATH + '/v1/declaration-overviews/internal-error-reasons'
+                    query_params = None
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
 
             class chain_predecessors:
                 class by_chain_id:

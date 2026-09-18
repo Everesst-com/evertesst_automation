@@ -6,6 +6,8 @@ Resource         login.resource
 Resource         company_and_agreement.resource
 Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${ENV}
 ${result}
@@ -13,7 +15,7 @@ ${result}
 *** Test Cases ***
 Verify that I can change the config of Ecocheque when I'm logged in as configurator
     [Tags]  UI  C_7799
-    Given Login As Role    ${ENV}    CONFIGURATOR
+    Given Login as Role    ${ENV}    CONFIGURATOR
     And I create a company and an agreement
     When I select the wage element ecocheque
     And I change the ecocheque company settings
@@ -39,3 +41,4 @@ I change the ecocheque company settings
 The ecocheque settings are visible
     Wait For Elements State    text=Ecocheque    visible    timeout=5s
     Wait For Elements State    text=200    visible    timeout=5s
+    Scroll To Element  xpath=//span[contains(text(),"200")]

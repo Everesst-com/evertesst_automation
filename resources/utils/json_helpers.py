@@ -77,13 +77,16 @@ def convert_payload_to_dict(payload):
     """
     Convert the payload received from the public events to a dictionary.
     """
+    if payload is None:
+        return None
+
     # The payload is usually a string representation of a JSON object.
     # Examples we want to support:
     # 1) A raw dict/list -> return as-is
     # 2) A JSON string: '{"a":1}' -> json.loads -> dict
     # 3) A quoted JSON string where inner quotes are escaped:
     #    "{\"a\":1}" -> json.loads -> returns a string -> json.loads -> dict
-
+    
     # bytes -> decode
     if isinstance(payload, (bytes, bytearray)):
         payload = payload.decode("utf-8")

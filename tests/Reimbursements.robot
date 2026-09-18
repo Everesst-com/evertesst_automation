@@ -1,11 +1,8 @@
 *** Settings ***
 Documentation     Tests for reimbursement calculations for different employee types.
-Library    resources/utils/date_helpers.py
-Library    resources/test_helpers.py
-Library    resources/test_helpers_wages.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-Library    Collections
-Library    String
+Resource    tests/resources/wages.resource
+Library     ExceptionTracebackListener.py   ${report_created}   ERROR
+Library     String
 
 *** Variables ***
 ${client}
@@ -25,7 +22,7 @@ Verify that the reimbursement calculation for code 510 is happening
     [Tags]   C_5842  Reimbursement   WhiteCollar
     Given I have created a company, an employee
     And I add the reimbursement with code 510 and amount 10
-    When The wage calculation is done
+    When I wait for the wage calculation
     Then The calculation results should contain value  510
 
 Verify that the reimbursement for a Managing Director with code 520 is happening
@@ -44,6 +41,7 @@ Verify that the reimbursement calculation for a student employee with code 516 i
     When The wage calculation is done
     Then The calculation results should contain value  516
 
+#TODO  Add reimbursement for Flexi and IBO
 
 *** Keywords ***
 I have created a company, an employee
@@ -78,9 +76,9 @@ I have created a company, an employee and a managing director agreement
     Set Suite Variable    ${wage_result}   ${result}[wage_validation][results][0]
 
 I have created a company, an employee with a student agreement
-    ${start_date}  date_helpers.Get Date  month=7  day=1
-    ${end_date}    date_helpers.Get Date  month=7  day=31
-    ${company_start_date}=    date_helpers.Get Date  month=1  day=1
+    ${start_date}  Get Date  month=7  day=1
+    ${end_date}    Get Date  month=7  day=31
+    ${company_start_date}=    Get Date  month=1  day=1
     ${c}=   Create Base Setup  client=${client}  prefix=wstst
     ...    start_date=${start_date}  end_date=${end_date}
     ...    wage_validation_end_date=${end_date}    company_start_date=${company_start_date}
@@ -96,33 +94,24 @@ I have created a company, an employee with a student agreement
     Set Suite Variable    ${wage_result}   ${result}[wage_validation][results][0]
 
 I add the reimbursement with code ${code} and amount ${amount}
-    ${start_date}  date_helpers.Get Date  month=1  day=1
+    ${start_date}  Get Date  month=1  day=1
     ${reimbursement_result}=    Create Reimbursement for agreement
     ...    client=${client}
     ...    setup=${result}
     ...    reimbursement_code=${code}    amount=${amount}  start_date=${start_date}   end_date=${None}
     Should Not Be Empty   ${reimbursement_result}  msg=Failed to create reimbursement with code ${code} for the agreement
 
-The wage calculation is done
-    Should Not Be Empty   ${result}[wage_validation]
-    Log Dictionary   ${result}[wage_validation][results][0]
-    ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31
-    ${r}=   Wait For Wage Calculation   factory=${factory}   setup=${result}   wage_period_end_date=${wage_period_end_date}
-    Set Suite Variable   ${event_result}   ${r}
-    Log List   ${event_result}
-    Log Dictionary   ${event_result}[1]
-
 The calculation results should contain value
     [Arguments]    ${code}
-    ${length}=  Get Length  ${event_result}[1][details]
+    ${length}=  Get Length  ${wage_results}[1][details]
     Should Be True  ${length} > 0    msg=The wage calculation results are empty.
-    Should Not Be Empty   ${event_result}[1][details][0][remainingNet][wageElements]
-    Log List  ${event_result}[1][details][0][remainingNet][wageElements]
+    Should Not Be Empty   ${wage_results}[1][details][0][remainingNet][wageElements]
+    Log List  ${wage_results}[1][details][0][remainingNet][wageElements]
     
     ${length}=    Get Length   ${code}
     IF   ${length} == 3
         ${code}=    Set Variable    0${code}
     END
     
-    ${check}=  Is Wage Code Present   wage_results=${event_result}[1][details][0][remainingNet][wageElements]    wage_code=${code}
+    ${check}=  Is Wage Code Present   wage_results=${wage_results}[1][details][0][remainingNet][wageElements]    wage_code=${code}
     Should Be True   ${check}    Wage code ${code} not found in wage elements.

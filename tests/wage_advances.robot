@@ -2,12 +2,11 @@
 Documentation     Tests around wages with advances
 
 Resource   tests/resources/pulsar.resource
+Resource   tests/resources/wages.resource
 
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library    resources/test_helpers.py
-Library    resources/test_helpers_wages.py
 Library    resources/utils/json_helpers.py
 Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 
@@ -48,9 +47,9 @@ Verify that when I advance the wages for a person the correct public events are 
 I create a company, an employee with a structural agreement
     ${wage_period_end_date}=    Get Date   month=1   day=31
     ${c}=    Create Base Setup  client=${client}  prefix=adtst   wage_validation_end_date=${wage_period_end_date}
-    Set Suite Variable    ${result}   ${c}[1]
-    Set Suite Variable    ${factory}   ${c}[0]
-    Set Suite Variable    ${start_date}   ${c}[2]
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -58,7 +57,7 @@ I create a company, an employee with a structural agreement
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
-    Set Suite Variable  ${wage_period_end_date}  ${wage_period_end_date}
+    Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
     Set Test Variable  ${wageCalculationId}  ${result}[wage_validation][results][0][wageCalculationId]
 
 I advance the wages for the employee
@@ -74,16 +73,8 @@ I create the wage advance settlement for the employee
 I finalize the wages for the employee
     ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}  end_date=${wage_period_end_date}  start_date=${start_date}
     Should Not Be Empty  ${r}
-    Set Suite Variable  ${wage_result}  ${r}
+    Set Test Variable  ${wage_result}  ${r}
     Set Test Variable  ${wageCalculationId}  ${r}[periods_processed][0][wageCalculationId]
-
-I recalculate the wage
-    Log Dictionary  ${result}[wage_validation][results][0]
-    ${r}=  Recalculate Wage   factory=${factory}  triggered_at=${result}[wage_validation][results][0][creationTime]  wage_period_end_date=${wage_period_end_date}
-    Should Not Be Empty  ${r}[0]
-    Should Not Be Empty  ${r}[1]
-    Log List  ${r}[0]
-    Set Test Variable  ${wageCalculationId}  ${r}[0][0][wageCalculationId]
 
 The event contains the advance information
     Log Dictionary  ${events}[0][payload]
@@ -98,7 +89,10 @@ The invalid event contains the validation error information ${error_to_check}
     Should Be Equal  ${reason}   ${error_to_check}   msg="The validation error ${reason} is not as expected ${error_to_check}"
 
 The pulsar ${pulsar_event} events should contain data for the wage advance settlement with reference ${reference}
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${pulsar_event}  
+    ${events}=   Read Pulsar Message
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event=${pulsar_event}
     ...    ess_reference=${reference}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${pulsar_event} found for company: ${reference}"

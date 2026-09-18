@@ -1,5 +1,18 @@
 class service:
     BASE_PATH = '/employee-social-security-component'
+    class v1:
+        class superseded:
+            @staticmethod
+            async def post(client, data=None) -> dict:
+                """
+                POST /v1/superseded
+                """
+                url = service.BASE_PATH + '/v1/superseded'
+                query_params = None
+                return await client.request(
+                    'POST', url, json=data, params=query_params,
+                )
+
     class test_support:
         class event:
             @staticmethod

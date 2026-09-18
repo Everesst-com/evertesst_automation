@@ -51,7 +51,7 @@ async def get_financial_allocation_event(client, topic_name:str|None=None, filte
                     events.append(fas_event)
             else:
                 events.append(fas_event)
-        
+
         if len(events)>1:
             break
 
@@ -59,7 +59,7 @@ async def get_financial_allocation_event(client, topic_name:str|None=None, filte
 
 def check_allocation_event_contains_correct_allocation(
     event:Dict,
-    input:Dict,
+    input_dict:Dict,
     cost_allocation:Dict,
     check_wage:bool = True
 ) -> bool:
@@ -112,7 +112,7 @@ def check_allocation_event_contains_correct_allocation(
     #check if allocation event contains the correct values using the wage validation results as input
     wages: List[Dict] = []
     for key in ['netCalculatedAmount', 'companyContributionsForPerson']:
-        wage_details: Dict = input.get(key, {})
+        wage_details: Dict = input_dict.get(key, {})
         for wage in wage_details.get('wageElements', []):
             logger.debug(f'Checking wage element: {wage}')
             if wage.get('wageCode') == event.get('code'):
@@ -141,6 +141,5 @@ def check_allocation_event_contains_correct_allocation(
                 total_amount += float(amount)
             if almost_equal(total_amount, wages[0].get('deltaAmount')):
                 return True
-            else:
-                logger.error(f'Total allocation amount {total_amount} does not match wage deltaAmount {wages[0].get("deltaAmount")}')
+            logger.error(f'Total allocation amount {total_amount} does not match wage deltaAmount {wages[0].get("deltaAmount")}')
             return False

@@ -298,7 +298,17 @@ class service:
                     #     ],
                     #     "cancellingWageCalculations": [
                     #         null
-                    #     ]
+                    #     ],
+                    #     "validWageCalculations": {
+                    #         "wageCalculations": [
+                    #             null
+                    #         ]
+                    #     },
+                    #     "cancellingWageCalculations2": {
+                    #         "wageCalculations": [
+                    #             null
+                    #         ]
+                    #     }
                     # }
 
             class structural_employment_period_changed_event:
@@ -673,7 +683,9 @@ class service:
                     #     },
                     #     "validationErrors": [
                     #         {
-                    #             "creationTime": "string"
+                    #             "valueByField": {},
+                    #             "startDate": "string",
+                    #             "endDate": "string"
                     #         }
                     #     ]
                     # }
@@ -699,7 +711,9 @@ class service:
                     #     },
                     #     "validationErrors": [
                     #         {
-                    #             "creationTime": "string"
+                    #             "valueByField": {},
+                    #             "startDate": "string",
+                    #             "endDate": "string"
                     #         }
                     #     ]
                     # }

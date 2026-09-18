@@ -8,6 +8,7 @@ from resources.utils.json_helpers import convert_payload_to_dict
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from resources.services.wage_finalization_component import service as WageFinalizationService
 from resources.services.wage_determination_testsupport_component import service as WageDeterminationService
+from resources.api.decode_payload import decode_payload
 from libraries.execution_exception import ExecutionException
 
 logger = logging.getLogger(__name__)
@@ -900,6 +901,7 @@ class WageProcessWorkflow:
                 })
             except ExecutionException as e:
                 logger.error(f"Error processing period {period_end}: {e}")
+                results["success"] = False
 
         return results
 
@@ -942,7 +944,6 @@ class WageProcessWorkflow:
 
     async def get_wage_determination_events(self, company_ess_reference: str) -> List[Dict]:
         """Get wage determination events for a company."""
-        from api.decode_payload import decode_payload
         logger.info(f"Fetching wage determination events for company {company_ess_reference}")
         response = await self.wd_service.test_support.events.publicevents.get(self.client, max_amount_of_results=15)
         body = response.body
@@ -951,7 +952,7 @@ class WageProcessWorkflow:
         for event in body:
             try:
                 payload = decode_payload(event['payload'])
-            except Exception as e:
+            except ValueError as e:
                 logger.warning(f"Failed to decode payload, attempting to parse as JSON: {str(e)}")
                 payload = convert_payload_to_dict(event['payload'])
 

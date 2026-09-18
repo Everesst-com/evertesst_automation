@@ -67,3 +67,8 @@ Search Wage Concept By Name Joint Committee And Company
 
 I click on first period available
     Click    css=[data-testid="wage-concept-search-results-accordion-header"] >> nth=0 
+
+I press Afwijken
+    ${afwijken_button}=    Get Element By Role    button    name=Afwijken
+    Wait For Elements State    ${afwijken_button}    visible    timeout=10s
+    Set Test Variable    ${afwijken_button}    ${afwijken_button}

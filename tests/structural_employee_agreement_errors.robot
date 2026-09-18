@@ -85,7 +85,7 @@ Verify that an error event is created when there is an invalid termination reaso
     And The pulsar event StructuralEmployeeAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error TERMINATION_REASON
 
 Verify that an error event is created when there is an invalid joint committee
-    Skip  msg=Not yet supported
+    Skip  msg=Changed to hard validation error so no TODO is generated anymore
     [Documentation]    Verify that an error event is created when there is an invalid joint committee in a structural employee agreement.
     [Tags]  C_5853   TODO  StructuralAgreement
     Given I have created a company and an agreement for a structural employee
@@ -177,15 +177,15 @@ Verify that an error event is created when there is an invalid transferred wages
 *** Keywords ***
 I have created a company and an agreement for a structural employee
     ${c}=  Create Basic Agreement Setup  client=${client}
-    Set Suite Variable    ${setup}   ${c}[1]
-    Set Suite Variable    ${factory}  ${c}[0]
+    Set Test Variable    ${setup}   ${c}[1]
+    Set Test Variable    ${factory}  ${c}[0]
     Log Dictionary   ${setup}[company]
     Log Dictionary   ${setup}[person]
     Log Dictionary   ${setup}[agreement]
     Capture Created Data    company   ${setup}[company]
     Capture Created Data    person   ${setup}[person]
     Capture Created Data    agreement   ${setup}[agreement]
-    Set Suite Variable    ${agreement_reference}   ${setup}[agreement][agreement_ess_reference]
+    Set Test Variable    ${agreement_reference}   ${setup}[agreement][agreement_ess_reference]
 
 I set an invalid wage element for the structural employee agreement
     ${r}=   Set Incorrect Basic Wage For Agreement   client=${client}   setup=${setup}  basic_wage=-1
@@ -220,7 +220,7 @@ I set an incorrect termination reason for the structural employee agreement
     Should Be Equal As Integers  ${r.status}   204
 
 I set an incorrect joint committee for the structural employee agreement
-    ${r}=  Set Incorrect Joint Committee For Agreement  client=${client}   setup=${setup}  jointCommittee=336
+    ${r}=  Set Incorrect Joint Committee For Structural Agreement  client=${client}   setup=${setup}   jointCommittee=999
     Should Be Equal As Integers  ${r.status}   204
 
 I set an incorrect gross wage element code for the structural employee agreement
@@ -267,7 +267,7 @@ an error event is created internally
     ${event}=   Get Todo event For Company   client=${client}   company_id=${setup}[company][company_id]
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the company
-    Set Suite Variable   ${events}   ${event}
+    Set Test Variable   ${events}   ${event}
 
 The TODO event contains the correct error ${error_to_check}
     ${event}=  Find Todo Event For Company  todo_events=${events}   company_ess_reference=${setup}[company][company_ess_reference]

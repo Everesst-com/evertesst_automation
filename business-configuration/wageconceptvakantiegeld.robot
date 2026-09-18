@@ -5,6 +5,8 @@ Resource         company_and_agreement.resource
 Resource         CommonAction.robot
 Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${ENV}
 ${afwijken_button}
@@ -55,12 +57,14 @@ I click Afwijken and enter an invalid berekeningsmaand
     Click    ${afwijken_button}
     ${berekeningsmaand_field}=    Get element  id=calculationMonthVacationPay
     Wait For Elements State    ${berekeningsmaand_field}    visible    timeout=10s
+    Scroll To Element  ${berekeningsmaand_field}
     Fill Text    ${berekeningsmaand_field}    13
 
 I click Afwijken and enter an invalid Forfaitair percentage verrekening
     Click    ${afwijken_button}
     ${forfaitair_percentage_field}=    Get element  id=singleVacationPayPreviousYearFlatRatePercentageVacationPay
     Wait For Elements State    ${forfaitair_percentage_field}    visible    timeout=10s
+    Scroll To Element  ${forfaitair_percentage_field}
     Fill Text    ${forfaitair_percentage_field}    101
 
 I cannot save the changes

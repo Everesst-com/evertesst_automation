@@ -9,12 +9,12 @@ ${BROWSER}  chromium
 ${page}
 
 *** Keywords ***
-Login As Role
+Login as Role
     [Documentation]    Logs in using the credentials mapped to the given role.
     ...                Supported roles: PAYROLL_OFFICER, OPERATOR, BUSINESS_ANALYST, CONFIGURATOR
     [Arguments]        ${env}   ${role}
-    New Browser  ${BROWSER}  headless=false
-    New Context  acceptDownloads=true
+    New Browser  ${BROWSER}  headless=false  args=["--start-maximized"]
+    New Context  acceptDownloads=true  viewport=None
     Set Browser Timeout  10s
     New Page  url=https://${env}.svevrsclsd001.everesst.kubeport.cegeka.com/business-configuration-ui
     # username
@@ -30,8 +30,8 @@ Login As Role
     Click    ${submit}
 
 Login as dev
-    New Browser  ${BROWSER}  headless=false
-    New Context  acceptDownloads=true
+    New Browser  ${BROWSER}  headless=false  args=["--start-maximized"]
+    New Context  acceptDownloads=true  viewport=None
     Set Browser Timeout  10s
     New Page  url=https://${env}.svevrsclsd001.everesst.kubeport.cegeka.com/business-configuration-ui
     ${element}=  Get Element By Role  textbox  name=username
@@ -41,3 +41,7 @@ Login as dev
     Fill Text  ${element}  dev1
     ${element}=  Get Element  id=kc-login
     Click  ${element}
+
+Test evidence
+    [Arguments]  ${test}
+    Take Screenshot  ${OUTPUTDIR}${/}${test}

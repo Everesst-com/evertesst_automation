@@ -243,22 +243,6 @@ async def validate_wage_results(
     logger.info(f"Retrieved wage calculation events: {events}")
     return events
 
-async def get_public_events_for_company(client, company_ess_reference: str, agreement_ess_reference: str|None = None):
-    """
-    This will retrieve public events for a given company and optionally filter by agreement ESS reference.
-    :param client: The API client to use for making requests
-    :type client: Any
-    :param company_ess_reference: The ESS reference of the company to retrieve events for
-    :type company_ess_reference: str
-    :param agreement_ess_reference: The ESS reference of the agreement to filter events by (default: None)
-    :type agreement_ess_reference: str | None
-    :return: A list of public events for the company that match the given criteria
-    :rtype: List[Dict]
-    """
-    wagesV2 = WageProcessWorkflow(client, ess_agreement=agreement_ess_reference, company_ess_reference=company_ess_reference)
-    events = await wagesV2.get_wage_determination_events(company_ess_reference=company_ess_reference)
-    return events
-
 async def get_company_data(client, company_ess_reference: str) -> Dict:
     """
     This will retrieve company data for a given company ESS reference.
@@ -331,7 +315,7 @@ async def create_test_data(
     start_date = start_date or get_date(month=1, day=1)
     company_data = await create_company(client, prefix,start_date=start_date, end_date=company_end_date, generate_end_date=generate_end_date)
     company_id = company_data["company_id"]
-    service_group_id = company_data["contract_data"]["serviceGroupIds"][f"SG-{company_data["company_ess_reference"]}"]
+    service_group_id = company_data["contract_data"]["serviceGroups"][0]["serviceGroupId"]
     person_data = await create_person_for_company(client, company_id, prefix)
     person_id = person_data["person_id"]
 

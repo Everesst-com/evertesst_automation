@@ -13,7 +13,7 @@ from resources.services.settlement_service import service as SettlementService
 from resources.services.employer_social_security_public_event_publishing_component import service as PublicEventPublishingService
 from resources.services.employer_social_security_integration_event_publishing_component import service as IntegrationEventService
 from resources.utils.json_helpers import convert_payload_to_dict
-from api.decode_payload import decode_payload
+from resources.api.decode_payload import decode_payload
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +65,8 @@ class EventsWorkflow:
                 payload = decode_payload(obj["payload"])
 
             logger.info(f"Parsed payload: {payload}")
+            if payload is None:
+                continue  # Skip events with no payload
             if wage_calculation_id and payload.get("wageCalculationId") != wage_calculation_id:
                 continue
             if event_type and payload.get("@type") != event_type:

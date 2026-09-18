@@ -19,6 +19,21 @@ class TestRailAPI:
         uri = f"get_cases/{project_id}&suite_id={suite_id}"
         return self.send_get(uri)
 
+    def get_suites(self, project_id: int) -> list:
+        """Get a list of test suites for a project."""
+        uri = f"get_suites/{project_id}"
+        return self.send_get(uri)
+
+    def get_sections(self, project_id: int, suite_id: int) -> list:
+        """Get a list of sections for a project and suite."""
+        uri = f"get_sections/{project_id}&suite_id={suite_id}"
+        return self.send_get(uri)
+
+    def get_case_types(self) -> list:
+        """Get a list of available case types (used e.g. for the Type field)."""
+        uri = "get_case_types"
+        return self.send_get(uri)
+
     def create_test_case(self,
         section_id: int,
         title: str,
@@ -67,6 +82,23 @@ class TestRailAPI:
 
         return self.send_post(uri, payload)
 
+    @staticmethod
+    def _build_result_payload(case_info: Dict) -> Dict:
+        """Build the result payload for a single Robot Framework test case."""
+        if case_info['status'] == 'PASS':
+            status_id = 1
+        elif case_info['status'] == 'FAIL':
+            status_id = 5
+        else:
+            status_id = 7  # For other statuses, we can use 'Skipped'
+
+        return {
+            "status_id": status_id,
+            "elapsed": case_info['elapsed_time'] if case_info['elapsed_time'] else "0s",
+            "custom_result_automated": 1,
+            "comment": case_info['message']
+        }
+
     def add_result_for_case(
         self,
         run_id: int,
@@ -76,20 +108,36 @@ class TestRailAPI:
         uri = f"add_results_for_cases/{run_id}"
         payload: dict = {"results": []}
         for case_info in test_case_info:
-            if case_info['status'] == 'PASS':
-                status_id = 1
-            elif case_info['status'] == 'FAIL':
-                status_id = 5
-            else:
-                status_id = 7  # For other statuses, we can use 'Skipped'
-
-            payload["results"].append({
-                "case_id" : case_info['case_id'],
-                "status_id": status_id,
-                "elapsed": case_info['elapsed_time'] if case_info['elapsed_time'] else "0s",
-                "comment" : case_info['message']
-            })
+            result = self._build_result_payload(case_info)
+            result["case_id"] = case_info['case_id']
+            payload["results"].append(result)
         return self.send_post(uri, payload)
+
+    def add_result_for_single_case(
+        self,
+        run_id: int,
+        case_id: int,
+        case_info: Dict
+    ) -> Dict:
+        """Add the result for one case and return the created result.
+
+        Unlike `add_result_for_case` (which posts the whole batch to
+        `add_results_for_cases`), this posts a single result and therefore gets
+        back the new result `id`. That id is required by
+        `add_attachment_to_result`.
+        """
+        uri = f"add_result_for_case/{run_id}/{case_id}"
+        return self.send_post(uri, self._build_result_payload(case_info))
+
+    def add_attachment_to_result(self, result_id: int, filepath) -> Dict:
+        """Attach a file to an existing test result.
+
+        Args:
+            result_id: The id returned by `add_result_for_single_case`.
+            filepath: Path to the file to upload.
+        """
+        uri = f"add_attachment_to_result/{result_id}"
+        return self.send_post(uri, str(filepath))
 
     def send_get(self, uri, filepath=None):
         """Issue a GET request (read) against the API.
@@ -131,7 +179,7 @@ class TestRailAPI:
             else:
                 headers['Content-Type'] = 'application/json'
                 payload = json.dumps(data)
-                logger.info(f"Sending POST request to TestRail API at {uri} with payload: {payload}")
+                logger.debug(f"Sending POST request to TestRail API at {uri} with payload: {payload}")
                 response = self.client.post(uri, headers=headers, json=data)
         else:
             headers['Content-Type'] = 'application/json'
@@ -140,7 +188,7 @@ class TestRailAPI:
         if response.status_code > 201:
             try:
                 error = response.json()
-            except Exception:
+            except json.JSONDecodeError:
                 error = response.text
             raise APIError(f'TestRail API returned HTTP {response.status_code} ({error})')
 
@@ -148,12 +196,12 @@ class TestRailAPI:
             try:
                 open(data, 'wb').write(response.content)
                 return data
-            except Exception:
+            except httpx.RequestError:
                 return "Error saving attachment."
 
         try:
             return response.json()
-        except Exception:
+        except json.JSONDecodeError:
             return {}
 
 class APIError(Exception):

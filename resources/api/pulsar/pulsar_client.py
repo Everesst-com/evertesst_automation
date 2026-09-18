@@ -1,8 +1,7 @@
 import logging
-
-from pulsar import Client, AuthenticationTLS
 from pathlib import Path
 from typing import Optional
+from pulsar import Client, AuthenticationTLS
 
 logger = logging.getLogger(__name__)
 BASE = Path(__file__).parent
@@ -56,6 +55,10 @@ class PulsarClient:
     def subscribe(self, topic, subscription_name, **kwargs):
         """Subscribe using the underlying Pulsar client."""
         return self.client.subscribe(topic=topic, subscription_name=subscription_name, **kwargs)
+
+    def reader(self, full_topic, **kwargs):
+        """Rerurn a reader objec using the underlying Pulsar client"""
+        return self.client.create_reader(full_topic, **kwargs)
 
     def close(self):
         """Close the Pulsar client connection."""

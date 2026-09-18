@@ -53,12 +53,12 @@ Verify that there will be an error event when the company will change address
 *** Keywords ***
 I have created a company
     ${c}=  Create Basic Company  client=${client}
-    Set Suite Variable    ${factory}  ${c}[0]
-    Set Suite Variable    ${setup}   ${c}[1]
+    Set Test Variable    ${factory}  ${c}[0]
+    Set Test Variable    ${setup}   ${c}[1]
     Log Dictionary   ${setup}
-    Set Suite Variable    ${company_id}   ${setup}[company_id]
-    Set Suite Variable    ${company_ess_ref}   ${setup}[company_ess_reference]
-    Capture Created Data    company   ${setup}[company]
+    Set Test Variable    ${company_id}   ${setup}[company_id]
+    Set Test Variable    ${company_ess_ref}   ${setup}[company_ess_reference]
+    Capture Created Data    company   ${setup}[1]
 
 I set an invalid company number
     ${r}=  Set Incorrect Company Number   client=${client}   company_id=${company_id}
@@ -80,4 +80,4 @@ an error event is created internally
     ${event}=   Get Todo event For Company   client=${client}   company_id=${company_id}
     Log List   ${event}
     Should not be empty   ${event}  msg=error event not found for the company
-    Set Suite Variable    ${events}   ${event}
+    Set Test Variable    ${events}   ${event}

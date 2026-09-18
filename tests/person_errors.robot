@@ -68,14 +68,14 @@ Verify that there will be an error event per error when multiple errors are pres
     When There are multiple errors for the employee
     Then an error event is created internally
     And The pulsar event PersonValidatedPublicEvent is created for ${person_id} checking all errors
-    
+
 *** Keywords ***
 I have a created an employee
     ${c}=    Create Basic Person   client=${client}
-    Set Suite Variable    ${person}   ${c}[1]
-    Set Suite Variable    ${factory}  ${c}[0]
-    Set Suite Variable    ${company}  ${c}[2]
-    Set Suite Variable    ${person_id}  ${person}[person_id]
+    Set Test Variable    ${person}   ${c}[1]
+    Set Test Variable    ${factory}  ${c}[0]
+    Set Test Variable    ${company}  ${c}[2]
+    Set Test Variable    ${person_id}  ${person}[person_id]
     Capture Created Data    company   ${company}
     Capture Created Data    person   ${person}
 
@@ -107,7 +107,7 @@ an error event is created internally
     ${event}=   Get Todo Event For Company  client=${client}   company_id=${company}[company_id]
     Log List   ${event}
     Should not be empty   ${event}  msg=TODO event not found for the person
-    Set Suite Variable   ${events}   ${event}
+    Set Test Variable   ${events}   ${event}
 
 The TODO event contains the correct error ${error_to_check}
     ${event}=  Find Todo Event For Company  todo_events=${events}   company_ess_reference=${company}[company_ess_reference]
@@ -115,7 +115,11 @@ The TODO event contains the correct error ${error_to_check}
     Log Dictionary   ${event}
 
 The pulsar event ${event_type} is created for ${entity_id} checking all errors
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${entity_id}
+    ${events}=   Read Pulsar Message
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event=${event_type}
+    ...    ess_reference=${entity_id}
     ${length}=  Get Length  ${events}
     Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
     ${result}=  Find In Todo Event  todo_events=${events}  ess_ref=${entity_id}  validation_err=OTHER_DEPENDENTS
