@@ -89,7 +89,10 @@ The invalid event contains the validation error information ${error_to_check}
     Should Be Equal  ${reason}   ${error_to_check}   msg="The validation error ${reason} is not as expected ${error_to_check}"
 
 The pulsar ${pulsar_event} events should contain data for the wage advance settlement with reference ${reference}
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${pulsar_event}  
+    ${events}=   Read Pulsar Message
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event=${pulsar_event}
     ...    ess_reference=${reference}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${pulsar_event} found for company: ${reference}"

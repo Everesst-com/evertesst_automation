@@ -114,7 +114,6 @@ I update the company name
 The company name should be updated successfully
     Should Contain   ${company_data}[name]   TestUpdated
 
-
 I create a company, an employee and an contract for that employee
     ${r}=  Create Test Data   client=${client}   prefix=tst  generate_end_date=False
     Should Not Be Empty   ${r}

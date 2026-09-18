@@ -204,8 +204,12 @@ The wage calculation event should contain finalization data
     Set Test Variable  ${wage_result}   ${r}[payload]
 
 The social security event ${event_type} should contain data for the company
-    Sleep  2s  #Wait for the pulsar message to be sent
-    ${r}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${result}[company][company_id]
+    #${r}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${result}[company][company_id]
+    ${r}=  Read Pulsar Message
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event=${event_type}
+    ...    ess_reference=${result}[company][company_id]
     ${length}=  Get Length  ${r}
     Should Be True  ${length}>0  msg= No Pulsar message found found for companyId: ${result}[company][company_id]
     Log List  ${r}

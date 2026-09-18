@@ -180,13 +180,11 @@ I add the reimbursement with code ${code} and amount ${amount}
     Set Test Variable  ${reimbursement_code}  ${code}
     
 The pulsar payment slip event should be generated for the employee
-    ${pulsar_events}=  Pulsar Event Reader For Ess Ref
+    ${pulsar_events}=  Read Pulsar Message
     ...    pulsar_client=${pulsar_client}
     ...    env=${ENV}
-    ...    event_name=PayslipCreatedPublicEvent
+    ...    event=PayslipCreatedPublicEvent
     ...    ess_reference=${result}[person][ssin]
-    ...    timeout_milliseconds=800
-    ...    break_on_first_occurrence=${True}
     ${length}=  Get Length  ${pulsar_events}
     Should Be True   ${length} > 0  msg=f"No public event found for person ssin: ${result}[person][ssin]"
     Log List  ${pulsar_events}
