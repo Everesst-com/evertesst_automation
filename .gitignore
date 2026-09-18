@@ -223,6 +223,8 @@ __marimo__/
 logs/*
 results/*
 ui-results/*
+pabot_results/*
+.pabotsuitenames
 
 # service specs
 resources/services/specs/*

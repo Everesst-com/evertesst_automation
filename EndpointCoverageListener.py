@@ -1,60 +1,36 @@
 from resources.api.client import endpoint_hits
-from datetime import datetime
+from endpoint_coverage_report import generate_html_report
+import json
+import os
+
+PARTIAL_RESULTS_DIR = os.path.join("results", ".coverage_partial")
+
 
 class EndpointCoverageListener:
     ROBOT_LISTENER_VERSION = 2
 
     def close(self):
-        """Called once after all tests finish."""
-        date_str = datetime.now().strftime("%Y%m%d-%H%M%S")
-        self._generate_report(f"results/endpoint_coverage_{date_str}.html")
+        """Called once after all tests finish in this process.
+
+        Under pabot, each parallel process gets its own copy of
+        `endpoint_hits` (separate OS processes = separate memory), so this
+        only ever contains the hits from suites run in *this* process.
+        Rather than writing a full HTML report per process, dump the raw
+        data to a per-process JSON file. A separate merge step (run once,
+        after all pabot processes finish) combines these into the single
+        endpoint_coverage_*.html report.
+
+        This also still works correctly for a plain, non-pabot `robot`
+        run: there's only ever one process, so the merge step just
+        combines a single JSON file.
+        """
+        os.makedirs(PARTIAL_RESULTS_DIR, exist_ok=True)
+        partial_path = os.path.join(
+            PARTIAL_RESULTS_DIR, f"endpoint_hits_{os.getpid()}.json"
+        )
+        with open(partial_path, "w", encoding="utf-8") as f:
+            json.dump(endpoint_hits, f)
 
     def _generate_report(self, path):
-        rows = ""
-        total_calls = 0
-
-        for endpoint, data in sorted(endpoint_hits.items()):
-            count = data["count"]
-            statuses = data["status"]
-            total_calls += count
-            pass_count = statuses.count("PASS")
-            fail_count = statuses.count("FAIL")
-            color = "#d4edda" if fail_count == 0 else "#f8d7da"
-            rows += f"""
-            <tr style="background:{color}">
-                <td>{endpoint}</td>
-                <td>{count}</td>
-                <td style="color:green">{pass_count} ✅</td>
-                <td style="color:red">{fail_count} ❌</td>
-            </tr>"""
-
-        html = f"""<!DOCTYPE html>
-        <html>
-        <head>
-            <title>API Coverage Report</title>
-            <style>
-                body {{ font-family: Arial, sans-serif; padding: 20px; }}
-                table {{ border-collapse: collapse; width: 100%; }}
-                th, td {{ border: 1px solid #ccc; padding: 10px; text-align: left; }}
-                th {{ background: #343a40; color: white; }}
-            </style>
-        </head>
-        <body>
-            <h1>API Endpoint Coverage</h1>
-            <p>Total endpoints tracked: <strong>{len(endpoint_hits)}</strong> |
-            Total calls: <strong>{total_calls}</strong></p>
-            <table>
-                <tr>
-                    <th>Endpoint</th>
-                    <th>Times Hit</th>
-                    <th>Pass</th>
-                    <th>Fail</th>
-                </tr>
-                {rows}
-            </table>
-        </body>
-        </html>"""
-
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(html)
-        print(f"\nCoverage report written to: {path}")
+        # Kept for backward compatibility / manual single-process use.
+        generate_html_report(endpoint_hits, path)
