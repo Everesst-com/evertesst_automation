@@ -667,6 +667,9 @@ class BuilderFactory:
         if is_flexi and not _agreement_end_date:
             raise ValueError("Flexi agreements require an end_date."+
                 "Set global_end_date in BuilderFactory or provide agreement_end_date parameter")
+        if agreement_type == "IBO" and not _agreement_end_date:
+            raise ValueError("Flexi agreements require an end_date."+
+                "Set global_end_date in BuilderFactory or provide agreement_end_date parameter")
 
         company_kwargs = {"skip_if_exists": _skip_if_exists}
         if company_start_date is not None:

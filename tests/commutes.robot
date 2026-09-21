@@ -18,7 +18,7 @@ ${wage_validation_end_date}
 ${events}
 
 *** Test Cases ***
-##  TODO: Private for PC200 min <3
+#TODO: Private for PC200 min <3
 Verify that the wage calculation is correct when I add commute type private
     [Documentation]    Verify that the wage calculation is correct when I add commute type private.
     [Tags]  C_10495  Commute  WageCalculation  WhiteCollar
