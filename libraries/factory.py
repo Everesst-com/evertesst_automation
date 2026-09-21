@@ -1021,5 +1021,6 @@ class BuilderFactory:
             is_student=agreement_data.get("is_student", False),
             agreement_ess_reference=agreement_ess_reference,
             validate_responses=self.validate_responses,
+            finalization_group=agreement_data.get('finalization_group', None)
         )
         return await builder.create_2nd_agreement(start_date=start_date, end_date=end_date)
