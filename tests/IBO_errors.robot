@@ -18,7 +18,6 @@ ${events}
 
 *** Test Cases ***
 Verify that there will be an error when there is an invalid payment type for the agreement
-    Skip  msg="IBO is not enabled yet"
     [Documentation]  This test check if an valiation error is created when there is an invalid payment type set
     [Tags]  C_12868  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
@@ -27,7 +26,6 @@ Verify that there will be an error when there is an invalid payment type for the
     And The pulsar event IndividualVocationalTrainingAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error PAYMENT_TYPE
 
 Verify that there will be an error when there is an invalid payment information for the agreement
-    Skip  msg="IBO is not enabled yet"
     [Tags]  C_12869  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set the incorrect payment information for the agreement
@@ -35,7 +33,6 @@ Verify that there will be an error when there is an invalid payment information 
     And The pulsar event IndividualVocationalTrainingAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error PAYMENT_INFORMATION
 
 Verify that an error event is created when there is an invalid working time configuration in a IBO agreement
-    Skip  msg="IBO is not enabled yet"
     [Tags]  C_12870  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set an invalid working time configuration for the agreement
@@ -43,7 +40,6 @@ Verify that an error event is created when there is an invalid working time conf
     And The pulsar event IndividualVocationalTrainingAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error WORK_TIME_ELEMENT_CODE
 
 Verify that an error event is created when there is an invalid reimbursement amount set in a IBO agreement
-    Skip  msg="IBO is not enabled yet"
     [Tags]  C_12871  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set an incorrect reimbursement amount for the agreement
@@ -51,7 +47,6 @@ Verify that an error event is created when there is an invalid reimbursement amo
     And The pulsar event ReimbursementsValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
 
 Verify that an error event is generated when there is an invalid termination reason set for the agremeent
-    Skip  msg="IBO is not enabled yet"
     [Tags]  C_12872  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set an incorrect Termination reason for the IBO agreement
@@ -59,7 +54,6 @@ Verify that an error event is generated when there is an invalid termination rea
     And The pulsar event IndividualVocationalTrainingAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error TERMINATION_REASON
 
 Verify than an error event is generated when there is an incorrect Joint Committee set for the agreement
-    Skip  msg="IBO is not enabled yet"
     [Tags]  C_12873  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set an incorrect joint committee for the agreement
@@ -67,7 +61,6 @@ Verify than an error event is generated when there is an incorrect Joint Committ
     And The pulsar event IndividualVocationalTrainingAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error JOINT_COMMITEE
 
 Verify than an error event is generated when there is an incorrect wage adances amount set for the agreement
-    Skip  msg="IBO is not enabled yet"
     [Tags]  C_12874  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set an incorrect wage advance amount for the agreement
@@ -75,7 +68,6 @@ Verify than an error event is generated when there is an incorrect wage adances 
     And The pulsar event ImposedWageAdvancesValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
 
 Verify than an error event is generated when there is an incorrect impossed gross wage element set for the agreement
-    Skip  msg="IBO is not enabled yet"
     [Tags]  C_12875  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set an incorrect gross wage element code for the agreement
@@ -83,7 +75,6 @@ Verify than an error event is generated when there is an incorrect impossed gros
     And The pulsar event ImposedGrossWageElementsValidatedPublicEvent is created for ${agreement_reference} checking on error CODE
 
 Verify than an error event is generated when there is an incorrect commute distance set for the agreement
-    Skip  msg="IBO is not enabled yet"
     [Tags]  C_12876  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set an incorrect commute distance for the agreement
@@ -91,7 +82,6 @@ Verify than an error event is generated when there is an incorrect commute dista
     And The pulsar event CommutesValidatedPublicEvent is created for ${agreement_reference} checking on error DISTANCE
 
 Verify than an error event is generated when there is an incorrect bicycle allowance distance set for the agreement
-    Skip  msg="IBO is not enabled yet"
     [Tags]  C_12877  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set an incorrect bicycle allowance distance for the agreement
@@ -99,7 +89,6 @@ Verify than an error event is generated when there is an incorrect bicycle allow
     And The pulsar event BicycleAllowancesValidatedPublicEvent is created for ${agreement_reference} checking on error DISTANCE
 
 Verify than an error event is generated when there is an incorrect work time set for the agreement
-    Skip  msg="IBO is not enabled yet"
     [Tags]  C_12878  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set an incorrect work time element for the agreement

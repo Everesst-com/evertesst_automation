@@ -163,9 +163,8 @@ I can create a new agreement after the previous the wage calculation is happenin
     Then the calculation contains values for the new employment
 
 Verify that the wage calculation for an IBO agreement is happening
-    Skip  msg="IBO is not enabled yet"
     [Documentation]    Verify that the wage calculation for an IBO agreement is happening.
-    [Tags]  IBO  C_12454
+    [Tags]  IBO  C_12454  Regression
     Given I have created a company, an employee with an IBO agreement
     When The calculation is done
     Then The calculation results should contain values
