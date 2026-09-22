@@ -56,6 +56,10 @@ class PulsarClient:
         """Subscribe using the underlying Pulsar client."""
         return self.client.subscribe(topic=topic, subscription_name=subscription_name, **kwargs)
 
+    def reader(self, full_topic, **kwargs):
+        """Rerurn a reader objec using the underlying Pulsar client"""
+        return self.client.create_reader(full_topic, **kwargs)
+
     def close(self):
         """Close the Pulsar client connection."""
         if self._client is None:

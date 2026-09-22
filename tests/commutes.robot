@@ -18,14 +18,14 @@ ${wage_validation_end_date}
 ${events}
 
 *** Test Cases ***
-##  TODO: Private for PC200 min <3
+#TODO: Private for PC200 min <3
 Verify that the wage calculation is correct when I add commute type private
     [Documentation]    Verify that the wage calculation is correct when I add commute type private.
     [Tags]  C_10495  Commute  WageCalculation  WhiteCollar
     Given I have created a company, an employee and an agreement
     When I add commute type PRIVATE for 10 km with MONTH and DAILY_AMOUNT_IN_5_DAY_WEEK
     And I finalize the wages for the employee
-    Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    Then The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The wage calculation contains the correct commute
 
 Verify that the wage calculation is correct when I add commute type train
@@ -34,7 +34,7 @@ Verify that the wage calculation is correct when I add commute type train
     Given I have created a company, an employee and an agreement
     When I add commute type TRAIN for 10 km with MONTH and MONTHLY_AMOUNT
     And I finalize the wages for the employee
-    Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    Then The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The wage calculation contains the correct commute
 
 Verify that the wage calculation is correct when I add commute type public transport
@@ -43,7 +43,7 @@ Verify that the wage calculation is correct when I add commute type public trans
     Given I have created a company, an employee and an agreement
     When I add commute type PUBLIC_TRANSPORT_OTHER_THAN_TRAIN for 10 km with MONTH and MONTHLY_AMOUNT
     And I finalize the wages for the employee
-    Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    Then The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The wage calculation contains the correct commute
 
 Verify that the wage calculation is correct when I add commute type De lijn
@@ -52,7 +52,7 @@ Verify that the wage calculation is correct when I add commute type De lijn
     Given I have created a company, an employee and an agreement
     When I add commute type DE_LIJN for 10 km with MONTH and MONTHLY_AMOUNT
     And I finalize the wages for the employee
-    Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    Then The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The wage calculation contains the correct commute
 
 Verify that the wage calculation is correct when I add commute type MIVB
@@ -61,7 +61,7 @@ Verify that the wage calculation is correct when I add commute type MIVB
     Given I have created a company, an employee and an agreement
     When I add commute type MIVB for 10 km with MONTH and MONTHLY_AMOUNT
     And I finalize the wages for the employee
-    Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    Then The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The wage calculation contains the correct commute
 
 Verify that the wage calculation is correct when I add commute type Brupass
@@ -70,7 +70,7 @@ Verify that the wage calculation is correct when I add commute type Brupass
     Given I have created a company, an employee and an agreement
     When I add commute type BRUPASS for 10 km with MONTH and MONTHLY_AMOUNT
     And I finalize the wages for the employee
-    Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    Then The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The wage calculation contains the correct commute
 
 Verify that the wage calculation is correct when I add commute type Brupass XL
@@ -79,7 +79,7 @@ Verify that the wage calculation is correct when I add commute type Brupass XL
     Given I have created a company, an employee and an agreement
     When I add commute type BRUPASS_XL for 10 km with MONTH and DAILY_AMOUNT_IN_6_DAY_WEEK
     And I finalize the wages for the employee
-    Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    Then The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The wage calculation contains the correct commute
 
 Verify that the wage calculation is correct when I add bicycle-allowances
@@ -88,7 +88,7 @@ Verify that the wage calculation is correct when I add bicycle-allowances
     Given I have created a company, an employee and an agreement
     When I add bicycle allowance for 15 km
     And I finalize the wages for the employee
-    Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    Then The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The wage calculation contains the correct commute
 
 *** Keywords ***

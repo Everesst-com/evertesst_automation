@@ -3,6 +3,8 @@ Documentation    This suite tests the edit capability of the "Looncodekaart" for
 Library          Browser
 Resource         login.resource
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${ENV}
 
@@ -41,3 +43,4 @@ I can see the referentietabel
     Wait For Elements State    role=columnheader[name="Startdatum"]    visible    timeout=5s
     Wait For Elements State    role=columnheader[name="Maandelijks bedrag"]    visible    timeout=5s
     Wait For Elements State    role=columnheader[name="Eenheidsbedrag"]    visible    timeout=5s
+    Scroll To Element  role=columnheader[name="Eenheidsbedrag"]

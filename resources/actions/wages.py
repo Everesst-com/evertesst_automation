@@ -189,6 +189,7 @@ class WageProcessWorkflow:
         )
 
         results_by_period = response.body if isinstance(response.body, dict) else {}
+        logger.info(f'The API returned: {results_by_period}')
         filtered_results = results_by_period.get(wage_period_end_date, [])
         logger.info(f'Filtered results for period {wage_period_end_date}: {filtered_results}')
         if created_after:

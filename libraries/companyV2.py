@@ -246,7 +246,7 @@ class CompanyV2:
                 "street": self.faker.street_name(),
             },
             "essReference": self.company_ess_reference,
-            "paymentReference": f"PAY-{self.company_ess_reference}",
+            "paymentReference": f"PAY-{self.company_ess_reference}"[:13],
             "name": self.company_ess_reference,
             "companyNumber": self.faker.company_number(),
             "officialLanguage": "DUTCH",

@@ -6,6 +6,8 @@ Resource         login.resource
 Resource         company_and_agreement.resource
 Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${ENV}
 
@@ -96,3 +98,4 @@ Wagecodes should be visible
     Wait For Elements State    role=columnheader[name="Definitie"]    visible    timeout=5s
     Wait For Elements State    role=columnheader[name="Code"]    visible    timeout=5s
     Wait For Elements State    role=columnheader[name="Omschrijvingen"]    visible    timeout=5s
+    Scroll To Element   role=columnheader[name="Omschrijvingen"]

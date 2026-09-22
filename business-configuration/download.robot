@@ -5,6 +5,8 @@ Resource         login.resource
 Resource         company_and_agreement.resource
 Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${ENV}
 

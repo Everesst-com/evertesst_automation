@@ -532,7 +532,7 @@ class BuilderFactory:
         self._created_resources["companies"].append(company_result)
         person_result = onboarding_result["person"]
         self._created_resources["persons"].append(person_result)
-        self.service_group_id= company_result["contract_data"]["serviceGroupIds"][f"SG-{company_result["company_ess_reference"]}"]
+        self.service_group_id= company_result["contract_data"]["serviceGroups"][0]["serviceGroupId"]
         logger.info(f"will use service_group_id: {self.service_group_id} for agreement creation")
         logger.info(f"Created company {company_result}")
         logger.info(f"Created person {person_result}")
@@ -665,6 +665,9 @@ class BuilderFactory:
         # Validate that flexi agreements have an end_date
         _agreement_end_date = agreement_end_date if agreement_end_date is not None else self.global_end_date
         if is_flexi and not _agreement_end_date:
+            raise ValueError("Flexi agreements require an end_date."+
+                "Set global_end_date in BuilderFactory or provide agreement_end_date parameter")
+        if agreement_type == "IBO" and not _agreement_end_date:
             raise ValueError("Flexi agreements require an end_date."+
                 "Set global_end_date in BuilderFactory or provide agreement_end_date parameter")
 
@@ -1018,5 +1021,6 @@ class BuilderFactory:
             is_student=agreement_data.get("is_student", False),
             agreement_ess_reference=agreement_ess_reference,
             validate_responses=self.validate_responses,
+            finalization_group=agreement_data.get('finalization_group', None)
         )
         return await builder.create_2nd_agreement(start_date=start_date, end_date=end_date)

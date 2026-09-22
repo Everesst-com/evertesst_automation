@@ -215,7 +215,7 @@ class service:
                 #     },
                 #     "finalizationGroupId": "string",
                 #     "individualEssAgreement": "string",
-                #     "excludedEssAgreement": [
+                #     "excludedEssAgreements": [
                 #         "string"
                 #     ],
                 #     "type": "CORRECTIONS_ONLY",

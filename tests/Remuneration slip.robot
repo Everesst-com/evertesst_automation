@@ -112,7 +112,11 @@ I finalize the wages for the managing director
     Set Suite Variable  ${wage_result}  ${r}
 
 The pulsar remuneration slip event should be generated for the employee
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=RemunerationSlipCreatedPublicEvent  ess_reference=${result}[person][ssin]
+    ${events}=   Read Pulsar Message
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event=RemunerationSlipCreatedPublicEvent
+    ...    ess_reference=${result}[person][ssin]
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No remuneration slip is generated for person with ssin: ${result}[person][ssin]"
     Set Suite Variable  ${events}  ${events}

@@ -12,8 +12,6 @@ ${ui_tests}
 
 *** Keywords ***
 I create a company and an agreement
-    Log  message=The value of the variable: ${report_created}
-    Log  message=The value of the variable: ${ui_tests}
     ${wage_validation_end_date}=    Get Date    month=1    day=31
     ${c}=    Create Base Setup    client=${client}    prefix=tst    wage_validation_end_date=${wage_validation_end_date}
     Set Suite Variable    ${result}    ${c}[1]

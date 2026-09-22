@@ -5,6 +5,8 @@ Resource         login.resource
 Resource         company_and_agreement.resource
 Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${ENV}
 ${afwijken_button}
@@ -23,7 +25,7 @@ Verify Afwijken cannot save negative anciënniteit for Sectorale premie
     ...    joint_committee=100
     ...    company=${result}[company][company_ess_reference]
     Then I can press Afwijken
-    When I click Afwijken and enter a negative anciënniteit
+    When I click Afwijken and enter in anciënniteit -1
     Then I cannot save the changes
 
 Verify Afwijken cannot save negative minimumanciënniteit for Sectorale premie
@@ -56,6 +58,102 @@ Verify Afwijken cannot save zero minimumanciënniteit for Sectorale premie
     When I click Afwijken and enter a zero minimumanciënniteit
     Then I cannot save the changes
 
+Verify I cannot save when there is a zero in Grenswaarde uit dienst for Sectorale premie
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1),
+    ...    search Sectorale premie with Paritair comité 100 and a werkgever, then verify Afwijken
+    ...    cannot save when Grenswaarde uit dienst is zero
+    [Tags]    UI  PYP-6630  C_13130
+    Given Login as dev
+    And I open the Loonbegrip tab
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Sectorale premie
+    ...    joint_committee=100
+    ...    company=${result}[company][company_ess_reference]
+    Then I can press Afwijken
+    When I click Afwijken and enter in grenswaarden uit dienst 0
+    Then I cannot save the changes
+
+Verify I cannot save when there is a negative value in Grenswaarde uit dienst for Sectorale premie
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1),
+    ...    search Sectorale premie with Paritair comité 100 and a werkgever, then verify Afwijken
+    ...    cannot save when Grenswaarde uit dienst is a neagtive value
+    [Tags]    UI  PYP-6630  C_13131
+    Given Login as dev
+    And I open the Loonbegrip tab
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Sectorale premie
+    ...    joint_committee=100
+    ...    company=${result}[company][company_ess_reference]
+    Then I can press Afwijken
+    When I click Afwijken and enter in grenswaarden uit dienst -1
+    Then I cannot save the changes
+
+Verify I cannot save when there is a zero in Grenswaarde in dienst for Sectorale premie
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1),
+    ...    search Sectorale premie with Paritair comité 100 and a werkgever, then verify Afwijken
+    ...    cannot save when Grenswaarde in dienst is zero
+    [Tags]    UI  PYP-6630  C_13132
+    Given Login as dev
+    And I open the Loonbegrip tab
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Sectorale premie
+    ...    joint_committee=100
+    ...    company=${result}[company][company_ess_reference]
+    Then I can press Afwijken
+    When I click Afwijken and enter in grenswaarden in dienst 0
+    Then I cannot save the changes
+
+Verify I cannot save when there is a negative value in Grenswaarde in dienst for Sectorale premie
+    [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1),
+    ...    search Sectorale premie with Paritair comité 100 and a werkgever, then verify Afwijken
+    ...    cannot save when Grenswaarde in dienst is a neagtive value
+    [Tags]    UI  PYP-6630  C_13133
+    Given Login as dev
+    And I open the Loonbegrip tab
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Sectorale premie
+    ...    joint_committee=100
+    ...    company=${result}[company][company_ess_reference]
+    Then I can press Afwijken
+    When I click Afwijken and enter in grenswaarden in dienst -1
+    Then I cannot save the changes
+
+Verify I can not save when there is no basic amount set for Sectorale premie
+    [Tags]    UI  PYP-6630  C_13134
+    Given Login as dev
+    And I open the Loonbegrip tab
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Sectorale premie
+    ...    joint_committee=200
+    ...    company=${result}[company][company_ess_reference]
+    Then I can press Afwijken
+    When I click Afwijken and enter in Basis bedrag ${EMPTY}
+    Then I cannot save the changes
+
+Verify I can not save when there is a negative basic amount set for Sectorale premie
+    [Tags]    UI  PYP-6630  C_13135
+    Given Login as dev
+    And I open the Loonbegrip tab
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Sectorale premie
+    ...    joint_committee=200
+    ...    company=${result}[company][company_ess_reference]
+    Then I can press Afwijken
+    When I click Afwijken and enter in Basis bedrag -1
+    Then I cannot save the changes
+
+Verify I can not save when there is a zero basic amount set for Sectorale premie
+    [Tags]    UI  PYP-6630  C_13136
+    Given Login as dev
+    And I open the Loonbegrip tab
+    And Search Wage Concept By Name Joint Committee And Company
+    ...    name=Sectorale premie
+    ...    joint_committee=200
+    ...    company=${result}[company][company_ess_reference]
+    Then I can press Afwijken
+    When I click Afwijken and enter in Basis bedrag 0
+    Then I cannot save the changes
+
 Verify you can find performance element LEAVE_COMPELLING_REASONS in the list of performance elements for Sectorale premie under 'niet gelijkgesteld'
     [Documentation]    Open Business Configuration UI on TST with credentials dev1 (user/password dev1),
     ...    search Sectorale premie with Paritair comité 313, then verify you can find performance element
@@ -78,50 +176,67 @@ I open the Loonbegrip tab
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
 
-Then I can press Afwijken
+I can press Afwijken
     ${afwijken_button}=    Get Element By Role    button    name=Afwijken
     Wait For Elements State    ${afwijken_button}    visible    timeout=10s
     Set Test Variable    ${afwijken_button}    ${afwijken_button}
 
-When I click Afwijken and enter a negative anciënniteit
+I click Afwijken and enter in anciënniteit ${value}
     Click    ${afwijken_button}
-    # The seniority field id is expected to map to the minimum seniority months configuration.
-    ${seniority_field}=    Get element    id=mat-input-6
+    ${seniority_field}=    Get element    data-testid=minimum-seniority-months-edit
+    Scroll To Element  ${seniority_field}
     Wait For Elements State    ${seniority_field}    visible    timeout=10s
+    Fill Text    ${seniority_field}    ${value}
+
+I click Afwijken and enter a negative minimumanciënniteit
+    Click    ${afwijken_button}
+    ${seniority_field}=    Get element    data-testid=termination-reason-minimum-seniority-months-input-END_OF_EMPLOYMENT_DEFINED_PERIOD
+    Wait For Elements State    ${seniority_field}    visible    timeout=10s
+    Scroll To Element  ${seniority_field}
     Fill Text    ${seniority_field}    -1
 
-When I click Afwijken and enter a zero anciënniteit
+I click Afwijken and enter a zero minimumanciënniteit
     Click    ${afwijken_button}
-    # The seniority field id is expected to map to the minimum seniority months configuration.
-    ${seniority_field}=    Get element    id=mat-input-6
-    Wait For Elements State    ${seniority_field}    visible    timeout=10s
+    ${seniority_field}=    Get element    data-testid=minimum-seniority-months-edit
+    Scroll To Element  ${seniority_field}
     Fill Text    ${seniority_field}    0
-
-When I click Afwijken and enter a negative minimumanciënniteit
-    Click    ${afwijken_button}
-    # The seniority field id is expected to map to the minimum seniority months configuration.
-    ${seniority_field}=    Get element    id=mat-input-9
+    ${seniority_field}=    Get element    data-testid=termination-reason-minimum-seniority-months-input-END_OF_EMPLOYMENT_DEFINED_PERIOD
     Wait For Elements State    ${seniority_field}    visible    timeout=10s
-    Fill Text    ${seniority_field}    -1
+    Scroll To Element  ${seniority_field}
+    Fill Text  ${seniority_field}   0
 
-When I click Afwijken and enter a zero minimumanciënniteit
-    Click    ${afwijken_button}
-    # The seniority field id is expected to map to the minimum seniority months configuration.
-    ${seniority_field}=    Get element    id=mat-input-10
-    Wait For Elements State    ${seniority_field}    visible    timeout=10s
-    Fill Text    ${seniority_field}    0
+I click Afwijken and enter in Basis bedrag ${amount}
+    Click  ${afwijken_button}
+    ${element}=  Get Element   id=baseAmount   #data-testid=sectoral-bonus-base-amount-input-edit
+    Wait For Elements State    ${element}    visible    timeout=10s
+    Scroll To Element  ${element}
+    Fill Text  ${element}   ${amount}
 
-Then I cannot save the changes
+I click Afwijken and enter in grenswaarden in dienst ${amount}
+    Click  ${afwijken_button}
+    ${element}=  Get Element  data-testid=bonus-day-limit-in-service-input-edit
+    Wait For Elements State    ${element}    visible    timeout=10s
+    Scroll To Element  ${element}
+    Fill Text  ${element}   ${amount}
+
+I click Afwijken and enter in grenswaarden uit dienst ${amount}
+    Click  ${afwijken_button}
+    ${element}=  Get Element  data-testid=bonus-day-limit-out-of-service-input-edit
+    Wait For Elements State    ${element}    visible    timeout=10s
+    Scroll To Element  ${element}
+    Fill Text  ${element}   ${amount}
+
+I cannot save the changes
     ${save_button}=    Get Element By Role    button    name=Opslaan
-        ${visible}=    Run Keyword And Return Status
-        ...    Wait For Elements State    ${save_button}    disabled    timeout=5s
-        Should Be True    ${visible}    msg=save button should not be clickable when ancienniteit is negative
-
+    ${visible}=    Run Keyword And Return Status
+    ...    Wait For Elements State    ${save_button}    disabled    timeout=5s
+    Should Be True    ${visible}    msg=save button should not be clickable when ancienniteit is negative
 
 I can find performance element LEAVE_COMPELLING_REASONS in the list of performance elements for Sectorale premie under 'niet gelijkgesteld'
     ${element}=  Get element  xpath=//*[@id="mat-expansion-panel-header-0"]//..//*[@data-testid="sectoral-bonus-not-assimilated-work-time-elements"]//..//li[text()=" LEAVE_COMPELLING_REASONS "]
     ${visible}=    Run Keyword And Return Status
     ...    Wait For Elements State    ${element}    visible    timeout=10s
+    Scroll To Element  ${element}
     Should Be True    ${visible}    msg=Element should be present in the list of performance elements for Sectorale premie under 'niet gelijkgesteld'
 
 I click on first period available

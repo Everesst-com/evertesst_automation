@@ -67,17 +67,15 @@ Verify that the wages calculation for a Flexi contract employee is happening
     And The result should contain the correct elements for flexi contract
 
 Verify that the wage calculation for the Joint committee 341 is happening
-    Skip  msg="Joint committee 341 is currently not implemented in the wage calculator"
     [Documentation]    Verify that the wage calculation for the Joint committee 341 is happening.
-    [Tags]  C_7244  JC341  WhiteCollar
+    [Tags]  C_7244  JC341  WhiteCollar  Regression
     Given I have created a company, an employee and an agreement for the Joint committee 341
     When The calculation is done
     Then The calculation results should contain values
 
 Verify that the wage calculation for the Joint committee 336 is happening
-    Skip  msg="Joint committee 336 is currently not implemented in the wage calculator"
     [Documentation]    Verify that the wage calculation for the Joint committee 336 is happening.
-    [Tags]  C_7245  JC336  WhiteCollar
+    [Tags]  C_7245  JC336  WhiteCollar  Regression
     Given I have created a company, an employee and an agreement for the Joint committee 336
     When The calculation is done
     Then The calculation results should contain values
@@ -156,12 +154,21 @@ Verify that the wage calculation for the Joint Committee 310 and Flexi contract 
     When The calculation is done
     Then The calculation results should contain values
 
+I can create a new agreement after the previous the wage calculation is happening correctly
+    [Documentation]
+    [Tags]  WhiteCollar  MultipleAgreements  C_13246
+    Given I create a company, an employee and a white collar contract for that employee 
+    When I create a new agreement for the same employee and company
+    And I wait for the wage calculation
+    Then the calculation contains values for the new employment
+
 Verify that the wage calculation for an IBO agreement is happening
+    Skip  msg="IBO is not enabled yet"
     [Documentation]    Verify that the wage calculation for an IBO agreement is happening.
     [Tags]  IBO  C_12454
     Given I have created a company, an employee with an IBO agreement
-    #When The calculation is done
-    #Then The calculation results should contain values
+    When The calculation is done
+    Then The calculation results should contain values
 
 *** Keywords ***
 I have created a company, an employee and an agreement with a company car
@@ -267,6 +274,28 @@ I have created a company, an employee and an agreement with a wage scale
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
+I create a company, an employee and a white collar contract for that employee
+    ${start_date}=  Get Date  day=1  month=1
+    ${end_date}=  Get Date  day=31  month=5
+    ${wage_validation_end_date}=  Get Date  day=31  month=1
+    ${c}=  Create Base Setup  client=${client}
+    ...    prefix=evt
+    ...    start_date=${start_date}
+    ...    end_date=${end_date}
+    ...    agreement_end_date=${end_date}
+    ...    company_end_date=${EMPTY}
+    ...    wage_validation_end_date=${wage_validation_end_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+
 I have created a company, an employee and a flexi agreement
     ${start_date}  Get Date  month=1  day=1
     ${end_date}    Get Date  month=3  day=31
@@ -353,6 +382,16 @@ I have created a company, an employee with an IBO agreement
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
 
+I create a new agreement for the same employee and company
+    ${start_date}=  Get Date  day=2  month=6
+    ${wage_period_end_date}=  Get Date   day=31  month=7
+    ${result}=  Start New Agreement
+    ...    factory=${factory}
+    ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]
+    ...    start_date=${start_date}
+    Log Dictionary  ${result}
+    Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
+
 The calculation results should contain values
     Log Dictionary  ${result}[wage_validation][details][0]
     Set Test Variable   ${wage_result}   ${result}[wage_validation][details][0]
@@ -375,4 +414,9 @@ The result should contain the correct elements for a managing director
     Should Not Be Empty  ${wage_result}[companyContributionsForPerson]
     Should Not Be Empty  ${wage_result}[companySocialSecurityContributionsAndDeductionsForGovernment]
     Should Not Be Empty  ${wage_result}[netCalculatedAmount]
-    Should Not Be Empty  ${wage_result}[taxableAmount]    
+    Should Not Be Empty  ${wage_result}[taxableAmount]
+
+the calculation contains values for the new employment
+    Log List  ${wage_results}
+    ${length}=  Get Length  ${wage_results}
+    Should Be True  ${length}>0   msg="No wage calculation found"

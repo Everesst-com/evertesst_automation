@@ -170,6 +170,7 @@ async def get_declaration_result(
     """
     declarations = await SocialRiskDeclarationService.v1.declaration_overviews.get(
         client,
+        error_filter="",  # required by the spec, empty means no error filtering
         ssin=person_ssin,
         company_ess_reference=company_ess_ref,
         scenario_subrisks=scenario_subrisks,
@@ -223,6 +224,7 @@ async def finalize_and_verify_declarations(
     declarations_result = await SocialRiskDeclarationService.v1.declaration_overviews.get(
         client,
         ssin=person_ssin,
+        error_filter="",# This means no filter is applied
         company_ess_reference=company_ess_ref,
         scenario_subrisks=scenario_subrisks,
     )

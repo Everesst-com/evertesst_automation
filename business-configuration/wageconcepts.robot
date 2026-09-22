@@ -5,6 +5,8 @@ Resource         company_and_agreement.resource
 Resource         CommonAction.robot
 Library          ExceptionTracebackListener.py   ${report_created}   ERROR  ${ui_tests}
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${ENV}
 
@@ -75,13 +77,13 @@ Verify that PAYROLL_OFFICER cannot change Wage concepts on Joint Committee level
 *** Keywords ***
 I navigate to the wage concept overview
     Click    role=link[name="Loonbegrip"]
-    Wait For Elements State    [data-testid="wage-concept-name-search-input"]    visible    timeout=10s
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
 
 Wage concept search results should be visible
     Wait For Elements State    [data-testid="wage-concept-search-results-header"]    visible
+    Scroll To Element  data-testid="wage-concept-search-results-header"
 
 I adjust the bicycle allowance
     Click    [data-testid="wage-concept-edit-deviate-button"]
@@ -89,6 +91,7 @@ I adjust the bicycle allowance
     Fill Text    [data-testid="transport-allowance-amount-per-km-input"]    0.25
     Click    [data-testid="wage-concept-edit-submit-button"]
     Wait For Elements State    text=Aanpassing loonbegrip    visible
+    Scroll To Element  text=Aanpassing loonbegrip
 
 The edit button is not visible
     ${visible}=    Run Keyword And Return Status

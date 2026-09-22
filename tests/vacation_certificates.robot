@@ -31,7 +31,7 @@ Verify that a vacation certificate with total gross and gross year wage can be c
 
 *** Keywords ***
 I have created a company, an employee and a white collar agreement
-    ${wage_validation_end_date}=  Get Date  month=1  day=31
+    ${wage_validation_end_date}=  Get Date  month=6  day=31
     ${c}=    Create Base Setup  client=${client}  prefix=tst
     Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
@@ -45,6 +45,7 @@ I have created a company, an employee and a white collar agreement
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
     Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable  ${wage_period_end_date}  ${wage_validation_end_date}
 
 I create a vacation certificate for the employee with a previous WhiteCollar employment that has ${single}, ${double} and ${supplementary} pay
     ${start_date}=  Get Date  day=1  month=1  year=2025

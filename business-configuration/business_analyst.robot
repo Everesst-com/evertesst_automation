@@ -2,6 +2,8 @@
 Library          Browser
 Resource         login.resource
 
+Test Teardown    Test evidence  ${TEST_NAME}
+
 *** Variables ***
 ${ENV}
 

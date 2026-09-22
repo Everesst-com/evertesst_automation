@@ -187,7 +187,7 @@ Verify that the financial allocation is happening for a Flexi agreement with 2 c
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
     And The pulsar EmployerSocialSecurityAllocationDeltaCalculatedPublicEvent events should contain data for the company
-    And The event should contain the correct allocation
+    And The Employer Social Security Allocation event contains the correct allocation
 
 *** Keywords ***
 I create a company, an employee and an Managing Director contract for that employee
@@ -257,7 +257,7 @@ I create a company, an employee with a structural agreement and a company car
 
 I have created a company, an employee and a flexi agreement
     ${start_date}  Get Date  month=1  day=1
-    ${wage_period_end_date}    Get Date  month=3  day=31
+    ${wage_period_end_date}    Get Date  month=1  day=31
     ${c}=   Create Base Setup  client=${client}  prefix=flxtst  
     ...    start_date=${start_date}  end_date=${wage_period_end_date}
     ...    wage_validation_end_date=${wage_period_end_date}  company_end_date=${EMPTY}  is_flexi=True
@@ -268,6 +268,9 @@ I have created a company, an employee and a flexi agreement
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
@@ -299,34 +302,14 @@ I add a cost allocation for the contract and 2 cost centres
     Set Test Variable    ${allocation_result}   ${cost_centre}
     Should Be Equal As Integers  ${r.status}   204
 
-#I complete the wages calculation for the employee
-#    ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}   end_date=${wage_period_end_date}   start_date=${start_date}
-#    Should Not Be Empty   ${r}   msg='Wage finalization failed'
-#    Log Dictionary   ${r}
-#    Set Test Variable   ${event_result}   ${r}
-#    ${r1}=  Get Wage Calculation Details   factory=${factory}   calculation_id=${event_result}[periods_processed][0][wageCalculationId]
-#    Log Dictionary  ${r1}
-#    ${wages}=  Convert JSON To String  ${r1}
-#    Log  ${wages}
-#    Set Test Variable  ${wage_result}  ${r1}
-
-#I finalize the wage calculation again
-#    ${r}=  Complete Wage Calculation   factory=${factory}
-#    ...    setup=${result}  end_date=${wage_period_end_date}   start_date=${start_date}  finalization_type=CORRECTIONS_ONLY
-#    Should Not Be Empty   ${r}   msg='Wage finalization failed'
-#    Log Dictionary   ${r}
-#    Set Test Variable   ${event_result}   ${r}
-#    ${r1}=  Get Wage Calculation Details  factory=${factory}   calculation_id=${event_result}[periods_processed][0][wageCalculationId]
-#    Log Dictionary  ${r1}
-#    Set Test Variable  ${wage_result}  ${r1}
-
 The pulsar ${event} events should contain data for the company
-    [Arguments]  ${timeout_milliseconds}=800   ${timeout_seconds}=2  ${break_on_first_occurrence}=${False}
-    ${events}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event}  
+    [Arguments]  ${timeout_milliseconds}=800
+    ${events}=  Read Pulsar Message
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event=${event}
     ...    ess_reference=${result}[company][company_ess_reference]
     ...    timeout_milliseconds=${timeout_milliseconds}
-    ...    timeout_seconds=${timeout_seconds}   
-    ...    break_on_first_occurrence=${break_on_first_occurrence}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for company: ${result}[company][company_ess_reference]"
     Log List  ${events}
@@ -339,6 +322,7 @@ The pulsar ${event} events should contain data for the company
 The event should contain the correct allocation
     Sleep  2s
     Log Dictionary  ${event_result}[payload]
+    Log Dictionary  ${wage_result}
     Should Be Equal   ${event_result}[payload][personEssReference]   ${result}[person][person_ess_reference]   msg='The event does not contain the correct person reference'
     Log List  ${event_result}[payload][wageElementAllocationDeltas]
     FOR    ${delta}    IN    @{event_result}[payload][wageElementAllocationDeltas]

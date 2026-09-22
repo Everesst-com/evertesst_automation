@@ -34,11 +34,11 @@ async def recalculate_wage(
         timeout_seconds=DEFAULT_WAIT_TIMEOUT,
         poll_interval_seconds=2,
     )
-    assert len(new_results) > 0, "No new wage calculation results found after performance update"
+    assert len(new_results) > 0, "No new wage calculation results found after update"
     new_validation = await wage_workflow.validate_wage_results(
         wage_period_end_date=wage_period_end_date
     )
-    assert new_validation["valid"], "Wage validation failed after performance update"
+    assert new_validation["valid"], "Wage validation failed after update"
     return new_results, new_validation
 
 async def get_wage_calculation_details(

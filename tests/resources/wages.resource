@@ -53,13 +53,14 @@ I finalize the wages for the employee
     Log Dictionary  ${r}
     Log List  ${r}[periods_processed]
     Set Suite Variable  ${wage_result}  ${r}
-    Should Not Be Empty  ${r}[periods_processed]
+    Should Not Be Empty  ${r}[periods_processed]  msg="No callculation found"
 
 I complete the wages calculation for the employee
     ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}   end_date=${wage_period_end_date}   start_date=${start_date}
     Should Not Be Empty   ${r}   msg='Wage finalization failed'
     Log Dictionary   ${r}
     Set Suite Variable   ${event_result}   ${r}
+    Should Not Be Empty  ${event_result}[periods_processed]  msg="No callculation found"
     ${r1}=  Get Wage Calculation Details   factory=${factory}   calculation_id=${event_result}[periods_processed][0][wageCalculationId]
     Log Dictionary  ${r1}
     Set Suite Variable  ${wage_result}  ${r1}

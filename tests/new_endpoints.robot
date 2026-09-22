@@ -45,7 +45,7 @@ Check if I can create an employee for the company
 
 Check if I create a Full time employee for the company
     [Documentation]    Check if I can create a full time employee for the company.
-    [Tags]  C_5816   EEServiceV2   CreateEmployeeV2  Regression  Pulsar
+    [Tags]  C_5816   EEServiceV2   CreateEmployeeV2  Regression
     Given I create a company, an employee and an contract for that employee
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
@@ -53,7 +53,7 @@ Check if I create a Full time employee for the company
 
 Check if I create a Full time employee for the company with a company car
     [Documentation]    Check if I can create a full time employee for the company with a company car.
-    [Tags]   C_5817  EEServiceV2   CreateEmployeeV2   CompanyCar  Regression  Pulsar
+    [Tags]   C_5817  EEServiceV2   CreateEmployeeV2   CompanyCar  Regression
     Given I create a company, an employee and an contract for that employee with a company car
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
@@ -61,7 +61,7 @@ Check if I create a Full time employee for the company with a company car
 
 Check if I can create a FLEXI employee for the company
     [Documentation]    Check if I can create a flexi employee for the company.
-    [Tags]   C_5818  EEServiceV2    CreateEmployeeV2  Regression  Pulsar
+    [Tags]   C_5818  EEServiceV2    CreateEmployeeV2  Regression
     Given I create a company, an employee and a Flexi contract for that employee
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
@@ -69,7 +69,7 @@ Check if I can create a FLEXI employee for the company
 
 Check if I can create a company, employee and contract for a Managing Director
     [Documentation]    Check if I can create a company, employee and contract for a Managing Director.
-    [Tags]  C_5819   EEServiceV2    CreateEmployeeV2  Regression  Pulsar
+    [Tags]  C_5819   EEServiceV2    CreateEmployeeV2  Regression
     Given I create a company, an employee and a Managing Director contract for that employee    
     Then I can see that the employee and contract are created successfully with valid data
     And The wage calculation events are generated correctly
@@ -113,7 +113,6 @@ I update the company name
 
 The company name should be updated successfully
     Should Contain   ${company_data}[name]   TestUpdated
-
 
 I create a company, an employee and an contract for that employee
     ${r}=  Create Test Data   client=${client}   prefix=tst  generate_end_date=False
