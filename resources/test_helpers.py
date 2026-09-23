@@ -603,6 +603,8 @@ async def get_agreement_endpoint(setup: Dict, endpoint_path: str):
         service_path = EmployerEmployeeService.v2.occasional_employee_agreements
     elif agreement_type.upper() == "MANAGING_DIRECTOR":
         service_path = EmployerEmployeeService.v2.managing_director_agreements
+    elif agreement_type == "IBO":
+        service_path = EmployerEmployeeService.v2.individual_vocational_training_agreements
     else:
         service_path = EmployerEmployeeService.v2.structural_employee_agreements
     logger.info(f"Using service path: {service_path}")
