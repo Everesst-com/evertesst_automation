@@ -1,0 +1,26 @@
+tests:
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'test/**/*'
+      - 'business-configuration/**/*'
+
+ci:
+  - changed-files:
+    - any-glob-to-any-file: '.github/**/*'
+
+dependencies:
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'pyproject.toml'
+      - 'poetry.lock'
+
+documentation:
+  - changed-files:
+    - any-glob-to-any-file: '**/*.md'
+
+config:
+  - changed-files:
+    - any-glob-to-any-file:
+      - '**/*.yml'
+      - '**/*.yaml'
+      - '**/*.json'
