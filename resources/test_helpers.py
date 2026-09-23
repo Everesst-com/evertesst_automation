@@ -147,7 +147,7 @@ async def create_base_setup(
     random_hash = secrets.token_hex(3)
 
     setup_kwargs = {
-        'company_ess_reference': f"{prefix}{random_hash}",
+        'company_ess_reference': prefix + secrets.token_urlsafe(8)[:11 - len(prefix)],
         'person_ess_reference': f"w{prefix}{random_hash}",
         'agreement_type': 'employee',
         'nature_of_work': 'WHITE_COLLAR',
