@@ -14,7 +14,7 @@ from libraries.execution_exception import ExecutionException
 from libraries.factory import BuilderFactory
 from libraries.debt import DebtBuilder
 from libraries.reimbursements import RegisterReimbursementsBuilder
-from libraries.vacation_certificates import VacationCertificateBuilder, TakenVacation
+from libraries.vacation_certificates import VacationCertificateBuilder, TakenVacation, EmploymentPeriod
 
 logger = logging.getLogger(__name__)
 
@@ -827,16 +827,33 @@ def create_taken_vacation(start_date:str,
     )
     return takenVacation
 
+def create_employment_period(
+    start_date:str,
+    end_date:str,
+    employment_fraction_numerator: int,
+    employment_fraction_denominator: int,
+    nonAssimilatedHours: int = 0,
+    youthAndSeniorVacationHours: int = 0,
+)-> EmploymentPeriod:
+    """
+    Will create an employment period
+    """
+    return EmploymentPeriod(
+        start_date = start_date,
+        end_date = end_date,
+        employment_fraction_denominator = employment_fraction_denominator,
+        employment_fraction_numerator = employment_fraction_numerator,
+        non_assimilated_hours = nonAssimilatedHours,
+        youth_and_senior_vacation_hours = youthAndSeniorVacationHours
+    )
+
 async def add_vacation_certificate(
     client,
     setup: Dict,
     start_date: str,
     end_date: str,
-    employment_fraction_numerator: int,
-    employment_fraction_denominator: int,
     vacation_ess_ref: str,
-    nonAssimilatedHours: int = 0,
-    youthAndSeniorVacationHours: int = 0,
+    employment_period: List[EmploymentPeriod],
     is_blue_collar: bool = False,
     blue_collar_information: Dict = None,
     whiteCollarInformation: Dict = None,
@@ -847,14 +864,11 @@ async def add_vacation_certificate(
     """
     builder = VacationCertificateBuilder(client)
     result = await builder.build(
-        employee_ref=setup["person"]["person_id"],
-        start_date=start_date,
-        end_date=end_date,
-        vacation_ess_ref=vacation_ess_ref,
-        employment_fraction_numerator=employment_fraction_numerator,
-        employment_fraction_denominator=employment_fraction_denominator,
-        nonAssimilatedHours=nonAssimilatedHours,
-        youthAndSeniorVacationHours=youthAndSeniorVacationHours,
+        employee_ref = setup["person"]["person_id"],
+        start_date = start_date,
+        end_date = end_date,
+        vacation_ess_ref = vacation_ess_ref,
+        employments = employment_period,
         is_blue_collar=is_blue_collar,
         whiteCollarInformation = whiteCollarInformation,
         blue_collar_information = blue_collar_information,
