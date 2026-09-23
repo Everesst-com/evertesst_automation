@@ -1,26 +1,41 @@
-tests:
+robot-tests:
   - changed-files:
-    - any-glob-to-any-file:
-      - 'test/**/*'
-      - 'business-configuration/**/*'
+      - any-glob-to-any-file:
+          - "**/*.robot"
 
-ci:
+resources:
   - changed-files:
-    - any-glob-to-any-file: '.github/**/*'
+      - any-glob-to-any-file:
+          - "**/*.resource"
 
-dependencies:
+keywords:
   - changed-files:
-    - any-glob-to-any-file:
-      - 'pyproject.toml'
-      - 'poetry.lock'
+      - any-glob-to-any-file:
+          - "keywords/**"
+
+libraries:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "libraries/**"
+          - "resources/*.py"
+          - "**/*.py"
+
+automation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
+          - ".github/labeler.yml"
 
 documentation:
   - changed-files:
-    - any-glob-to-any-file: '**/*.md'
+      - any-glob-to-any-file:
+          - "**/*.md"
+          - "sqai-documentation/**"
 
 config:
   - changed-files:
-    - any-glob-to-any-file:
-      - '**/*.yml'
-      - '**/*.yaml'
-      - '**/*.json'
+      - any-glob-to-any-file:
+          - "*.yaml"
+          - "*.yml"
+          - "*.json"
+          - "*.toml"
