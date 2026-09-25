@@ -27,13 +27,12 @@ def find_object_by_key_value(obj, target_key, target_value) -> dict:
 
     return {}
 
-
 def get_basic_wage_amount(wages: Mapping[str, Any]) -> Optional[Any]:
     """
     Return the amount from the first element of the basic-wage concept.
 
     The wage concept can be nested anywhere in ``wages``.  Its identifying
-    directory has ``"@Type": "BasicWageWageConcept"`` and contains a
+    dictionary has ``"@type": "BasicWageWageConcept"`` and contains a
     ``wageElements`` list whose first element contains ``amount``.
 
     ``None`` is returned when the concept or its first wage element is absent.
@@ -44,7 +43,8 @@ def get_basic_wage_amount(wages: Mapping[str, Any]) -> Optional[Any]:
     def find_amount(value: Any) -> Optional[Any]:
         if isinstance(value, Mapping):
             if (
-                value.get("@Type") == "BasicWageWageConcept"
+                value.get("@type", value.get("@Type"))
+                == "BasicWageWageConcept"
                 and isinstance(value.get("wageElements"), list)
                 and value["wageElements"]
                 and isinstance(value["wageElements"][0], Mapping)
@@ -65,7 +65,6 @@ def get_basic_wage_amount(wages: Mapping[str, Any]) -> Optional[Any]:
         return None
 
     return find_amount(wages)
-
 
 def find_in_dictionary(dictionary, searchString) -> List:
     """
