@@ -27,7 +27,6 @@ def find_object_by_key_value(obj, target_key, target_value) -> dict:
 
     return {}
 
-
 def get_basic_wage_amount(wages: Mapping[str, Any]) -> Optional[Any]:
     """
     Return the amount from the first element of the basic-wage concept.
@@ -65,7 +64,6 @@ def get_basic_wage_amount(wages: Mapping[str, Any]) -> Optional[Any]:
         return None
 
     return find_amount(wages)
-
 
 def find_in_dictionary(dictionary, searchString) -> List:
     """
