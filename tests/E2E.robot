@@ -271,6 +271,7 @@ I create a company, an employee and an Managing Director contract for that emplo
 I have created a company, an employee with an IBO agreement
     ${start_date}  Get Date  month=1  day=1
     ${end_date}    Get Date  month=3  day=31
+    ${wage_validation_end_date}=  Get Date  month=1  day=31
     ${c}=   Create Base Setup
     ...    client=${client}
     ...    prefix=flxtst  
@@ -280,6 +281,8 @@ I have created a company, an employee with an IBO agreement
     ...    company_end_date=${EMPTY}
     ...    agreement_type=IBO
     Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
     Log Dictionary  ${result}[wage_validation]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -287,6 +290,8 @@ I have created a company, an employee with an IBO agreement
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
+    Set Test Variable  ${wage_period_end_date}  ${wage_validation_end_date}
+    Set Test Variable  ${start_date}  ${start_date}
 
 I create a debt for the person with ${mannerOfCalculation} and juridicalProcedure ${juridicalProcedure}
     ${startDate}=  Get Date  month=1  day=1

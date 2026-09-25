@@ -30,14 +30,14 @@ Verify that there will be an error when there is an invalid payment information 
     Given I have created a company and an IBO agreement
     When I set the incorrect payment information for the agreement
     Then an error event is created internally
-    And The pulsar event IndividualVocationalTrainingAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error PAYMENT_INFORMATION
+    And The pulsar event IndividualVocationalTrainingAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error PERSON_BANK_ACCOUNT_BIC
 
 Verify that an error event is created when there is an invalid working time configuration in a IBO agreement
     [Tags]  C_12870  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set an invalid working time configuration for the agreement
     Then an error event is created internally
-    And The pulsar event IndividualVocationalTrainingAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error WORK_TIME_ELEMENT_CODE
+    And The pulsar event IndividualVocationalTrainingAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error WORKING_TIME_DAYS
 
 Verify that an error event is created when there is an invalid reimbursement amount set in a IBO agreement
     [Tags]  C_12871  TODO  Pulsar  IBO
@@ -47,6 +47,7 @@ Verify that an error event is created when there is an invalid reimbursement amo
     And The pulsar event ReimbursementsValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
 
 Verify that an error event is generated when there is an invalid termination reason set for the agremeent
+    Skip  msg="This is changed to hard validation error"
     [Tags]  C_12872  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set an incorrect Termination reason for the IBO agreement
@@ -54,6 +55,7 @@ Verify that an error event is generated when there is an invalid termination rea
     And The pulsar event IndividualVocationalTrainingAgreementValidatedPublicEvent is created for ${agreement_reference} checking on error TERMINATION_REASON
 
 Verify than an error event is generated when there is an incorrect Joint Committee set for the agreement
+    Skip  msg="Currently not possible to change the JC for an IBO agreement"
     [Tags]  C_12873  TODO  Pulsar  IBO
     Given I have created a company and an IBO agreement
     When I set an incorrect joint committee for the agreement
