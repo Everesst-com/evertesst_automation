@@ -425,6 +425,8 @@ I have created a company, an employee and a student agreement with blue collar f
     ...    is_student=True
     ...    wage_validation_end_date=${wage_validation_end_date}
     Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]

@@ -70,7 +70,7 @@ async def create_basic_agreement_setup(
         Setup dict with agreement and related entities
     """
     start_date = get_date(month=1, day=1)
-    agreement_end_date = get_date(month=2, day=31) if is_flexi else ""
+    agreement_end_date = get_date(month=2, day=31) if is_flexi or agreement_type == "IBO" else ""
     wage_period_end_date = get_date(month=2, day=31)
     random_hash = secrets.token_hex(2)
 
@@ -91,7 +91,7 @@ async def create_basic_agreement_setup(
         is_flexi=is_flexi,
         agreement_end_date=agreement_end_date,
         nature_of_work="WHITE_COLLAR",
-        with_company_car=True,
+        with_company_car=False if agreement_type == "IBO" else True,
         company_car_ess_reference=f"{prefix}{random_hash}-car1",
         fuel_type=fuel_type,
         wage_validation_end_date=wage_period_end_date,
@@ -566,10 +566,8 @@ async def set_incorrect_termination_reason_for_ibo(client, setup: Dict):
     """This will set an incorrect termination reason for the IBO agreement"""
     response = await put_agreement_data(client, setup, "individual_vocational_training_defined_employment_period", {
         "individualVocationalTrainingDefinedEmploymentPeriod": {
-            "@type": "contractualPeriodTermination",
             "termination": {
-                "@type": "structuralEmploymentPeriodTermination",
-                "date": get_date(month=1, day=31), "reason": ""
+                "@type": "contractualPeriodTermination"
             }
         }
     })

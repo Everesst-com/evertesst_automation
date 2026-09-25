@@ -38,6 +38,7 @@ The calculation is done
     Should Be True  ${result}  msg=The wage calculation should be valid
 
 I wait for the wage calculation
+    [Arguments]  ${use_detail}=${False}
     ${r}=  Wait For Wage Calculation   factory=${factory}   setup=${result}   wage_period_end_date=${wage_period_end_date}
     Log Dictionary   ${r}[1]
     Log List   ${r}[0]
@@ -46,6 +47,9 @@ I wait for the wage calculation
     Should Not Be Empty   ${r}[1][details][0]   msg=The wage calculation details should not be empty.
     Set Test Variable  ${wage_results}  ${r}[0]
     Set Test Variable  ${wage_calculation_id}  ${r}[0][0][wageCalculationId]
+    IF  ${use_detail}
+        Set Test Variable  ${wage_results}  ${r}[1][details]
+    END
 
 I finalize the wages for the employee
     ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}

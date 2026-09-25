@@ -635,6 +635,9 @@ class AgreementV2:
             body["individualVocationalTrainingDefinedEmploymentPeriod"]= {
                 "startDate": self.start_date,
                 "endDate": self.end_date,
+                "termination":{
+                   "@type": "contractualPeriodTermination"
+                }
             }
             # Working times
             if self.end_date:
@@ -875,14 +878,14 @@ class AgreementV2:
         """Builds the agreement and applies all specified configurations."""
         await self.create_agreement()
 
-        # Only employee and managing director agreements can have basic wages and imposed gross wage elements
+        # Only employee and managing director agreements can have basic wages
         if self.agreement_type != "IBO":
             if not self.was_skipped:
                 if self.agreement_type == "employee":
                     await self.add_basic_wages()
 
-            if self.imposed_wage_elements or not self.was_skipped:
-                await self.add_imposed_gross_wage_elements()
+        if self.imposed_wage_elements or not self.was_skipped:
+            await self.add_imposed_gross_wage_elements()
 
         return {
             "agreement_id": self.agreement_id,
