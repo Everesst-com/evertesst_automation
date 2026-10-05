@@ -1,0 +1,23 @@
+changelog:
+  categories:
+    - title: 🚀 Features
+      labels:
+        - libraries
+        - config
+
+    - title: 🤖 Automated Tests
+      labels:
+        - robot-tests
+        - resources
+
+    - title: 🐛 Bug Fixes
+      labels:
+        - bug
+
+    - title: 📚 Documentation
+      labels:
+        - documentation
+    
+    - title: Automation
+      labels:
+      - automation

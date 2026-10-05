@@ -127,9 +127,11 @@ The wage calclation contains the correct wage scale ${wage_scale}
     END
 
 I keep the old wage info
-    Log Dictionary  ${events}[0][payload][wageConcepts][0][wageElements][0]
-    Set Suite Variable  ${Old_wage_data}   ${events}[0][payload][wageConcepts][0][wageElements][0][amount]
+    ${Old_wage_data}=  Get Basic Wage Amount  wages=${events}[0][payload]
+    Log  ${Old_wage_data}
+    Set Suite Variable  ${Old_wage_data}   ${Old_wage_data}
 
 I compare the old wage with the new one
-    Log Dictionary  ${events}[0][payload][wageConcepts][0][wageElements][0]
-    Should Not Be Equal  ${Old_wage_data}   ${events}[0][payload][wageConcepts][0][wageElements][0][amount]
+    ${new_wage}=  Get Basic Wage Amount  ${events}[0][payload]
+    Log  ${new_wage}
+    Should Not Be Equal  ${Old_wage_data}   ${new_wage}

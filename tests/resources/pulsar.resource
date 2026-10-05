@@ -23,6 +23,7 @@ The pulsar event ${event_type} is created for ${entity_id} checking on error ${k
     ...    env=${ENV}
     ...    event=${event_type}
     ...    ess_reference=${entity_id}
+    Log List  ${events}
     ${length}=  Get Length  ${events}
     Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
     ${result}=  Find In Todo Event  todo_events=${events}  ess_ref=${entity_id}  validation_err=${key_to_check}

@@ -51,10 +51,23 @@ I create a vacation certificate for the employee with a previous WhiteCollar emp
     ${start_date}=  Get Date  day=1  month=1  year=2025
     ${end_date}=  Get Date  day=31  month=1  year=2025
     ${vacation_ess_ref}=  Random Reference   prefix=vac
-    ${whiteCollarInformation}=  Create Dictionary   singleVacationPay=${single}  doubleVacationPay=${double}  supplementaryDoubleVacationPay=${supplementary}   interim=${False}
+    ${whiteCollarInformation}=  Create Dictionary
+    ...    singleVacationPay=${single}
+    ...    doubleVacationPay=${double}
+    ...    supplementaryDoubleVacationPay=${supplementary}
+    ...    interim=${False}
+    ${employment_period}=  Create Employment Period
+    ...    start_date=${start_date}
+    ...    end_date=${end_date}
+    ...    employment_fraction_numerator=40
+    ...    employment_fraction_denominator=40
+    ${employment_periods}=  Create List   ${employment_period}
     ${result}=  Add Vacation Certificate  
-    ...  client=${client}  setup=${result}  start_date=${start_date}  end_date=${end_date}  
-    ...  employment_fraction_numerator=40  employment_fraction_denominator=40  
+    ...  client=${client}
+    ...  setup=${result}
+    ...  start_date=${start_date}
+    ...  end_date=${end_date}
+    ...  employment_period=${employment_periods}
     ...  whiteCollarInformation=${whiteCollarInformation}
     ...  vacation_ess_ref=${vacation_ess_ref}
 
@@ -63,9 +76,19 @@ I create a vacation certificate for the employee with a previous BlueCollar empl
     ${end_date}=  Get Date  month=1  day=31  year=2025
     ${vacation_ess_ref}=  Random Reference   prefix=vac
     ${blueCollarInformation}=  Create Dictionary   totalGrossVacationPay=${total}  grossYearWage108Percent=${gross}
+    ${employment_period}=  Create Employment Period
+    ...    start_date=${start_date}
+    ...    end_date=${end_date}
+    ...    employment_fraction_numerator=36
+    ...    employment_fraction_denominator=40
+    ${employment_periods}=  Create List   ${employment_period}
     ${result}=  Add Vacation Certificate  
-    ...  client=${client}  setup=${result}  start_date=${start_date}  end_date=${end_date}  
-    ...  employment_fraction_numerator=36  employment_fraction_denominator=40  is_blue_collar=${True}  nonAssimilatedHours=80
+    ...  client=${client}
+    ...  setup=${result}
+    ...  start_date=${start_date}
+    ...  end_date=${end_date}
+    ...  employment_period=${employment_periods}
+    ...  is_blue_collar=${True}
     ...  blue_collar_information=${blueCollarInformation}
     ...  vacation_ess_ref=${vacation_ess_ref}
 

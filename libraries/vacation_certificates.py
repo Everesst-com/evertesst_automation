@@ -1,11 +1,11 @@
+import logging
+import copy
 import uuid
 
+from typing import List, Dict
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from libraries.execution_exception import ExecutionException
-from typing import List, Dict, Optional
-import copy
 
-import logging
 logger = logging.getLogger(__name__)
 
 class TakenVacation:
@@ -44,6 +44,49 @@ class TakenVacation:
         taken_vacation_dict["takenVacationHours"] = self.taken_vacation_hours
         return taken_vacation_dict
 
+class EmploymentPeriod:
+    template = {
+        "period": {
+            "startDate": "",
+            "endDate": ""
+        },
+        "employmentFraction": {
+            "numerator": 0,
+            "denominator": 0
+        },
+        "nonAssimilatedHours": 0,
+        "youthAndSeniorVacationHours": 0
+    }
+    def __init__(self,
+        start_date: str,
+        end_date: str,
+        employment_fraction_numerator: int,
+        employment_fraction_denominator: int,
+        non_assimilated_hours: int = 0,
+        youth_and_senior_vacation_hours: int = 0
+    ):
+        self.start_date = start_date
+        self.end_date = end_date
+        self.employment_fraction_numerator = employment_fraction_numerator
+        self.employment_fraction_denominator = employment_fraction_denominator
+        self.non_assimilated_hours = non_assimilated_hours
+        self.youth_and_senior_vacation_hours = youth_and_senior_vacation_hours
+
+    def to_dict(self) -> Dict:
+        """Will return a dict"""
+        if self.employment_fraction_denominator <= 0:
+            raise ValueError("Employment fraction denominator must be greater than zero")
+        if self.employment_fraction_numerator < 0:
+            raise ValueError("Employment fraction numerator cannot be negative")
+        taken_vacation_dict = copy.deepcopy(self.template)
+        taken_vacation_dict["period"]["startDate"] = self.start_date
+        taken_vacation_dict["period"]["endDate"] = self.end_date
+        taken_vacation_dict["employmentFraction"]["numerator"] = self.employment_fraction_numerator
+        taken_vacation_dict["employmentFraction"]["denominator"] = self.employment_fraction_denominator
+        taken_vacation_dict["nonAssimilatedHours"] = self.non_assimilated_hours
+        taken_vacation_dict["youthAndSeniorVacationHours"] = self.youth_and_senior_vacation_hours
+        return taken_vacation_dict
+
 class VacationCertificateBuilder:
     """Builder for vacation certificate related API calls."""
     certificate_body_template = {
@@ -51,20 +94,7 @@ class VacationCertificateBuilder:
             "startDate": "",
             "endDate": ""
         },
-        "employments": [
-            {
-                "period": {
-                    "startDate": "",
-                    "endDate": ""
-                },
-                "employmentFraction": {
-                    "numerator": 0,
-                    "denominator": 0
-                },
-                "nonAssimilatedHours": 0,
-                "youthAndSeniorVacationHours": 0
-            }
-        ],
+        "employments": [],
         "takenVacations": [],
         "calculationDate": "",
         "essReference": ""
@@ -86,10 +116,15 @@ class VacationCertificateBuilder:
         self,
         client,
         validate_responses: bool = True,
+        skip_if_exists: bool = False
     ):
+        """
+
+        """
         self.client = client
         self.validate_responses = validate_responses
         self.service = EmployerEmployeeService
+        self.skip_if_exists = skip_if_exists
 
     def _is_valid_uuid(self, gui_id: str) -> bool:
         try:
@@ -118,25 +153,25 @@ class VacationCertificateBuilder:
         start_date: str,
         end_date: str,
         employee_ref: str,
-        employment_fraction_numerator: int,
-        employment_fraction_denominator: int,
-        nonAssimilatedHours: int = 0,
-        youthAndSeniorVacationHours: int = 0,
+        employments: List[EmploymentPeriod],
         is_blue_collar: bool = False,
         blue_collar_information: Dict = None,
         whiteCollarInformation: Dict = None,
         taken_vacations: List[TakenVacation] = None
     ) -> Dict:
         """Build the vacation certificate body."""
+        if self.skip_if_exists and await self._check_certificate_exists(vacation_ess_ref=vacation_ess_ref):
+            return ""
+
         certificate_body = copy.deepcopy(self.certificate_body_template)
         certificate_body["essReference"] = vacation_ess_ref
-
         certificate_body["period"]["startDate"] = start_date
         certificate_body["period"]["endDate"] = end_date
-        certificate_body["employments"][0]["period"]["startDate"] = start_date
-        certificate_body["employments"][0]["period"]["endDate"] = end_date
-        certificate_body["employments"][0]["employmentFraction"]["numerator"] = employment_fraction_numerator
-        certificate_body["employments"][0]["employmentFraction"]["denominator"] = employment_fraction_denominator
+        if employments:
+            certificate_body["employments"] = [ep.to_dict() for ep in employments]
+        else:
+            raise ValueError("There must be at lease one employment period")
+
         if taken_vacations:
             certificate_body["takenVacations"] = [tv.to_dict() for tv in taken_vacations]
 
@@ -148,12 +183,6 @@ class VacationCertificateBuilder:
             certificate_body["whiteCollarInformation"] = copy.deepcopy(self.whiteCollarInformation)
             if whiteCollarInformation:
                 certificate_body["whiteCollarInformation"].update(whiteCollarInformation)
-
-        if nonAssimilatedHours >0:
-            certificate_body["employments"][0]["nonAssimilatedHours"] = nonAssimilatedHours
-
-        if youthAndSeniorVacationHours >0:
-            certificate_body["employments"][0]["youthAndSeniorVacationHours"] = youthAndSeniorVacationHours
 
         logger.info(f"Built vacation certificate body: {certificate_body} for person with reference: {employee_ref}")
         if not self._is_valid_uuid(employee_ref):
