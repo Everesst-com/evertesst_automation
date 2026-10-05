@@ -9,7 +9,7 @@ from resources.api.pulsar.pulsar_client import PulsarClient
 
 logger = logging.getLogger(__name__)
 
-# Seek this far before the test start, so clock drift between this machine and the broker can't hide events.
+# Manier om 5 minuten te compenseren voor clock skew tussen de pulsar client en de pulsar broker. Dit is nodig omdat de pulsar client zoekt naar berichten die zijn gepubliceerd sinds een bepaalde tijd, en als er een verschil is tussen de klok van de client en de broker, kan dit leiden tot het missen van berichten. Door een marge van 5 minuten toe te voegen, wordt dit probleem verminderd.
 CLOCK_SKEW_MS = 5 * 60 * 1000
 
 def epoch_ms_to_utc(epoch_ms: int) -> str:
