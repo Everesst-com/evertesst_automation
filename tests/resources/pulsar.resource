@@ -12,8 +12,8 @@ ${events}
 
 *** Keywords ***
 Pulsar cleanup
-    ${pulsar_client}=  Open Pulsar Client  allow_log=True
-    Clean up  env=${ENV}  pulsar_client=${pulsar_client}
+    [Documentation]  Opens the Pulsar client. Readers start at this moment (minus a clock-skew margin),
+    ...  so no topic draining is needed.
     ${pulsar_client}=  Open Pulsar Client
     Set Suite Variable  ${pulsar_client}  ${pulsar_client}
 

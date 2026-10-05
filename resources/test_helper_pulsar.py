@@ -1,12 +1,16 @@
 from datetime import datetime, timezone
 import json
 import logging
+import time
 from typing import List, Dict
 from pulsar import Timeout, MessageId
 from resources.api.pulsar.pulsar_events import pulsar_events
 from resources.api.pulsar.pulsar_client import PulsarClient
 
 logger = logging.getLogger(__name__)
+
+# Seek this far before the test start, so clock drift between this machine and the broker can't hide events.
+CLOCK_SKEW_MS = 5 * 60 * 1000
 
 def epoch_ms_to_utc(epoch_ms: int) -> str:
     """Convert a Pulsar publish_timestamp() (epoch milliseconds) to a UTC ISO-8601 string."""
@@ -43,6 +47,7 @@ def open_pulsar_client(allow_log:bool = False) -> PulsarClient:
     """
     client = PulsarClient()
     client.set_logging(allowed=allow_log)
+    client.since_ms = int(time.time() * 1000) - CLOCK_SKEW_MS
     logger.info(f'PulsarClient created: {client}')
     return client
 
@@ -58,9 +63,12 @@ def read_pulsar_message(
     event: str,
     ess_reference: str,
     timeout_milliseconds: int = 500,
+    wait_seconds: float = 30,
 ) -> List[Dict]:
     """
-    Helper to read the pulsar messages using a reader
+    Helper to read the pulsar messages using a reader.
+    Starts at pulsar_client.since_ms (set when the client was opened) and keeps polling
+    for up to wait_seconds until at least one matching event shows up.
     """
     if not pulsar_client.is_open:
         logger.info("Client was not open opening client")
@@ -75,27 +83,39 @@ def read_pulsar_message(
     logger.debug(f"Trying to connect to Pulsar for env: {env} and event: {pulsar_event}")
     full_topic = f"persistent://serviceBrokerPublic/{env}.pulsar-public-instance/{pulsar_event}"
     reader = pulsar_client.reader(full_topic, start_message_id=MessageId.earliest)
-    while reader.has_message_available():
-        try:
-            msg = reader.read_next(timeout_milliseconds)
-        except Timeout:
-            logger.info(
-                f"No more messages within {timeout_milliseconds} ms window."
-            )
-            break
-        try:
-            payload = json.loads(msg.data().decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            payload = msg.data().hex()
-        if event and not payload.get("@type", "").startswith(event):
-            continue
-        if matching_keys(payload, ess_reference):
-            events.append({
-                "topic": pulsar_event,
-                "event": event,
-                "message_id": str(msg.message_id()),
-                "publish_time": epoch_ms_to_utc(msg.publish_timestamp()),
-                "payload": payload,
-                "properties": msg.properties()
-            })
+    try:
+        if pulsar_client.since_ms:
+            reader.seek(pulsar_client.since_ms)
+        deadline = time.monotonic() + wait_seconds
+        while True:
+            while reader.has_message_available():
+                try:
+                    msg = reader.read_next(timeout_milliseconds)
+                except Timeout:
+                    logger.info(
+                        f"No more messages within {timeout_milliseconds} ms window."
+                    )
+                    break
+                try:
+                    payload = json.loads(msg.data().decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    continue
+                if event and not payload.get("@type", "").startswith(event):
+                    continue
+                if matching_keys(payload, ess_reference):
+                    events.append({
+                        "topic": pulsar_event,
+                        "event": event,
+                        "message_id": str(msg.message_id()),
+                        "publish_time": epoch_ms_to_utc(msg.publish_timestamp()),
+                        "payload": payload,
+                        "properties": msg.properties()
+                    })
+            if events or time.monotonic() >= deadline:
+                break
+            time.sleep(1)
+    finally:
+        reader.close()
+    if not events:
+        logger.warning(f"No {event} found for {ess_reference} on {full_topic} within {wait_seconds}s")
     return events
