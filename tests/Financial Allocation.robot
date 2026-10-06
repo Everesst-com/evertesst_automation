@@ -165,7 +165,7 @@ Verify that when I enable the IPA for a company with 1 cost centre the correct e
     And I enable the IPA for the company
     And I add a cost allocation for the contract with 1 cost centre
     When I complete the wages calculation for the employee
-    Then The pulsar AgreementExemptionAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    Then The pulsar AgreementExemptionAllocationDeltaCalculatedPublicEvent events should contain data for the agreement
     And The Exemption Allocation event contains the correct allocation
 
 Verify that when I enable the IPA for a company with 2 cost centre the correct events are emitted
@@ -175,7 +175,7 @@ Verify that when I enable the IPA for a company with 2 cost centre the correct e
     And I enable the IPA for the company
     And I add a cost allocation for the contract and 2 cost centres
     When I complete the wages calculation for the employee
-    Then The pulsar AgreementExemptionAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    Then The pulsar AgreementExemptionAllocationDeltaCalculatedPublicEvent events should contain data for the agreement
     And The Exemption Allocation event contains the correct allocation
 
 Verify that the financial allocation is happening for a Flexi agreement with 2 cost centres
@@ -312,6 +312,23 @@ The pulsar ${event} events should contain data for the company
     ...    timeout_milliseconds=${timeout_milliseconds}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for company: ${result}[company][company_ess_reference]"
+    Log List  ${events}
+    IF  ${length} == 1
+        Set Test Variable    ${event_result}  ${events}[0]
+    ELSE
+        Set Test Variable    ${event_result}  ${events}[1]
+    END
+
+The pulsar ${event} events should contain data for the agreement
+    [Arguments]  ${timeout_milliseconds}=800
+    ${events}=  Read Pulsar Message
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event=${event}
+    ...    ess_reference=${result}[agreement][agreement_id]
+    ...    timeout_milliseconds=${timeout_milliseconds}
+    ${length}=  Get Length  ${events}
+    Should Be True  ${length}>0  msg="No event ${event} found for Agreement: ${result}[agreement][agreement_id]"
     Log List  ${events}
     IF  ${length} == 1
         Set Test Variable    ${event_result}  ${events}[0]

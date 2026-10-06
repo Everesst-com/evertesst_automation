@@ -131,7 +131,7 @@ Verify that the different public events are generated for a Flexi employee after
 
 Verify that the different public events are generated for a Managing Director after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization
-    [Tags]  C_6006  ManagingDirector   PublicEvents  Regression
+    [Tags]  C_6006  ManagingDirector   PublicEvents  Regression  Pulsar
     Given I create a company, an employee and an Managing Director contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
@@ -145,7 +145,20 @@ Verify that the different public events are generated for a Managing Director af
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
 
-#TODO: Add test for IBO with all public events
+Verify that the different public events are generated for an IBO after wage finalization
+    [Documentation]  This test will check if all public events are generated for an IBO contract
+    [Tags]  C_13253  IBO  PublicEvents  Regression  Pulsar
+    Given I have created a company, an employee with an IBO agreement
+    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
+    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
+    And The pulsar IndividualVocationalTrainingAgreementValidatedPublicEvent events should contain data for the company
+    And The pulsar PersonValidatedPublicEvent event should contain data for the employee
+    And The pulsar ImposedGrossWageElementsValidatedPublicEvent event should contain data for the employee
+    When I finalize the wages for the employee
+    And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
+    And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
+    And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
+
 *** Keywords ***
 I create a company, an employee and a white collar contract for that employee
     ${start_date}=  Get Date  year=2024   month=1   day=1
@@ -252,6 +265,31 @@ I create a company, an employee and an Managing Director contract for that emplo
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
+    Set Test Variable  ${wage_period_end_date}  ${wage_validation_end_date}
+    Set Test Variable  ${start_date}  ${start_date}
+
+I have created a company, an employee with an IBO agreement
+    ${start_date}  Get Date  month=1  day=1
+    ${end_date}    Get Date  month=3  day=31
+    ${wage_validation_end_date}=  Get Date  month=1  day=31
+    ${c}=   Create Base Setup
+    ...    client=${client}
+    ...    prefix=flxtst  
+    ...    start_date=${start_date}
+    ...    end_date=${end_date}
+    ...    wage_validation_end_date=${end_date}
+    ...    company_end_date=${EMPTY}
+    ...    agreement_type=IBO
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Set Test Variable  ${wage_period_end_date}  ${wage_validation_end_date}
     Set Test Variable  ${start_date}  ${start_date}
 

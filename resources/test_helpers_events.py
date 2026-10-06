@@ -271,7 +271,12 @@ def check_wages_calculation_event_for_agreement_type(events: List[Dict], agreeme
     Check whether any wage calculation event contains an agreement of the specified type.
     """
     for event in events:
-        if event.get('agreementType') == agreement_type:
+        logger.info(f'Checking event for agreement type: {event}')
+        if event.get('payload', None):
+            if event['payload'].get('agreementType') == agreement_type:
+                return True
+
+        elif event.get('agreementType') == agreement_type:
             return True
     return False
 

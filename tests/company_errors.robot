@@ -58,7 +58,7 @@ I have created a company
     Log Dictionary   ${setup}
     Set Test Variable    ${company_id}   ${setup}[company_id]
     Set Test Variable    ${company_ess_ref}   ${setup}[company_ess_reference]
-    Capture Created Data    company   ${setup}[1]
+    Capture Created Data    company   ${setup}
 
 I set an invalid company number
     ${r}=  Set Incorrect Company Number   client=${client}   company_id=${company_id}
