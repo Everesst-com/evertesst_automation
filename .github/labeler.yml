@@ -1,0 +1,41 @@
+robot-tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.robot"
+
+resources:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.resource"
+
+keywords:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "keywords/**"
+
+libraries:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "libraries/**"
+          - "resources/*.py"
+          - "**/*.py"
+
+automation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
+          - ".github/*.yml"
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.md"
+          - "sqai-documentation/**"
+
+config:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "*.yaml"
+          - "*.yml"
+          - "*.json"
+          - "*.toml"

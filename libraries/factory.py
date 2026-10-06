@@ -97,7 +97,7 @@ class BuilderFactory:
         person_id: str,
         company_id: str,
         service_group_id:str,
-        agreement_type: Literal["employee", "managing_director"] = "employee",
+        agreement_type: Literal["employee", "IBO", "managing_director"] = "employee",
         is_flexi: bool = False,
         is_student: bool = False,
         full_time_basic_wage: Optional[float] = None,
@@ -509,9 +509,12 @@ class BuilderFactory:
         if is_flexi and not _agreement_end_date:
             raise ValueError("Flexi agreements require an end_date."+
                 "Set global_end_date in BuilderFactory or provide agreement_end_date parameter")
+        if agreement_type == "IBO" and not _agreement_end_date:
+            raise ValueError("IBO agreements require an end_date."+
+                "Set global_end_date in BuilderFactory or provide agreement_end_date parameter")
         company_start_date = company_start_date if company_start_date is not None else self.global_start_date
         company_end_date = company_end_date if company_end_date is not None else self.global_end_date
-        transferred_employer_target_group_deductions = transferred_employer_target_group_deductions if transferred_employer_target_group_deductions is not None else None
+        transferred_employer_target_group_deductions = transferred_employer_target_group_deductions if transferred_employer_target_group_deductions else None
 
         onboarding = OnboardingBuilder(
             client=self.client,
@@ -668,7 +671,7 @@ class BuilderFactory:
             raise ValueError("Flexi agreements require an end_date."+
                 "Set global_end_date in BuilderFactory or provide agreement_end_date parameter")
         if agreement_type == "IBO" and not _agreement_end_date:
-            raise ValueError("Flexi agreements require an end_date."+
+            raise ValueError("IBO agreements require an end_date."+
                 "Set global_end_date in BuilderFactory or provide agreement_end_date parameter")
 
         company_kwargs = {"skip_if_exists": _skip_if_exists}
@@ -746,9 +749,6 @@ class BuilderFactory:
             )
             self._created_resources["company_cars"].append(car_result)
             result["company_car"] = car_result
-        if agreement_type == "IBO":
-            # For IBO agreements, we don't validate wages, because there is no basic wage info
-            validate_wages = False
         if validate_wages:
             logging.info(f'Validating wage results for created setup... using wage_validation_end_date: {wage_validation_end_date}')
             validation_result = await self.validate_wage_results(

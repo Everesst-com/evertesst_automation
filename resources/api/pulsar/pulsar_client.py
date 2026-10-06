@@ -11,6 +11,7 @@ class PulsarClient:
     def __init__(self):
         self._allow_log:bool = False
         self._client:Optional[Client] = None
+        self.since_ms:Optional[int] = None  # publish-time (epoch ms) readers seek to; None = read from earliest
 
     def set_logging(self, allowed:bool):
         """ This function will set the logging"""
