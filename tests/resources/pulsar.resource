@@ -14,7 +14,7 @@ ${events}
 Pulsar cleanup
     [Documentation]  Opens the Pulsar client. Readers start at this moment (minus a clock-skew margin),
     ...  so no topic draining is needed.
-    ${pulsar_client}=  Open Pulsar Client
+    ${pulsar_client}=  Open Pulsar Client  allow_log=${True}
     Set Suite Variable  ${pulsar_client}  ${pulsar_client}
 
 The pulsar event ${event_type} is created for ${entity_id} checking on error ${key_to_check}
