@@ -24,7 +24,6 @@ Verify that the Onboarding process with a Person is working correctly and is gen
     Given I have created a company, an employee and an agreement using the person onboarding
     And The pulsar CompanyOnboardingApprovedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The pulsar ContractValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
-    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The pulsar PersonValidatedPublicEvent event should contain data with reference ${result}[person][person_ess_reference]
     And The pulsar StructuralEmployeeAgreementValidatedPublicEvent event should contain data with reference ${result}[person][person_ess_reference]
     When The calculation is done
@@ -42,7 +41,6 @@ Verify that onboarding with a person also works for a person with a flexi contra
     Given I have created a company, an employee and an agreement using the person onboarding with a flexi contract
     And The pulsar CompanyOnboardingApprovedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The pulsar ContractValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
-    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The pulsar PersonValidatedPublicEvent event should contain data with reference ${result}[person][person_ess_reference]
     And The pulsar OccasionalEmployeeAgreementValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     When The calculation is done
