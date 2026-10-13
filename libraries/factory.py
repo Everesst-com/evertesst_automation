@@ -134,6 +134,7 @@ class BuilderFactory:
             overwrite_imposed=kwargs.pop("overwrite_imposed", False),
             skip_if_exists=kwargs.pop("skip_if_exists", self.skip_if_exists),
             validate_responses=kwargs.pop("validate_responses", self.validate_responses),
+            sales_representative=kwargs.pop("sales_representative", False),
             **kwargs,
         )
 
@@ -619,6 +620,7 @@ class BuilderFactory:
         wage_category_name: Optional[str] = None,
         nature_of_work: Optional[str] = None,
         is_student: bool = False,
+        sales_representative: bool = False,
         with_company_car: bool = False,
         company_car_ess_reference: Optional[str] = None,
         fuel_type: Optional[str] = None,
@@ -633,6 +635,7 @@ class BuilderFactory:
         joint_committee: Optional[str] = None,
         nsso_worker_code: Optional[str] = None,
         nsso_employer_class_code: Optional[str] = None,
+        wage_type: Optional[str] = None
     ) -> Dict:
         """Create a complete setup with company, person, agreement, and optionally a company car.
         
@@ -647,6 +650,7 @@ class BuilderFactory:
             wage_category_name: Optional[str] - Wage category/scale name (default: None)
             nature_of_work: Optional[str] - Nature of work for the agreement (default: None)
             is_student: bool - Whether the person is a student (default: False)
+            sales_representative: bool - Whether the person is a sales representative (default: False)
             with_company_car: bool - Whether to include a company car in the setup (default: False)
             company_car_ess_reference: Optional[str] - The ESS reference of the company car (default: None)
             fuel_type: Optional[str] - Fuel type for the company car (default: None)
@@ -662,6 +666,7 @@ class BuilderFactory:
             joint_committee: Optional[str] - Joint committee code to use for agreement creation (default: None)
             nsso_worker_code: Optional[str] - NSSO worker code to use for agreement creation (default: None)
             nsso_employer_class_code: Optional[str] - NSSO employer class code to use for agreement creation (default: None)
+            wage_type: Optional[str] - Wage type to use for agreement creation (default: None)
         """
         _skip_if_exists = skip_if_exists if skip_if_exists is not None else self.skip_if_exists
 
@@ -709,7 +714,8 @@ class BuilderFactory:
             agreement_kwargs["nsso_worker_code"] = nsso_worker_code
         if nsso_employer_class_code is not None:
             agreement_kwargs["nsso_employer_class_code"] = nsso_employer_class_code
-
+        if wage_type is not None:
+            agreement_kwargs["wage_type"] = wage_type
         agreement = self.create_agreement(
             person_id=person_result["person_id"],
             company_id=company_result["company_id"],
@@ -717,6 +723,7 @@ class BuilderFactory:
             ess_agreement=f"{person_ess_reference}",
             agreement_type=agreement_type,
             is_flexi=is_flexi,
+            sales_representative=sales_representative,
             full_time_basic_wage=full_time_basic_wage,
             wage_category_name=wage_category_name,
             nature_of_work=nature_of_work,
