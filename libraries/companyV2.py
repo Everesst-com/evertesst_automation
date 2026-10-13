@@ -621,9 +621,23 @@ class CompanyV2:
         except httpx.HTTPError:
             return False
 
+    async def _initialize_target_group_deduction_rights(self) -> Dict:
+        """Initialize target group deduction rights."""
+        quarter = self.determine_quarter(self.start_date)
+        body = {
+            "quarter": quarter,
+            "essReference": self.company_ess_reference
+        }
+        response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.post(self.client, body)
+        if self.validate_responses and response.status != 204:
+            raise ExecutionException(f"Failed to initialize target group deduction rights. Status: {response.status}, Body: {response.body}")
+        return response.body
+
     async def create_employer_target_group_deduction_rights(self) -> "CompanyV2":
         """Create employer target group deduction rights."""
         quarter = self.determine_quarter(self.start_date)
+        if await self._check_target_group_deduction_rights_exist(quarter):
+            await self._initialize_target_group_deduction_rights()
 
         body = {
             "quarter": quarter,

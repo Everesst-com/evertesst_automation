@@ -170,6 +170,16 @@ class AgreementV2:
         ],
     }
 
+    SALES_REP_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE = {
+        "period": {"startDate": "", "endDate": ""},
+        "imposedGrossWageElements": [
+            {"code": "0591", "period": {"startDate": "", "endDate": ""}, "unitAmount": 1.09},
+            {"code": "0691", "period": {"startDate": "", "endDate": ""}, "unitAmount": 6.91},
+            {"code": "TBD_NON_PERIODIC_COMMISSION_FEE", "period": {"startDate": "", "endDate": ""}, "baseAmount": 500},
+            {"code": "0698", "period": {"startDate": "", "endDate": ""}},
+        ],
+    }
+
     MANAGING_DIRECTOR_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE = {
         "period": {"startDate": "", "endDate": ""},
         "imposedGrossWageElements": [
@@ -208,6 +218,7 @@ class AgreementV2:
         termination_reason: Optional[str] = None,
         nature_of_work: Optional[str] = None,
         is_student: bool = False,
+        sales_representative: bool = False,
         nsso_worker_code: Optional[str] = None,
         nsso_employer_class_code: Optional[str] = None,
         joint_committee: Optional[str] = None,
@@ -301,6 +312,7 @@ class AgreementV2:
         self.agreement_id = agreement_id
         self.person_id = person_id
         self.service_group_id = service_group_id
+        self.salesRepresentative = sales_representative
 
         if agreement_ess_reference:
             self.agreement_ess_reference = agreement_ess_reference
@@ -567,6 +579,7 @@ class AgreementV2:
                 body = copy.deepcopy(self.EMPLOYEE_AGREEMENT_TEMPLATE)
                 body["structuralEmployeeAgreementEssReference"] = self.agreement_ess_reference
                 body["structuralEmploymentPeriod"] = self._build_structural_employment_period()
+                body["employmentInformation"]["salesRepresentative"] = self.salesRepresentative
 
             body["essAgreement"] = self.ess_agreement
             body["personId"] = self.person_id
@@ -733,8 +746,10 @@ class AgreementV2:
                 "imposedGrossWageElements": [],
             }
         else:
-            if self.agreement_type == "employee":
+            if self.agreement_type == "employee" and not self.salesRepresentative:
                 body = copy.deepcopy(self.EMPLOYEE_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE)
+            elif self.agreement_type == "employee" and self.salesRepresentative:
+                body = copy.deepcopy(self.SALES_REP_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE)
             elif self.agreement_type == "IBO":
                 body = copy.deepcopy(self.IBO_IMPOSED_GROSS_WAGE_ELEMENTS_TEMPLATE)
                 body["imposedGrossWageElements"][0]["baseAmount"] = self.full_time_basic_wage
@@ -781,7 +796,7 @@ class AgreementV2:
 
         body = self._build_imposed_elements_body()
         body = self._merge_overrides(body, "imposed_gross_wage_elements")
-
+        logger.info(f"Adding imposed gross wage elements with body: {json.dumps(body)}")
         if self.agreement_type == "employee":
             if self.is_flexi:
                 response = await self.service.v2.occasional_employee_agreements.by_id.imposed_gross_wage_elements.put(
