@@ -46,11 +46,11 @@ The automation suite targets the **test environments** (`test`, `test2`, `test3`
 
 ## Environments
 
-| Environment | Variable | Purpose |
-|-------------|----------|---------|
-| `test` | `TEST_URL` | Primary test environment (default) |
-| `test2` | `TEST2_URL` | Secondary test environment |
-| `test3` | `TEST3_URL` | Tertiary test environment |
-| `test4` | `TEST4_URL` | Quaternary test environment (current default in config.yaml) |
+| Environment | API base URL | Purpose |
+|-------------|--------------|---------|
+| `test` | `https://test.svevrsclsd001.everesst.kubeport.cegeka.com` | Primary test environment |
+| `test2` | `https://test2.svevrsclsd001.everesst.kubeport.cegeka.com` | Secondary test environment |
+| `test3` | `https://test3.svevrsclsd001.everesst.kubeport.cegeka.com` | Tertiary test environment |
+| `test4` | `https://test4.svevrsclsd001.everesst.kubeport.cegeka.com` | Quaternary test environment (current default in config.yaml) |
 
-All environments share the same OAuth2 credentials and TestRail configuration, with only the `base_url` differing.
+These URLs are generated from the environment name in `config/config.yaml`. All environments share the same OAuth2 credentials and TestRail configuration; an environment can override `base_url` if it uses a different host.

@@ -119,16 +119,20 @@ OAUTH_SCOPE=openid profile email
 OAUTH_USERNAME=your_username
 OAUTH_PASSWORD=your_password
 
-# URLs
-DEV_URL=https://dev.example.com
-TEST_URL=https://test.example.com
-TEST2_URL=https://test2.example.com
+# Shared authentication endpoint
 TOKEN_URL=https://auth.example.com/openid-connect/token
 
-# TestRail user
-TestRail_USER=
-TestRail_API_TOKEN=
+# TestRail
+TESTRAIL_URL=https://everesst.testrail.io
+TESTRAIL_USER=your.email@example.com
+TESTRAIL_API_TOKEN=your_testrail_api_token
 ```
+
+The API base URL defaults to `https://<environment>.svevrsclsd001.everesst.kubeport.cegeka.com`.
+Shared settings are defined once in `config/config.yaml`; add an environment-specific
+`base_url` under `environments` only when an environment uses a different host. The
+SFTP authentication is also configured there as username `everesst-<environment>`
+and password `everesst`.
 
 ## Development Workflow
 
