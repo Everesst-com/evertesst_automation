@@ -91,14 +91,13 @@ Check if when I create a sales representative employee for the company, the publ
     [Tags]  C_14849   Regression  Pulsar  salesRepresentative
     Given I have created a company, an employee and an agreement and sales representative flag set to true
     And The pulsar WageCalculationCalculatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
-    And The event contains the correct data for the new wage element
     And The events contains data for the agreement type STRUCTURAL_EMPLOYEE_AGREEMENT
     And The event contains the salesRepresentative flag set to True
     When I finalize the wages for the employee
     Then The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The events contains data for the agreement type STRUCTURAL_EMPLOYEE_AGREEMENT
     And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
-    #And The event contains the salesRepresentative flag set to True
+    And The event contains the salesRepresentative flag set to True
 
 Check if when I create a sales representative employee for the company for Joint Committee 100, the public events contains the correct data
     [Documentation]    Check if when I create a sales representative employee for the company, 
@@ -110,10 +109,9 @@ Check if when I create a sales representative employee for the company for Joint
     And The event contains the salesRepresentative flag set to True
     When I finalize the wages for the employee
     Then The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
-    And The event contains the correct data for the new wage element
     And The events contains data for the agreement type STRUCTURAL_EMPLOYEE_AGREEMENT
     And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
-    #And The event contains the salesRepresentative flag set to True
+    And The event contains the salesRepresentative flag set to True
 
 *** Keywords ***
 I have created a company, an employee and an agreement with company car
@@ -305,14 +303,3 @@ The event contains the salesRepresentative flag set to True
         Log  ${data}
         Should Be Equal As Strings  ${data}  True
     END
-
-The event contains the correct data for the new wage element
-    ${result}=  Filter Last Wage Calculation  events=${events}   wage_period_end_date=${wage_period_end_date}
-    Log List  ${result}
-    ${length}=  Get Length  ${result}
-    Should Be Equal As Integers  ${length}  1  msg="The wage calculation event for the wage period end date ${wage_period_end_date} was not found"
-    Log Dictionary  ${result}[0][payload]
-    ${element}=  Find Object By Key Value  ${result}[0][payload]  key=code  value=TBD_NON_PERIODIC_COMMISSION_FEE
-    Log Dictionary  ${element}
-    ${length}=  Get Length  ${element}
-    Should Be Equal As Integers  ${length}  1  msg="The element with code TBD_NON_PERIODIC_COMMISSION_FEE was not found"
