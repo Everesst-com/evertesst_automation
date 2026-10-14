@@ -796,7 +796,7 @@ class AgreementV2:
 
         body = self._build_imposed_elements_body()
         body = self._merge_overrides(body, "imposed_gross_wage_elements")
-
+        logger.info(f"Adding imposed gross wage elements with body: {json.dumps(body)}")
         if self.agreement_type == "employee":
             if self.is_flexi:
                 response = await self.service.v2.occasional_employee_agreements.by_id.imposed_gross_wage_elements.put(

@@ -2,6 +2,7 @@
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
 Library    Collections
+Library    utils/json_helpers.py
 
 *** Variables ***
 ${factory}
@@ -13,7 +14,7 @@ ${wage_result}
 ${event_result}
 ${wageCalculationId}
 ${finalization_result}
-
+${events}
 *** Keywords ***
 I recalculate the wage
     Log Dictionary  ${result}[wage_validation][results][0]
@@ -86,3 +87,8 @@ The wage calculation is done
     Set Suite Variable   ${event_result}   ${r}
     Log List   ${event_result}
     Log Dictionary   ${event_result}[1]
+
+I filter the WageCalculationCalculated events for the last wage calculation on date ${wage_period_end_date}
+    ${filtered_events}=  Filter Last Wage Calculation  events=${events}   wage_period_end_date=${wage_period_end_date}
+    Log List  ${filtered_events}
+    Set Suite Variable  ${event_result}  ${filtered_events}

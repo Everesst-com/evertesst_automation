@@ -3,6 +3,7 @@ Library    resources/test_helper_pulsar.py
 Library    resources/test_helpers_events.py
 Library    resources/api/pulsar/pulsar_cleanup.py
 Library    Collections
+Library    String
 
 *** Variables ***
 ${client}
