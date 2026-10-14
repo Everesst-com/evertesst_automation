@@ -110,14 +110,14 @@ The wage calculation should have a change in working hours
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
         ${wage_details}=  Get Wage Calculation Details  factory=${factory}  calculation_id=${result}[wageCalculationId]
-        ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
+        ${wage_element}=  json_helpers.Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
         Log Dictionary  ${wage_element}
         ${wage_element_details}=  Get Wage Element Details   factory=${factory}  calculation_id=${result}[wageCalculationId]   element_id=${wage_element}[wageResultElementId]
         Log Dictionary  ${wage_element_details}
-        ${employmentFraction}=  Find Object By Key Value  obj=${wage_element_details}  target_key=identifier  target_value=employmentFraction
+        ${employmentFraction}=  json_helpers.Find Object By Key Value  obj=${wage_element_details}  target_key=identifier  target_value=employmentFraction
         Log Dictionary  ${employmentFraction}
         Should Contain  ${employmentFraction}[value]  24/40  msg=The employment fraction should be 24/40
-        ${worktimeFraction}=  Find Object By Key Value  obj=${wage_element_details}  target_key=identifier  target_value=worktimeFraction
+        ${worktimeFraction}=  json_helpers.Find Object By Key Value  obj=${wage_element_details}  target_key=identifier  target_value=worktimeFraction
         Log Dictionary  ${worktimeFraction}
         Should Contain  ${worktimeFraction}[value]  ${work_info}[work_hours]/${work_info}[work_hours]   
         ...    msg=The worktime fraction should be ${work_info}[work_hours]/${work_info}[work_hours]
@@ -133,10 +133,10 @@ The Social risk declaration should contain both WECH003 and WECH006 with the sub
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
     Log Dictionary  ${event}
-    ${WECH003}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH003
+    ${WECH003}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH003
     Should Not Be Empty  ${WECH003}
     Should Contain  ${WECH003}[subRisks][0]  ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH003 event
-    ${WECH006}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH006
+    ${WECH006}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH006
     Should Not Be Empty  ${WECH006}
     Should Contain  ${WECH006}[subRisks][0]  ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH006 event
 
@@ -150,7 +150,7 @@ The Social risk declaration should not contain the WECH003
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
     Log Dictionary  ${event}
-    ${WECH003}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH003
+    ${WECH003}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH003
     ${length}=  Get Length  ${WECH003}
     Should Be True  ${length}==0   msg="The ASR still contains the WECH003"
 
