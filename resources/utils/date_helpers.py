@@ -129,14 +129,14 @@ def subtract_days(date_str: str, days: int) -> str:
     new_date = date_obj - relativedelta(days=days)
     return new_date.strftime("%Y-%m-%d")
 
-def get_performance_period() -> tuple[str, str]:
+def get_performance_period() -> tuple[str, str, str, str]:
     """
     Returns the most recent full calendar month (start_date, end_date) that satisfies:
     - start_date is not more than 6 months in the past
     - duration is at least 30 days
 
     Returns:
-        Tuple of (start_date, end_date) as 'YYYY-MM-DD' strings
+        Tuple of (start_date, end_date, next_month_end, start_agreement) as 'YYYY-MM-DD' strings
     
     Raises:
         ValueError: If no valid month is found within the 6-month window
@@ -148,13 +148,15 @@ def get_performance_period() -> tuple[str, str]:
         candidate = today - relativedelta(months=months_back)
         start = candidate.replace(day=1)
         end = start + relativedelta(months=1) - relativedelta(days=1)
+        next_month_end = end + relativedelta(months=1)
+        start_agreement = start - relativedelta(months=1)
 
         if start < earliest_allowed:
             break
 
         duration = (end - start).days + 1  # inclusive
         if duration >= 31:
-            return start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d")
+            return start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d"), next_month_end.strftime("%Y-%m-%d"), start_agreement.strftime("%Y-%m-%d")
 
     raise ValueError("No valid performance period found within the 6-month window")
 
