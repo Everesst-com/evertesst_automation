@@ -95,16 +95,13 @@ I have created a company, an employee and an agreement and sales representative 
     Set Test Variable  ${start_date}  ${dates}[0]
     Set Test Variable  ${end_date}    ${dates}[1]
     Set Test Variable  ${next_month}  ${dates}[2]
-    ${agreement_end_date}=  test_helpers.Get Date    month=10   day=15
     ${c}=  Create Base Setup
     ...    client=${client}
     ...    prefix=ztst
     ...    sales_representative=True
-    ...    start_date=${dates}[3]
+    ...    start_date=${start_date}
     ...    end_date=${EMPTY}
     ...    wage_validation_end_date=${end_date}
-    ...    agreement_start_date=${dates}[3]
-    ...    agreement_end_date=${agreement_end_date}
     Set Test Variable    ${result}   ${c}[1]
     Set Test Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
