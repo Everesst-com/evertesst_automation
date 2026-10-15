@@ -82,7 +82,7 @@ The wage calculation should have the correct wage code
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
         ${wage_details}=  Get Wage Calculation Details  factory=${factory}  calculation_id=${result}[wageCalculationId]
-        ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=9400
+        ${wage_element}=  json_helpers.Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=9400
         Should Not Be Empty  ${wage_element}  msg=Wage element with code 9400 not found in wage details
     END
 
@@ -90,6 +90,6 @@ The Social risk declaration should contain WECH008 with the sub risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
     Log Dictionary  ${event}
-    ${WECH008}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH008
+    ${WECH008}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH008
     Should Not Be Empty  ${WECH008}
     Should Contain  ${WECH008}[subRisks][0]  ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH008 event

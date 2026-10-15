@@ -8,6 +8,7 @@ from libraries.factory import BuilderFactory
 from resources.services.social_risk_declaration_service import service as SocialRiskDeclarationService
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from resources.utils.date_helpers import convert_to_datetime, get_date, get_performance_period, get_end_of_month
+from resources.wage_codes import PerformanceCode
 from resources.test_helpers import post_agreement_data
 from resources.utils.json_helpers import find_object_by_key_value
 
@@ -26,11 +27,17 @@ async def add_performance_for_agreement(
         agreement_id=agreement_id,
         agreement_type="employee",
     )
-
+    try:
+        perfcode = PerformanceCode()
+        performance = perfcode.get_performance_code_by_value(code)
+    except ValueError as e:
+        logger.info(f"Error occurred while fetching performance code: {e}")
+        performance = code  # Use the provided code directly if not found in PerformanceCode
+    logger.info(f"Adding performance with code: {performance}, start_date: {start_date}, end_date: {end_date}, hours: {hours}")
     perf_builder.add_performance(
         start_date=start_date,
         end_date=end_date,
-        code=code,
+        code=performance,
         hours=hours
     )
 
