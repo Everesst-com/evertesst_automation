@@ -7,7 +7,8 @@ from typing import Optional, Dict, List, Literal
 #from resources.services.todo_service import service as TodoService
 from resources.services.employer_employee_service import service as EmployerEmployeeService
 from resources.services.settlement_service import service as SettlementService
-from resources.utils.date_helpers import get_date, convert_to_datetime, get_now, subtract_days, get_workdays_in_period, get_weekdays_in_period
+from resources.services.contributions_deductions_component import service as DeductionService
+from resources.utils.date_helpers import get_date, convert_to_datetime, get_now, subtract_days, get_workdays_in_period, get_weekdays_in_period, determine_quarter
 from resources.wage_codes import Reimbursements
 
 from libraries.execution_exception import ExecutionException
@@ -143,12 +144,9 @@ async def create_base_setup(
         global_end_date=end_date,
         skip_if_exists=True,
     )
-
-    random_hash = secrets.token_hex(3)
-
     setup_kwargs = {
         'company_ess_reference': prefix + secrets.token_urlsafe(8)[:11 - len(prefix)],
-        'person_ess_reference': f"w{prefix}{random_hash}",
+        'person_ess_reference': f"w{prefix}{secrets.token_urlsafe(8)}",
         'agreement_type': 'employee',
         'nature_of_work': 'WHITE_COLLAR',
         'wage_validation_end_date': wage_validation_end_date,
@@ -1088,3 +1086,24 @@ async def change_seniority_date(
     }
     responce = await put_agreement_data(client, setup, "fictitious_seniority_dates", change_data)
     return responce
+
+async def create_group_insurance(
+    client,
+    setup: Dict,
+    start_date:str,
+    amount:float,
+    accounting_organisation:str,
+):
+    """
+    Helper to create a group insurance for a company.
+    """
+    quarter = determine_quarter(start_date)
+    request_data = {
+        "essReference":setup["company"]["company_ess_reference"],
+        "nssoEmployerClassCode":"210",
+        "amount": f"{amount:.2f}",
+        "quarter": quarter,
+        "accountingOrganisation": accounting_organisation
+    }
+    request = await DeductionService.v1.group_insurance_contributions.post(client, request_data)
+    return request

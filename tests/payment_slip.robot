@@ -6,9 +6,7 @@ Resource   tests/resources/wages.resource
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library    resources/utils/json_helpers.py
 Library    libraries/wage-document.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${report_created}
@@ -87,13 +85,15 @@ Verify that the payment slip contains the correct reimbursement for a FLEXI empl
     Then The pulsar payment slip event should be generated for the employee
     And The payment slip contains the correct code ${reimbursement_code}
 
-*** Keywords ***
-Pulsar cleanup
-    [Documentation]  Opens the Pulsar client. Readers start at this moment (minus a clock-skew margin),
-    ...  so no topic draining is needed.
-    ${pulsar_client}=  Open Pulsar Client
-    Set Test Variable  ${pulsar_client}  ${pulsar_client}
+Verify that the payment slip event is generated for a person with a IBO contract
+    [Documentation]  This test will check if a person has a IBO contract the payment slip is created
+    [Tags]  C_14875   IBO  Pulsar  PaymentSlip  
+    Given I have created a company and an employee with an IBO agreement
+    When I finalize the wages for the employee
+    Then The pulsar payment slip event should be generated for the employee
+    And The payment slip contains the correct code 100
 
+*** Keywords ***
 I have created a company, an employee and a agreement
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
@@ -165,6 +165,31 @@ I have created a company, an employee and a FLEXI agreement
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
     Set Test Variable  ${wage_period_end_date}  ${end_date}
+    Set Test Variable  ${start_date}  ${start_date}
+
+I have created a company and an employee with an IBO agreement
+    ${start_date}  Get Date  month=1  day=1
+    ${end_date}    Get Date  month=3  day=31
+    ${wage_validation_end_date}=  Get Date  month=1  day=31
+    ${c}=   Create Base Setup
+    ...    client=${client}
+    ...    prefix=flxtst  
+    ...    start_date=${start_date}
+    ...    end_date=${end_date}
+    ...    wage_validation_end_date=${end_date}
+    ...    company_end_date=${EMPTY}
+    ...    agreement_type=IBO
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
+    Set Test Variable  ${wage_period_end_date}  ${wage_validation_end_date}
     Set Test Variable  ${start_date}  ${start_date}
 
 I add the commute of the OtherTransport

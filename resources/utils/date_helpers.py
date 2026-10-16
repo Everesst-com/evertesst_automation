@@ -1,8 +1,8 @@
 import logging
+from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from datetime import datetime, timezone
 from dateutil.relativedelta import relativedelta
 logger = logging.getLogger(__name__)
 
@@ -225,3 +225,10 @@ def get_weekdays_in_period(start_date: str,
         "work_days": workdays,
         "work_hours": work_hours
     }
+
+def determine_quarter(date_str: str) -> str:
+    """Determine the quarter for a given date string."""
+    month = int(date_str[5:7])
+    year = date_str[:4]
+    quarter = (month - 1) // 3 + 1
+    return f"{year}{quarter}"
