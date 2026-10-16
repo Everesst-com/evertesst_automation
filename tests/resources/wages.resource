@@ -4,8 +4,11 @@ Library    resources/test_helpers_wages.py
 Library    Collections
 Library    utils/json_helpers.py
 
+Library        ExceptionTracebackListener.py   ${report_created}   ERROR
+
 *** Variables ***
 ${factory}
+${report_created}
 ${result}
 ${wage_results}
 ${wage_period_end_date}
@@ -25,6 +28,7 @@ I recalculate the wage
     Log List  ${r}[0]
     Set Test Variable  ${wage_results}  ${r}[0]
     Set Test Variable  ${wageCalculationId}  ${r}[0][0][wageCalculationId]
+    Capture Created Data    wage_results   ${r}[0]
 
 I cancel the wage calculation
     ${wage_period_end_date}=  Get Date   month=1   day=31
@@ -48,6 +52,7 @@ I wait for the wage calculation
     Should Not Be Empty   ${r}[1][details][0]   msg=The wage calculation details should not be empty.
     Set Test Variable  ${wage_results}  ${r}[0]
     Set Test Variable  ${wage_calculation_id}  ${r}[0][0][wageCalculationId]
+    Capture Created Data    wage_results   ${r}[0]
     IF  ${use_detail}
         Set Test Variable  ${wage_results}  ${r}[1][details]
     END
@@ -59,6 +64,7 @@ I finalize the wages for the employee
     Log List  ${r}[periods_processed]
     Set Suite Variable  ${wage_result}  ${r}
     Should Not Be Empty  ${r}[periods_processed]  msg="No callculation found"
+    Capture Created Data    wage_results   ${r}
 
 I complete the wages calculation for the employee
     ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}   end_date=${wage_period_end_date}   start_date=${start_date}
@@ -69,6 +75,7 @@ I complete the wages calculation for the employee
     ${r1}=  Get Wage Calculation Details   factory=${factory}   calculation_id=${event_result}[periods_processed][0][wageCalculationId]
     Log Dictionary  ${r1}
     Set Suite Variable  ${wage_result}  ${r1}
+    Capture Created Data    wage_results   ${r1}
 
 I finalize the wage calculation again
     ${r}=  Complete Wage Calculation   factory=${factory}
@@ -79,6 +86,7 @@ I finalize the wage calculation again
     ${r1}=  Get Wage Calculation Details  factory=${factory}   calculation_id=${event_result}[periods_processed][0][wageCalculationId]
     Log Dictionary  ${r1}
     Set Suite Variable  ${wage_result}  ${r1}
+    Capture Created Data    new_wage_results   ${r1}
 
 The wage calculation is done
     Should Not Be Empty   ${result}[wage_validation]
