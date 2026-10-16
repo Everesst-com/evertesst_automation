@@ -28,7 +28,6 @@ I recalculate the wage
     Log List  ${r}[0]
     Set Test Variable  ${wage_results}  ${r}[0]
     Set Test Variable  ${wageCalculationId}  ${r}[0][0][wageCalculationId]
-    Capture Created Data    wage_results   ${r}[0]
 
 I cancel the wage calculation
     ${wage_period_end_date}=  Get Date   month=1   day=31
@@ -52,7 +51,6 @@ I wait for the wage calculation
     Should Not Be Empty   ${r}[1][details][0]   msg=The wage calculation details should not be empty.
     Set Test Variable  ${wage_results}  ${r}[0]
     Set Test Variable  ${wage_calculation_id}  ${r}[0][0][wageCalculationId]
-    Capture Created Data    wage_results   ${r}[0]
     IF  ${use_detail}
         Set Test Variable  ${wage_results}  ${r}[1][details]
     END

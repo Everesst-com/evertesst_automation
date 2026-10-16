@@ -179,20 +179,20 @@ class service:
 
         class completewagefinalizations:
             @staticmethod
-            async def get(client, company_id, status=None, data=None) -> dict:
+            async def get(client, company_ess_reference, status=None, data=None) -> dict:
                 """
                 GET /v1/completewagefinalizations
-                Query params: companyId (required), status (optional)
+                Query params: companyEssReference (required), status (optional)
                 """
                 url = service.BASE_PATH + '/v1/completewagefinalizations'
                 query_params = {
-                    'companyId': company_id,
+                    'companyEssReference': company_ess_reference,
                     'status': status,
                 }
                 # Remove optional query params with None
                 query_params = {k: v for k, v in query_params.items() if v is not None} or None
-                if company_id is None:
-                    raise ValueError('Query parameter "companyId" is required')
+                if company_ess_reference is None:
+                    raise ValueError('Query parameter "companyEssReference" is required')
                 return await client.request(
                     'GET', url, json=data, params=query_params,
                 )
@@ -316,6 +316,24 @@ class service:
                         'POST', url, json=data, params=query_params,
                     )
 
+            class automatic_finalize_for_finalizationgroup:
+                @staticmethod
+                async def post(client, data=None) -> dict:
+                    """
+                    POST /v1/completewagefinalizations/automatic-finalize-for-finalizationgroup
+                    """
+                    url = service.BASE_PATH + '/v1/completewagefinalizations/automatic-finalize-for-finalizationgroup'
+                    query_params = None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+                    # Example request body:
+                    # {
+                    #     "companyEssReference": "string",
+                    #     "finalizationGroupCode": "string",
+                    #     "currentWagePeriodEndDate": "string"
+                    # }
+
             class automatic_finalize:
                 @staticmethod
                 async def post(client, data=None) -> dict:
@@ -332,6 +350,60 @@ class service:
                     #     "companyEssReference": "string",
                     #     "essAgreement": "string",
                     #     "currentWagePeriodEndDate": "string"
+                    # }
+
+            class automatic_finalize_for_agreement:
+                @staticmethod
+                async def post(client, data=None) -> dict:
+                    """
+                    POST /v1/completewagefinalizations/automatic-finalize-for-agreement
+                    """
+                    url = service.BASE_PATH + '/v1/completewagefinalizations/automatic-finalize-for-agreement'
+                    query_params = None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+                    # Example request body:
+                    # {
+                    #     "companyEssReference": "string",
+                    #     "essAgreement": "string",
+                    #     "currentWagePeriodEndDate": "string"
+                    # }
+
+            class automatic_corrections_finalize_for_group:
+                @staticmethod
+                async def post(client, data=None) -> dict:
+                    """
+                    POST /v1/completewagefinalizations/automatic-corrections-finalize-for-group
+                    """
+                    url = service.BASE_PATH + '/v1/completewagefinalizations/automatic-corrections-finalize-for-group'
+                    query_params = None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+                    # Example request body:
+                    # {
+                    #     "companyEssReference": "string",
+                    #     "finalizationGroupCode": "string",
+                    #     "endDate": "string"
+                    # }
+
+            class automatic_corrections_finalize_for_agreement:
+                @staticmethod
+                async def post(client, data=None) -> dict:
+                    """
+                    POST /v1/completewagefinalizations/automatic-corrections-finalize-for-agreement
+                    """
+                    url = service.BASE_PATH + '/v1/completewagefinalizations/automatic-corrections-finalize-for-agreement'
+                    query_params = None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+                    # Example request body:
+                    # {
+                    #     "companyEssReference": "string",
+                    #     "essAgreement": "string",
+                    #     "endDate": "string"
                     # }
 
             class automatic_corrections_finalize:
