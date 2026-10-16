@@ -145,6 +145,7 @@ I add a performance with code ${code}
     ...    agreement_id=${result}[agreement][agreement_id]  hours=8
     ...    code=${code}  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${r}
+    Capture Created Data    performance   ${r}
     Should Not Be Empty  ${r}
 
 I add a performance with code ${code} and period is March
@@ -195,6 +196,7 @@ The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for ${employee_t
     ${work_info}=   test_helpers.Get Workdays In Period  start_date=${start_date}  end_date=${end_date}
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
+        Capture Created Data    wage_result   ${result}
         ${wage_details}=  Get Wage Calculation Details  factory=${factory}   calculation_id=${result}[wageCalculationId]
         ${wage_element}=  json_helpers.Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
         Log Dictionary  ${wage_element}
@@ -223,6 +225,7 @@ I finalize the wages for the employee
     ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
     Should Not Be Empty  ${r}   msg='Wage finalization failed'
     Log Dictionary  ${r}
+    Capture Created Data    finalized_wage_result   ${result}
 
 The Social risk declaration should contain both WECH002 and WECH005 with the risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]

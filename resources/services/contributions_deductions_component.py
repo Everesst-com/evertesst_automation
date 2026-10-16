@@ -49,6 +49,19 @@ class service:
                         'PUT', url, json=data, params=query_params,
                     )
 
+        class joint_committee_indexations:
+            class upload:
+                @staticmethod
+                async def put(client, data=None) -> dict:
+                    """
+                    PUT /v1/joint-committee-indexations/upload
+                    """
+                    url = service.BASE_PATH + '/v1/joint-committee-indexations/upload'
+                    query_params = None
+                    return await client.request(
+                        'PUT', url, json=data, params=query_params,
+                    )
+
         class employer_target_group_deduction_rights:
             @staticmethod
             async def get(client, quarter_year, quarter_ordinal, ess_reference, data=None) -> dict:
@@ -257,6 +270,56 @@ class service:
                         )
 
         class trigger_event:
+            class wage_finalization_for_person_created_event:
+                @staticmethod
+                async def post(client, data=None) -> dict:
+                    """
+                    POST /test-support/trigger-event/wage-finalization-for-person-created-event
+                    """
+                    url = service.BASE_PATH + '/test-support/trigger-event/wage-finalization-for-person-created-event'
+                    query_params = None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+                    # Example request body:
+                    # {
+                    #     "wageFinalizationId": "string",
+                    #     "wageFinalizationForPersonId": "string",
+                    #     "companyId": "string",
+                    #     "personId": "string",
+                    #     "finalizationTime": "string",
+                    #     "finalizedWageCalculations": [
+                    #         {
+                    #             "wageCalculationId": "string",
+                    #             "agreementId": "string",
+                    #             "wagePeriod": {
+                    #                 "startDate": "string",
+                    #                 "endDate": "string"
+                    #             }
+                    #         }
+                    #     ]
+                    # }
+
+            class wage_finalization_created_event:
+                @staticmethod
+                async def post(client, data=None) -> dict:
+                    """
+                    POST /test-support/trigger-event/wage-finalization-created-event
+                    """
+                    url = service.BASE_PATH + '/test-support/trigger-event/wage-finalization-created-event'
+                    query_params = None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+                    # Example request body:
+                    # {
+                    #     "wageFinalizationId": "string",
+                    #     "companyId": "string",
+                    #     "wageFinalizationForPersonIds": [
+                    #         "string"
+                    #     ]
+                    # }
+
             class wage_calculation_superseded_event:
                 @staticmethod
                 async def post(client, data=None) -> dict:
@@ -293,18 +356,12 @@ class service:
                     #         "startDate": "string",
                     #         "endDate": "string"
                     #     },
-                    #     "wageCalculations": [
-                    #         null
-                    #     ],
-                    #     "cancellingWageCalculations": [
-                    #         null
-                    #     ],
                     #     "validWageCalculations": {
                     #         "wageCalculations": [
                     #             null
                     #         ]
                     #     },
-                    #     "cancellingWageCalculations2": {
+                    #     "cancellingWageCalculations": {
                     #         "wageCalculations": [
                     #             null
                     #         ]
