@@ -1,8 +1,6 @@
 *** Settings ***
 Documentation     Tests for vacation certificate calculations for different employee types.
 Resource      tests/resources/wages.resource
-Library       resources/utils/json_helpers.py
-Library       ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${result}

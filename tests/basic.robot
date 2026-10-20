@@ -1,7 +1,6 @@
 *** Settings ***
 Documentation     Basic tests for wage calculation for different employee types.
 Resource   tests/resources/wages.resource
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${result}

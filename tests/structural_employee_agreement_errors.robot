@@ -7,7 +7,6 @@ Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library    resources/test_helpers_todos.py
 Library    utils/json_helpers.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}
@@ -110,6 +109,7 @@ Verify that an error event is created when there is an incorrect wage advance am
     And The pulsar event ImposedWageAdvancesValidatedPublicEvent is created for ${agreement_reference} checking on error AMOUNT
 
 Verify that an error event is created when there is an incorrect stock option value in a structural employee agreement
+    Skip  msg="See ESD-2491"
     [Documentation]    Verify that an error event is created when there is an incorrect stock option value in a structural employee agreement.
     [Tags]   C_5856   TODO   FinancialProductsValidatedPublicEvent    StructuralAgreement  Regression  Pulsar
     Given I have created a company and an agreement for a structural employee

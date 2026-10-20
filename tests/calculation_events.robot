@@ -238,6 +238,7 @@ The wage calculation event should contain company car data
     #Should Not Be Empty   ${event_result}[payload][wageCalculationProfile][agreements][0][agreementCompanyCars][0][agreementCompanyCars][0][essReference]
     Log Dictionary  ${events}[0][payload][wageCalculationProfile]
     Should Not Be Empty   ${events}[0][payload][wageCalculationProfile]
+    Capture Created Data    wage_calculation_wageCalculationProfile   ${events}[0][payload][wageCalculationProfile]
 
 I have created a company, an employee and an agreement with an end date
     ${wage_period_end_date}=    test_helpers.Get Date   month=1   day=31

@@ -1,5 +1,6 @@
 import logging
 import secrets
+import json
 from typing import Dict, Literal
 from libraries.factory import BuilderFactory
 from resources.utils.date_helpers import get_date
@@ -324,10 +325,15 @@ async def set_incorrect_stock_options_for_agreement(client, setup:Dict):
 async def set_incorrect_stock_value_for_agreement(client, setup:Dict):
     """This function will set an incorrect stock value for an agreement"""
     response = await put_agreement_data(client, setup, "financial_products.stock_options", {
-        "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
+        "period": {
+            "startDate": get_date(month=1, day=1), 
+            "endDate": ""
+        },
         "stockOptions": [{
-            "calculationDate": get_date(month=1, day=1), "value": -1,
-            "taxWithholdingAtSource": 55, "valuatedPercentage": 99.01
+            "value": -1,
+            "taxWithholdingAtSource": 55, 
+            "valuatedPercentage": 99.01, 
+            "definition": ""
         }]
     })
     return response
@@ -656,6 +662,7 @@ async def put_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict
     agreement_reference = setup["agreement"]["agreement_id"]
     endpoint = await get_agreement_endpoint(setup, endpoint_path)
     logger.info(f'will use the endpoint: {endpoint}')
+    logger.info(f'will use the following payload: {json.dumps(data)}')
     return await endpoint.put(client, agreement_reference, data=data)
 
 async def post_agreement_data(client, setup: Dict, endpoint_path: str, data: Dict):

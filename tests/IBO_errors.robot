@@ -7,7 +7,6 @@ Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library    resources/test_helpers_todos.py
 Library    utils/json_helpers.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${report_created}

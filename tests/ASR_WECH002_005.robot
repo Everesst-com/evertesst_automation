@@ -2,7 +2,6 @@
 Documentation    Testing for the WECH002 and WECH005 are triggered correctly in ASR.
 Resource    resources/wages.resource
 Library     resources/test_helpers_asr.py
-Library     ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}
@@ -230,6 +229,7 @@ I finalize the wages for the employee
 The Social risk declaration should contain both WECH002 and WECH005 with the risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
+    Capture Created Data    ASR_Result   ${event}
     Log Dictionary  ${event}
     ${WECH002}=  json_helpers.Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
     Should Not Be Empty  ${WECH002}
@@ -241,6 +241,7 @@ The Social risk declaration should contain both WECH002 and WECH005 with the ris
 The Social risk declaration should not contain any risk
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
+    Capture Created Data    ASR_Result   ${event}
     Log Dictionary  ${event}
     ${WECH002}=  json_helpers.Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
     ${length}=  Get Length  ${WECH002}

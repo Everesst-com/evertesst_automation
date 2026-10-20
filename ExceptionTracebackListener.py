@@ -40,24 +40,40 @@ class ExceptionTracebackListener:
             self._entity_report_dir = Path("ui-results") / f"entity-reports-{date_str}"
         else:
             self._entity_report_dir = Path("results") / f"entity-reports-{date_str}"
-        self._entity_report_dir.mkdir(parents=True, exist_ok=True)
         self._report_created = int(report_created) if str(report_created).strip().isdigit() else 0
+        if self._report_created == 1:
+            self._entity_report_dir.mkdir(parents=True, exist_ok=True)
 
     def start_test(self, data: running.TestCase, result: result.TestCase):
         """Reset captured entities at the start of each test."""
         self._captured_entities = []
 
-    def capture_created_data(self, label: str, entity: dict):
-        """Keyword: store a created entity with a descriptive label.
+    def capture_created_data(self, label: str, entity: dict | list[dict]):
+        """Keyword: store a created entity (or a list of entities) with a descriptive label.
+        A single dict is stored under `label`. A list of dicts is stored as one
+        entry per element, labelled `label[0]`, `label[1]`, ...
 
         Example usage in .robot file:
-            ${customer}=    Create Customer    ...
-            Capture Created Data    customer    ${customer}
+            ${customer}=     Create Customer     ...
+            Capture Created Data    customer     ${customer}
+
+            ${customers}=    Create Customers    ...
+            Capture Created Data    customers    ${customers}
         """
-        if not isinstance(entity, dict):
-            robot_logger.error(msg=f"Capture Created Data: '{label}' is not a dict, skipping.")
-            return
-        self._captured_entities.append((label, entity))
+        if isinstance(entity, dict):
+            self._captured_entities.append((label, entity))
+        elif isinstance(entity, list):
+            for index, item in enumerate(entity):
+                if not isinstance(item, dict):
+                    robot_logger.error(
+                        msg=f"Capture Created Data: '{label}[{index}]' is not a dict, skipping."
+                    )
+                    continue
+                self._captured_entities.append((f"{label}[{index}]", item))
+        else:
+            robot_logger.error(
+                msg=f"Capture Created Data: '{label}' is not a dict or list of dicts, skipping."
+            )
 
     def _format_entities_block(self) -> str:
         """Format all captured entities into a readable block."""
