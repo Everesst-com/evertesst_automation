@@ -2,7 +2,6 @@
 Documentation    Testing for the WECH009 and WECH010 are triggered correctly in ASR.
 Resource       resources/wages.resource
 Library        resources/test_helpers_asr.py
-Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}
@@ -113,6 +112,7 @@ I add a performance with code ${code}
     ...    code=${code}  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
+    Capture Created Data    performance   ${r}
 
 I add a performance with code ${code} in May
     ${start_date}=  test_helpers.Get Date    month=5   day=1
@@ -122,6 +122,7 @@ I add a performance with code ${code} in May
     ...    code=${code}  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}
+    Capture Created Data    performance   ${r}
 
 The wage calculation should have the correct wage code for the vacation days
     ${start_date}=   test_helpers.Get Date    months=-5   day=1
@@ -149,6 +150,7 @@ The Social risk declaration should contain both WECH009 and WECH010 with the sub
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
     Log Dictionary  ${event}
+    Capture Created Data    ASR_Result   ${event}
     ${WECH009}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH009
     Should Contain  ${WECH009}[subRisks][0]  ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH009 event
     ${WECH010}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH010
@@ -157,6 +159,7 @@ The Social risk declaration should contain both WECH009 and WECH010 with the sub
 The Social risk declaration should not contain the risk
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Log Dictionary  ${event}
+    Capture Created Data    ASR_Result   ${event}
     ${WECH009}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH009
     ${length}=  Get Length  ${WECH009}
     Should Be True  ${length}==0   msg="The ASR still contains the WECH009"

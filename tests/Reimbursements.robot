@@ -1,7 +1,6 @@
 *** Settings ***
 Documentation     Tests for reimbursement calculations for different employee types.
 Resource    tests/resources/wages.resource
-Library     ExceptionTracebackListener.py   ${report_created}   ERROR
 Library     String
 
 *** Variables ***

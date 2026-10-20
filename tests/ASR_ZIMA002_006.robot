@@ -2,7 +2,6 @@
 Documentation    Testing for the ZIMA002 and ZIMA006 are triggered correctly in ASR.
 Resource       resources/wages.resource
 Library        resources/test_helpers_asr.py
-Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}
@@ -79,6 +78,7 @@ I add the progressive work resumption to the agreement
     ...    person_ess_ref=${result}[person][person_ess_reference]
     Should Not Be Empty   ${r}
     Log Dictionary   ${r}
+    Capture Created Data    performance   ${r}
     Set Test Variable  ${start_of_illness}  ${start_date}
     ${wage_period_end_date}=  Get End Of Month  ${start_of_illness}
     Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
@@ -87,6 +87,7 @@ The Social risk declaration should contain the ZIMA002 and the ZIMA006 with the 
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
     Log Dictionary  ${event}
+    Capture Created Data    ASR_Result   ${event}
     ${ZIMA002}=  json_helpers.Find Object By Key Value  obj=${event}  target_key=scenario   target_value=ZIMA002
     Should Not Be Empty  ${ZIMA002}   msg='ZIMA002 not found'
     Should Contain  ${ZIMA002}[subRisks][0]   ${sub_risk}  msg=Sub risk ${sub_risk} not found in ZIMA002 event

@@ -210,6 +210,7 @@ The social security event ${event_type} should contain data for the company
     ${length}=  Get Length  ${r}
     Should Be True  ${length}>0  msg= No Pulsar message found found for companyId: ${result}[company][company_id]
     Log List  ${r}
+    Capture Created Data    ${event_type}  ${r}
     ${dmfa_result}=  Filter In Pulsar Event  pulsar_event=${r}  ess_ref=${result}[company][company_id]  filtered_event_type=${event_type}
     ${length}=  Get Length  ${dmfa_result}
     Should Be True  ${length}>0  msg="No pulsar event found for event type: ${event_type}"

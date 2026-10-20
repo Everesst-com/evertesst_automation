@@ -2,7 +2,6 @@
 Documentation      Tests for debts with different manners of calculation
 Resource           resources/wages.resource
 Library            resources/test_helpers_events.py
-Library            ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}
@@ -116,6 +115,7 @@ I create a debt for the person with ${mannerOfCalculation} and juridicalProcedur
     ...    mannerOfCalculation=${mannerOfCalculation}
     ...    juridicalProcedure=${juridicalProcedure}  startDate=${startDate} 
     Log Dictionary  ${debt}
+    Capture Created Data    debt  ${debt}
 
 I create a debt for the person with ${mannerOfCalculation} and juridicalProcedure ${juridicalProcedure} with objected ${objected}
     ${startDate}=  Get Date  month=1  day=1
@@ -126,6 +126,7 @@ I create a debt for the person with ${mannerOfCalculation} and juridicalProcedur
     ...    juridicalProcedure=${juridicalProcedure}  startDate=${startDate} 
     ...    objected=${objected}
     Log Dictionary  ${debt}
+    Capture Created Data    debt  ${debt}
 
 I create a debt for the person with ${mannerOfCalculation} and ${juridicalProcedure} and WageConfiscationState ${wageConfiscationState} with objected ${objected}
     ${startDate}=  Get Date  month=1  day=1
@@ -137,6 +138,7 @@ I create a debt for the person with ${mannerOfCalculation} and ${juridicalProced
     ...    wageConfiscationState=${wageConfiscationState}
     ...    objected=${objected}
     Log Dictionary  ${debt}
+    Capture Created Data    debt  ${debt}
 
 I create a debt for the person with ${mannerOfCalculation} and ${juridicalProcedure} and WageConfiscationState ${wageConfiscationState} with objected ${objected} and significationDate is ${significationDate} days before finalization date
     ${signDate}=  Subtract Days  ${wage_period_end_date}  ${significationDate}
@@ -150,11 +152,13 @@ I create a debt for the person with ${mannerOfCalculation} and ${juridicalProced
     ...    significationDate=${signDate}
     ...    objected=${objected}
     Log Dictionary  ${debt}
+    Capture Created Data    debt  ${debt}
 
 The settlement event should contain the debt information with the onHold flag set to ${flag_value}
     ${settlement_events}=  Get Settlement Events For Person   client=${client}    
     ...    person_ess_ref=${result}[person][person_ess_reference]
     Should Not Be Empty   ${settlement_events}   msg='The settlement events for the person should not be empty'
     Log List  ${settlement_events}
+    Capture Created Data    settlement_event  ${settlement_events}
     ${check}=  Check Event Contains Flag  ${settlement_events}  ${flag_value}
     Should Be True  ${check}   msg='The settlement events should contain the debt information with the onHold flag set to ${flag_value}'

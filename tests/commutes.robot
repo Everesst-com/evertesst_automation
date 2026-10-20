@@ -145,5 +145,6 @@ I add bicycle allowance for ${distance} km
 
 The wage calculation contains the correct commute
     Log List  ${events}
+    Capture Created Data    wage_calculation   ${events}[0]
     ${element}=  Find Object By Key Value  obj=${events}[0]  target_key=@type  target_value=TransportAllowanceWageConcept
     Log Dictionary  ${element}

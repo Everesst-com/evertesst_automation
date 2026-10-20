@@ -24,7 +24,7 @@ Verify that the payment slip is generated for a WITE COLLAR employee
     [Tags]  C_6130   PaymentSlip   WhiteCollar  Pulsar
     Given I have created a company, an employee and a agreement
     When I finalize the wages for the employee
-    Then The pulsar payment slip event should be generated for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code 100
     And The payment slip contains the correct code 591
     And The payment slip contains the correct code 691
@@ -35,7 +35,7 @@ Verify that the payment slip contains the otherTransportCommutingExemption
     Given I have created a company, an employee and a agreement
     When I add the commute of the OtherTransport
     And I finalize the wages for the employee
-    Then The pulsar payment slip event should be generated for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the otherTransportCommutingExemption
 
 Verify that the payment slip contains the correct Reimbursement
@@ -44,7 +44,7 @@ Verify that the payment slip contains the correct Reimbursement
     Given I have created a company, an employee and a agreement
     When I add the reimbursement with code 510 and amount 10
     And I finalize the wages for the employee
-    Then The pulsar payment slip event should be generated for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code ${reimbursement_code}
 
 Verify that the payment slip is generated for a BLUE COLLAR employee
@@ -52,7 +52,7 @@ Verify that the payment slip is generated for a BLUE COLLAR employee
     [Tags]  C_6131   PaymentSlip   BlueCollar  Pulsar
     Given I have created a company, an employee and an agreement for a blue collar employee
     When I finalize the wages for the employee
-    Then The pulsar payment slip event should be generated for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code 100
     And The payment slip contains the correct code 591
     And The payment slip contains the correct code 691

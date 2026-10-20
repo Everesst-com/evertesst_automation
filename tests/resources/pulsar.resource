@@ -5,8 +5,11 @@ Library    resources/api/pulsar/pulsar_cleanup.py
 Library    Collections
 Library    String
 
+Library        ExceptionTracebackListener.py   ${report_created}   ERROR
+
 *** Variables ***
 ${client}
+${report_created}
 ${pulsar_client}
 ${ENV}
 ${events}
@@ -25,6 +28,7 @@ The pulsar event ${event_type} is created for ${entity_id} checking on error ${k
     ...    event=${event_type}
     ...    ess_reference=${entity_id}
     Log List  ${events}
+    Capture Created Data    error_Event   ${events}
     ${length}=  Get Length  ${events}
     Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
     ${result}=  Find In Todo Event  todo_events=${events}  ess_ref=${entity_id}  validation_err=${key_to_check}
@@ -40,6 +44,7 @@ The pulsar event ${event_type} is created for ${entity_id} checking on error ${k
     ...    ess_reference=${entity_id}
     Should Not Be Empty  ${events}  msg="No event ${event_type} found for ${entity_id}"
     ${length}=  Get Length  ${events}
+    Capture Created Data    error_Event   ${events}
     Should Be True   ${length} > 0  msg=f"No todo item found for ${event_type} and key: ${entity_id}"
     ${result}=  Find In Todo Event  todo_events=${events}  ess_ref=${entity_id}  validation_err=${key_to_check}
     Log Dictionary  ${result}
@@ -59,6 +64,7 @@ The pulsar event ${event} is created for ${entity_id} checking on all errors
     ...    ess_reference=${entity_id}
     ...    timeout_milliseconds=${timeout_milliseconds}
     Should Not Be Empty  ${events}  msg="No event ${event} found for ${entity_id}"
+    Capture Created Data    error_Event   ${events}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for reference: ${entity_id}"
     Log List  ${events}
@@ -73,6 +79,7 @@ The pulsar ${event} events should contain data for the company with reference ${
     ...    ess_reference=${company_ess_reference}
     ...    timeout_milliseconds=${timeout_milliseconds}
     ${length}=  Get Length  ${events}
+    Capture Created Data    ${event}_${company_ess_reference}   ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for company: ${company_ess_reference}"
     Log List  ${events}
     Set Suite Variable  ${events}  ${events}
@@ -86,6 +93,7 @@ The pulsar ${event} events should contain data for the person with reference ${p
     ...    ess_reference=${person_ess_reference}
     ...    timeout_milliseconds=${timeout_milliseconds}
     ${length}=  Get Length  ${events}
+    Capture Created Data    ${event}_${person_ess_reference}   ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for company: ${person_ess_reference}"
     Log List  ${events}
     Set Suite Variable  ${events}  ${events}
@@ -99,6 +107,7 @@ The pulsar ${event} event should contain data with reference ${reference}
     ...    ess_reference=${reference}
     ...    timeout_milliseconds=${timeout_milliseconds}
     ${length}=  Get Length  ${events}
+    Capture Created Data    ${event}_${reference}   ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for reference: ${reference}"
     Log List  ${events}
     Set Suite Variable  ${events}  ${events}
