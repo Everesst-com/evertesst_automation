@@ -221,7 +221,7 @@ def fetch_specs_from_listing(
     """fetching specs"""
     os.makedirs(out_dir, exist_ok=True)
     swagger_ui_links = extract_swagger_ui_links(listing_page_url)
-
+    logger.info(f"the links are: {swagger_ui_links}")
     if service_name:
         filtered_links = []
         for link in swagger_ui_links:
@@ -236,24 +236,24 @@ def fetch_specs_from_listing(
         logger.warning("No matching Swagger-UI links found on the listing page.")
         return []
 
-    saved_paths = []
+    spec_urls_by_client = {}
     for ui_url in swagger_ui_links:
         try:
             spec_urls = extract_spec_urls(ui_url)
             if not spec_urls:
                 continue
-
-            # Only process the URLs
             for spec_url in spec_urls:
-                # Use the snake_case client name for saving
                 client_name = name_from_url(spec_url)
-                path = download_and_merge_specs([spec_url], out_dir, client_name)
-                if path:
-                    saved_paths.append(path)
-
+                urls = spec_urls_by_client.setdefault(client_name, [])
+                if spec_url not in urls:
+                    urls.append(spec_url)
         except Exception as e:
             logger.error(f"Failed to fetch specs from {ui_url}: {e}")
-
+    saved_paths = []
+    for client_name, spec_urls in spec_urls_by_client.items():
+        path = download_and_merge_specs(spec_urls, out_dir, client_name)
+        if path:
+            saved_paths.append(path)
     logger.info(f"Finished fetching. Saved {len(saved_paths)} merged specs.")
     return saved_paths
 
