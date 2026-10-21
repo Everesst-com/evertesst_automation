@@ -8,8 +8,6 @@ Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library        actions/event_catalog.py
-Library        utils/json_helpers.py
-Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${pulsar_client}

@@ -18,7 +18,7 @@ ${PROCESS_TIMEOUT}    5 min
 
 *** Test Cases ***
 A wage finalization starts a new employer process
-    [Tags]    C_TODO    PYP-6089    EmployerProcess    WhiteCollar    WIP
+    [Tags]    C_15597    PYP-6089    EmployerProcess    WhiteCollar
     Given I have created a company, an employee and an agreement
     When I finalize the wages for the employee
     Then a new employer process is started for ${employer}
