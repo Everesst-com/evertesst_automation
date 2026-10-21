@@ -324,18 +324,26 @@ async def set_incorrect_stock_options_for_agreement(client, setup:Dict):
 
 async def set_incorrect_stock_value_for_agreement(client, setup:Dict):
     """This function will set an incorrect stock value for an agreement"""
-    response = await put_agreement_data(client, setup, "financial_products.stock_options", {
-        "period": {
-            "startDate": get_date(month=1, day=1), 
-            "endDate": ""
-        },
-        "stockOptions": [{
-            "value": -1,
-            "taxWithholdingAtSource": 55, 
-            "valuatedPercentage": 99.01, 
-            "definition": ""
-        }]
-    })
+    response = await put_agreement_data(client, setup, "financial_products.stock_options",
+        {
+        "stockOptionsByPeriod": [
+            {
+                "period": {
+                    "startDate": get_date(month=1, day=1),
+                    "endDate": ""
+                },
+                "stockOptions": [
+                    {
+                    "value": -1,
+                    "taxWithholdingAtSource": 55,
+                    "valuatedPercentage": 99.01,
+                    "definition": ""
+                    }
+                ]
+            }
+        ]
+        }
+    )
     return response
 
 async def set_incorrect_imposed_wage_amount_for_agreement(client, setup:Dict):
