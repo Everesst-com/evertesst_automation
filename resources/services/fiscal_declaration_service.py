@@ -753,7 +753,7 @@ class service:
 
             class company:
                 @staticmethod
-                async def post_reassign__wage__calculations_for_a_company(client, data=None) -> dict:
+                async def reassign_wage_calculations_for_a_company(client, data=None) -> dict:
                     """
                     POST /v1/wage-calculations-reassignments/company
                     Summary: Reassign Wage Calculations for a company
