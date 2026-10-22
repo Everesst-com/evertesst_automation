@@ -3,7 +3,7 @@ class service:
     class v1:
         class wage_calculations_rearrangements:
             @staticmethod
-            async def put_rearrange__wage__calculations_for_a_company_and_fiscal_period(client, data=None) -> dict:
+            async def rearrange_wage_calculations_for_a_company_and_fiscal_period(client, data=None) -> dict:
                 """
                 PUT /v1/wage-calculations-rearrangements
                 Summary: Rearrange Wage Calculations for a company and fiscal period
@@ -26,7 +26,7 @@ class service:
             class by_rejected_fin_prof_declaration_id:
                 class reason_of_rejection:
                     @staticmethod
-                    async def put_update_reason_of_rejection_for_a_rejected__fin_prof_declaration(client, rejected_fin_prof_declaration_id, data=None) -> dict:
+                    async def update_reason_of_rejection_for_a_rejected_fin_prof_declaration(client, rejected_fin_prof_declaration_id, data=None) -> dict:
                         """
                         PUT /v1/finprof-declarations/{rejectedFinProfDeclarationId}/reason-of-rejection
                         Summary: Update reason of rejection for a rejected FinProf declaration
@@ -47,7 +47,7 @@ class service:
 
             class register_resolved_finprof_declarations:
                 @staticmethod
-                async def put_register_all_reasons_of_rejection_of_a_company_as_resolved_for_a__finprof_bundle(client, data=None) -> dict:
+                async def register_all_reasons_of_rejection_of_a_company_as_resolved_for_a_finprof_bundle(client, data=None) -> dict:
                     """
                     PUT /v1/finprof-declarations/register-resolved-finprof-declarations
                     Summary: Register all reasons of rejection of a company as resolved for a Finprof bundle
@@ -64,11 +64,20 @@ class service:
                     # }
 
             @staticmethod
-            async def get_all(client, pageable, year=None, month=None, company_ess_reference=None, nature=None, statuses=None, status_of_rejection=None, data=None) -> dict:
+            async def get_all_finprof_declarations(
+                client, pageable,
+                year=None,
+                month=None,
+                company_ess_reference=None,
+                nature=None, statuses=None,
+                status_of_rejection=None,
+                data=None
+            ) -> dict:
                 """
                 GET /v1/finprof-declarations
                 Summary: Find all Finprof declaration overviews by fiscal period, company ess reference, nature, statuses and status of rejection
-                Query params: year (optional), month (optional), companyEssReference (optional), nature (optional), statuses (optional), statusOfRejection (optional), pageable (required)
+                Query params: year (optional), month (optional), companyEssReference (optional), nature (optional), statuses (optional), 
+                statusOfRejection (optional), pageable (required)
                 """
                 url = service.BASE_PATH + '/v1/finprof-declarations'
                 query_params = {
@@ -91,7 +100,7 @@ class service:
             class by_fin_prof_declaration_id:
                 class justification:
                     @staticmethod
-                    async def get_retreive__finprof_declaration_justification_by_fiscal_declaration_id(client, fin_prof_declaration_id, data=None) -> dict:
+                    async def retreive_finprof_declaration_justification_by_fiscal_declaration_id(client, fin_prof_declaration_id, data=None) -> dict:
                         """
                         GET /v1/finprof-declarations/{finProfDeclarationId}/justification
                         Summary: Retreive Finprof declaration justification by fiscal declaration id
@@ -110,7 +119,7 @@ class service:
                 class by_fiscal_period:
                     class total_prepayments:
                         @staticmethod
-                        async def get_get_total_prepayments_amounts_by_fiscal_period_and_company_id(client, company_id, fiscal_period, data=None) -> dict:
+                        async def total_prepayments_amounts_by_fiscal_period_and_company_id(client, company_id, fiscal_period, data=None) -> dict:
                             """
                             GET /v1/finprof-declarations/{companyId}/{fiscalPeriod}/total-prepayments
                             Summary: Get total prepayments amounts by fiscal period and company id
@@ -131,7 +140,7 @@ class service:
                     class by_month:
                         class prepayments:
                             @staticmethod
-                            async def get_get_fiscal_year_prepayments_amounts_by_fiscal_year__month_and_company_ess_reference(client, company_ess_reference, fiscal_year, month, data=None) -> dict:
+                            async def fiscal_year_prepayments_amounts_by_fiscal_year(client, company_ess_reference, fiscal_year, month, data=None) -> dict:
                                 """
                                 GET /v1/finprof-declarations/{companyEssReference}/{fiscalYear}/{month}/prepayments
                                 Summary: Get fiscal year prepayments amounts by fiscal year, month and company ess reference
@@ -151,7 +160,7 @@ class service:
                     class prepayments:
                         class with_errors:
                             @staticmethod
-                            async def get_get_fiscal_year_prepayments_amounts_by_fiscal_year_and_company_ess_reference(client, company_ess_reference, fiscal_year, data=None) -> dict:
+                            async def fiscal_year_prepayments_amounts_by_fiscal(client, company_ess_reference, fiscal_year, data=None) -> dict:
                                 """
                                 GET /v1/finprof-declarations/{companyEssReference}/{fiscalYear}/prepayments/with-errors
                                 Summary: Get fiscal year prepayments amounts by fiscal year and company ess reference
@@ -169,7 +178,7 @@ class service:
 
             class unresolved_finprof_declarations:
                 @staticmethod
-                async def get_find_all_companies_having__finprof_declarations_with_unresolved_reasons_of_rejection(client, pageable, data=None) -> dict:
+                async def find_all_companies_having_finprof_declarations_with_unresolved_reasons_of_rejection(client, pageable, data=None) -> dict:
                     """
                     GET /v1/finprof-declarations/unresolved-finprof-declarations
                     Summary: Find all companies having Finprof declarations with unresolved reasons of rejection
@@ -190,7 +199,7 @@ class service:
         class finprof_closure_dates:
             class by_fiscal_year:
                 @staticmethod
-                async def put_register_finprof_closure_date_for_a_given_year(client, fiscal_year, data=None) -> dict:
+                async def register_finprof_closure_date_for_a_given_year(client, fiscal_year, data=None) -> dict:
                     """
                     PUT /v1/finprof-closure-dates/{fiscalYear}
                     Summary: Register finprof closure date for a given year
@@ -211,7 +220,7 @@ class service:
 
                 class information:
                     @staticmethod
-                    async def get_get_fiscal_year__fin_prof_information(client, fiscal_year, data=None) -> dict:
+                    async def fiscal_year_fin_prof_information(client, fiscal_year, data=None) -> dict:
                         """
                         GET /v1/finprof-closure-dates/{fiscalYear}/information
                         Summary: Get fiscal year FinProf information
@@ -227,7 +236,7 @@ class service:
                         )
 
             @staticmethod
-            async def get_find_all_finprof_closure_dates_for_all_fiscal_years(client, data=None) -> dict:
+            async def find_all_finprof_closure_dates_for_all_fiscal_years(client, data=None) -> dict:
                 """
                 GET /v1/finprof-closure-dates
                 Summary: Find all finprof closure dates for all fiscal years
@@ -792,7 +801,7 @@ class service:
 
             class closure:
                 @staticmethod
-                async def get_find_all_company_fiscal_period_closure_overviews_by_fiscal_period__company_ess_reference_and_fiscal_period_closure_status(client, pageable, year=None, month=None, company_ess_reference=None, company_fiscal_period_closure_status=None, data=None) -> dict:
+                async def find_all_company_fiscal_period_closure_overviews(client, pageable, year=None, month=None, company_ess_reference=None, company_fiscal_period_closure_status=None, data=None) -> dict:
                     """
                     GET /v1/fiscal-periods/closure
                     Summary: Find all company fiscal period closure overviews by fiscal period, company ess reference and fiscal period closure status
@@ -815,7 +824,7 @@ class service:
                     )
 
                 @staticmethod
-                async def post_close__fiscal_period(client, data=None) -> dict:
+                async def close_fiscal_period(client, data=None) -> dict:
                     """
                     POST /v1/fiscal-periods/closure
                     Summary: Close Fiscal period
