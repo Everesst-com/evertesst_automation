@@ -3,11 +3,13 @@ Documentation  These are the test around Fiscal
 Resource       resources/wages.resource
 Resource       resources/pulsar.resource
 
-Test Setup  Pulsar cleanup
+Test Setup  Close all FinProf months
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-*** Keywords ***
+Library  resources.test_helpers_fiscal
 
+*** Variables ***
+${fiscal_bundles}
 
 *** Test Cases ***
 Verify that all the Fiscal related events are generated for the previous year for a strucural agreement
@@ -32,6 +34,18 @@ Verify that all the Fiscal related events are generated for the previous year fo
     When I finalize the wages for the employee until 2025
 
 *** Keywords ***
+Close all FinProf months
+    Pulsar cleanup
+    Get all bundles
+
+Get all bundles
+    ${bundles}=  Get FinProf Declaratons
+    ...   client=${client}
+    ...   status=CREATED
+    Log List  ${bundles}[content]
+    ${Lenght}=  Get Length  ${bundles}[content]
+    Set Test Variable  ${fiscal_bundles}   ${bundles}[content]
+    
 I create a company, an employee and a white collar contract for that employee starting ${year}
     ${start_date}=  Get Date  year=${year}   month=1   day=1
     ${c}=  Create Base Setup  
