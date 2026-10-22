@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal, Optional
 from resources.services.fiscal_declaration_service import service as fiscal_service
 from libraries.execution_exception import ExecutionException
@@ -48,15 +49,19 @@ async def close_finprof(client, year:int, month:str):
         "year":year,
         "month":month.upper()
     }
-    responce = fiscal_service.v1.fiscal_periods.closure.close_fiscal_period(client,data=closer_data)
+    responce = await fiscal_service.v1.fiscal_periods.closure.close_fiscal_period(client,data=closer_data)
     if responce.status != 200:
         raise ExecutionException
     return responce.body
 
 
 async def close_all_finprof_periods(client, start_date:str, end_date:str):
-    start_month = int(start_date[5:7])
-    start_year = start_date[:4]
-    end_month = int(end_date[5:7])
-    end_year = end_date[:4]
-    pass
+    current = date.fromisoformat(start_date).replace(day=1)
+    last_month = date.fromisoformat(end_date).replace(day=1)
+
+    while current <= last_month:
+        await close_finprof(client, current.year, current.strftime("%B"))
+        if current.month == 12:
+            current = current.replace(year=current.year + 1, month=1)
+        else:
+            current = current.replace(month=current.month + 1)
