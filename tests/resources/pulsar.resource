@@ -111,3 +111,22 @@ The pulsar ${event} event should contain data with reference ${reference}
     Should Be True  ${length}>0  msg="No event ${event} found for reference: ${reference}"
     Log List  ${events}
     Set Suite Variable  ${events}  ${events}
+
+The ${event} payload should contain the field ${field}
+    Should Not Be Empty  ${events}  msg=No events fetched yet, fetch the ${event} first
+    Should Be Equal  ${events}[0][event]  ${event}  msg=Last fetched event is ${events}[0][event], not ${event}
+    Dictionary Should Contain Key  ${events}[0][payload]  ${field}
+    ...  msg=Field '${field}' not found in the ${event} payload
+
+The ${event} payload should not contain the field ${field}
+    Should Not Be Empty  ${events}  msg=No events fetched yet, fetch the ${event} first
+    Should Be Equal  ${events}[0][event]  ${event}  msg=Last fetched event is ${events}[0][event], not ${event}
+    Dictionary Should Not Contain Key  ${events}[0][payload]  ${field}
+    ...  msg=Field '${field}' should not be present in the ${event} payload
+
+The ${event} payload field ${field} should be in ISO-8601 notation
+    The ${event} payload should contain the field ${field}
+    ${value}=  Set Variable  ${events}[0][payload][${field}]
+    ${is_iso}=  Run Keyword And Return Status
+    ...  Should Be True  'T' in $value and datetime.datetime.fromisoformat($value).tzinfo is not None
+    Should Be True  ${is_iso}  msg=Field '${field}' value '${value}' is not an ISO-8601 datetime with timezone in the ${event} payload
