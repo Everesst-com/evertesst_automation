@@ -28,6 +28,7 @@ Verify that the payment slip is generated for a WITE COLLAR employee
     And The payment slip contains the correct code 100
     And The payment slip contains the correct code 591
     And The payment slip contains the correct code 691
+    And The PayslipCreatedPublicEvent payload should contain the field agreementId, personId, companyID
 
 Verify that the payment slip contains the otherTransportCommutingExemption
     [Documentation]    Verify that the payment slip is generated otherTransportCommutingExemption.
@@ -37,6 +38,7 @@ Verify that the payment slip contains the otherTransportCommutingExemption
     And I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the otherTransportCommutingExemption
+    And The PayslipCreatedPublicEvent payload should contain the field agreementId, personId, companyID
 
 Verify that the payment slip contains the correct Reimbursement
     [Documentation]    Verify that the payment slip contains the correct reimbursement.
@@ -46,6 +48,7 @@ Verify that the payment slip contains the correct Reimbursement
     And I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code ${reimbursement_code}
+    And The PayslipCreatedPublicEvent payload should contain the field agreementId, personId, companyID
 
 Verify that the payment slip is generated for a BLUE COLLAR employee
     [Documentation]    Verify that the payment slip is generated for a BLUE COLLAR employee.
@@ -56,6 +59,7 @@ Verify that the payment slip is generated for a BLUE COLLAR employee
     And The payment slip contains the correct code 100
     And The payment slip contains the correct code 591
     And The payment slip contains the correct code 691
+    And The PayslipCreatedPublicEvent payload should contain the field agreementId, personId, companyID
 
 Verify that the payment slip is generated for an employee with a company car
     [Documentation]    Verify that the payment slip is generated for an employee with a company car.

@@ -118,6 +118,13 @@ The ${event} payload should contain the field ${field}
     Dictionary Should Contain Key  ${events}[0][payload]  ${field}
     ...  msg=Field '${field}' not found in the ${event} payload
 
+The ${event} payload should contain the fields ${fields}
+    [Documentation]  The fields are a comma-separated list, e.g. "startDate, endDate, amount".
+    @{field_list}=  Evaluate  [f.strip() for f in $fields.split(',')]
+    FOR  ${field}  IN  @{field_list}
+        The ${event} payload should contain the field ${field}
+    END
+
 The ${event} payload should not contain the field ${field}
     Should Not Be Empty  ${events}  msg=No events fetched yet, fetch the ${event} first
     Should Be Equal  ${events}[0][event]  ${event}  msg=Last fetched event is ${events}[0][event], not ${event}
