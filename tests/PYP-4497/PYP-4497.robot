@@ -27,6 +27,14 @@ Verify that WageCalculationCalculatedPublicEvent has correct timestamp format IS
     Then One wage period is finalized
     And The WageCalculationCalculatedPublicEvent payload field wageCalculationTimestamp should be in ISO-8601 notation
 
+Verify that FinalizationResultCreatedPublicEvent has correct properties added and renamed
+    [Tags]  C_TODO PYP-4497  PublicEvent  WhiteCollar
+    Given I have an agreement with a company car that started last month
+    When I finalize the wages for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
+    And The FinalizationResultCreatedPublicEvent payload should contain the field wageFinalizationId
+    
+
 Verify that PayslipCreatedPublicEvent has correct timestamp format ISO-8601
     [Tags]  C_TODO PYP-4497 WhiteCollar PublicEvent ISO-8601
     Given I have an agreement with a company car that started last month
