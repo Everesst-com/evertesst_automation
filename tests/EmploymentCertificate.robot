@@ -16,7 +16,7 @@ ${wage_period_end_date}
 
 *** Test Cases ***
 Finalize a structural agreement with an end date until the end of the period
-    [Tags]  C_TODO  PYP-4497  EmploymentCertificate  WhiteCollar  Regression ISO-8601
+    [Tags]  C_TODO  WIP  PYP-4497  EmploymentCertificate  WhiteCollar  Regression  ISO-8601
     Given I have a structural agreement with an end date
     When I finalize the wages for the employee
     Then All periods until the agreement end date are finalized
