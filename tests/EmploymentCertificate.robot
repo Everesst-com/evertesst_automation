@@ -16,13 +16,14 @@ ${wage_period_end_date}
 
 *** Test Cases ***
 Finalize a structural agreement with an end date until the end of the period
-    [Tags]  C_TODO  PYP-4497  EmploymentCertificate  WhiteCollar  Regression  Pulsar WIP
+    [Tags]  C_TODO  PYP-4497  EmploymentCertificate  WhiteCollar  Regression ISO-8601
     Given I have a structural agreement with an end date
     When I finalize the wages for the employee
     Then All periods until the agreement end date are finalized
     And The pulsar EmploymentCertificateCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The EmploymentCertificateCreatedPublicEvent payload should contain the fields personId, companyId, agreementId, personEssReference, agreementEssReference, companyEssReference
     And The EmploymentCertificateCreatedPublicEvent payload should not contain the field essReference 
+    And The EmploymentCertificateCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
 
 
 *** Keywords ***
