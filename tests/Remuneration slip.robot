@@ -31,7 +31,7 @@ Verify that when I have a contract for a managing director the Remuneration slip
     Then The pulsar remuneration slip event should be generated for the employee
     And The remuneration slip contains the correct code 205
     And The remuneration slip contains the correct code 591
-    And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId
+    And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
     And The RemunerationSlipCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
 
@@ -44,7 +44,7 @@ Verify that when I have a contract for a managing director with a company car th
     And The remuneration slip contains the correct code 205
     And The remuneration slip contains the correct code 591
     And The remuneration slip contains the correct code 381
-    And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId
+    And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
     And The RemunerationSlipCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
 
@@ -59,7 +59,7 @@ Verify that the remuneration slip contains the correct Reimbursement
     And The remuneration slip contains the correct code ${reimbursement_code}
     And The remuneration slip contains the correct code 205
     And The remuneration slip contains the correct code 591
-    And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId
+    And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
     And The RemunerationSlipCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
 
@@ -72,7 +72,7 @@ Verify that the remuneration slip contains the correct Stock Options
     Then The pulsar remuneration slip event should be generated for the employee
     And The remuneration slip contains the correct code 205
     And The remuneration slip contains the correct code 591
-    And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId
+    And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
     And The RemunerationSlipCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
 
