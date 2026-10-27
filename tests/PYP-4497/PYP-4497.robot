@@ -18,7 +18,7 @@ Verify that WageCalculationFinalizedPublicEvent has correct properties added and
     Given I have an agreement with a company car that started last month
     When I finalize the wages for the employee
     Then One wage period is finalized
-    And The WageCalculationFinalizedPublicEvent payload should contain the fields companyId, companyEssReference, companyCarEssReference
+    And The WageCalculationFinalizedPublicEvent payload should contain the fields companyId, companyEssReference, companyCarEssReference, wageFinalizationId
 
 Verify that WageCalculationCalculatedPublicEvent has correct timestamp format ISO-8601
     [Tags]  C_TODO PYP-4497 WhiteCollar PublicEvent ISO-8601
