@@ -131,6 +131,13 @@ The ${event} payload should not contain the field ${field}
     Dictionary Should Not Contain Key  ${events}[0][payload]  ${field}
     ...  msg=Field '${field}' should not be present in the ${event} payload
 
+The ${event} payload should not contain the fields ${fields}
+    [Documentation]  The fields are a comma-separated list, e.g. "startDate, endDate, amount".
+    @{field_list}=  Evaluate  [f.strip() for f in $fields.split(',')]
+    FOR  ${field}  IN  @{field_list}
+        The ${event} payload should not contain the field ${field}
+    END
+
 The ${event} payload field ${field} should be in ISO-8601 notation
     The ${event} payload should contain the field ${field}
     ${value}=  Set Variable  ${events}[0][payload][${field}]

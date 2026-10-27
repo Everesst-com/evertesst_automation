@@ -28,7 +28,7 @@ Verify that the payment slip is generated for a WITE COLLAR employee
     And The payment slip contains the correct code 100
     And The payment slip contains the correct code 591
     And The payment slip contains the correct code 691
-    And The PayslipCreatedPublicEvent payload should contain the field agreementId, personId, companyID
+    And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId
 
 Verify that the payment slip contains the otherTransportCommutingExemption
     [Documentation]    Verify that the payment slip is generated otherTransportCommutingExemption.
@@ -38,7 +38,7 @@ Verify that the payment slip contains the otherTransportCommutingExemption
     And I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the otherTransportCommutingExemption
-    And The PayslipCreatedPublicEvent payload should contain the field agreementId, personId, companyID
+    And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId
 
 Verify that the payment slip contains the correct Reimbursement
     [Documentation]    Verify that the payment slip contains the correct reimbursement.
@@ -48,7 +48,7 @@ Verify that the payment slip contains the correct Reimbursement
     And I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code ${reimbursement_code}
-    And The PayslipCreatedPublicEvent payload should contain the field agreementId, personId, companyID
+    And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId
 
 Verify that the payment slip is generated for a BLUE COLLAR employee
     [Documentation]    Verify that the payment slip is generated for a BLUE COLLAR employee.
@@ -59,7 +59,7 @@ Verify that the payment slip is generated for a BLUE COLLAR employee
     And The payment slip contains the correct code 100
     And The payment slip contains the correct code 591
     And The payment slip contains the correct code 691
-    And The PayslipCreatedPublicEvent payload should contain the field agreementId, personId, companyID
+    And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId
 
 Verify that the payment slip is generated for an employee with a company car
     [Documentation]    Verify that the payment slip is generated for an employee with a company car.
@@ -88,7 +88,7 @@ Verify that the payment slip contains the correct reimbursement for a FLEXI empl
     And I finalize the wages for the employee
     Then The pulsar payment slip event should be generated for the employee
     And The payment slip contains the correct code ${reimbursement_code}
-    And The PayslipCreatedPublicEvent payload should contain the field agreementId, personId, companyId
+    And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId
 
 Verify that the payment slip event is generated for a person with a IBO contract
     [Documentation]  This test will check if a person has a IBO contract the payment slip is created
@@ -97,7 +97,7 @@ Verify that the payment slip event is generated for a person with a IBO contract
     When I finalize the wages for the employee
     Then The pulsar payment slip event should be generated for the employee
     And The payment slip contains the correct code 100
-    And The PayslipCreatedPublicEvent payload should contain the field agreementId, personId, companyId
+    And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId
 
 *** Keywords ***
 I have created a company, an employee and a agreement
