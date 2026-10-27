@@ -14,21 +14,21 @@ ${wage_period_end_date}
 
 *** Test Cases ***
 Verify that WageCalculationFinalizedPublicEvent has correct properties added and renamed
-    [Tags]  C_TODO  WIP  PYP-4497  PublicEvent  WhiteCollar  ISO-8601
+    [Tags]  C_TODO PYP-4497  PublicEvent  WhiteCollar ISO-8601 WIP
     Given I have an agreement with a company car that started last month
     When I finalize the wages for the employee
     Then One wage period is finalized
     And The WageCalculationFinalizedPublicEvent payload should contain the fields companyId, companyEssReference, companyCarEssReference, wageFinalizationId
 
 Verify that WageCalculationCalculatedPublicEvent has correct timestamp format ISO-8601
-    [Tags]  C_TODO  WIP  PYP-4497  WhiteCollar  PublicEvent  ISO-8601
+    [Tags]  C_TODO PYP-4497 WhiteCollar PublicEvent ISO-8601 WIP
     Given I have an agreement with a company car that started last month
     When I finalize the wages for the employee
     Then One wage period is finalized
     And The WageCalculationCalculatedPublicEvent payload field wageCalculationTimestamp should be in ISO-8601 notation
 
 Verify that FinalizationResultCreatedPublicEvent has correct properties added and renamed
-    [Tags]  C_TODO  WIP  PYP-4497  PublicEvent  WhiteCollar
+    [Tags]  C_TODO PYP-4497  PublicEvent  WhiteCollar WIP
     Given I have an agreement with a company car that started last month
     When I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
@@ -36,7 +36,7 @@ Verify that FinalizationResultCreatedPublicEvent has correct properties added an
     
 
 Verify that PayslipCreatedPublicEvent has correct timestamp format ISO-8601
-    [Tags]  C_TODO  WIP  PYP-4497  WhiteCollar  PublicEvent  ISO-8601
+    [Tags]  C_TODO PYP-4497 WhiteCollar PublicEvent ISO-8601 WIP
     Given I have an agreement with a company car that started last month
     When I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
@@ -44,7 +44,7 @@ Verify that PayslipCreatedPublicEvent has correct timestamp format ISO-8601
     And The PayslipCreatedPublicEvent payload field wageFinalizationTimestamp should be in ISO-8601 notation
 
 Verify that WageCalculationFinalizedPublicEvent has correct timestamp format ISO-8601
-    [Tags]  C_TODO  WIP  PYP-4497  WhiteCollar  PublicEvent  ISO-8601
+    [Tags]  C_TODO PYP-4497 WhiteCollar PublicEvent ISO-8601 WIP
     Given I have an agreement with a company car that started last month
     When I finalize the wages for the employee
     Then One wage period is finalized
@@ -52,7 +52,7 @@ Verify that WageCalculationFinalizedPublicEvent has correct timestamp format ISO
     And The WageCalculationFinalizedPublicEvent payload field wageFinalizationTimestamp should be in ISO-8601 notation
 
 Verify that VacationBalanceCalculatedForEmployeePublicEvent has correct properties added and renamed
-    [Tags]  C_TODO  WIP  PYP-4497  Vacationbalance  WhiteCollar
+    [Tags]  C_TODO PYP-4497  Vacationbalance  WhiteCollar  WIP
     Given I have a structural agreement with an end date
     When I finalize the wages for the employee
     Then All periods until the agreement end date are finalized
@@ -62,7 +62,7 @@ Verify that VacationBalanceCalculatedForEmployeePublicEvent has correct properti
 
 
 Verify that VacationCertificatePreviousServiceYearCreatedPublicEvent have correct properties added and renamed
-    [Tags]  C_TODO  WIP  PYP-4497  Vacationcertificate  WhiteCollar  ISO-8601
+    [Tags]  C_TODO PYP-4497  Vacationcertificate  WhiteCollar ISO-8601
     Given I have a structural agreement that started in the previous year
     When I finalize the wages for the employee
     Then The pulsar VacationCertificatePreviousServiceYearCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
@@ -72,13 +72,14 @@ Verify that VacationCertificatePreviousServiceYearCreatedPublicEvent have correc
     And The VacationCertificatePreviousServiceYearCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
 
 Verify that VacationCertificateCurrentServiceYearCreatedPublicEvent have correct properties added and renamed
-    [Tags]  C_TODO  WIP  PYP-4497  Vacationcertificate  WhiteCollar  ISO-8601
+    [Tags]  C_TODO PYP-4497  Vacationcertificate  WhiteCollar ISO-8601
     Given I have a structural agreement that started in the previous year
     When I finalize the wages for the employee
     Then The pulsar VacationCertificateCurrentServiceYearCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The VacationCertificateCurrentServiceYearCreatedPublicEvent payload should contain the fields companyId, personId, agreementId, personEssReference , companyEssReference , agreementEssReference
     And The VacationCertificateCurrentServiceYearCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The VacationCertificateCurrentServiceYearCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
+
 
 *** Keywords ***
 I have an agreement with a company car that started last month
