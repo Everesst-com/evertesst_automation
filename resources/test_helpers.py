@@ -676,11 +676,15 @@ async def set_stock_options(client,
     :return: Response object from the PUT request
     """
     response = await put_agreement_data(client, setup, "financial_products.stock_options", {
-        "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
-        "stockOptions": [{
-            "calculationDate": calculationDate, "value": value,
-            "taxWithholdingAtSource": taxWithholdingAtSource, "valuatedPercentage": valuatedPercentage
-        }]
+        "stockOptionsByPeriod": [
+        {
+            "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "stockOptions": [{
+                "calculationDate": calculationDate, "value": value,
+                "taxWithholdingAtSource": taxWithholdingAtSource, "valuatedPercentage": valuatedPercentage
+            }]
+        }
+        ]
     })
     return response
 
