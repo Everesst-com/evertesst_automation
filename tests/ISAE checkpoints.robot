@@ -17,7 +17,7 @@ ${allocation_result}
 
 *** Test Cases ***
 Verify that when there are no validation errors for a structural agreement all the required events are genereted
-    [Tags]  C_15672  ISAE  E2E  PublicEvents  Pulsar  Regresion
+    [Tags]  C_15672  ISAE  E2E  PublicEvents  Pulsar  Regression
     Given I create a company and an agreement for a structural employee
     And I add bicycle allowance for 15 km
     And I add a cost allocation for the contract with 2 cost centres
