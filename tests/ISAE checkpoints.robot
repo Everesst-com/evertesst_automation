@@ -79,6 +79,69 @@ Verify that when there is an validation error for a Managing director agreement 
     And The pulsar PersonValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
     Then The pulsar WageCalculationCalculatedPublicEvent event should not contain data with reference ${wage_calculation_id}
 
+Verify that when there is no validation error for a person with a flexi contract all the required events are generated
+    [Tags]  C_15676  Flexi  E2E  ISAE  PublicEvents  Pulsar  Regression
+    Given I create a company, an employee with a flexi agreement
+    And I add bicycle allowance for 15 km
+    And I add a cost allocation for the contract with 2 cost centres
+    And The pulsar OccasionalEmployeeAgreementValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar ContractValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar BicycleAllowancesValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
+    And The pulsar ImposedGrossWageElementsValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar BasicWagesValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar PersonValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    When I finalize the wages for the employee
+    Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The wage calculation contains the correct commute
+    And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
+
+Verify that when there is a validation error for a person with a flexi contract no Wagecalculation events are generated
+    [Tags]  C_15677  Flexi  E2E  ISAE  PublicEvents  Pulsar  Regression
+    Given I create a company, an employee with a flexi agreement
+    When I set an incorrect bicycle allowance distance for the agreement
+    And I wait for the wage calculation
+    And The pulsar OccasionalEmployeeAgreementValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar ContractValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar event BicycleAllowancesValidatedPublicEvent is created for ${agreement_reference} checking on error DISTANCE
+    And The pulsar ImposedGrossWageElementsValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar BasicWagesValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar PersonValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    Then The pulsar WageCalculationCalculatedPublicEvent event should not contain data with reference ${wage_calculation_id}
+
+Verify that when there is no validation error for a person with an IBO contract all the required events are generated
+    [Tags]  C_15678  IBO  E2E  ISAE  PublicEvents  Pulsar  Regression
+    Given I create a company, an employee with an IBO agreement
+    And I add bicycle allowance for 15 km
+    And I add a cost allocation for the contract with 2 cost centres
+    And The pulsar IndividualVocationalTrainingAgreementValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar ContractValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar BicycleAllowancesValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
+    And The pulsar ImposedGrossWageElementsValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar PersonValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    When I finalize the wages for the employee
+    Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The wage calculation contains the correct commute
+    And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
+
+Verify that when there is a validation error for a person with an IBO contract no Wagecalculation events are generated
+    [Tags]  C_15679  IBO  E2E  ISAE  PublicEvents  Pulsar  Regression
+    Given I create a company, an employee with an IBO agreement
+    When I set an incorrect bicycle allowance distance for the agreement
+    And I wait for the wage calculation
+    And The pulsar IndividualVocationalTrainingAgreementValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar ContractValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar event BicycleAllowancesValidatedPublicEvent is created for ${agreement_reference} checking on error DISTANCE
+    And The pulsar ImposedGrossWageElementsValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar PersonValidatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    Then The pulsar WageCalculationCalculatedPublicEvent event should not contain data with reference ${wage_calculation_id}
 
 *** Keywords ***
 I create a company and an agreement for a structural employee
@@ -119,6 +182,57 @@ I create a company, an employee and an Managing Director contract for that emplo
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Set Test Variable  ${wage_period_end_date}  ${wage_validation_end_date}
     Set Test Variable  ${start_date}  ${start_date}
+
+I create a company, an employee with a flexi agreement
+    ${start_date}  test_helpers.Get Date  month=1  day=1
+    ${end_date}    test_helpers.Get Date  month=3  day=31
+    ${wage_period_end_date}=  test_helpers.Get Date  day=31  month=1
+    ${c}=  Create Base Setup
+    ...    client=${client}
+    ...    prefix=fltds  
+    ...    start_date=${start_date}
+    ...    end_date=${end_date}
+    ...    wage_validation_end_date=${end_date}
+    ...    company_end_date=${EMPTY}  is_flexi=True
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
+    Should Not Be Empty  ${result}[person][person_id]
+    Should Not Be Empty  ${result}[company][company_id]
+    Should Not Be Empty  ${result}[agreement][agreement_id]
+    Should Not Be Empty  ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+    Set Test Variable  ${wage_period_end_date}   ${wage_period_end_date}
+
+I create a company, an employee with an IBO agreement
+    ${start_date}  test_helpers.Get Date  month=1  day=1
+    ${end_date}    test_helpers.Get Date  month=3  day=31
+    ${wage_period_end_date}=  test_helpers.Get Date  day=31  month=1
+    ${c}=   Create Base Setup
+    ...    client=${client}
+    ...    prefix=flxtst  
+    ...    start_date=${start_date}
+    ...    end_date=${end_date}
+    ...    wage_validation_end_date=${end_date}
+    ...    company_end_date=${EMPTY}
+    ...    agreement_type=IBO
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
+    Set Test Variable  ${wage_period_end_date}   ${wage_period_end_date}
 
 I add bicycle allowance for ${distance} km
     ${start_date}=  test_helpers.Get Date  month=1  day=1

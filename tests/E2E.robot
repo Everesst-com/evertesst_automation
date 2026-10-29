@@ -149,6 +149,7 @@ Verify that the different public events are generated for an IBO after wage fina
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
+    And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
 
 *** Keywords ***
 I create a company, an employee and a white collar contract for that employee
