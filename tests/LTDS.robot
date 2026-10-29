@@ -57,4 +57,7 @@ I can get the details of the wage declaration
     Set Test Variable  ${event_result}  ${result}
 
 The data in the event is correct
+    Should Not Be Empty  ${event_result}[enterprise]  msg=The required part: enterprise is empty
     Should Be Equal   ${event_result}[enterprise][enterpriseNumber]   ${company_details}[company_number]
+    Should Not Be Empty  ${event_result}[fiscalFeatures]  msg=The required part: fiscalFeatures is empty
+    Should Not Be Empty  ${event_result}[identifyingSocialFeatures]  msg=The required part: identifyingSocialFeatures is empty
