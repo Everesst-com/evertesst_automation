@@ -28,6 +28,15 @@ def find_object_by_key_value(obj, target_key, target_value) -> dict:
 
     return {}
 
+def is_key_found(obj:dict, target_key) -> bool:
+    """
+    Helper to determin if a key exists in a dict
+    """
+    result = find_object_by_key(obj, target_key)
+    if result is not None:
+        return True
+    return False
+
 def get_basic_wage_amount(wages: Mapping[str, Any]) -> Optional[Any]:
     """
     Return the amount from the first element of the basic-wage concept.
