@@ -11,8 +11,12 @@ common:
   testrail_user: "${TESTRAIL_USER}"
   testrail_api: "${TESTRAIL_API_TOKEN}"
   sftp:
+    host: "sftpgo.svevrsclsd001.everesst.kubeport.cegeka.com"
+    port: 22
     username: "everesst-{{env}}"
     password: "everesst"
+    directories:
+      payment-file: "/incoming/payments"
 
 environments:
   test: {}

@@ -73,6 +73,20 @@ invoke --list
 The project uses `Robot` for testing. 
 Each file is a 'Test Suite'
 
+### Checking files on SFTP
+Add the `tests/resources/sftp.resource` resource to a suite to use the keyword:
+
+```robot
+*** Settings ***
+Resource    tests/resources/sftp.resource
+
+*** Test Cases ***
+An application file arrives
+    I check something has arrived in the FTP folder of payment-file
+```
+
+The keyword polls until the mapped SFTP directory contains a file (60 seconds by default). Configure the shared server credentials and application-part-to-directory mapping under `common.sftp` in `config/config.yaml`. SSH host keys must be trusted through the runner's system `known_hosts` file.
+
 ### Running Specific Tests
 Currently we have 2 test suites:
 - API
