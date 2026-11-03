@@ -357,7 +357,7 @@ class service:
                         #     "dayLimitInService": 0,
                         #     "dayLimitOutOfService": 0,
                         #     "baseAmountAlgorithm": "BASIC_WAGE",
-                        #     "baseAmountMultiplier": 0,
+                        #     "baseAmountMultiplier": 0.0,
                         #     "referencePeriodData": {
                         #         "frequency": "YEARLY",
                         #         "baseAmount": 0.0,
@@ -441,7 +441,7 @@ class service:
                             #     "dayLimitInService": 0,
                             #     "dayLimitOutOfService": 0,
                             #     "baseAmountAlgorithm": "BASIC_WAGE",
-                            #     "baseAmountMultiplier": 0,
+                            #     "baseAmountMultiplier": 0.0,
                             #     "referencePeriodData": {
                             #         "frequency": "YEARLY",
                             #         "baseAmount": 0.0,
@@ -735,6 +735,10 @@ class service:
                         #     "dayLimitInService": 0,
                         #     "dayLimitOutOfService": 0,
                         #     "baseAmountPercentage": 0.0,
+                        #     "baseAmountReferenceDate": {
+                        #         "month": 0,
+                        #         "day": 0
+                        #     },
                         #     "referencePeriodData": {
                         #         "referencePeriodStartMonthOffset": 0,
                         #         "referencePeriodLength": 0,
@@ -815,6 +819,10 @@ class service:
                             #     "dayLimitInService": 0,
                             #     "dayLimitOutOfService": 0,
                             #     "baseAmountPercentage": 0.0,
+                            #     "baseAmountReferenceDate": {
+                            #         "month": 0,
+                            #         "day": 0
+                            #     },
                             #     "referencePeriodData": {
                             #         "referencePeriodStartMonthOffset": 0,
                             #         "referencePeriodLength": 0,
@@ -905,7 +913,7 @@ class service:
                         #     "activeWorkTimeElements": [
                         #         "ADDITIONAL_HOURS_PARTTIME_WORK"
                         #     ],
-                        #     "unlimitedAssimilatedWorkTimeElements": [
+                        #     "assimilatedWorkTimeElements": [
                         #         "ADDITIONAL_HOURS_PARTTIME_WORK"
                         #     ],
                         #     "notAssimilatedWorkTimeElements": [
@@ -954,7 +962,7 @@ class service:
                             #     "activeWorkTimeElements": [
                             #         "ADDITIONAL_HOURS_PARTTIME_WORK"
                             #     ],
-                            #     "unlimitedAssimilatedWorkTimeElements": [
+                            #     "assimilatedWorkTimeElements": [
                             #         "ADDITIONAL_HOURS_PARTTIME_WORK"
                             #     ],
                             #     "notAssimilatedWorkTimeElements": [

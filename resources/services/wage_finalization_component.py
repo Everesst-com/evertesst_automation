@@ -177,6 +177,19 @@ class service:
                     'GET', url, json=data, params=query_params,
                 )
 
+        class currentwageperiodforagreements:
+            class synchronize:
+                @staticmethod
+                async def post(client, data=None) -> dict:
+                    """
+                    POST /v1/currentwageperiodforagreements/synchronize
+                    """
+                    url = service.BASE_PATH + '/v1/currentwageperiodforagreements/synchronize'
+                    query_params = None
+                    return await client.request(
+                        'POST', url, json=data, params=query_params,
+                    )
+
         class completewagefinalizations:
             @staticmethod
             async def get(client, company_ess_reference, status=None, data=None) -> dict:

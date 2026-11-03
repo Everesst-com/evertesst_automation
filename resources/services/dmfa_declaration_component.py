@@ -424,55 +424,6 @@ class service:
                     #     "spontaneousModificationByNsso": true
                     # }
 
-            class complete_wage_finalization_validated_event:
-                @staticmethod
-                async def post(client, data=None) -> dict:
-                    """
-                    POST /test-support/events/complete-wage-finalization-validated-event
-                    """
-                    url = service.BASE_PATH + '/test-support/events/complete-wage-finalization-validated-event'
-                    query_params = None
-                    return await client.request(
-                        'POST', url, json=data, params=query_params,
-                    )
-                    # Example request body:
-                    # {
-                    #     "completeWageFinalizationId": "string",
-                    #     "companyId": "string",
-                    #     "completeWageFinalizationsForPersons": [
-                    #         {
-                    #             "personId": "string",
-                    #             "wageCalculations": [
-                    #                 {
-                    #                     "wageCalculationId": "string",
-                    #                     "agreementId": "string",
-                    #                     "wagePeriod": {
-                    #                         "startDate": "string",
-                    #                         "endDate": "string"
-                    #                     }
-                    #                 }
-                    #             ]
-                    #         }
-                    #     ]
-                    # }
-
-            class complete_wage_finalization_finalized_event:
-                @staticmethod
-                async def post(client, data=None) -> dict:
-                    """
-                    POST /test-support/events/complete-wage-finalization-finalized-event
-                    """
-                    url = service.BASE_PATH + '/test-support/events/complete-wage-finalization-finalized-event'
-                    query_params = None
-                    return await client.request(
-                        'POST', url, json=data, params=query_params,
-                    )
-                    # Example request body:
-                    # {
-                    #     "completeWageFinalizationId": "string",
-                    #     "companyId": "string"
-                    # }
-
             class bundle_acrf_feedback:
                 @staticmethod
                 async def post(client, data=None) -> dict:
