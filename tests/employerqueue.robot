@@ -24,14 +24,14 @@ A wage finalization starts a new employer process
     Then a new employer process is started for ${employer}
 
 The employer process finishes and the queue stays empty
-    [Tags]    C_TODO    PYP-6089    EmployerProcess    WhiteCollar    WIP
+    [Tags]    C_15621    PYP-6089    EmployerProcess    WhiteCollar
     Given I have created a company, an employee and an agreement
     When I finalize the wages for the employee
     Then the employer process becomes FINISHED
     And the employer process queue is empty
 
 A trigger is queued when a process is already active
-    [Tags]    C_TODO    PYP-6089    EmployerProcess    WhiteCollar    WIP
+    [Tags]    C_15622    PYP-6089    EmployerProcess    WhiteCollar
     Given I have created a company, an employee and an agreement
     And I finalize the wages for the employee
     And the employer process is ACTIVE
@@ -41,7 +41,7 @@ A trigger is queued when a process is already active
     And the queued process starts after the active process finishes
 
 Processes of different employers do not block each other
-    [Tags]    C_TODO    PYP-6089    EmployerProcess    WhiteCollar    WIP
+    [Tags]    C_15623    PYP-6089    EmployerProcess    WhiteCollar
     Given I have created a company, an employee and an agreement
     And I have created a second company, an employee and an agreement
     And I finalize the wages for the employee

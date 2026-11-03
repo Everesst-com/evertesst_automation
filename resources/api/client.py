@@ -25,7 +25,7 @@ class AsyncClient:
     ):
         self.base_url = base_url
         self.base_delay = base_delay
-        self.client = httpx.AsyncClient(base_url=base_url, timeout=10.0)
+        self.client = httpx.AsyncClient(base_url=base_url, timeout=30.0)
         self.ess_correlation_id = ess_correlation_id
         self.auth = AuthManager(
             client=self.client,
