@@ -1506,6 +1506,23 @@ class service:
                 'GET', url, json=data, params=query_params,
             )
 
+        class by_flexi_wage_declaration_id:
+            class feedback:
+                @staticmethod
+                async def get(client, flexi_wage_declaration_id, data=None) -> dict:
+                    """
+                    GET /dmfa-flexi-wage-declarations/{flexiWageDeclarationId}/feedback
+                    Path params: flexiWageDeclarationId (required)
+                    """
+                    path_params = {
+                        'flexiWageDeclarationId': flexi_wage_declaration_id,
+                    }
+                    url = (service.BASE_PATH + '/dmfa-flexi-wage-declarations/{flexiWageDeclarationId}/feedback').format(**path_params)
+                    query_params = None
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
+
     class dmfa_flexi_wage_declaration_files:
         class by_flexi_wage_declaration_id:
             @staticmethod

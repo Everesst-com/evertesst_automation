@@ -49,6 +49,7 @@ def open_pulsar_client(allow_log:bool = False) -> PulsarClient:
     client.set_logging(allowed=allow_log)
     client.since_ms = int(time.time() * 1000) - CLOCK_SKEW_MS
     logger.info(f'PulsarClient created: {client}')
+    client.open()
     return client
 
 def close_pulsar_client(pulsar_client: PulsarClient) -> None:

@@ -8,8 +8,6 @@ Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library    libraries/wage-document.py
 Library    utils/workbonus_calculator.py
-Library    utils/json_helpers.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${result}
@@ -73,7 +71,7 @@ Verify that the work bonus is calculated correctly for a Blue Collar employee wi
 *** Keywords ***
 I have an employee with a wage of ${type_of_calculation}
     ${start_date}=  Get Date  month=1  day=1
-    ${quarter}=  Determine Quarter  ${start_date}
+    ${quarter}=  test_helpers.Determine Quarter  ${start_date}
     ${wage}=  Give Basic Wage  quarter=${quarter}  type_of_employment=WHITE_COLLAR  type_of_calculation=${type_of_calculation}
     ${c}=  Create Base Setup  client=${client}  prefix=stst  full_time_basic_wage=${wage}
     Set Test Variable    ${result}   ${c}[1]
@@ -93,7 +91,7 @@ I have an employee with a wage of ${type_of_calculation}
 
 I have a blue collar employee with a wage of ${type_of_calculation} per hour
     ${start_date}=  Get Date  month=1  day=1
-    ${quarter}=  Determine Quarter  ${start_date}
+    ${quarter}=  test_helpers.Determine Quarter  ${start_date}
     ${wage}=  Give Basic Wage  quarter=${quarter}  type_of_employment=BLUE_COLLAR  type_of_calculation=${type_of_calculation}
     ${c}=  Create Base Setup  client=${client}  prefix=stst  full_time_basic_wage=${wage}  nature_of_work=BLUE_COLLAR
     Set Test Variable    ${result}   ${c}[1]

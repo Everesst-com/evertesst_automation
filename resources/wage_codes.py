@@ -13,3 +13,28 @@ class Reimbursements(Enum):
 
     def __str__(self) -> str:
         return str(self.name)
+
+class PerformanceCode():
+    """
+    Class to manage performance codes and their corresponding values.
+    """
+    codes= {
+        "ADDITIONAL_HOURS_PARTTIME_WORK": 1917,
+        "ILLNESS": 50,
+        "MATERNITY_LEAVE": 359,
+        "PRIVATE_ACCIDENT": 55,
+        "UNEMPLOYMENT_FORCE_MAJEURE": 471,
+        "UNEMPLOYMENT_ECONOMIC_REASONS": 371,
+        "YOUTH_OR_SENIOR_VACATION": 462,
+    }
+    def __init__(self):
+        pass
+
+    def get_performance_code_by_value(self, value: str):
+        """
+        Get the performance code and return its value.
+        """
+        for name, code in self.codes.items():
+            if name == value:
+                return str(code).zfill(4)
+        raise ValueError(f"Performance code with value '{value}' not found.")

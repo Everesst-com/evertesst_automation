@@ -6,8 +6,9 @@ from dateutil.relativedelta import relativedelta
 from resources.utils.json_helpers import convert_payload_to_dict
 
 from resources.services.employer_employee_service import service as EmployerEmployeeService
-from resources.services.wage_finalization_component import service as WageFinalizationService
+from resources.services.wage_finalization_component import service as WageFinalizationComponent
 from resources.services.wage_determination_testsupport_component import service as WageDeterminationService
+from resources.services.wage_finalization_service import service as WageFinalizationService
 from resources.api.decode_payload import decode_payload
 from libraries.execution_exception import ExecutionException
 
@@ -26,8 +27,9 @@ class WageProcessWorkflow:
     ):
         self.client = client
         self.ee_service = EmployerEmployeeService
-        self.wf_service = WageFinalizationService
+        self.wfc_service = WageFinalizationComponent
         self.wd_service = WageDeterminationService
+        self.wfs_service = WageFinalizationService
         self.company_ess_reference = company_ess_reference
         self.ess_agreement = ess_agreement
         self.finalization_group_code = finalization_group_code
@@ -57,7 +59,7 @@ class WageProcessWorkflow:
                         "ess_agreement must be provided to retrieve finalization group ID"
                     )
 
-                agreement_response = await self.wf_service.v1.agreements.get(
+                agreement_response = await self.wfc_service.v1.agreements.get(
                     self.client, self.ess_agreement
                 )
 
@@ -80,7 +82,7 @@ class WageProcessWorkflow:
 
                 logger.info(f"Agreement has finalization group code: {finalization_group_code}")
 
-            response = await self.wf_service.v1.finalization_groups.get_return_all_finalization_groups_for_company_id(
+            response = await self.wfc_service.v1.finalization_groups.get_return_all_finalization_groups_for_company_id(
                 self.client, company_id=company_id
             )
 
@@ -124,11 +126,11 @@ class WageProcessWorkflow:
         if ess_agreement is None:
             if finalization_group_id is None:
                 raise ValueError("No ESS agreement or finalization group ID available.")
-            response = await self.wf_service.v1.finalization_groups.by_finalization_group_id.current_wage_period.get_return_current_wage_period_for_a_finalization_group(
+            response = await self.wfc_service.v1.finalization_groups.by_finalization_group_id.current_wage_period.get_return_current_wage_period_for_a_finalization_group(
                 self.client, finalization_group_id, excluded_ess_agreements
             )
         else:
-            response = await self.wf_service.v1.agreements.by_ess_agreement.current_wage_period.get(
+            response = await self.wfc_service.v1.agreements.by_ess_agreement.current_wage_period.get(
                 self.client, ess_agreement
             )
         start_date = response.body.get("startDate")
@@ -184,7 +186,7 @@ class WageProcessWorkflow:
             f"period ending {wage_period_end_date}"
         )
 
-        response = await self.wf_service.v1.wageresults.get(
+        response = await self.wfc_service.v1.wageresults.get(
             self.client, self.ess_agreement
         )
 
@@ -327,7 +329,7 @@ class WageProcessWorkflow:
     ) -> Dict:
         """Get detailed wage calculation results."""
         logger.info(f"Fetching detailed wage calculation: {wage_calculation_id}")
-        response = await self.wf_service.v1.wageresults.by_wage_calculation_id.get(
+        response = await self.wfc_service.v1.wageresults.by_wage_calculation_id.get(
             self.client, wage_calculation_id
         )
         if response.status != 200:
@@ -339,7 +341,7 @@ class WageProcessWorkflow:
     ) -> Dict:
         """Get wage calculation result element details."""
         logger.info(f"Fetching wage element details: {wage_calculation_id}, {wage_result_element_id}")
-        response = await self.wf_service.v1.wageresults.by_wage_calculation_id.by_wage_result_element_id.get(
+        response = await self.wfc_service.v1.wageresults.by_wage_calculation_id.by_wage_result_element_id.get(
             self.client, wage_calculation_id, wage_result_element_id
         )
         if response.status != 200:
@@ -504,7 +506,7 @@ class WageProcessWorkflow:
             logger.info(f"Excluding ESS agreements: {excluded_ess_agreements}")
             params["excluded_ess_agreement"] = excluded_ess_agreements
         
-        response = await self.wf_service.v1.completewagefinalizations.proposals.get(
+        response = await self.wfc_service.v1.completewagefinalizations.proposals.get(
             self.client, **params
         )
         if response.status != 200:
@@ -522,8 +524,8 @@ class WageProcessWorkflow:
         logger.info(f"Looking for existing finalization with status {status} for period {wage_period_end_date}")
 
         try:
-            response = await self.wf_service.v1.completewagefinalizations.get(
-                self.client, company_id=company_id
+            response = await self.wfs_service.test_support.finalization_for_company.get(
+                self.client, company_id=company_id, max_amount_of_results=200
             )
 
             finalization_groups = (
@@ -660,14 +662,14 @@ class WageProcessWorkflow:
 
                 if finalization_type == "CORRECTIONS_ONLY":
                     finalization_body["endDate"] = period_end
-                    response = await self.wf_service.v1.completewagefinalizations.automatic_corrections_finalize.post(
+                    response = await self.wfc_service.v1.completewagefinalizations.automatic_corrections_finalize.post(
                         self.client, finalization_body
                     )
                     if response.status != 200:
                         raise ExecutionException(f"Failed to finalize corrections for period {period_end}. Status: {response.status}, Body: {response.body}")
                 else:
                     finalization_body["currentWagePeriodEndDate"] = period_end
-                    response = await self.wf_service.v1.completewagefinalizations.automatic_finalize.post(
+                    response = await self.wfc_service.v1.completewagefinalizations.automatic_finalize.post(
                         self.client, finalization_body
                     )
                     if response.status != 200:
@@ -804,7 +806,7 @@ class WageProcessWorkflow:
         if excluded_ess_agreements:
             finalization_body["excludedEssAgreement"] = excluded_ess_agreements
 
-        create_response = await self.wf_service.v1.completewagefinalizations.post(
+        create_response = await self.wfc_service.v1.completewagefinalizations.post(
             self.client, finalization_body
         )
         if create_response.status != 200:
@@ -827,12 +829,12 @@ class WageProcessWorkflow:
             Final status after action
         """
         if cancel:
-            await self.wf_service.v1.completewagefinalizations.by_complete_wage_finalization_id.delete(
+            await self.wfc_service.v1.completewagefinalizations.by_complete_wage_finalization_id.delete(
                 self.client, finalization_id
             )
             logger.info(f"Successfully canceled finalization for period {period_end}")
         else:
-            await self.wf_service.v1.completewagefinalizations.by_complete_wage_finalization_id.finalize.post(
+            await self.wfc_service.v1.completewagefinalizations.by_complete_wage_finalization_id.finalize.post(
                 self.client, finalization_id
             )
             logger.info(f"Successfully finalized period {period_end}")

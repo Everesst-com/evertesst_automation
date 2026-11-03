@@ -1,6 +1,7 @@
+import logging
 import json
 from typing import Any, List, Mapping, Optional
-
+logger = logging.getLogger(__name__)
 
 def find_object_by_key_value(obj, target_key, target_value) -> dict:
     """
@@ -26,6 +27,15 @@ def find_object_by_key_value(obj, target_key, target_value) -> dict:
                 return result
 
     return {}
+
+def is_key_found(obj:dict, target_key) -> bool:
+    """
+    Helper to determin if a key exists in a dict
+    """
+    result = find_object_by_key(obj, target_key)
+    if result is not None:
+        return True
+    return False
 
 def get_basic_wage_amount(wages: Mapping[str, Any]) -> Optional[Any]:
     """
@@ -65,6 +75,21 @@ def get_basic_wage_amount(wages: Mapping[str, Any]) -> Optional[Any]:
         return None
 
     return find_amount(wages)
+
+def filter_last_wage_calculation(events: List[dict], wage_period_end_date: str) -> List[dict]:
+    """
+    This will filter the WageCalculationCalculated events for the last wage calculation on date wage_period_end_date
+    """
+    logger.info(f"Filtering events for wage_period_end_date: {wage_period_end_date}")
+    matching = [
+        e for e in events
+        if e["payload"]["wagePeriod"]["endDate"] == wage_period_end_date
+    ]
+    logger.info(f"Found {len(matching)} matching events")
+    if not matching:
+        return [{}]
+    return [max(matching, key=lambda e: e["payload"]["calculationTimestamp"])]
+
 
 def find_in_dictionary(dictionary, searchString) -> List:
     """

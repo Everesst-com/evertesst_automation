@@ -1,8 +1,6 @@
 *** Settings ***
 Documentation     Tests for wage workflow.
 Resource   tests/resources/wages.resource
-Library    utils/json_helpers.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}

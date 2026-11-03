@@ -8,7 +8,7 @@ This document covers all external services and internal systems the Everesst aut
 
 ### 1.1 Connection
 
-- **Base URL:** Configured per-environment via `TEST_URL`, `TEST2_URL`, etc.
+- **Base URL:** Generated from the selected environment in `config/config.yaml` as `https://<environment>.svevrsclsd001.everesst.kubeport.cegeka.com` by default; environment-specific overrides are supported.
 - **Auth:** OAuth2 Bearer token (ROPC grant via Keycloak)
 - **HTTP Client:** `httpx` (async) with connection pooling
 - **Accept-Language:** `EN` (set globally on the client)

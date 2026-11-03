@@ -15,7 +15,7 @@ Login as Role
     [Arguments]        ${env}   ${role}
     New Browser  ${BROWSER}  headless=false  args=["--start-maximized"]
     New Context  acceptDownloads=true  viewport=None
-    Set Browser Timeout  10s
+    Set Browser Timeout  20s
     New Page  url=https://${env}.svevrsclsd001.everesst.kubeport.cegeka.com/business-configuration-ui
     # username
     ${username_field}=    Get Element By Role    textbox    name=username
@@ -32,7 +32,7 @@ Login as Role
 Login as dev
     New Browser  ${BROWSER}  headless=false  args=["--start-maximized"]
     New Context  acceptDownloads=true  viewport=None
-    Set Browser Timeout  10s
+    Set Browser Timeout  20s
     New Page  url=https://${env}.svevrsclsd001.everesst.kubeport.cegeka.com/business-configuration-ui
     ${element}=  Get Element By Role  textbox  name=username
     Wait For Elements State  ${element}  state=visible  timeout=1s  message="Username field not visible"

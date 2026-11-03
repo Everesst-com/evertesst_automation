@@ -2,7 +2,6 @@
 Documentation    Testing for the WECH002 and WECH005 are triggered correctly in ASR.
 Resource    resources/wages.resource
 Library     resources/test_helpers_asr.py
-Library     ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}
@@ -17,7 +16,7 @@ ${wage_results}
 Verify that the WECH002 and WECH005 are triggered correctly for a force majeure
     [Tags]  C_5770   ASR   WECH002   WECH005   WhiteCollar  ForceMajeure  Regression
     Given I have a company, a contract and an agreement in place
-    And I add a performance with code 0471
+    And I add a performance with code UNEMPLOYMENT_FORCE_MAJEURE
     When I recalculate the wage
     And The wage calculation should have an UNEMPLOYMENT_FORCE_MAJEURE entry
     Then I finalize the wages for the employee
@@ -26,7 +25,7 @@ Verify that the WECH002 and WECH005 are triggered correctly for a force majeure
 Verify that the WECH002 and WECH005 are triggered correctly for economic unemployment
     [Tags]   C_5771   ASR   WECH002   WECH005   WhiteCollar  EconomicUnemployment
     Given I have a company, a contract and an agreement in place
-    And I add a performance with code 0371
+    And I add a performance with code UNEMPLOYMENT_ECONOMIC_REASONS
     When I recalculate the wage
     And The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for WhiteCollar
     Then I finalize the wages for the employee
@@ -35,7 +34,7 @@ Verify that the WECH002 and WECH005 are triggered correctly for economic unemplo
 Verify that the WECH002 and WECH005 are triggered correctly for economic unemployment with a blue-collar employee
     [Tags]  C_5772   ASR   WECH002   WECH005   BlueCollar  EconomicUnemployment   Regression
     Given I have a company, a contract and an agreement in place with a blue collar employee
-    And I add a performance with code 0371
+    And I add a performance with code UNEMPLOYMENT_ECONOMIC_REASONS
     When I recalculate the wage
     And The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for BlueCollar
     Then I finalize the wages for the employee
@@ -47,7 +46,7 @@ Verify that the WECH002 is not triggered when a previous WECH002 exists
     And I register the previous WECH002 date
     And I transfer the previous social risk record
     And I transfer the previous wage and performance info
-    When I add a performance with code 0471 and period is March
+    When I add a performance with code UNEMPLOYMENT_FORCE_MAJEURE and period is March
     And I finalize the wages for the employee
     Then The Social risk declaration should not contain any risk
 
@@ -58,7 +57,7 @@ Verify that the WECH002 is triggered when a previous WECH002 exists
     And I register the previous WECH002 date
     And I transfer the previous social risk record
     And I transfer the previous wage and performance info
-    When I add a performance with code 0471 and period is February
+    When I add a performance with code UNEMPLOYMENT_FORCE_MAJEURE and period is February
     And I finalize the wages for the employee
     Then The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_004
 
@@ -145,6 +144,7 @@ I add a performance with code ${code}
     ...    agreement_id=${result}[agreement][agreement_id]  hours=8
     ...    code=${code}  start_date=${start_date}  end_date=${end_date}
     Log Dictionary  ${r}
+    Capture Created Data    performance   ${r}
     Should Not Be Empty  ${r}
 
 I add a performance with code ${code} and period is March
@@ -174,17 +174,17 @@ The wage calculation should have an UNEMPLOYMENT_FORCE_MAJEURE entry
         Log Dictionary  ${result}
         ${wage_details}=  Get Wage Calculation Details  factory=${factory}  calculation_id=${result}[wageCalculationId]
         Log Dictionary  ${wage_details}
-        ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
+        ${wage_element}=  json_helpers.Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
         Log Dictionary  ${wage_element}
         ${length}=  Get Length  ${wage_element}
         Should Be True  ${length} > 0   msg=No wage element with code 0100 found in the wage calculation results
         ${wage_element_details}=  Get Wage Element Details   factory=${factory}  calculation_id=${result}[wageCalculationId]   
         ...    element_id=${wage_element}[wageResultElementId]
         Log Dictionary  ${wage_element_details}
-        ${employment_fraction}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=worktimeFraction
+        ${employment_fraction}=  json_helpers.Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=worktimeFraction
         Log Dictionary  ${employment_fraction}
         Should Contain  ${employment_fraction}[value]  ${work_info}[worked_hours]/${work_info}[work_hours]
-        ${excluded_performances}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=UNEMPLOYMENT_FORCE_MAJEURE
+        ${excluded_performances}=  json_helpers.Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=UNEMPLOYMENT_FORCE_MAJEURE
         Log Dictionary  ${excluded_performances}
         Should Contain  ${excluded_performances}[value]    40/${work_info}[work_hours]
     END
@@ -195,25 +195,26 @@ The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for ${employee_t
     ${work_info}=   test_helpers.Get Workdays In Period  start_date=${start_date}  end_date=${end_date}
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
+        Capture Created Data    wage_result   ${result}
         ${wage_details}=  Get Wage Calculation Details  factory=${factory}   calculation_id=${result}[wageCalculationId]
-        ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
+        ${wage_element}=  json_helpers.Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
         Log Dictionary  ${wage_element}
         ${wage_element_details}=  Get Wage Element Details  factory=${factory}  calculation_id=${result}[wageCalculationId]   element_id=${wage_element}[wageResultElementId]
         Log Dictionary  ${wage_element_details}
         IF  """${employee_type}""" == "BlueCollar"
             ${worked_hours}=   Convert To String  ${work_info}[worked_hours]
             ${work_regime}=  Convert to String  40
-            ${employment_fraction}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=performanceUnits
+            ${employment_fraction}=  json_helpers.Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=performanceUnits
             Log Dictionary  ${employment_fraction}
             Should Contain  ${employment_fraction}[value]  ${worked_hours}
-            ${excluded_performances}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=UNEMPLOYMENT_ECONOMIC_REASONS
+            ${excluded_performances}=  json_helpers.Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=UNEMPLOYMENT_ECONOMIC_REASONS
             Log Dictionary  ${excluded_performances}
             Should Contain  ${excluded_performances}[value]    ${work_regime}
         ELSE
-            ${employment_fraction}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=worktimeFraction
+            ${employment_fraction}=  json_helpers.Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=worktimeFraction
             Log Dictionary  ${employment_fraction}
             Should Contain  ${employment_fraction}[value]  ${work_info}[worked_hours]/${work_info}[work_hours]
-            ${excluded_performances}=  Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=UNEMPLOYMENT_ECONOMIC_REASONS
+            ${excluded_performances}=  json_helpers.Find Object By Key Value  obj=${wage_element_details}   target_key=identifier  target_value=UNEMPLOYMENT_ECONOMIC_REASONS
             Log Dictionary  ${excluded_performances}
             Should Contain  ${excluded_performances}[value]    40/${work_info}[work_hours]
         END
@@ -223,23 +224,26 @@ I finalize the wages for the employee
     ${r}=  Finalize Employee Wages   factory=${factory}   wage_period_end_date=${wage_period_end_date}   start_date=${start_date}
     Should Not Be Empty  ${r}   msg='Wage finalization failed'
     Log Dictionary  ${r}
+    Capture Created Data    finalized_wage_result   ${result}
 
 The Social risk declaration should contain both WECH002 and WECH005 with the risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
+    Capture Created Data    ASR_Result   ${event}
     Log Dictionary  ${event}
-    ${WECH002}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
+    ${WECH002}=  json_helpers.Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
     Should Not Be Empty  ${WECH002}
     Should Contain  ${WECH002}[subRisks][0]   ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH002 event
-    ${WECH005}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH005
+    ${WECH005}=  json_helpers.Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH005
     Should Not Be Empty  ${WECH005}
     Should Contain  ${WECH005}[subRisks][0]   ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH005 event
 
 The Social risk declaration should not contain any risk
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
+    Capture Created Data    ASR_Result   ${event}
     Log Dictionary  ${event}
-    ${WECH002}=  Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
+    ${WECH002}=  json_helpers.Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
     ${length}=  Get Length  ${WECH002}
     Should Be True  ${length}==0   msg="The ASR still contains the WECH002"
 

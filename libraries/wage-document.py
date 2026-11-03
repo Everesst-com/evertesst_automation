@@ -3,8 +3,8 @@ from typing import Dict, List
 
 from resources.services.wage_document_component import service as wage_document_service
 from resources.utils.json_helpers import convert_payload_to_dict
-from config import static
 from resources.api.decode_payload import decode_payload
+from config import static
 
 logger = logging.getLogger(__name__)
 

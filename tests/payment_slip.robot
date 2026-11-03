@@ -6,9 +6,7 @@ Resource   tests/resources/wages.resource
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library    resources/utils/json_helpers.py
 Library    libraries/wage-document.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${report_created}
@@ -26,7 +24,7 @@ Verify that the payment slip is generated for a WITE COLLAR employee
     [Tags]  C_6130   PaymentSlip   WhiteCollar  Pulsar
     Given I have created a company, an employee and a agreement
     When I finalize the wages for the employee
-    Then The pulsar payment slip event should be generated for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code 100
     And The payment slip contains the correct code 591
     And The payment slip contains the correct code 691
@@ -37,7 +35,7 @@ Verify that the payment slip contains the otherTransportCommutingExemption
     Given I have created a company, an employee and a agreement
     When I add the commute of the OtherTransport
     And I finalize the wages for the employee
-    Then The pulsar payment slip event should be generated for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the otherTransportCommutingExemption
 
 Verify that the payment slip contains the correct Reimbursement
@@ -46,7 +44,7 @@ Verify that the payment slip contains the correct Reimbursement
     Given I have created a company, an employee and a agreement
     When I add the reimbursement with code 510 and amount 10
     And I finalize the wages for the employee
-    Then The pulsar payment slip event should be generated for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code ${reimbursement_code}
 
 Verify that the payment slip is generated for a BLUE COLLAR employee
@@ -54,7 +52,7 @@ Verify that the payment slip is generated for a BLUE COLLAR employee
     [Tags]  C_6131   PaymentSlip   BlueCollar  Pulsar
     Given I have created a company, an employee and an agreement for a blue collar employee
     When I finalize the wages for the employee
-    Then The pulsar payment slip event should be generated for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code 100
     And The payment slip contains the correct code 591
     And The payment slip contains the correct code 691
@@ -64,7 +62,7 @@ Verify that the payment slip is generated for an employee with a company car
     [Tags]  C_6132   PaymentSlip   WhiteCollar  CompanyCar  Pulsar
     Given I have created a company, an employee and an agreement with a company car for that employee
     When I finalize the wages for the employee
-    Then The pulsar payment slip event should be generated for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code 100
     And The payment slip contains the correct code 591
     And The payment slip contains the correct code 691
@@ -75,7 +73,7 @@ Verify that the payment slip is generated for a FLEXI employee
     [Tags]  C_8353   PaymentSlip  Flexi  Pulsar
     Given I have created a company, an employee and a FLEXI agreement
     When I finalize the wages for the employee
-    Then The pulsar payment slip event should be generated for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code 100
 
 Verify that the payment slip contains the correct reimbursement for a FLEXI employee
@@ -84,20 +82,22 @@ Verify that the payment slip contains the correct reimbursement for a FLEXI empl
     Given I have created a company, an employee and a FLEXI agreement
     When I add the reimbursement with code 510 and amount 10
     And I finalize the wages for the employee
-    Then The pulsar payment slip event should be generated for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code ${reimbursement_code}
 
-*** Keywords ***
-Pulsar cleanup
-    [Documentation]  Opens the Pulsar client. Readers start at this moment (minus a clock-skew margin),
-    ...  so no topic draining is needed.
-    ${pulsar_client}=  Open Pulsar Client
-    Set Test Variable  ${pulsar_client}  ${pulsar_client}
+Verify that the payment slip event is generated for a person with a IBO contract
+    [Documentation]  This test will check if a person has a IBO contract the payment slip is created
+    [Tags]  C_14875   IBO  Pulsar  PaymentSlip  
+    Given I have created a company and an employee with an IBO agreement
+    When I finalize the wages for the employee
+    Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
+    And The payment slip contains the correct code 3295
 
+*** Keywords ***
 I have created a company, an employee and a agreement
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
-    ${wage_validation_end_date}=  Get Date  year=2024   month=4  day=30
+    ${wage_validation_end_date}=  Get Date  year=2024   month=1  day=31
     ${c}=  Create Base Setup   client=${client}   prefix=evt  start_date=${start_date}
     ...    end_date=${end_date}   wage_validation_end_date=${wage_validation_end_date}  company_end_date=${EMPTY}
     Set Test Variable    ${result}   ${c}[1]
@@ -115,7 +115,7 @@ I have created a company, an employee and a agreement
 I have created a company, an employee and an agreement for a blue collar employee
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
-    ${wage_validation_end_date}=  Get Date  year=2024   month=4  day=30
+    ${wage_validation_end_date}=  Get Date  year=2024   month=1  day=31
     ${c}=  Create Base Setup   client=${client}   prefix=bcevt  start_date=${start_date}  nature_of_work=BLUE_COLLAR
     ...    end_date=${end_date}   wage_validation_end_date=${wage_validation_end_date}  company_end_date=${EMPTY}
     Set Test Variable    ${result}   ${c}[1]
@@ -134,7 +134,7 @@ I have created a company, an employee and an agreement with a company car for th
     ${random_car_reference}=    Random Car Reference
     ${start_date}=  Get Date  year=2024   month=1   day=1
     ${end_date}=  Get Date  year=2025   month=4  day=4  
-    ${wage_validation_end_date}=  Get Date  year=2024   month=4  day=30
+    ${wage_validation_end_date}=  Get Date  year=2024   month=1  day=31
     ${c}=  Create Base Setup   client=${client}   prefix=ccevt  start_date=${start_date}  with_company_car=True  company_car_ess_reference=${random_car_reference}  
     ...    fuel_type=ELECTRIC  end_date=${end_date}   wage_validation_end_date=${wage_validation_end_date}  company_end_date=${EMPTY}
     Set Test Variable    ${result}   ${c}[1]
@@ -167,6 +167,31 @@ I have created a company, an employee and a FLEXI agreement
     Set Test Variable  ${wage_period_end_date}  ${end_date}
     Set Test Variable  ${start_date}  ${start_date}
 
+I have created a company and an employee with an IBO agreement
+    ${start_date}  Get Date  month=1  day=1
+    ${end_date}    Get Date  month=3  day=31
+    ${wage_validation_end_date}=  Get Date  month=1  day=31
+    ${c}=   Create Base Setup
+    ...    client=${client}
+    ...    prefix=flxtst  
+    ...    start_date=${start_date}
+    ...    end_date=${end_date}
+    ...    wage_validation_end_date=${end_date}
+    ...    company_end_date=${EMPTY}
+    ...    agreement_type=IBO
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[wage_validation]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
+    Set Test Variable  ${wage_period_end_date}  ${wage_validation_end_date}
+    Set Test Variable  ${start_date}  ${start_date}
+
 I add the commute of the OtherTransport
     ${result}=  Add Commute To Contract  client=${client}  setup=${result}  commute=PRIVATE  start_date=${start_date}
     Should Be Equal As Integers  ${result.status}  204
@@ -178,17 +203,6 @@ I add the reimbursement with code ${code} and amount ${amount}
     ...    reimbursement_code=${code}    amount=${amount}  start_date=${start_date}   end_date=${None}
     Should Not Be Empty   ${reimbursement_result}  msg=Failed to create reimbursement with code ${code} for the agreement
     Set Test Variable  ${reimbursement_code}  ${code}
-    
-The pulsar payment slip event should be generated for the employee
-    ${pulsar_events}=  Read Pulsar Message
-    ...    pulsar_client=${pulsar_client}
-    ...    env=${ENV}
-    ...    event=PayslipCreatedPublicEvent
-    ...    ess_reference=${result}[person][ssin]
-    ${length}=  Get Length  ${pulsar_events}
-    Should Be True   ${length} > 0  msg=f"No public event found for person ssin: ${result}[person][ssin]"
-    Log List  ${pulsar_events}
-    Set Test Variable  ${events}  ${pulsar_events}
 
 The payment slip contains the ${commute}
     FOR    ${event}    IN    @{events}
@@ -207,6 +221,6 @@ The payment slip contains the correct code ${code}
 
         ${result}=  Find In Dictionary  dictionary=${event}  searchString=${code}
         ${length}=  Get Length  ${result}
-        Should Be True   ${length} > 0  msg="The reimbursement with code ${code} can not be found in the public event"
+        Should Be True   ${length} > 0  msg="The code ${code} can not be found in the public event"
     END
     

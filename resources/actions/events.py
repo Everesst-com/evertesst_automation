@@ -3,7 +3,7 @@ import logging
 from typing import Any, Dict, Optional, List
 
 from resources.services.employer_employee_service import service as EmployerEmployeeService
-from resources.services.wage_finalization_component import service as WageFinalizationService
+from resources.services.wage_finalization_component import service as WageFinalizationComponent
 from resources.services.wage_determination_testsupport_component import service as WageDeterminationService
 from resources.services.wage_document_component import service as WageDocumentService
 from resources.services.todo_service import service as TodoService
@@ -25,7 +25,7 @@ class EventsWorkflow:
         """Initialize workflow with client."""
         self.client = client
         self.ee_service = EmployerEmployeeService
-        self.wf_service = WageFinalizationService
+        self.wf_service = WageFinalizationComponent
         self.wd_service = WageDeterminationService
         self.wage_doc_service = WageDocumentService
         self.todo_service = TodoService

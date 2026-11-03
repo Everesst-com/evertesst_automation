@@ -7,9 +7,6 @@ Resource   tests/resources/wages.resource
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library    resources/utils/json_helpers.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
-
 
 *** Variables ***
 ${result}

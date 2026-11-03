@@ -17,33 +17,37 @@ The system reads from a `.env` file at the project root (gitignored). All values
 | `OAUTH_USERNAME` | string | Yes | OAuth2 resource owner username (password grant) |
 | `OAUTH_PASSWORD` | string | Yes | OAuth2 resource owner password |
 | `OAUTH_SCOPE` | string | No | OAuth2 scope (default: `openid profile email`) |
-| `TEST_URL` | URL | Yes | Base URL for the `test` environment |
-| `TEST2_URL` | URL | No | Base URL for the `test2` environment |
-| `TEST3_URL` | URL | No | Base URL for the `test3` environment |
-| `TEST4_URL` | URL | No | Base URL for the `test4` environment |
 | `TOKEN_URL` | URL | Yes | Keycloak token endpoint |
 | `TESTRAIL_URL` | URL | No | TestRail base URL |
 | `TESTRAIL_USER` | string | No | TestRail username (email) |
 | `TESTRAIL_API_TOKEN` | string | No | TestRail API token |
+
+The API base URL normally follows `https://<environment>.svevrsclsd001.everesst.kubeport.cegeka.com`
+and the SFTP username follows `everesst-<environment>`; neither requires a separate
+`.env` variable. The SFTP password is configured as `everesst`.
 
 ### 1.2 `config/config.yaml` Structure
 
 ```yaml
 default: test4
 
+common:
+  base_url: "https://{{env}}.svevrsclsd001.everesst.kubeport.cegeka.com"
+  token_url: "${TOKEN_URL}"
+  testrail_url: "${TESTRAIL_URL}"
+  testrail_user: "${TESTRAIL_USER}"
+  testrail_api: "${TESTRAIL_API_TOKEN}"
+  sftp:
+    username: "everesst-{{env}}"
+    password: "everesst"
+
 environments:
-  test:
-    base_url: "${TEST_URL}"
-    token_url: "${TOKEN_URL}"
-    client_id: "${OAUTH_CLIENT_ID}"
-    client_secret: "${OAUTH_CLIENT_SECRET}"
-    username: "${OAUTH_USERNAME}"
-    password: "${OAUTH_PASSWORD}"
-    testrail_url: "${TESTRAIL_URL}"
-    testrail_user: "${TESTRAIL_USER}"
-    testrail_api: "${TESTRAIL_API_TOKEN}"
-  # test2, test3, test4 follow the same structure
+  test: {}
+  test2: {}
+  # test3 and test4 follow the same structure
 ```
+
+Environment entries inherit values from `common` and may override them when needed.
 
 `config/static.py` exports `event_versions: int = 3` used for Pulsar event version filtering.
 

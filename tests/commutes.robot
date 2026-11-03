@@ -6,9 +6,6 @@ Resource       resources/wages.resource
 Test Setup     Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
-Library        resources/utils/json_helpers.py
-Library        ExceptionTracebackListener.py   ${report_created}   ERROR
-
 *** Variables ***
 ${result}
 ${report_created}
@@ -145,5 +142,6 @@ I add bicycle allowance for ${distance} km
 
 The wage calculation contains the correct commute
     Log List  ${events}
+    Capture Created Data    wage_calculation   ${events}[0]
     ${element}=  Find Object By Key Value  obj=${events}[0]  target_key=@type  target_value=TransportAllowanceWageConcept
     Log Dictionary  ${element}

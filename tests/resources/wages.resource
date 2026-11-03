@@ -2,9 +2,13 @@
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
 Library    Collections
+Library    utils/json_helpers.py
+
+Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${factory}
+${report_created}
 ${result}
 ${wage_results}
 ${wage_period_end_date}
@@ -13,7 +17,7 @@ ${wage_result}
 ${event_result}
 ${wageCalculationId}
 ${finalization_result}
-
+${events}
 *** Keywords ***
 I recalculate the wage
     Log Dictionary  ${result}[wage_validation][results][0]
@@ -58,6 +62,7 @@ I finalize the wages for the employee
     Log List  ${r}[periods_processed]
     Set Suite Variable  ${wage_result}  ${r}
     Should Not Be Empty  ${r}[periods_processed]  msg="No callculation found"
+    Capture Created Data    wage_results   ${r}
 
 I complete the wages calculation for the employee
     ${r}=  Complete Wage Calculation   factory=${factory}  setup=${result}   end_date=${wage_period_end_date}   start_date=${start_date}
@@ -68,6 +73,7 @@ I complete the wages calculation for the employee
     ${r1}=  Get Wage Calculation Details   factory=${factory}   calculation_id=${event_result}[periods_processed][0][wageCalculationId]
     Log Dictionary  ${r1}
     Set Suite Variable  ${wage_result}  ${r1}
+    Capture Created Data    wage_results   ${r1}
 
 I finalize the wage calculation again
     ${r}=  Complete Wage Calculation   factory=${factory}
@@ -78,6 +84,7 @@ I finalize the wage calculation again
     ${r1}=  Get Wage Calculation Details  factory=${factory}   calculation_id=${event_result}[periods_processed][0][wageCalculationId]
     Log Dictionary  ${r1}
     Set Suite Variable  ${wage_result}  ${r1}
+    Capture Created Data    new_wage_results   ${r1}
 
 The wage calculation is done
     Should Not Be Empty   ${result}[wage_validation]
@@ -86,3 +93,8 @@ The wage calculation is done
     Set Suite Variable   ${event_result}   ${r}
     Log List   ${event_result}
     Log Dictionary   ${event_result}[1]
+
+I filter the WageCalculationCalculated events for the last wage calculation on date ${wage_period_end_date}
+    ${filtered_events}=  Filter Last Wage Calculation  events=${events}   wage_period_end_date=${wage_period_end_date}
+    Log List  ${filtered_events}
+    Set Suite Variable  ${event_result}  ${filtered_events}

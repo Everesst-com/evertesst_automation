@@ -9,7 +9,6 @@ Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
 Library    libraries/wage-document.py
 Library    resources/utils/json_helpers.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}

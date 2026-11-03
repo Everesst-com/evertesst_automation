@@ -110,21 +110,24 @@ class MyResultVisitor(ResultVisitor):
         """Get all cases"""
         return self.test_cases
 
-    def format_timedelta(self, td: timedelta):
-        """Formats the time delta"""
-        seconds = int(td.total_seconds())
-        if seconds > 0:
-            secs_in_a_day = 86400
-            secs_in_a_hour = 3600
-            secs_in_a_min = 60
+    def format_timedelta(self, td: timedelta) -> str:
+        """Format as TestRail expects, e.g. '45s', '5m 3s', '1h 2m 10s'.
 
-            days, seconds = divmod(seconds, secs_in_a_day)
-            hours, seconds = divmod(seconds, secs_in_a_hour)
-            minutes, seconds = divmod(seconds, secs_in_a_min)
-            time_fmt = f"{days}d {hours:02d}h {minutes:02d}m {seconds:02d}s"
-            return time_fmt
+        Days are folded into hours. Anything under a second is reported as
+        '1s' so the value is never empty (TestRail ignores or rejects zero).
+        """
+        total = max(int(round(td.total_seconds())), 1)
+        hours, remainder = divmod(total, 3600)
+        minutes, seconds = divmod(remainder, 60)
 
-        return "0s"
+        parts = []
+        if hours:
+            parts.append(f"{hours}h")
+        if minutes:
+            parts.append(f"{minutes}m")
+        if seconds:
+            parts.append(f"{seconds}s")
+        return " ".join(parts)
 
 RESULTS_SUITE_ID = 31
 UI_RESULTS_SUITE_ID = 37
