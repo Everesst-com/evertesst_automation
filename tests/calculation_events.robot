@@ -277,13 +277,13 @@ I change the basic wage of the agreement
 
 The invalid wage result should contain the calculationTimestamp
     Log Dictionary  ${events}[0][payload]
-    Should Not Be Empty  ${events}[0][payload][calculationTimestamp]
-    Log  ${events}[0][payload][calculationTimestamp]
+    Should Not Be Empty  ${events}[0][payload][wageCalculationTimestamp]
+    Log  ${events}[0][payload][wageCalculationTimestamp]
 
 The Wage event should contain the calculationTimestamp
     Log Dictionary  ${events}[0][payload]
-    Should Not Be Empty  ${events}[0][payload][calculationTimestamp]
-    Log  ${events}[0][payload][calculationTimestamp]
+    Should Not Be Empty  ${events}[0][payload][wageCalculationTimestamp]
+    Log  ${events}[0][payload][wageCalculationTimestamp]
 
 The events contains data for the agreement type ${agreement_type}
     ${result}=  Check Wages Calculation Event For Agreement Type   events=${events}   agreement_type=${agreement_type}

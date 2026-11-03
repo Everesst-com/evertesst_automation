@@ -337,6 +337,6 @@ The pulsar ${event} event should contain data for the employee
 
 The Wage event should contain the calculationTimestamp
     Log Dictionary  ${event_data}
-    Should Not Be Empty  ${event_data}[calculationTimestamp]
+    Should Not Be Empty  ${event_data}[wageCalculationTimestamp]
     Should Not Be Empty  ${event_data}[agreementType]
     Should Be Equal  ${event_data}[companyEssReference]  ${result}[company][company_ess_reference]  msg="The message is not for the correct company"

@@ -681,7 +681,8 @@ async def set_stock_options(client,
             "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
             "stockOptions": [{
                 "calculationDate": calculationDate, "value": value,
-                "taxWithholdingAtSource": taxWithholdingAtSource, "valuatedPercentage": valuatedPercentage
+                "taxWithholdingAtSource": taxWithholdingAtSource, "valuatedPercentage": valuatedPercentage,
+                "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
             }]
         }
         ]
