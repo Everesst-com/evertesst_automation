@@ -26,8 +26,8 @@ Verify that all the public events are generated for a basic white collar employe
     [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6003  WhiteCollar   PublicEvents  Regression  Pulsar
     Given I create a company, an employee and a white collar contract for that employee
+    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And The CompanyOnboardingApprovedPublicEvent payload should contain the field companyId
-    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar ContractValidatedPublicEvent events should contain data for the company
     And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company
     And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company

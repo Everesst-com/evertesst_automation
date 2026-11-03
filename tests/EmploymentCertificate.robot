@@ -22,7 +22,7 @@ Finalize a structural agreement with an end date until the end of the period
     Then All periods until the agreement end date are finalized
     And The pulsar EmploymentCertificateCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The EmploymentCertificateCreatedPublicEvent payload should contain the fields personId, companyId, agreementId, personEssReference, agreementEssReference, companyEssReference
-    And The EmploymentCertificateCreatedPublicEvent payload should not contain the field essReference 
+    And The EmploymentCertificateCreatedPublicEvent payload should not contain the field essReference
     And The EmploymentCertificateCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
 
 
@@ -49,11 +49,3 @@ I have a structural agreement with an end date
 All periods until the agreement end date are finalized
     ${periods}=  Get Length  ${wage_result}[periods_processed]
     Should Be Equal As Integers  ${periods}  3  msg=Expected 3 finalized periods up to ${wage_period_end_date}
-
-The employment certificate contains the agreement period
-    ${employment}=  Set Variable  ${events}[0][payload][employmentInformation]
-    Log Dictionary  ${employment}
-    Should Be Equal  ${employment}[essReference]  ${result}[agreement][agreement_ess_reference]
-    Should Be Equal  ${employment}[startDate]  ${start_date}
-    Should Be Equal  ${employment}[endDate]  ${wage_period_end_date}  msg=Certificate end date should be the agreement end date
-    Should Be Equal  ${employment}[natureOfWork]  WHITE_COLLAR
