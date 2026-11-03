@@ -3,12 +3,19 @@ class service:
     class v1:
         class superseded:
             @staticmethod
-            async def post(client, data=None) -> dict:
+            async def post(client, start_character, data=None) -> dict:
                 """
                 POST /v1/superseded
+                Query params: startCharacter (required)
                 """
                 url = service.BASE_PATH + '/v1/superseded'
-                query_params = None
+                query_params = {
+                    'startCharacter': start_character,
+                }
+                # Remove optional query params with None
+                query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                if start_character is None:
+                    raise ValueError('Query parameter "startCharacter" is required')
                 return await client.request(
                     'POST', url, json=data, params=query_params,
                 )

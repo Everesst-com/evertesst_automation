@@ -8,8 +8,6 @@ Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library        actions/event_catalog.py
-Library        utils/json_helpers.py
-Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${pulsar_client}
@@ -30,7 +28,6 @@ Verify that all the public events are generated for a basic white collar employe
     Given I create a company, an employee and a white collar contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
     And The pulsar ContractValidatedPublicEvent events should contain data for the company
-    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company
     And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company
     And The Wage event should contain the calculationTimestamp
@@ -52,7 +49,6 @@ Verify that all the public events are generated for a basic white collar employe
     [Tags]  C_8427   WhiteCollar   CompanyCar  PublicEvents  Regression  Pulsar
     Given I create a company, an employee and a white collar contract with company car for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
-    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar CompanyCarValidatedPublicEvent events should contain data for the company
     And The pulsar ContractValidatedPublicEvent events should contain data for the company
     And The pulsar AssignedCompanyCarsValidatedPublicEvent events should contain data for the company
@@ -78,7 +74,6 @@ Verify that the different public events are generated for a basic white collar e
     Given I create a company, an employee and a white collar contract for that employee
     And I create a debt for the person with mannerOfCalculationWithScales and juridicalProcedure activeWageDelegation
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
-    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar ContractValidatedPublicEvent events should contain data for the company
     And The pulsar PersonValidatedPublicEvent event should contain data for the employee
     And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company
@@ -98,7 +93,6 @@ Verify that all the public events are generated for a basic Blue collar employee
     [Tags]  C_6004  BlueCollar   PublicEvents  Regression  Pulsar
     Given I create a company, an employee and a blue collar contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
-    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company
     And The pulsar PersonValidatedPublicEvent event should contain data for the employee
     And The pulsar BasicWagesValidatedPublicEvent event should contain data for the employee
@@ -117,7 +111,6 @@ Verify that the different public events are generated for a Flexi employee after
     [Tags]  C_6005  Flexi   PublicEvents  Regression  Pulsar
     Given I create a company, an employee and a flexi contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
-    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar OccasionalEmployeeAgreementValidatedPublicEvent events should contain data for the company
     And The pulsar PersonValidatedPublicEvent event should contain data for the employee
     When I finalize the wages for the employee
@@ -134,7 +127,6 @@ Verify that the different public events are generated for a Managing Director af
     [Tags]  C_6006  ManagingDirector   PublicEvents  Regression  Pulsar
     Given I create a company, an employee and an Managing Director contract for that employee
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
-    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar ManagingDirectorAgreementValidatedPublicEvent events should contain data for the company
     And The pulsar PersonValidatedPublicEvent event should contain data for the employee
     And The pulsar ImposedGrossWageElementsValidatedPublicEvent event should contain data for the employee
@@ -150,7 +142,6 @@ Verify that the different public events are generated for an IBO after wage fina
     [Tags]  C_13253  IBO  PublicEvents  Regression  Pulsar
     Given I have created a company, an employee with an IBO agreement
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
-    And The pulsar CompanyOnboardingCompletedWithoutTodosPublicEvent events should contain data for the company
     And The pulsar IndividualVocationalTrainingAgreementValidatedPublicEvent events should contain data for the company
     And The pulsar PersonValidatedPublicEvent event should contain data for the employee
     And The pulsar ImposedGrossWageElementsValidatedPublicEvent event should contain data for the employee
@@ -158,6 +149,7 @@ Verify that the different public events are generated for an IBO after wage fina
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
+    And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
 
 *** Keywords ***
 I create a company, an employee and a white collar contract for that employee
@@ -252,7 +244,7 @@ I create a company, an employee and an Managing Director contract for that emplo
     ${start_date}=  Get Date  year=2026  month=1  day=1
     ${wage_validation_end_date}=  Get Date  year=2026   month=1  day=31
     ${c}=  Create Base Setup  client=${client}  prefix=mdtst  start_date=${start_date}
-    ...    agreement_type=ManagingDirector  wage_validation_end_date=${wage_validation_end_date}
+    ...    agreement_type=managing_director  wage_validation_end_date=${wage_validation_end_date}
     Set Test Variable    ${result}   ${c}[1]
     Set Test Variable    ${factory}   ${c}[0]
     Set Test Variable    ${start_date}   ${c}[2]

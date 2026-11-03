@@ -11,7 +11,7 @@ Test Teardown    Test evidence  ${TEST_NAME}
 ${ENV}
 
 *** Test Cases ***
-Verify that OPERATOR can view Wage concept "basisloon"
+Verify that OPERATOR can view Wage concept basisloon
     [Tags]  UI  C_7800
     Given Login as Role    ${ENV}    OPERATOR
     When I navigate to the wage concept overview
@@ -32,7 +32,7 @@ Verify that OPERATOR can change Wage concepts on Joint Committee level
     And Wage concept search results should be visible
     Then I adjust the bicycle allowance
 
-Verify that CONFIGURATOR can view Wage concept "basisloon"
+Verify that CONFIGURATOR can view Wage concept basisloon
     [Tags]  UI  C_7799
     Given Login as Role    ${ENV}    CONFIGURATOR
     When I navigate to the wage concept overview
@@ -53,7 +53,7 @@ Verify that CONFIGURATOR can change Wage concepts on Joint Committee level
     And Wage concept search results should be visible
     Then I adjust the bicycle allowance
 
-Verify that PAYROLL_OFFICER can view Wage concept "basisloon"
+Verify that PAYROLL_OFFICER can view Wage concept basisloon
     [Tags]  UI  C_7798
     Given Login as Role    ${ENV}    PAYROLL_OFFICER
     When I navigate to the wage concept overview
@@ -83,7 +83,7 @@ I navigate to the wage concept overview
 
 Wage concept search results should be visible
     Wait For Elements State    [data-testid="wage-concept-search-results-header"]    visible
-    Scroll To Element  data-testid="wage-concept-search-results-header"
+    Scroll To Element  [data-testid="wage-concept-search-results-header"]
 
 I adjust the bicycle allowance
     Click    [data-testid="wage-concept-edit-deviate-button"]

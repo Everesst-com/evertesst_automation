@@ -60,6 +60,7 @@ class CompanyV2:
         self.employer_target_group_deduction_rights = None
         self.person_onboarding_id = None
         self.service_group = None
+        self.company_number = None
 
     def with_global_attributes(
             self,
@@ -236,7 +237,7 @@ class CompanyV2:
             )
             self.company_id = response.body.get("companyId") if response.body else None
             return self
-
+        self.company_number = self.faker.company_number()
         body = {
             "address": {
                 "city": self.faker.city(),
@@ -248,7 +249,7 @@ class CompanyV2:
             "essReference": self.company_ess_reference,
             "paymentReference": f"PAY-{self.company_ess_reference}"[:13],
             "name": self.company_ess_reference,
-            "companyNumber": self.faker.company_number(),
+            "companyNumber": self.company_number,
             "officialLanguage": "DUTCH",
             "fiscalInformation": {
                 "fiscalReference": self.company_ess_reference,
@@ -621,9 +622,23 @@ class CompanyV2:
         except httpx.HTTPError:
             return False
 
+    async def _initialize_target_group_deduction_rights(self) -> Dict:
+        """Initialize target group deduction rights."""
+        quarter = self.determine_quarter(self.start_date)
+        body = {
+            "quarter": quarter,
+            "essReference": self.company_ess_reference
+        }
+        response = await self.contributions_deductions_service.v1.employer_target_group_deduction_rights.post(self.client, body)
+        if self.validate_responses and response.status != 204:
+            raise ExecutionException(f"Failed to initialize target group deduction rights. Status: {response.status}, Body: {response.body}")
+        return response.body
+
     async def create_employer_target_group_deduction_rights(self) -> "CompanyV2":
         """Create employer target group deduction rights."""
         quarter = self.determine_quarter(self.start_date)
+        if await self._check_target_group_deduction_rights_exist(quarter):
+            await self._initialize_target_group_deduction_rights()
 
         body = {
             "quarter": quarter,
@@ -669,6 +684,7 @@ class CompanyV2:
 
         return {
             "onboarding_id": self.onboarding_id,
+            "company_number": self.company_number,
             "company_id": self.company_id,
             "contract_data": self.contract_data,
             "company_ess_reference": self.company_ess_reference,
@@ -693,6 +709,7 @@ class CompanyV2:
             contract = await self.get_contract_of_company(response.body.get("companyId"))
             return {
                 "onboarding_id": response.body.get("onboardingId"),
+                "company_number": response.body.get("companyNumber"),
                 "company_id": response.body.get("companyId"),
                 "contract_data": response.body.get("contractData"),
                 "company_ess_reference": response.body.get("essReference"),

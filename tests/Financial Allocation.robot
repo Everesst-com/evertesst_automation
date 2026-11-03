@@ -8,7 +8,6 @@ Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library        libraries/financial-allocation-service.py
-Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 Library        JSONLibrary
 
 *** Variables ***
@@ -25,7 +24,7 @@ ${allocation_result}
 *** Test Cases ***
 Verify that the financial allocation is happening for a managing director with stock options and 1 cost centre
     [Documentation]  Checking that the financial allocation for a managing director
-    [Tags]  C_5871  FAS  StockOptions  ManagingDirector
+    [Tags]  C_5871  FAS  StockOptions  ManagingDirector  Pulsar
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add stock options to the contract for the amount of 1000
     When I add a cost allocation for the contract with 1 cost centre
@@ -35,7 +34,7 @@ Verify that the financial allocation is happening for a managing director with s
 
 Verify that the financial allocation is happening for a managing director with stock options and 2 cost centres
     [Documentation]  Checking that the financial allocation for a managing director with 2 cost centres
-    [Tags]  C_5872  FAS  StockOptions  ManagingDirector
+    [Tags]  C_5872  FAS  StockOptions  ManagingDirector  Pulsar
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add stock options to the contract for the amount of 1000
     When I add a cost allocation for the contract and 2 cost centres
@@ -45,7 +44,7 @@ Verify that the financial allocation is happening for a managing director with s
 
 Verify that the financial allocation is happening for a managing director with a reimbursement and 1 cost centre
     [Documentation]  Checking that the financial allocation for a managing director with a reimbursement and 1 cost centre
-    [Tags]  C_5873  FAS  Reimbursement  ManagingDirector
+    [Tags]  C_5873  FAS  Reimbursement  ManagingDirector  Pulsar
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add a reimbursement to the contract for the amount of 500
     When I add a cost allocation for the contract with 1 cost centre
@@ -55,7 +54,7 @@ Verify that the financial allocation is happening for a managing director with a
 
 Verify that the financial allocation is happening for a managing director with a reimbursement and 2 cost centres
     [Documentation]  Checking that the financial allocation for a managing director with a reimbursement and 2 cost centres
-    [Tags]  C_5874  FAS  Reimbursement  ManagingDirector
+    [Tags]  C_5874  FAS  Reimbursement  ManagingDirector  Pulsar
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add a reimbursement to the contract for the amount of 500
     When I add a cost allocation for the contract and 2 cost centres
@@ -65,7 +64,7 @@ Verify that the financial allocation is happening for a managing director with a
 
 Verify that the financial allocation calculation is correct for a managing director with stock options, a reimbursement and 2 cost centres
     [Documentation]  Checking that the financial allocation calculation is correct for a managing director with stock options, a reimbursement and 2 cost centres
-    [Tags]  C_6487  FAS  StockOptions  Reimbursement  ManagingDirector  Regression
+    [Tags]  C_6487  FAS  StockOptions  Reimbursement  ManagingDirector  Regression  Pulsar
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500
@@ -76,7 +75,7 @@ Verify that the financial allocation calculation is correct for a managing direc
 
 Verify that the financial allocation is happening for a managing director with a company car and 1 cost centre
     [Documentation]  Checking that the financial allocation for a managing director with a company car and 1 cost centre
-    [Tags]  C_6379  FAS  CompanyCar  ManagingDirector
+    [Tags]  C_6379  FAS  CompanyCar  ManagingDirector  Pulsar
     Given I create a company, an employee and an Managing Director contract for that employee and I add a company car to the contract
     When I add a cost allocation for the contract with 1 cost centre
     And I complete the wages calculation for the employee
@@ -85,7 +84,7 @@ Verify that the financial allocation is happening for a managing director with a
 
 Verify that the financial allocation data is correct when I change the stock options and the reimbursement after finalization and finalize again
     [Documentation]  Checking that the calculation results in the financial allocation event are correct after changing the stock options and reimbursement and finalizing again
-    [Tags]  C_6486  FAS  Correction  ManagingDirector  Regression
+    [Tags]  C_6486  FAS  Correction  ManagingDirector  Regression  Pulsar
     Given I create a company, an employee and an Managing Director contract for that employee
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500
@@ -101,7 +100,7 @@ Verify that the financial allocation data is correct when I change the stock opt
 
 Verify that the financial allocation is happening for a structural agreement with 1 cost centre
     [Documentation]  Checking that the financial allocation for a structural agreement with 1 cost centre
-    [Tags]  C_9178  FAS  WhiteCollar
+    [Tags]  C_9178  FAS  WhiteCollar  Pulsar
     Given I create a company, an employee with a structural agreement
     When I add a cost allocation for the contract with 1 cost centre
     And I complete the wages calculation for the employee
@@ -110,7 +109,7 @@ Verify that the financial allocation is happening for a structural agreement wit
 
 Verify that the financial allocation is happening for a structural agreement with 2 cost centres
     [Documentation]  Checking that the financial allocation for a structural agreement with 2 cost centres
-    [Tags]  C_9179  FAS  WhiteCollar  Regression
+    [Tags]  C_9179  FAS  WhiteCollar  Regression  Pulsar
     Given I create a company, an employee with a structural agreement
     When I add a cost allocation for the contract and 2 cost centres
     And I add stock options to the contract for the amount of 1000
@@ -120,7 +119,7 @@ Verify that the financial allocation is happening for a structural agreement wit
     And The event should contain the correct allocation
 
 Verify that the financial allocation is happening for a structural agreement with change in work-times
-    [Tags]  C_12399  FAS  WhiteCollar  WorktimeChange
+    [Tags]  C_12399  FAS  WhiteCollar  WorktimeChange  Pulsar
     Given I create a company, an employee with a structural agreement
     When I add a cost allocation for the contract and 2 cost centres
     And I add the Full-time credit leave to the agreement
@@ -130,7 +129,7 @@ Verify that the financial allocation is happening for a structural agreement wit
 
 Verify that the financial allocation is happening for a structural agreement with a company car, stock options, reimbursement and 2 cost centres
     [Documentation]  Checking that the financial allocation for a structural agreement with a company car, stock options, reimbursement and 2 cost centres
-    [Tags]  C_10456  FAS  WhiteCollar  Regression  CompanyCar
+    [Tags]  C_10456  FAS  WhiteCollar  Regression  CompanyCar  Pulsar
     Given I create a company, an employee with a structural agreement and a company car
     When I add a cost allocation for the contract and 2 cost centres
     And I add stock options to the contract for the amount of 1000
@@ -145,7 +144,7 @@ Verify that the financial allocation is happening for a structural agreement wit
 
 Verify that the financial allocation for a structural agreement is correct when I change the stock options and the reimbursement after finalization and finalize again
     [Documentation]  Checking that the calculation results in the financial allocation event are correct after changing the stock options and reimbursement and finalizing again
-    [Tags]  C_12201  FAS  Correction  WhiteCollar  Regression
+    [Tags]  C_12201  FAS  Correction  WhiteCollar  Regression  Pulsar
     Given I create a company, an employee with a structural agreement
     And I add a cost allocation for the contract and 2 cost centres
     And I add stock options to the contract for the amount of 1000
@@ -158,9 +157,10 @@ Verify that the financial allocation for a structural agreement is correct when 
     And I finalize the wage calculation again
     And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
+
 Verify that when I enable the IPA for a company with 1 cost centre the correct events are emitted
     [Documentation]  Checking that when I enable the IPA for a company the correct events are emitted
-    [Tags]  C_7214  FAS  IPA  WhiteCollar  Regression
+    [Tags]  C_7214  FAS  IPA  WhiteCollar  Regression  Pulsar
     Given I create a company, an employee with a structural agreement
     And I enable the IPA for the company
     And I add a cost allocation for the contract with 1 cost centre
@@ -170,7 +170,7 @@ Verify that when I enable the IPA for a company with 1 cost centre the correct e
 
 Verify that when I enable the IPA for a company with 2 cost centre the correct events are emitted
     [Documentation]  Checking that when I enable the IPA for a company the correct events are emitted
-    [Tags]  C_7215  FAS  IPA  WhiteCollar  Regression
+    [Tags]  C_7215  FAS  IPA  WhiteCollar  Regression  Pulsar
     Given I create a company, an employee with a structural agreement
     And I enable the IPA for the company
     And I add a cost allocation for the contract and 2 cost centres
@@ -180,7 +180,7 @@ Verify that when I enable the IPA for a company with 2 cost centre the correct e
 
 Verify that the financial allocation is happening for a Flexi agreement with 2 cost centres
     [Documentation]  Checking that the financial allocation for a flexi agreement with 2 cost centres
-    [Tags]  C_9180  FAS  Flexi  Regression
+    [Tags]  C_9180  FAS  Flexi  Regression  Pulsar
     Given I have created a company, an employee and a flexi agreement
     When I add a cost allocation for the contract and 2 cost centres
     And I complete the wages calculation for the employee
@@ -188,6 +188,34 @@ Verify that the financial allocation is happening for a Flexi agreement with 2 c
     And The event should contain the correct allocation
     And The pulsar EmployerSocialSecurityAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The Employer Social Security Allocation event contains the correct allocation
+
+Verify that the financial allocation is happening for a Flexi agreement with Reimbursement and Stockoptions with 2 cost centres
+    [Documentation]  Checking that the financial allocation for a flexi agreement 
+    ...    with Reimbursement and Stockoptions with 2 cost centres
+    [Tags]  C_14873  FAS  Flexi  Regression  StockOptions  Reimbursement  Pulsar
+    Given I have created a company, an employee and a flexi agreement
+    And I add a reimbursement to the contract for the amount of 500
+    And I add stock options to the contract for the amount of 1000
+    And I add a cost allocation for the contract and 2 cost centres
+    And I complete the wages calculation for the employee
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+    When I add stock options to the contract for the amount of 500
+    And I add a reimbursement to the contract for the amount of 1000
+    And I finalize the wage calculation again
+    And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+
+Verify that the financial allocation is happening for a Flexi agreement with group insurance contributions with 2 cost centres
+    [Documentation]  Checking that the financial allocation for a flexi agreement with group insurance contributions with 2 cost centres
+    [Tags]  C_14874  FAS  Flexi  GroupInsuranceContributions  Pulsar
+    Given I have created a company, an employee and a flexi agreement
+    And I add a cost allocation for the contract and 2 cost centres
+    And I create a group insurance contribution for the company for the amount of 1000
+    And I complete the wages calculation for the employee
+    Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
+    And The event should contain the correct allocation
+    And The pulsar GroupInsuranceContributionAllocationDeltaCalculatedPublicEvent events should contain data for the company
 
 *** Keywords ***
 I create a company, an employee and an Managing Director contract for that employee
@@ -203,6 +231,7 @@ I create a company, an employee and an Managing Director contract for that emplo
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
+    Capture Created Data    initial_wage_results   ${result}[wage_validation]
     Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I create a company, an employee and an Managing Director contract for that employee and I add a company car to the contract
@@ -221,6 +250,7 @@ I create a company, an employee and an Managing Director contract for that emplo
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
+    Capture Created Data    initial_wage_results   ${result}[wage_validation]
     Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I create a company, an employee with a structural agreement
@@ -236,6 +266,7 @@ I create a company, an employee with a structural agreement
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
+    Capture Created Data    initial_wage_results   ${result}[wage_validation]
     Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I create a company, an employee with a structural agreement and a company car
@@ -253,6 +284,7 @@ I create a company, an employee with a structural agreement and a company car
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
+    Capture Created Data    initial_wage_results   ${result}[wage_validation]
     Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I have created a company, an employee and a flexi agreement
@@ -271,6 +303,7 @@ I have created a company, an employee and a flexi agreement
     Capture Created Data    company   ${result}[company]
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
+    Capture Created Data    initial_wage_results   ${result}[wage_validation]
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
@@ -289,6 +322,16 @@ I add a reimbursement to the contract for the amount of ${value}
     ...    reimbursement_code=510   amount=${value}  start_date=${start_date}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}   msg='Failed to create reimbursement'
+
+I create a group insurance contribution for the company for the amount of ${amount}
+    ${year}=  test_helpers.Convert To Datetime  ${start_date}
+    ${r}=  Create Group Insurance
+    ...    client=${client}  
+    ...    setup=${result}
+    ...    start_date=${start_date}
+    ...    amount=${amount}
+    ...    accounting_organisation=210
+    Should Be Equal As Integers  ${r.status}   204   msg='Failed to create group insurance contribution'
 
 I add a cost allocation for the contract with 1 cost centre
     ${cost_centre}=  Create Allocation   allocation_key=BlueColor   cost_center=A   fraction=1
@@ -315,8 +358,10 @@ The pulsar ${event} events should contain data for the company
     Log List  ${events}
     IF  ${length} == 1
         Set Test Variable    ${event_result}  ${events}[0]
+        Capture Created Data  event_result_1  ${event_result}[payload]
     ELSE
         Set Test Variable    ${event_result}  ${events}[1]
+        Capture Created Data  event_result_2  ${event_result}[payload]
     END
 
 The pulsar ${event} events should contain data for the agreement
@@ -332,8 +377,10 @@ The pulsar ${event} events should contain data for the agreement
     Log List  ${events}
     IF  ${length} == 1
         Set Test Variable    ${event_result}  ${events}[0]
+        Capture Created Data  event_result_1  ${event_result}[payload]
     ELSE
         Set Test Variable    ${event_result}  ${events}[1]
+        Capture Created Data  event_result_2  ${event_result}[payload]
     END
 
 The event should contain the correct allocation

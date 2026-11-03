@@ -2,7 +2,6 @@
 Documentation    Testing for the WECH003 and WECH006 are triggered correctly in ASR.
 Resource       resources/wages.resource
 Library        resources/test_helpers_asr.py
-Library        ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${client}
@@ -33,6 +32,16 @@ Verify that the WECH003 is not triggered when there is a previous IPT period exi
     Then I finalize the wages for the employee
     And The Social risk declaration should not contain the WECH003
 
+Verify that the WECH006 and 006 are triggered correctly for a person with a sales representative flag set to true
+    [Documentation]  This test will test if when a person has the sales representative flag set to true the WECH003 and WECH006 is triggered with the sub risk SUB_RISK_001
+    [Tags]  C_14853  ASR   WECH003   WECH006   WhiteCollar   ProgressiveWorkResumption   Regression   salesRepresentative
+    Given I have created a company, an employee and an agreement and sales representative flag set to true
+    When I gave the person a guaranteed income
+    And I recalculate the wage
+    And The wage calculation should have a change in working hours
+    Then I finalize the wages for the employee
+    And The Social risk declaration should contain both WECH003 and WECH006 with the sub risk SUB_RISK_001
+
 *** Keywords ***
 I have a company, a contract and an agreement in place
     ${start_date}=  test_helpers.Get Date    months=-6   day=1
@@ -54,6 +63,29 @@ I have a company, a contract and an agreement in place
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty  ${result}[wage_validation][results][0]
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
+
+I have created a company, an employee and an agreement and sales representative flag set to true
+    ${start_date}=  test_helpers.Get Date    months=-6   day=1
+    ${initial_wage_period_end_date}=  test_helpers.Get Date    months=2   day=31
+    ${wage_period_end_date}=  test_helpers.Get Date    months=-5   day=31
+    ${c}=  Create Base Setup
+    ...    client=${client}
+    ...    prefix=ztst
+    ...    sales_representative=True
+    ...    start_date=${start_date}
+    ...    end_date=${EMPTY}
+    ...    wage_validation_end_date=${initial_wage_period_end_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}  ${c}[2]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
     Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
 
 I have a company, a contract and an agreement in place with a previous contract start date
@@ -110,14 +142,14 @@ The wage calculation should have a change in working hours
     FOR  ${result}  IN  @{wage_results}
         Log Dictionary  ${result}
         ${wage_details}=  Get Wage Calculation Details  factory=${factory}  calculation_id=${result}[wageCalculationId]
-        ${wage_element}=  Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
+        ${wage_element}=  json_helpers.Find Object By Key Value   obj=${wage_details}  target_key=wageCode   target_value=0100
         Log Dictionary  ${wage_element}
         ${wage_element_details}=  Get Wage Element Details   factory=${factory}  calculation_id=${result}[wageCalculationId]   element_id=${wage_element}[wageResultElementId]
         Log Dictionary  ${wage_element_details}
-        ${employmentFraction}=  Find Object By Key Value  obj=${wage_element_details}  target_key=identifier  target_value=employmentFraction
+        ${employmentFraction}=  json_helpers.Find Object By Key Value  obj=${wage_element_details}  target_key=identifier  target_value=employmentFraction
         Log Dictionary  ${employmentFraction}
         Should Contain  ${employmentFraction}[value]  24/40  msg=The employment fraction should be 24/40
-        ${worktimeFraction}=  Find Object By Key Value  obj=${wage_element_details}  target_key=identifier  target_value=worktimeFraction
+        ${worktimeFraction}=  json_helpers.Find Object By Key Value  obj=${wage_element_details}  target_key=identifier  target_value=worktimeFraction
         Log Dictionary  ${worktimeFraction}
         Should Contain  ${worktimeFraction}[value]  ${work_info}[work_hours]/${work_info}[work_hours]   
         ...    msg=The worktime fraction should be ${work_info}[work_hours]/${work_info}[work_hours]
@@ -133,10 +165,11 @@ The Social risk declaration should contain both WECH003 and WECH006 with the sub
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
     Log Dictionary  ${event}
-    ${WECH003}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH003
+    Capture Created Data    ASR_Result   ${event}
+    ${WECH003}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH003
     Should Not Be Empty  ${WECH003}
     Should Contain  ${WECH003}[subRisks][0]  ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH003 event
-    ${WECH006}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH006
+    ${WECH006}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH006
     Should Not Be Empty  ${WECH006}
     Should Contain  ${WECH006}[subRisks][0]  ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH006 event
 
@@ -150,7 +183,7 @@ The Social risk declaration should not contain the WECH003
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
     Log Dictionary  ${event}
-    ${WECH003}=  Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH003
+    ${WECH003}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH003
     ${length}=  Get Length  ${WECH003}
     Should Be True  ${length}==0   msg="The ASR still contains the WECH003"
 

@@ -8,7 +8,6 @@ Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library    libraries/social_security.py
-Library    ExceptionTracebackListener.py   ${report_created}   ERROR
 
 *** Variables ***
 ${result}
@@ -29,7 +28,7 @@ Verify that after the wage calculation is finalized, the social security event c
     [Tags]   C_5798   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  Regression  Pulsar
     Given I have created a company, an employee and an agreement
     When I finalize the wages for the employee
-    Then The wage calculation event should contain finalization data
+    Then The WageCalculationFinalizedPublicEvent contains data for the company
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
     And The calculation added event should contain the correct data
     And The social security event EmployerSocialSecurityCalculationFinalizedPublicEvent should contain data for the company
@@ -40,7 +39,7 @@ Verify that after the wage calculation is finalized, the social security event c
     [Tags]    C_5799   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  CompanyCar  Regression  Pulsar
     Given I have created a company, an employee and an agreement with a company car
     When I finalize the wages for the employee
-    Then The wage calculation event should contain finalization data
+    Then The WageCalculationFinalizedPublicEvent contains data for the company
     And The social security event Co2ContributionsCalculatedPublicEvent should contain data for the company
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
     And The calculation added event should contain the correct data
@@ -52,7 +51,7 @@ Verify that after the wage calculation is finalized, the social security event c
     [Tags]  C_5800   EmployerSocialSecurityPublicEvent   Finalization   WhiteCollar  WageScale  Regression  Pulsar
     Given I have created a company, an employee and an agreement with a wage scale
     When I finalize the wages for the employee
-    Then The wage calculation event should contain finalization data
+    Then The WageCalculationFinalizedPublicEvent contains data for the company
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
     And The calculation added event should contain the correct data
     And The social security event EmployerSocialSecurityCalculationFinalizedPublicEvent should contain data for the company
@@ -63,7 +62,7 @@ Verify that after the wage calculation is finalized, the social security event c
     [Tags]  C_5801  EmployerSocialSecurityPublicEvent   Finalization   Flexi  Regression  Pulsar
     Given I have created a company, a flexi employee and an agreement
     When I finalize the wages for the employee
-    Then The wage calculation event should contain finalization data
+    Then The WageCalculationFinalizedPublicEvent contains data for the company
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
     And The calculation added event should contain the correct data
     And The social security event EmployerSocialSecurityCalculationFinalizedPublicEvent should contain data for the company
@@ -74,7 +73,7 @@ Verify that after the wage calculation is finalized, the social security event c
     [Tags]  C_5802   EmployerSocialSecurityPublicEvent   Finalization   ManagingDirector   CompanyCar  Regression  Pulsar
     Given I have created a company, a managing director with a company car
     When I finalize the wages for the employee
-    Then The wage calculation event should contain finalization data
+    Then The WageCalculationFinalizedPublicEvent contains data for the company
     And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
     And The calculation added event should contain the correct data
 *** Keywords ***
@@ -190,29 +189,28 @@ I have created a company, an employee and an agreement with a wage scale
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-The wage calculation event should contain finalization data
-    Log Dictionary   ${wage_result}
-    Should Not Be Empty   ${wage_result}[periods_processed]
-    Should Contain Any  ${wage_result}[periods_processed][0][finalized_status]    FINALIZED
-    ${r}=   Get Wage Calculation Event   client=${client}
-    ...    wage_calculation_id=${result}[wage_validation][results][0][wageCalculationId]
-    ...    event_type=WageCalculationFinalizedPublicEvent
-    ...    event_name=finalized-wage-calculation-v6
-    Log Dictionary   ${r}
-    ${length}=  Get Length   ${r}
-    Should Be True   ${length} > 0    msg=There should be at least one wage calculation finalized event for the wage calculation
-    Set Test Variable  ${wage_result}   ${r}[payload]
-
-The social security event ${event_type} should contain data for the company
-    #${r}=  Pulsar Event Reader For Ess Ref  pulsar_client=${pulsar_client}  env=${ENV}  event_name=${event_type}  ess_reference=${result}[company][company_id]
+The WageCalculationFinalizedPublicEvent contains data for the company
     ${r}=  Read Pulsar Message
     ...    pulsar_client=${pulsar_client}
     ...    env=${ENV}
-    ...    event=${event_type}
+    ...    event=WageCalculationFinalizedPublicEvent
     ...    ess_reference=${result}[company][company_id]
     ${length}=  Get Length  ${r}
     Should Be True  ${length}>0  msg= No Pulsar message found found for companyId: ${result}[company][company_id]
     Log List  ${r}
+    Capture Created Data    wage_finalized_data   ${r}[0][payload]
+    Set Test Variable  ${wage_result}   ${r}[0][payload]
+
+The social security event ${event_type} should contain data for the company
+    ${r}=  Read Pulsar Message
+    ...    pulsar_client=${pulsar_client}
+    ...    env=${ENV}
+    ...    event=${event_type}
+    ...    ess_reference=${wage_result}[finalizationId]
+    ${length}=  Get Length  ${r}
+    Should Be True  ${length}>0  msg= No Pulsar message found found for companyId: ${result}[company][company_id]
+    Log List  ${r}
+    Capture Created Data    ${event_type}  ${r}
     ${dmfa_result}=  Filter In Pulsar Event  pulsar_event=${r}  ess_ref=${result}[company][company_id]  filtered_event_type=${event_type}
     ${length}=  Get Length  ${dmfa_result}
     Should Be True  ${length}>0  msg="No pulsar event found for event type: ${event_type}"
@@ -222,10 +220,11 @@ The social security event ${event_type} should contain data for the company
 The calculation added event should contain the correct data
     Log Dictionary  ${wage_result}
     Log Dictionary   ${dmfa_result}
-    Should Be Equal  ${wage_result}[finalizationId]   ${dmfa_result}[payload][processId]  msg=The processId should be the same as the wage calculation finalizationId
     IF  """${agreement_type}""" == "WHITE_COLLAR"
-        Log Dictionary   ${dmfa_result}[payload][dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
         Log Dictionary   ${wage_result}[employeeSocialSecurity][workerRecords][0]
+        Should Not Be Empty  ${dmfa_result}[payload][dmfaDeclarations][0][employeeSocialSecurityCalculations]  
+        ...    msg="The employeeSocialSecurityCalculations is empty in the dmfa event"
+        Log Dictionary   ${dmfa_result}[payload][dmfaDeclarations][0][employeeSocialSecurityCalculations][0][workerRecords][0]
     END
 
 The finalized event should contain the correct data

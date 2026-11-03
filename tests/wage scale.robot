@@ -4,8 +4,6 @@ Documentation     Tests around wages with scales
 Resource   tests/resources/pulsar.resource
 Resource   tests/resources/wages.resource
 
-Library    resources/utils/json_helpers.py
-
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 

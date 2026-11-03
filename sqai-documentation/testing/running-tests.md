@@ -68,16 +68,16 @@ OAUTH_CLIENT_SECRET=your_client_secret
 OAUTH_USERNAME=your_username
 OAUTH_PASSWORD=your_password
 
-TEST_URL=https://test.everesst.example.com
-TEST2_URL=https://test2.everesst.example.com
-TEST3_URL=https://test3.everesst.example.com
-TEST4_URL=https://test4.everesst.example.com
 TOKEN_URL=https://auth.everesst.example.com/openid-connect/token
 
 TESTRAIL_URL=https://everesst.testrail.io
 TESTRAIL_USER=your.email@example.com
 TESTRAIL_API_TOKEN=your_testrail_api_token
 ```
+
+The API base URL and SFTP username are generated from the selected environment by
+`config/config.yaml`. The default SFTP password is `everesst`; environment-specific
+values can be overridden under the matching `environments` entry.
 
 ---
 
@@ -383,7 +383,6 @@ steps:
 
   - name: Run API tests
     env:
-      TEST_URL: ${{ secrets.TEST_URL }}
       TOKEN_URL: ${{ secrets.TOKEN_URL }}
       OAUTH_CLIENT_ID: ${{ secrets.OAUTH_CLIENT_ID }}
       OAUTH_CLIENT_SECRET: ${{ secrets.OAUTH_CLIENT_SECRET }}
@@ -513,8 +512,7 @@ curl -X POST "${TOKEN_URL}" \
 python -c "
 from resources.config.loader import ConfigLoader
 import os
-# Check env vars
-print('TEST_URL:', os.getenv('TEST_URL'))
+# Check shared environment variables
 print('TOKEN_URL:', os.getenv('TOKEN_URL'))
 # Load config
 config = ConfigLoader().load('test')

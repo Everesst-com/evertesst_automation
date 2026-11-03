@@ -3,7 +3,7 @@ Suite Setup   Setup Client
 Library    resources/robot_client.py
 
 *** Variables ***
-${ENV}    test
+${ENV}    test4
 ${report_created}   0
 ${paralell}  ${False}
 ${client}

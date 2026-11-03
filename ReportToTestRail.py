@@ -1,5 +1,4 @@
 import logging
-import json
 import re
 from pathlib import Path
 from typing import List, Dict
@@ -47,33 +46,12 @@ def sanitize_filename(name: str) -> str:
     return sanitized[:150]
 
 
-def load_entities_block(entity_report_dir: Path, test_name: str) -> str:
-    """Load and format the entities block from the sidecar JSON file, if it exists."""
-    filename = sanitize_filename(test_name) + ".json"
-    json_path = entity_report_dir / filename
-    if not json_path.exists():
-        return ""
-    try:
-        payload = json.loads(json_path.read_text(encoding="utf-8"))
-        lines = ["Created Entities:"]
-        for entry in payload:
-            lines.append(f"  [{entry['label']}]")
-            formatted = json.dumps(entry["entity"], indent=4, default=str)
-            for line in formatted.splitlines():
-                lines.append(f"  {line}")
-            lines.append("")
-        return "\n".join(lines)
-    except json.JSONDecodeError as e:
-        return f"Created Entities:\n  (failed to load: {e})"
-
 class MyResultVisitor(ResultVisitor):
-    def __init__(self, entity_report_dir: Path):
+    def __init__(self):
         super().__init__()
         self.test_cases = []
-        self._entity_report_dir = entity_report_dir
 
     def visit_test(self, test: TestCase):
-        entities_block = load_entities_block(self._entity_report_dir, test.name)
         if test.status == "FAIL":
             fail_lines = []
 
@@ -82,8 +60,6 @@ class MyResultVisitor(ResultVisitor):
                     fail_lines.extend(collect_fail_details(item))
 
             message_parts = []
-            if entities_block:
-                message_parts.append(entities_block)
             if test.message:
                 message_parts.append(f"Test failure message:\n{test.message}")
             if fail_lines:
@@ -92,8 +68,6 @@ class MyResultVisitor(ResultVisitor):
             full_message = "\n\n".join(message_parts) if message_parts else "No details available"
         else:
             message_parts = []
-            if entities_block:
-                message_parts.append(entities_block)
             if test.message:
                 message_parts.append(f"Test message:\n{test.message}")
             full_message = "\n\n".join(message_parts) if message_parts else "No details available"
@@ -110,21 +84,24 @@ class MyResultVisitor(ResultVisitor):
         """Get all cases"""
         return self.test_cases
 
-    def format_timedelta(self, td: timedelta):
-        """Formats the time delta"""
-        seconds = int(td.total_seconds())
-        if seconds > 0:
-            secs_in_a_day = 86400
-            secs_in_a_hour = 3600
-            secs_in_a_min = 60
+    def format_timedelta(self, td: timedelta) -> str:
+        """Format as TestRail expects, e.g. '45s', '5m 3s', '1h 2m 10s'.
 
-            days, seconds = divmod(seconds, secs_in_a_day)
-            hours, seconds = divmod(seconds, secs_in_a_hour)
-            minutes, seconds = divmod(seconds, secs_in_a_min)
-            time_fmt = f"{days}d {hours:02d}h {minutes:02d}m {seconds:02d}s"
-            return time_fmt
+        Days are folded into hours. Anything under a second is reported as
+        '1s' so the value is never empty (TestRail ignores or rejects zero).
+        """
+        total = max(int(round(td.total_seconds())), 1)
+        hours, remainder = divmod(total, 3600)
+        minutes, seconds = divmod(remainder, 60)
 
-        return "0s"
+        parts = []
+        if hours:
+            parts.append(f"{hours}h")
+        if minutes:
+            parts.append(f"{minutes}m")
+        if seconds:
+            parts.append(f"{seconds}s")
+        return " ".join(parts)
 
 RESULTS_SUITE_ID = 31
 UI_RESULTS_SUITE_ID = 37
@@ -164,16 +141,24 @@ def find_attachment(attachment_dir: Path, test_name: str) -> Path | None:
     return max(candidates, key=lambda candidate: candidate[0])[1]
 
 
+def find_entity_report(entity_report_dir: Path, test_name: str) -> Path | None:
+    """Return the entity JSON sidecar belonging to a test, if it exists."""
+    path = entity_report_dir / f"{sanitize_filename(test_name)}.json"
+    return path if path.is_file() else None
+
+
 def report_results_with_attachments(
     testrail: TestRailAPI,
     run_id: int,
     attachment_dir: Path,
-    case_info_list: List[Dict]
+    entity_report_dir: Path,
+    case_info_list: List[Dict],
+    upload_screenshots: bool = False
 ) -> None:
-    """Report results one case at a time and attach the test's screenshot.
+    """Report results one case at a time and attach entity JSON and optional screenshots.
 
     Results are posted per case (rather than in one batch) because only
-    `add_result_for_case` returns the result id that
+    `add_result_for_single_case` returns the result id that
     `add_attachment_to_result/{result_id}` needs. Failures are logged and
     skipped so one bad case cannot block the rest of the run.
     """
@@ -189,15 +174,18 @@ def report_results_with_attachments(
             logger.warning(f"Failed to report result for case C{case_id} ('{case_info['name']}'): {e}")
             continue
 
-        attachment = find_attachment(attachment_dir, case_info['name'])
-        if attachment is None:
-            continue
+        attachments = [find_entity_report(entity_report_dir, case_info['name'])]
+        if upload_screenshots:
+            attachments.append(find_attachment(attachment_dir, case_info['name']))
 
-        try:
-            testrail.add_attachment_to_result(result['id'], attachment)
-            logger.info(f"Attached {attachment.name} to result {result['id']} (case C{case_id})")
-        except APIError as e:
-            logger.warning(f"Failed to attach {attachment.name} to result {result['id']}: {e}")
+        for attachment in attachments:
+            if attachment is None:
+                continue
+            try:
+                testrail.add_attachment_to_result(result['id'], attachment)
+                logger.info(f"Attached {attachment.name} to result {result['id']} (case C{case_id})")
+            except APIError as e:
+                logger.warning(f"Failed to attach {attachment.name} to result {result['id']}: {e}")
 
 
 def find_report_matches(report_dir: Path, report_date: str) -> List[Path]:
@@ -213,12 +201,12 @@ def process_report(
     suite_id: int,
     testrail: TestRailAPI,
     project_id: int = 1,
-    upload_attachments: bool = False
+    upload_screenshots: bool = False
 ) -> None:
     """Parse the output.xml in report_dir, extract case IDs, and report results to TestRail for the given suite_id.
 
-    When `upload_attachments` is True, results are posted per case and any
-    matching `.png` in `report_dir` is attached to the result.
+    Each result is posted individually so any entity JSON can be attached.
+    When `upload_screenshots` is True, matching `.png` files are attached too.
     """
     matches = find_report_matches(report_dir, report_date)
 
@@ -231,7 +219,7 @@ def process_report(
     logger.info(f"Reading entity reports from: {entity_report_dir}")
 
     result = ExecutionResult(output_file)
-    visitor = MyResultVisitor(entity_report_dir=entity_report_dir)
+    visitor = MyResultVisitor()
     result.visit(visitor)
     case_ids: List[int] = []
     case_info_list = visitor.get_all_test_cases()
@@ -243,14 +231,15 @@ def process_report(
     run = testrail.create_test_run(project_id, suite_id, name=f"Automated Test Run_{report_date}", include_all=False, case_ids=case_ids)
     logger.info(f"Created test run in TestRail with ID: {run}")
 
-    if upload_attachments:
-        # Per-case reporting: needed to get a result id for the attachments
-        report_results_with_attachments(testrail, run['id'], report_dir, case_info_list)
-        logger.info(f"Reported test results and attachments to TestRail for run {run['id']}")
-        return
-
-    #Will report results to the created run, mapping test cases by their case_id
-    testrail.add_result_for_case(run_id=run['id'], test_case_info=case_info_list)
+    report_results_with_attachments(
+        testrail,
+        run['id'],
+        report_dir,
+        entity_report_dir,
+        case_info_list,
+        upload_screenshots=upload_screenshots
+    )
+    logger.info(f"Reported test results and attachments to TestRail for run {run['id']}")
 
 
 if __name__ == '__main__':
@@ -282,4 +271,4 @@ if __name__ == '__main__':
         process_report(results_dir, report_date, suite_id=RESULTS_SUITE_ID, testrail=testrail)
 
     if ui_results_matches:
-        process_report(ui_results_dir, report_date, suite_id=UI_RESULTS_SUITE_ID, testrail=testrail, upload_attachments=True)
+        process_report(ui_results_dir, report_date, suite_id=UI_RESULTS_SUITE_ID, testrail=testrail, upload_screenshots=True)

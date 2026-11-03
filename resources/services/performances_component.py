@@ -255,6 +255,28 @@ class service:
                     'GET', url, json=data, params=query_params,
                 )
 
+        class transferred_legal_vacation_force_majeure_balance:
+            @staticmethod
+            async def get(client, employee_agreement_id, request_date, data=None) -> dict:
+                """
+                GET /test-support/transferred-legal-vacation-force-majeure-balance
+                Query params: employeeAgreementId (required), requestDate (required)
+                """
+                url = service.BASE_PATH + '/test-support/transferred-legal-vacation-force-majeure-balance'
+                query_params = {
+                    'employeeAgreementId': employee_agreement_id,
+                    'requestDate': request_date,
+                }
+                # Remove optional query params with None
+                query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                if employee_agreement_id is None:
+                    raise ValueError('Query parameter "employeeAgreementId" is required')
+                if request_date is None:
+                    raise ValueError('Query parameter "requestDate" is required')
+                return await client.request(
+                    'GET', url, json=data, params=query_params,
+                )
+
         class source_determination:
             @staticmethod
             async def get(client, data=None) -> dict:

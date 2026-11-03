@@ -61,24 +61,6 @@ class service:
                         'GET', url, json=data, params=query_params,
                     )
 
-        class migration:
-            class migrate_all_empty_wage_calculations:
-                @staticmethod
-                async def post(client, force=None, data=None) -> dict:
-                    """
-                    POST /test-support/migration/migrate-all-empty-wage-calculations
-                    Query params: force (optional)
-                    """
-                    url = service.BASE_PATH + '/test-support/migration/migrate-all-empty-wage-calculations'
-                    query_params = {
-                        'force': force,
-                    }
-                    # Remove optional query params with None
-                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
-                    return await client.request(
-                        'POST', url, json=data, params=query_params,
-                    )
-
         class integration_events:
             class publish:
                 @staticmethod
@@ -142,23 +124,6 @@ class service:
                 """
                 url = service.BASE_PATH + '/migration/migrate-allocation-rules'
                 query_params = None
-                return await client.request(
-                    'POST', url, json=data, params=query_params,
-                )
-
-        class migrate_all_empty_wage_calculations:
-            @staticmethod
-            async def post(client, force=None, data=None) -> dict:
-                """
-                POST /migration/migrate-all-empty-wage-calculations
-                Query params: force (optional)
-                """
-                url = service.BASE_PATH + '/migration/migrate-all-empty-wage-calculations'
-                query_params = {
-                    'force': force,
-                }
-                # Remove optional query params with None
-                query_params = {k: v for k, v in query_params.items() if v is not None} or None
                 return await client.request(
                     'POST', url, json=data, params=query_params,
                 )
@@ -238,6 +203,30 @@ class service:
                 query_params = {k: v for k, v in query_params.items() if v is not None} or None
                 if company_ess_reference is None:
                     raise ValueError('Query parameter "companyEssReference" is required')
+                return await client.request(
+                    'GET', url, json=data, params=query_params,
+                )
+
+        class migrate_all_empty_wage_calculations:
+            @staticmethod
+            async def get(client, data=None) -> dict:
+                """
+                GET /migration/migrate-all-empty-wage-calculations
+                """
+                url = service.BASE_PATH + '/migration/migrate-all-empty-wage-calculations'
+                query_params = None
+                return await client.request(
+                    'GET', url, json=data, params=query_params,
+                )
+
+        class full_dry_run_migration:
+            @staticmethod
+            async def get(client, data=None) -> dict:
+                """
+                GET /migration/full-dry-run-migration
+                """
+                url = service.BASE_PATH + '/migration/full-dry-run-migration'
+                query_params = None
                 return await client.request(
                     'GET', url, json=data, params=query_params,
                 )
