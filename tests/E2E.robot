@@ -150,6 +150,7 @@ Verify that the different public events are generated for an IBO after wage fina
     And The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company
     And The pulsar WageFinalizationInvoiceabilityCreatedPublicEvent events should contain data for the company
     And The pulsar FinprofDeclarationIdentifiedPublicEvent events should contain data for the company
+    And The pulsar PayslipCreatedPublicEvent event should contain data for the employee
 
 *** Keywords ***
 I create a company, an employee and a white collar contract for that employee
@@ -244,7 +245,7 @@ I create a company, an employee and an Managing Director contract for that emplo
     ${start_date}=  Get Date  year=2026  month=1  day=1
     ${wage_validation_end_date}=  Get Date  year=2026   month=1  day=31
     ${c}=  Create Base Setup  client=${client}  prefix=mdtst  start_date=${start_date}
-    ...    agreement_type=ManagingDirector  wage_validation_end_date=${wage_validation_end_date}
+    ...    agreement_type=managing_director  wage_validation_end_date=${wage_validation_end_date}
     Set Test Variable    ${result}   ${c}[1]
     Set Test Variable    ${factory}   ${c}[0]
     Set Test Variable    ${start_date}   ${c}[2]

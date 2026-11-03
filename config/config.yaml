@@ -11,8 +11,16 @@ common:
   testrail_user: "${TESTRAIL_USER}"
   testrail_api: "${TESTRAIL_API_TOKEN}"
   sftp:
+    host: "sftpgo.svevrsclsd001.everesst.kubeport.cegeka.com"
+    port: 22
     username: "everesst-{{env}}"
     password: "everesst"
+    directories:
+      payment-file: "{{env}}/incoming/payments"
+      meal-vouchers-edenred: "{{env}}/meal-vouchers/edenred"
+      meal-vouchers-monizze: "{{env}}/meal-vouchers/monizze"
+      meal-vouchers-sodexo: "{{env}}/meal-vouchers/sodexo"
+      dmfa: "{{env}}/employer-social-security-service"
 
 environments:
   test: {}

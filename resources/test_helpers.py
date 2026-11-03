@@ -532,12 +532,21 @@ async def add_wage_elements(
     factory:BuilderFactory,
     agreement_ess_ref:str,
     wage_element_code:str,
-    amount:float
+    base_amount:float | None = None,
+    result:float| None = None,
+    unitAmount:float| None = None,
+    units:float| None = None
 ) -> Dict:
     """this will add an wage element"""
     return await factory.update_agreement_imposed_gross_wage_elements(
         agreement_ess_reference=agreement_ess_ref,
-        wage_elements=[{"code": wage_element_code, "amount": amount}]
+        wage_elements=[{
+            "code": wage_element_code, 
+            "baseAmount": base_amount,
+            "imposedResult": result,
+            "unitAmount": unitAmount,
+            "units":units
+        }]
     )
 
 async def change_basic_wage_for_agreement(
@@ -667,11 +676,15 @@ async def set_stock_options(client,
     :return: Response object from the PUT request
     """
     response = await put_agreement_data(client, setup, "financial_products.stock_options", {
-        "impactedPeriod": {"startDate": get_date(month=1, day=1), "endDate": ""},
-        "stockOptions": [{
-            "calculationDate": calculationDate, "value": value,
-            "taxWithholdingAtSource": taxWithholdingAtSource, "valuatedPercentage": valuatedPercentage
-        }]
+        "stockOptionsByPeriod": [
+        {
+            "period": {"startDate": get_date(month=1, day=1), "endDate": ""},
+            "stockOptions": [{
+                "calculationDate": calculationDate, "value": value,
+                "taxWithholdingAtSource": taxWithholdingAtSource, "valuatedPercentage": valuatedPercentage
+            }]
+        }
+        ]
     })
     return response
 

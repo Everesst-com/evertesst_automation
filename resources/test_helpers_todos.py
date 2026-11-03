@@ -334,10 +334,10 @@ async def set_incorrect_stock_value_for_agreement(client, setup:Dict):
                 },
                 "stockOptions": [
                     {
-                    "value": -1,
-                    "taxWithholdingAtSource": 55,
-                    "valuatedPercentage": 99.01,
-                    "definition": ""
+                        "value": -1,
+                        "taxWithholdingAtSource": 55,
+                        "valuatedPercentage": 99.01,
+                        "definition": ""
                     }
                 ]
             }
