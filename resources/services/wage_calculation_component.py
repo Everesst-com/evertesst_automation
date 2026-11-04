@@ -62,22 +62,6 @@ class service:
                     )
 
     class manual_wagecalculation_trigger:
-        @staticmethod
-        async def post(client, data=None) -> dict:
-            """
-            POST /manual-wagecalculation-trigger
-            """
-            url = service.BASE_PATH + '/manual-wagecalculation-trigger'
-            query_params = None
-            return await client.request(
-                'POST', url, json=data, params=query_params,
-            )
-            # Example request body:
-            # {
-            #     "employmentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-            #     "date": "2022-01-01"
-            # }
-
         class by_first_calculation_date:
             @staticmethod
             async def post(client, first_calculation_date, data=None) -> dict:

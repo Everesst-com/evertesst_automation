@@ -79,10 +79,10 @@ class service:
                         #                     "educationSectorPaymentMethod": 10,
                         #                     "operationalSocialFeaturesDetail": {
                         #                         "gradualWorkResumption": {
-                        #                             "weeklyMaxNumberOfHoursAllowed": 0,
                         #                             "externalReference": "string",
                         #                             "startDate": "string",
-                        #                             "endDate": "string"
+                        #                             "endDate": "string",
+                        #                             "weeklyMaxNumberOfHoursAllowed": 0
                         #                         }
                         #                     },
                         #                     "weeklyHours": [
@@ -108,6 +108,7 @@ class service:
                         #                             "roles": [
                         #                                 1
                         #                             ],
+                        #                             "fiscalYear": 0,
                         #                             "bonusFeatures": {
                         #                                 "externalReference": "string",
                         #                                 "allocationFrequency": 0
@@ -148,30 +149,30 @@ class service:
                         #             "identifyingSocialFeaturesDetail": {
                         #                 "jobs": [
                         #                     {
-                        #                         "title": "string",
-                        #                         "professionalClassificationSectoralCla": "string",
-                        #                         "professionalClassificationEnterprise": "string",
                         #                         "externalReference": "string",
                         #                         "startDate": "string",
-                        #                         "endDate": "string"
+                        #                         "endDate": "string",
+                        #                         "title": "string",
+                        #                         "professionalClassificationSectoralCla": "string",
+                        #                         "professionalClassificationEnterprise": "string"
                         #                     }
                         #                 ],
                         #                 "dismissal": {
+                        #                     "externalReference": "string",
+                        #                     "startDate": "string",
+                        #                     "endDate": "string",
                         #                     "noticePeriodStartDate": "string",
                         #                     "noticePeriodMonths": 0,
                         #                     "noticePeriodWeeks": 0,
-                        #                     "noticePeriodDays": 0,
-                        #                     "externalReference": "string",
-                        #                     "startDate": "string",
-                        #                     "endDate": "string"
+                        #                     "noticePeriodDays": 0
                         #                 },
                         #                 "starterJobs": [
                         #                     {
-                        #                         "type": 1,
-                        #                         "remunerationPercentageForStarterTraining": 0,
                         #                         "externalReference": "string",
                         #                         "startDate": "string",
-                        #                         "endDate": "string"
+                        #                         "endDate": "string",
+                        #                         "type": 1,
+                        #                         "remunerationPercentageForStarterTraining": 0
                         #                     }
                         #                 ]
                         #             },
@@ -207,12 +208,10 @@ class service:
                         #     "receivedDate": "string",
                         #     "validation": {
                         #         "processingStatus": "inProgress",
-                        #         "type": "creation",
+                        #         "messageType": "creation",
                         #         "date": "string",
                         #         "issues": [
                         #             {
-                        #                 "externalReference": "string",
-                        #                 "severity": "blocking",
                         #                 "type": "string",
                         #                 "href": "string",
                         #                 "title": "string",
@@ -221,7 +220,9 @@ class service:
                         #                 "instance": "string",
                         #                 "in": "body",
                         #                 "name": "string",
-                        #                 "value": null
+                        #                 "value": null,
+                        #                 "externalReference": "string",
+                        #                 "severity": "blocking"
                         #             }
                         #         ]
                         #     }
@@ -313,10 +314,10 @@ class service:
                     #                     "educationSectorPaymentMethod": 10,
                     #                     "operationalSocialFeaturesDetail": {
                     #                         "gradualWorkResumption": {
-                    #                             "weeklyMaxNumberOfHoursAllowed": 0,
                     #                             "externalReference": "string",
                     #                             "startDate": "string",
-                    #                             "endDate": "string"
+                    #                             "endDate": "string",
+                    #                             "weeklyMaxNumberOfHoursAllowed": 0
                     #                         }
                     #                     },
                     #                     "weeklyHours": [
@@ -342,6 +343,7 @@ class service:
                     #                             "roles": [
                     #                                 1
                     #                             ],
+                    #                             "fiscalYear": 0,
                     #                             "bonusFeatures": {
                     #                                 "externalReference": "string",
                     #                                 "allocationFrequency": 0
@@ -382,30 +384,30 @@ class service:
                     #             "identifyingSocialFeaturesDetail": {
                     #                 "jobs": [
                     #                     {
-                    #                         "title": "string",
-                    #                         "professionalClassificationSectoralCla": "string",
-                    #                         "professionalClassificationEnterprise": "string",
                     #                         "externalReference": "string",
                     #                         "startDate": "string",
-                    #                         "endDate": "string"
+                    #                         "endDate": "string",
+                    #                         "title": "string",
+                    #                         "professionalClassificationSectoralCla": "string",
+                    #                         "professionalClassificationEnterprise": "string"
                     #                     }
                     #                 ],
                     #                 "dismissal": {
+                    #                     "externalReference": "string",
+                    #                     "startDate": "string",
+                    #                     "endDate": "string",
                     #                     "noticePeriodStartDate": "string",
                     #                     "noticePeriodMonths": 0,
                     #                     "noticePeriodWeeks": 0,
-                    #                     "noticePeriodDays": 0,
-                    #                     "externalReference": "string",
-                    #                     "startDate": "string",
-                    #                     "endDate": "string"
+                    #                     "noticePeriodDays": 0
                     #                 },
                     #                 "starterJobs": [
                     #                     {
-                    #                         "type": 1,
-                    #                         "remunerationPercentageForStarterTraining": 0,
                     #                         "externalReference": "string",
                     #                         "startDate": "string",
-                    #                         "endDate": "string"
+                    #                         "endDate": "string",
+                    #                         "type": 1,
+                    #                         "remunerationPercentageForStarterTraining": 0
                     #                     }
                     #                 ]
                     #             },
@@ -441,12 +443,10 @@ class service:
                     #     "receivedDate": "string",
                     #     "validation": {
                     #         "processingStatus": "inProgress",
-                    #         "type": "creation",
+                    #         "messageType": "creation",
                     #         "date": "string",
                     #         "issues": [
                     #             {
-                    #                 "externalReference": "string",
-                    #                 "severity": "blocking",
                     #                 "type": "string",
                     #                 "href": "string",
                     #                 "title": "string",
@@ -455,7 +455,9 @@ class service:
                     #                 "instance": "string",
                     #                 "in": "body",
                     #                 "name": "string",
-                    #                 "value": null
+                    #                 "value": null,
+                    #                 "externalReference": "string",
+                    #                 "severity": "blocking"
                     #             }
                     #         ]
                     #     }
@@ -554,33 +556,22 @@ class service:
                         'GET', url, json=data, params=query_params,
                     )
 
-        class wage_periods:
+        class filter_options:
             @staticmethod
-            async def get(client, agreement_ess_reference=None, company_ess_reference=None, ssin=None, data=None) -> dict:
+            async def get(client, wage_period=None, agreement_ess_reference=None, company_ess_reference=None, ssin=None, data=None) -> dict:
                 """
-                GET /wage-declarations/wage-periods
-                Query params: agreementEssReference (optional), companyEssReference (optional), ssin (optional)
+                GET /wage-declarations/filter-options
+                Query params: wagePeriod (optional), agreementEssReference (optional), companyEssReference (optional), ssin (optional)
                 """
-                url = service.BASE_PATH + '/wage-declarations/wage-periods'
+                url = service.BASE_PATH + '/wage-declarations/filter-options'
                 query_params = {
+                    'wagePeriod': wage_period,
                     'agreementEssReference': agreement_ess_reference,
                     'companyEssReference': company_ess_reference,
                     'ssin': ssin,
                 }
                 # Remove optional query params with None
                 query_params = {k: v for k, v in query_params.items() if v is not None} or None
-                return await client.request(
-                    'GET', url, json=data, params=query_params,
-                )
-
-        class filter_options:
-            @staticmethod
-            async def get(client, data=None) -> dict:
-                """
-                GET /wage-declarations/filter-options
-                """
-                url = service.BASE_PATH + '/wage-declarations/filter-options'
-                query_params = None
                 return await client.request(
                     'GET', url, json=data, params=query_params,
                 )

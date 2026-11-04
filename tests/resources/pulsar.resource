@@ -123,6 +123,13 @@ The pulsar ${event} event should contain data with reference ${reference}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for reference: ${reference}"
     Log List  ${events}
+    IF  """${event}""" == "WageCalculationCalculatedPublicEvent"
+        ${filtered_events}=  Filter Last Wage Calculation  events=${events}   wage_period_end_date=${wage_period_end_date}
+        Log List  ${filtered_events}
+        Capture Created Data    ${event}_${reference}   ${filtered_events}
+    ELSE
+        Capture Created Data    ${event}_${reference}   ${events}
+    END
     Set Suite Variable  ${events}  ${events}
 
 The ${event} payload should contain the field ${field}
@@ -157,13 +164,6 @@ The ${event} payload field ${field} should be in ISO-8601 notation
     ${is_iso}=  Run Keyword And Return Status
     ...  Should Be True  'T' in $value and datetime.datetime.fromisoformat($value).tzinfo is not None
     Should Be True  ${is_iso}  msg=Field '${field}' value '${value}' is not an ISO-8601 datetime with timezone in the ${event} payload
-    IF  """${event}""" == "WageCalculationCalculatedPublicEvent"
-        ${filtered_events}=  Filter Last Wage Calculation  events=${events}   wage_period_end_date=${wage_period_end_date}
-        Log List  ${filtered_events}
-        Capture Created Data    ${event}_${reference}   ${filtered_events}
-    ELSE
-        Capture Created Data    ${event}_${reference}   ${events}
-    END
 
 The pulsar ${event} event should not contain data with reference ${reference}
     [Arguments]  ${timeout_milliseconds}=700 

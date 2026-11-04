@@ -799,63 +799,6 @@ class service:
                     #     }
                     # }
 
-            class complete_wage_finalization_for_person_validated_event:
-                @staticmethod
-                async def post(client, data=None) -> dict:
-                    """
-                    POST /test-support/trigger-event/complete-wage-finalization-for-person-validated-event
-                    """
-                    url = service.BASE_PATH + '/test-support/trigger-event/complete-wage-finalization-for-person-validated-event'
-                    query_params = None
-                    return await client.request(
-                        'POST', url, json=data, params=query_params,
-                    )
-                    # Example request body:
-                    # {
-                    #     "completeWageFinalizationForPersonId": "string",
-                    #     "completeWageFinalizationId": "string",
-                    #     "personId": "string",
-                    #     "wageCalculations": [
-                    #         null
-                    #     ]
-                    # }
-
-            class complete_wage_finalization_for_person_finalized_event:
-                @staticmethod
-                async def post(client, data=None) -> dict:
-                    """
-                    POST /test-support/trigger-event/complete-wage-finalization-for-person-finalized-event
-                    """
-                    url = service.BASE_PATH + '/test-support/trigger-event/complete-wage-finalization-for-person-finalized-event'
-                    query_params = None
-                    return await client.request(
-                        'POST', url, json=data, params=query_params,
-                    )
-                    # Example request body:
-                    # {
-                    #     "completeWageFinalizationForPersonId": "string",
-                    #     "completeWageFinalizationId": "string",
-                    #     "personId": "string"
-                    # }
-
-            class complete_wage_finalization_for_person_cancelled_event:
-                @staticmethod
-                async def post(client, data=None) -> dict:
-                    """
-                    POST /test-support/trigger-event/complete-wage-finalization-for-person-cancelled-event
-                    """
-                    url = service.BASE_PATH + '/test-support/trigger-event/complete-wage-finalization-for-person-cancelled-event'
-                    query_params = None
-                    return await client.request(
-                        'POST', url, json=data, params=query_params,
-                    )
-                    # Example request body:
-                    # {
-                    #     "completeWageFinalizationForPersonId": "string",
-                    #     "completeWageFinalizationId": "string",
-                    #     "personId": "string"
-                    # }
-
             class company_onboarding_approved_event:
                 @staticmethod
                 async def post(client, data=None) -> dict:
