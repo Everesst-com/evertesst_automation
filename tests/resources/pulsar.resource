@@ -135,9 +135,11 @@ The pulsar ${event} event should contain data with reference ${reference}
 The ${event} payload should contain the field ${field}
     Should Not Be Empty  ${events}  msg=No events fetched yet, fetch the ${event} first
     Should Be Equal  ${events}[0][event]  ${event}  msg=Last fetched event is ${events}[0][event], not ${event}
-    Dictionary Should Contain Key  ${events}[0][payload]  ${field}
-    ...  msg=Field '${field}' not found in the ${event} payload
-
+    ${key_found}=  Is Key Found  ${events}[0][payload]  ${field}
+    Should Be True  ${key_found}  msg='The field ${field} is not found in the ${event} payload: ${events}[0][payload]'
+    #Dictionary Should Contain Key  ${events}[0][payload]  ${field}
+    #...  msg=Field '${field}' not found in the ${event} payload
+    
 The ${event} payload should contain the fields ${fields}
     [Documentation]  The fields are a comma-separated list, e.g. "startDate, endDate, amount".
     @{field_list}=  Evaluate  [f.strip() for f in $fields.split(',')]

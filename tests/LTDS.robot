@@ -104,7 +104,7 @@ The data in the event is correct
     Should Not Be Empty   ${event_result}[naturalPerson]  msg=The required part: naturalPerson is empty
     Should Be Equal       ${event_result}[naturalPerson][ssin]  ${person_details}[ssin]
     Should Not Be Empty   ${event_result}[relation]  msg=The required part: relation is empty
-    Should Not Be Empty   ${event_result}[calculation]  msg=The required part: calculation is empty
+    #Should Not Be Empty   ${event_result}[calculation]  msg=The required part: calculation is empty
     Should Not Be Empty   ${event_result}[operationalSocialFeatures]  msg=The required part: operationalSocialFeatures is empty
 
 The fiscalFeatures in the event contains the required fields

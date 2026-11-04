@@ -21,7 +21,7 @@ ${reimbursement_code}
 *** test cases ***
 Verify that the payment slip is generated for a WITE COLLAR employee
     [Documentation]    Verify that the payment slip is generated with for a WHITE COLLAR employee.
-    [Tags]  C_6130   PaymentSlip   WhiteCollar  Pulsar
+    [Tags]  C_6130   PaymentSlip   WhiteCollar  Pulsar  PYP-5058
     Given I have created a company, an employee and a agreement
     When I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
@@ -29,30 +29,33 @@ Verify that the payment slip is generated for a WITE COLLAR employee
     And The payment slip contains the correct code 591
     And The payment slip contains the correct code 691
     And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
+    And The PayslipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
 Verify that the payment slip contains the otherTransportCommutingExemption
     [Documentation]    Verify that the payment slip is generated otherTransportCommutingExemption.
-    [Tags]  C_7813  PaymentSlip  otherTransportCommutingExemption  Pulsar
+    [Tags]  C_7813  PaymentSlip  otherTransportCommutingExemption  Pulsar  PYP-5058
     Given I have created a company, an employee and a agreement
     When I add the commute of the OtherTransport
     And I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the otherTransportCommutingExemption
     And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
+    And The PayslipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
 Verify that the payment slip contains the correct Reimbursement
     [Documentation]    Verify that the payment slip contains the correct reimbursement.
-    [Tags]  C_8668  PaymentSlip  Reimbursement  Pulsar
+    [Tags]  C_8668  PaymentSlip  Reimbursement  Pulsar  PYP-5058
     Given I have created a company, an employee and a agreement
     When I add the reimbursement with code 510 and amount 10
     And I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code ${reimbursement_code}
     And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
+    And The PayslipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
 Verify that the payment slip is generated for a BLUE COLLAR employee
     [Documentation]    Verify that the payment slip is generated for a BLUE COLLAR employee.
-    [Tags]  C_6131   PaymentSlip   BlueCollar  Pulsar
+    [Tags]  C_6131   PaymentSlip   BlueCollar  Pulsar  PYP-5058
     Given I have created a company, an employee and an agreement for a blue collar employee
     When I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
@@ -60,10 +63,11 @@ Verify that the payment slip is generated for a BLUE COLLAR employee
     And The payment slip contains the correct code 591
     And The payment slip contains the correct code 691
     And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
+    And The PayslipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
 Verify that the payment slip is generated for an employee with a company car
     [Documentation]    Verify that the payment slip is generated for an employee with a company car.
-    [Tags]  C_6132   PaymentSlip   WhiteCollar  CompanyCar  Pulsar
+    [Tags]  C_6132   PaymentSlip   WhiteCollar  CompanyCar  Pulsar  PYP-5058
     Given I have created a company, an employee and an agreement with a company car for that employee
     When I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
@@ -71,32 +75,39 @@ Verify that the payment slip is generated for an employee with a company car
     And The payment slip contains the correct code 591
     And The payment slip contains the correct code 691
     And The payment slip contains the correct code 381
+    And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
+    And The PayslipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
 Verify that the payment slip is generated for a FLEXI employee
     [Documentation]  Verify that the payment slip is generated for a FLEXI employee
-    [Tags]  C_8353   PaymentSlip  Flexi  Pulsar
+    [Tags]  C_8353   PaymentSlip  Flexi  Pulsar  PYP-5058
     Given I have created a company, an employee and a FLEXI agreement
     When I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code 100
+    And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
+    And The PayslipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
 Verify that the payment slip contains the correct reimbursement for a FLEXI employee
     [Documentation]  Verify that the payment slip contains the correct reimbursement for a FLEXI employee
-    [Tags]  C_8670   PaymentSlip  Flexi  Reimbursement  Pulsar
+    [Tags]  C_8670   PaymentSlip  Flexi  Reimbursement  Pulsar  PYP-5058
     Given I have created a company, an employee and a FLEXI agreement
     When I add the reimbursement with code 510 and amount 10
     And I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code ${reimbursement_code}
-    And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId
+    And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
+    And The PayslipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
 Verify that the payment slip event is generated for a person with a IBO contract
     [Documentation]  This test will check if a person has a IBO contract the payment slip is created
-    [Tags]  C_14875   IBO  Pulsar  PaymentSlip  
+    [Tags]  C_14875   IBO  Pulsar  PaymentSlip  PYP-5058
     Given I have created a company and an employee with an IBO agreement
     When I finalize the wages for the employee
     Then The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The payment slip contains the correct code 3295
+    And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
+    And The PayslipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
 *** Keywords ***
 I have created a company, an employee and a agreement
