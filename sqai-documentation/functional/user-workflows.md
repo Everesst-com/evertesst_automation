@@ -170,13 +170,13 @@ Performed after test execution via `invoke ReportToTestRail`.
 3. Scans `results/output-{YYYYMMDD}-*.xml` and `ui-results/output-{YYYYMMDD}-*.xml`
 4. Parses Robot Framework output XML using `ExecutionResult` + `MyResultVisitor`
 5. For each test:
-   - Loads entity sidecar JSON from `results/entity-reports-{YYYYMMDD}/{TestName}.json`
    - Collects ERROR keyword messages from failing keywords (recursive)
    - Extracts TestRail case ID from tags (format `C_<id>`)
 6. Creates TestRail test run:
    - API suite: `31` (API results) or `37` (UI results)
    - Name: `Automated Test Run_{YYYYMMDD}`
-7. Posts results with full details (entities + error messages)
+7. Posts each result with its status and failure details
+8. Attaches the entity sidecar JSON from `entity-reports-{YYYYMMDD}/{TestName}.json` when present; UI results also include matching screenshots
 
 ---
 
