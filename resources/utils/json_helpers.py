@@ -88,7 +88,7 @@ def filter_last_wage_calculation(events: List[dict], wage_period_end_date: str) 
     logger.info(f"Found {len(matching)} matching events")
     if not matching:
         return [{}]
-    return [max(matching, key=lambda e: e["payload"]["calculationTimestamp"])]
+    return [max(matching, key=lambda e: e["payload"]["wageCalculationTimestamp"])]
 
 
 def find_in_dictionary(dictionary, searchString) -> List:
