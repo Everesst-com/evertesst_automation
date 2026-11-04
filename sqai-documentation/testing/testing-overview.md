@@ -23,6 +23,7 @@ The suite replaced a previous solution primarily because:
 | File | Contents |
 |------|----------|
 | [testing-overview.md](./testing-overview.md) | This file — high-level orientation |
+| [project-timeline.md](./project-timeline.md) | Major project milestones and the evolution of API, UI, and event testing |
 | [testing-strategy.md](./testing-strategy.md) | Overall approach, testing pyramid, coverage goals |
 | [test-suite-inventory.md](./test-suite-inventory.md) | Complete inventory of every test file, suite, and test case |
 | [api-tests.md](./api-tests.md) | API test suites in detail — mocking, assertions, test data patterns |
