@@ -92,6 +92,7 @@ Verify that the payment slip is generated for a FLEXI employee
     And The PayslipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
     And The PayslipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
     And The PayslipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
+
 Verify that the payment slip contains the correct reimbursement for a FLEXI employee
     [Documentation]  Verify that the payment slip contains the correct reimbursement for a FLEXI employee
     [Tags]  C_8670   PaymentSlip  Flexi  Reimbursement  Pulsar  PYP-5058
