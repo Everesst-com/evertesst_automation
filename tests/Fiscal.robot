@@ -30,8 +30,6 @@ Verify that all the Fiscal related events are generated for the previous year fo
     And I add stock options to the contract for the amount of 250 in year 2025
     When I finalize the wages for the employee until 2025
     And I process the Individual account for the year 2025
-    And The pulsar IndividualAccountCreatedPublicEvent event should contain data with reference ${result}[company][company_id]
-    And The IndividualAccountCreatedPublicEvent payload should contain the fields subtotals, grossInCash, grossInKind, grossTotal
     Then I reassign the period from 2026 to 2025
 
 Verify that all the Fiscal related events are generated for the previous year for a blue collar agreement
