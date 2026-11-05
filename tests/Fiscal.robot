@@ -43,6 +43,17 @@ Verify that all the Fiscal related events are generated for the previous year fo
     And The IndividualAccountCreatedPublicEvent payload should contain the fields subtotals, grossInCash, grossInKind, grossTotal
     Then I reassign the period from 2026 to 2025
 
+Verify that all the Fiscal related events are generated for the previous year for a sales representative agreement
+    [Tags]  Fiscal  Pulsar  SalesRepresentative  C_16543  IndividualAccountCreated
+    Given I create a company, an employee and an agreement and sales representative flag set to true starting in 2025
+    And I add the reimbursement with code 510 and amount 200 in year 2025
+    And I add stock options to the contract for the amount of 250 in year 2025
+    When I finalize the wages for the employee until 2025
+    And I process the Individual account for the year 2025
+    And The pulsar IndividualAccountCreatedPublicEvent event should contain data with reference ${result}[company][company_id]
+    And The IndividualAccountCreatedPublicEvent payload should contain the fields subtotals, grossInCash, grossInKind, grossTotal
+    Then I reassign the period from 2026 to 2025
+
 *** Keywords ***
 Close all FinProf months
     Pulsar cleanup
@@ -125,6 +136,24 @@ I create a company, an employee and a blue collar agreement starting in ${year}
     Should Not Be Empty  ${result}[person][person_id]
     Should Not Be Empty  ${result}[company][company_id]
     Should Not Be Empty  ${result}[agreement][agreement_id]
+    Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
+
+I create a company, an employee and an agreement and sales representative flag set to true starting in ${year}
+    ${start_date}=  Get Date  year=${year}   month=1   day=1
+    ${c}=  Create Base Setup
+    ...    client=${client}
+    ...    prefix=evt
+    ...    sales_representative=True
+    ...    start_date=${start_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
 I add the reimbursement with code ${code} and amount ${amount} in year ${year}
