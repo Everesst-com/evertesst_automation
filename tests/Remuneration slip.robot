@@ -8,7 +8,6 @@ Test Teardown  Close Pulsar Client  ${pulsar_client}
 Library    resources/test_helpers.py
 Library    resources/test_helpers_wages.py
 Library    libraries/wage-document.py
-Library    resources/utils/json_helpers.py
 
 *** Variables ***
 ${client}
@@ -25,56 +24,59 @@ ${reimbursement_code}
 *** Test Cases ***
 Verify that when I have a contract for a managing director the Remuneration slip event is generated
     [Documentation]  We want to check if the Remuneration slip is generated for a Managing director contract
-    [Tags]  C_7236  ManagingDirector  RemunerationSlip  Pulsar
+    [Tags]  C_7236  ManagingDirector  RemunerationSlip  Pulsar  PYP-5058
     Given I have a company and an employee with a managing director contract
     When I finalize the wages for the managing director
-    Then The pulsar remuneration slip event should be generated for the employee
+    Then The pulsar RemunerationSlipCreatedPublicEvent events should contain data for the person with reference ${result}[person][ssin]
     And The remuneration slip contains the correct code 205
     And The remuneration slip contains the correct code 591
     And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
     And The RemunerationSlipCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
+    And The RemunerationSlipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
 Verify that when I have a contract for a managing director with a company car the Remuneration slip event is generated
     [Documentation]  We want to check if the Remuneration slip is generated for a Managing director contract with a company car
-    [Tags]  C_7237  ManagingDirector  RemunerationSlip  Pulsar
+    [Tags]  C_7237  ManagingDirector  RemunerationSlip  Pulsar  PYP-5058
     Given I have a company and an employee with a managing director contract with a company car
     When I finalize the wages for the managing director
-    Then The pulsar remuneration slip event should be generated for the employee
+    Then The pulsar RemunerationSlipCreatedPublicEvent events should contain data for the person with reference ${result}[person][ssin]
     And The remuneration slip contains the correct code 205
     And The remuneration slip contains the correct code 591
     And The remuneration slip contains the correct code 381
     And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
     And The RemunerationSlipCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
-
+    And The RemunerationSlipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
 Verify that the remuneration slip contains the correct Reimbursement
     [Documentation]    Verify that the remuneration slip contains the correct reimbursement.
-    [Tags]  C_8669  RemunerationSlip  Reimbursement  Pulsar
+    [Tags]  C_8669  RemunerationSlip  Reimbursement  Pulsar  PYP-5058
     Given I have a company and an employee with a managing director contract
     When I add the reimbursement with code 510 and amount 10
     When I finalize the wages for the managing director
-    Then The pulsar remuneration slip event should be generated for the employee
+    Then The pulsar RemunerationSlipCreatedPublicEvent events should contain data for the person with reference ${result}[person][ssin]
     And The remuneration slip contains the correct code ${reimbursement_code}
     And The remuneration slip contains the correct code 205
     And The remuneration slip contains the correct code 591
     And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
     And The RemunerationSlipCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
+    And The RemunerationSlipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
 Verify that the remuneration slip contains the correct Stock Options
     [Documentation]    Verify that the remuneration slip contains the correct stock options.
-    [Tags]  C_12214  RemunerationSlip  StockOptions  Pulsar
+    [Tags]  C_12214  RemunerationSlip  StockOptions  Pulsar  PYP-5058
     Given I have a company and an employee with a managing director contract
     And I add stock options to the contract for the amount of 1000
     When I finalize the wages for the managing director
-    Then The pulsar remuneration slip event should be generated for the employee
+    Then The pulsar RemunerationSlipCreatedPublicEvent events should contain data for the person with reference ${result}[person][ssin]
     And The remuneration slip contains the correct code 205
     And The remuneration slip contains the correct code 591
     And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
     And The RemunerationSlipCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
+    And The RemunerationSlipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
 *** Keywords ***
 I have a company and an employee with a managing director contract
@@ -121,16 +123,6 @@ I finalize the wages for the managing director
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}  msg=The wage finalization result should not be empty
     Set Suite Variable  ${wage_result}  ${r}
-
-The pulsar remuneration slip event should be generated for the employee
-    ${events}=   Read Pulsar Message
-    ...    pulsar_client=${pulsar_client}
-    ...    env=${ENV}
-    ...    event=RemunerationSlipCreatedPublicEvent
-    ...    ess_reference=${result}[person][ssin]
-    ${length}=  Get Length  ${events}
-    Should Be True  ${length}>0  msg="No remuneration slip is generated for person with ssin: ${result}[person][ssin]"
-    Set Suite Variable  ${events}  ${events}
 
 I add stock options to the contract for the amount of ${value}
     ${stock_date}=  Get Date  month=1  day=1
