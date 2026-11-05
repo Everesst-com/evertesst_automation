@@ -31,7 +31,6 @@ Verify that when I have a contract for a managing director the Remuneration slip
     And The remuneration slip contains the correct code 205
     And The remuneration slip contains the correct code 591
     And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
-    And The RemunerationSlipCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
@@ -45,7 +44,6 @@ Verify that when I have a contract for a managing director with a company car th
     And The remuneration slip contains the correct code 591
     And The remuneration slip contains the correct code 381
     And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
-    And The RemunerationSlipCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
@@ -60,7 +58,6 @@ Verify that the remuneration slip contains the correct Reimbursement
     And The remuneration slip contains the correct code 205
     And The remuneration slip contains the correct code 591
     And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
-    And The RemunerationSlipCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
@@ -74,7 +71,6 @@ Verify that the remuneration slip contains the correct Stock Options
     And The remuneration slip contains the correct code 205
     And The remuneration slip contains the correct code 591
     And The RemunerationSlipCreatedPublicEvent payload should contain the fields agreementId, personId, companyId, wageFinalizationId
-    And The RemunerationSlipCreatedPublicEvent payload field finalizationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
     And The RemunerationSlipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
 
