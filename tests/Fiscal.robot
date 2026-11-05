@@ -94,6 +94,8 @@ I create a company, an employee and an agreement for a managing director startin
     ...    company_car_ess_reference=${random_car_reference}
     ...    fuel_type=DIESEL
     Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
@@ -114,6 +116,8 @@ I create a company, an employee and a blue collar agreement starting in ${year}
     ...    company_end_date=${EMPTY}
     ...    start_date=${start_date}
     Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable    ${start_date}   ${c}[2]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
     Log Dictionary  ${result}[agreement]
