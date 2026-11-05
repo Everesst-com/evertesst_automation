@@ -107,6 +107,7 @@ Check if when I create a sales representative employee for the company, the publ
     And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     And The event contains the salesRepresentative flag set to True
     And The PayslipCreatedPublicEvent payload should not contain the field subtotals, grossInCash, grossInKind, grossTotal
+
 Check if when I create a sales representative employee for the company for Joint Committee 100, the public events contains the correct data
     [Documentation]    Check if when I create a sales representative employee for the company, 
     ...    the public events contain data for the agreement type STRUCTURAL_EMPLOYEE_AGREEMENT and the salesRepresentative flag is set to true.
