@@ -41,6 +41,6 @@ I open a referentietabel
 
 I can see the referentietabel
     Wait For Elements State    role=columnheader[name="Startdatum"]    visible    timeout=5s
-    Wait For Elements State    role=columnheader[name="Maandelijks bedrag"]    visible    timeout=5s
+    Wait For Elements State    role=columnheader[name="Jaarlijks bedrag"]    visible    timeout=5s
     Wait For Elements State    role=columnheader[name="Eenheidsbedrag"]    visible    timeout=5s
     Scroll To Element  role=columnheader[name="Eenheidsbedrag"]
