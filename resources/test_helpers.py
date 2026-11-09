@@ -1068,12 +1068,13 @@ async def terminate_agreement(
 async def start_new_agreement(
     factory:BuilderFactory,
     agreement_ess_ref:str,
-    start_date: str
+    start_date: str,
+    **kwargs
 )-> Dict:
     """
     Helper to start a new agreement for the same person and company.
     """
-    return await factory.create_second_agreement(agreement_ess_ref, start_date)
+    return await factory.create_second_agreement(agreement_ess_ref, start_date, **kwargs)
 
 async def change_seniority_date(
     client,
