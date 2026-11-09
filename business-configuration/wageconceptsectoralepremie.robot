@@ -166,7 +166,7 @@ Verify you can find performance element LEAVE_COMPELLING_REASONS in the list of 
     ...    joint_committee=313
     ...    company=${result}[company][company_ess_reference]
     and I click on first period available
-    Then I can find performance element LEAVE_COMPELLING_REASONS in the list of performance elements for Sectorale premie under 'niet gelijkgesteld'
+    Then I can find performance element LEAVE_COMPELLING_REASONS in the list of performance elements for Sectorale premie under 'Ongelimiteerd gelijkgesteld'
 
 *** Keywords ***
 I open the Loonbegrip tab
@@ -232,8 +232,8 @@ I cannot save the changes
     ...    Wait For Elements State    ${save_button}    disabled    timeout=5s
     Should Be True    ${visible}    msg=save button should not be clickable when ancienniteit is negative
 
-I can find performance element LEAVE_COMPELLING_REASONS in the list of performance elements for Sectorale premie under 'niet gelijkgesteld'
-    ${element}=  Get element  xpath=//*[@id="mat-expansion-panel-header-0"]//..//*[@data-testid="sectoral-bonus-not-assimilated-work-time-elements"]//..//li[text()=" LEAVE_COMPELLING_REASONS "]
+I can find performance element LEAVE_COMPELLING_REASONS in the list of performance elements for Sectorale premie under 'Ongelimiteerd gelijkgesteld'
+    ${element}=  Get element  xpath=//*[@id="mat-expansion-panel-header-0"]//..//*[@data-testid="sectoral-bonus-unlimited-assimilated-work-time-elements"]//..//li[text()=" LEAVE_COMPELLING_REASONS "]
     ${visible}=    Run Keyword And Return Status
     ...    Wait For Elements State    ${element}    visible    timeout=10s
     Scroll To Element  ${element}
