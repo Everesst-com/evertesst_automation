@@ -648,9 +648,7 @@ class AgreementV2:
             body["individualVocationalTrainingDefinedEmploymentPeriod"]= {
                 "startDate": self.start_date,
                 "endDate": self.end_date,
-                "termination":{
-                   "@type": "contractualPeriodTermination"
-                }
+                "termination":{ "@type": "contractualPeriodTermination" }
             }
             # Working times
             if self.end_date:

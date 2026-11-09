@@ -995,6 +995,18 @@ class BuilderFactory:
         agreement_ess_reference: str,
         start_date: str,
         end_date: Optional[str] = None,
+        is_flexi: bool = False,
+        is_student: bool = False,
+        full_time_basic_wage: Optional[float] = None,
+        termination_reason: Optional[str] = None,
+        nature_of_work: Optional[str] = None,
+        sales_representative: bool = False,
+        nsso_worker_code: Optional[str] = None,
+        nsso_employer_class_code: Optional[str] = None,
+        joint_committee: Optional[str] = None,
+        retired: bool = False,
+        wage_type: Optional[str] = None,
+        wage_category_name: Optional[str] = None,
     ) -> Dict:
         """Create a second agreement for the same person with a new ESS reference.
         
@@ -1006,7 +1018,18 @@ class BuilderFactory:
             agreement_ess_reference: The ESS reference of the existing agreement
             start_date: The start date for the new agreement
             end_date: Optional end date for the new agreement (default: None)
-
+            is_flexi: Whether the new agreement is a flexi agreement (default: False)
+            is_student: Whether the new agreement is for a student (default: False)
+            full_time_basic_wage: Optional full time basic wage for the new agreement (default: None)
+            termination_reason: Optional termination reason for the new agreement (default: None)
+            nature_of_work: Optional nature of work for the new agreement (default: None)
+            sales_representative: Whether the new agreement is for a sales representative (default: False)
+            nsso_worker_code: Optional NSSO worker code for the new agreement (default: None)
+            nsso_employer_class_code: Optional NSSO employer class code for the new agreement (default: None)
+            joint_committee: Optional joint committee code for the new agreement (default: None)
+            retired: Whether the new agreement is for a retired person (default: False)
+            wage_type: Optional wage type for the new agreement (default: None)
+            wage_category_name: Optional wage category name for the new agreement (default: None)
         Returns:
             Dict containing the result of the new agreement creation
         """
@@ -1023,11 +1046,20 @@ class BuilderFactory:
             company_id=agreement_data["company_id"],
             agreement_id=agreement_data["agreement_id"],
             agreement_type=agreement_data["agreement_type"],
-            nature_of_work=agreement_data.get("nature_of_work", None),
-            is_flexi=agreement_data.get("is_flexi", False),
-            is_student=agreement_data.get("is_student", False),
+            nature_of_work=agreement_data.get("nature_of_work", None) if nature_of_work is None else nature_of_work,
+            is_flexi=agreement_data.get("is_flexi", False) if is_flexi is None else is_flexi,
+            is_student=agreement_data.get("is_student", False) if is_student is None else is_student,
             agreement_ess_reference=agreement_ess_reference,
             validate_responses=self.validate_responses,
-            finalization_group=agreement_data.get('finalization_group', None)
+            finalization_group=agreement_data.get('finalization_group', None),
+            full_time_basic_wage=full_time_basic_wage,
+            termination_reason=termination_reason,
+            sales_representative=sales_representative,
+            nsso_worker_code=nsso_worker_code,
+            nsso_employer_class_code=nsso_employer_class_code,
+            joint_committee=joint_committee,
+            retired=retired,
+            wage_type=wage_type,
+            wage_category_name=wage_category_name
         )
         return await builder.create_2nd_agreement(start_date=start_date, end_date=end_date)
