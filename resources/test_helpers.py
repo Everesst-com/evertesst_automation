@@ -395,17 +395,34 @@ async def add_involuntary_part_times(
 async def add_progressive_work_resumption(
     factory:BuilderFactory,
     agreement_id:str,
-    person_ess_ref:str
+    person_ess_ref:str,
+    add_initial_period:bool = False,
+    start_agreement_date:str | None = None,
+    start_ill_date:str | None = None,
+    end_ill_date:str | None = None,
+    start_pwr_date:str | None = None,
+    end_pwr_date:str | None = None
 ) -> Dict:
     """ this will add progressive work resumption"""
+    if not start_ill_date:
+        start_ill_date = get_date(months=-4, day=15)
+    if not end_ill_date:
+        end_ill_date = get_date(months=-4, day=15)
+    if not start_pwr_date:
+        start_pwr_date = get_date(months=-4, day=1)
+    if not end_pwr_date:
+        end_pwr_date = get_date(months=-4, day=31)
+
+    start_resume_date = subtract_days(start_ill_date, -1)
+    start_new_wt_date = subtract_days(start_pwr_date, 1)
     # Add illness performance
     perf_builder = factory.create_performances(
         agreement_id=agreement_id,
         agreement_type="employee",
     )
     perf_builder.add_performance(
-        start_date=get_date(months=-4, day=14),
-        end_date=get_date(months=-4, day=14),
+        start_date=start_ill_date,
+        end_date=end_ill_date,
         code="0050",
     )
     await perf_builder.build()
@@ -415,10 +432,10 @@ async def add_progressive_work_resumption(
         person_ess_reference=person_ess_ref,
         progressive_work_resumption_permissions=[
             {
-                "initialMedicalAbsenceDate": f"{get_date(months=-4, day=15)}",
+                "initialMedicalAbsenceDate": start_ill_date,
                 "period": {
-                    "startDate": f"{get_date(months=-4, day=15)}",
-                    "endDate": f"{get_date(months=-4, day=15)}"
+                    "startDate": start_resume_date,
+                    "endDate": start_resume_date
                 },
                 "initialMedicalAbsenceOrigin": "PRIVATE",
                 "initialMedicalAbsenceReason": "ILLNESS"
@@ -428,9 +445,16 @@ async def add_progressive_work_resumption(
 
     # Add working time with progressive illness
     wt_builder = factory.create_working_times(agreement_id=agreement_id)
+    if add_initial_period and start_agreement_date:
+        wt_builder.add_working_time(
+            start_date=start_agreement_date,
+            end_date=start_new_wt_date,
+            days=[{"dayNumber": i, "employmentHours": 8} if i < 6 else {"dayNumber": i} for i in range(1, 8)],
+            denominator=40.0,
+        )
     wt_builder.add_working_time(
-        start_date=get_date(months=-4, day=1),
-        end_date=get_date(months=-4, day=31),
+        start_date=start_pwr_date,
+        end_date=end_pwr_date,
         days=[
             {
                 "dayNumber": i,

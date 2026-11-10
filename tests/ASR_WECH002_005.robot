@@ -11,34 +11,38 @@ ${factory}
 ${result}
 ${wage_period_end_date}
 ${wage_results}
+${declaration_id}
 
 *** Test Cases ***
 Verify that the WECH002 and WECH005 are triggered correctly for a force majeure
     [Tags]  C_5770   ASR   WECH002   WECH005   WhiteCollar  ForceMajeure  Regression
     Given I have a company, a contract and an agreement in place
-    And I add a performance with code UNEMPLOYMENT_FORCE_MAJEURE
+    And I add a performance with code UNEMPLOYMENT_FORCE_MAJEURE in month -4
     When I recalculate the wage
     And The wage calculation should have an UNEMPLOYMENT_FORCE_MAJEURE entry
     Then I finalize the wages for the employee
     And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_004
+    And The details of the delcarations should contain the correct information
 
 Verify that the WECH002 and WECH005 are triggered correctly for economic unemployment
     [Tags]   C_5771   ASR   WECH002   WECH005   WhiteCollar  EconomicUnemployment
     Given I have a company, a contract and an agreement in place
-    And I add a performance with code UNEMPLOYMENT_ECONOMIC_REASONS
+    And I add a performance with code UNEMPLOYMENT_ECONOMIC_REASONS in month -4
     When I recalculate the wage
     And The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for WhiteCollar
     Then I finalize the wages for the employee
     And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_011
+    And The details of the delcarations should contain the correct information
     
 Verify that the WECH002 and WECH005 are triggered correctly for economic unemployment with a blue-collar employee
     [Tags]  C_5772   ASR   WECH002   WECH005   BlueCollar  EconomicUnemployment   Regression
     Given I have a company, a contract and an agreement in place with a blue collar employee
-    And I add a performance with code UNEMPLOYMENT_ECONOMIC_REASONS
+    And I add a performance with code UNEMPLOYMENT_ECONOMIC_REASONS in month -4
     When I recalculate the wage
     And The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for BlueCollar
     Then I finalize the wages for the employee
     And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_001
+    And The details of the delcarations should contain the correct information
 
 Verify that the WECH002 is not triggered when a previous WECH002 exists
     [Tags]  ASR  PYP-1142  C_12197
@@ -61,11 +65,38 @@ Verify that the WECH002 is triggered when a previous WECH002 exists
     And I finalize the wages for the employee
     Then The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_004
 
+Verify that the WECH005 is triggered when there is a PWR in the previous month
+    [Tags]  ASR  PYP-2471  C_16622
+    Given I have a company, a contract and an agreement in place starting month -1
+    And I add PWR in the previous month
+    And I add a performance with code UNEMPLOYMENT_FORCE_MAJEURE in month -1
+    And I finalize the wages for the employee
+    Then The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_004
+    And The details of the delcarations should contain the correct information
+
 *** Keywords ***
 I have a company, a contract and an agreement in place
     ${start_date}=  test_helpers.Get Date    months=-6   day=1
     ${initial_wage_period_end_date}=  test_helpers.Get Date    months=2   day=31
     ${wage_period_end_date}=  test_helpers.Get Date    months=-4   day=31
+    ${c}=   test_helpers.Create Base Setup  client=${client}  prefix=atst  start_date=${start_date}  
+    ...    end_date=${EMPTY}   wage_validation_end_date=${initial_wage_period_end_date}
+    Set Test Variable    ${result}   ${c}[1]
+    Set Test Variable    ${factory}   ${c}[0]
+    Set Test Variable     ${start_date}  ${start_date}
+    Log Dictionary  ${result}[company]
+    Log Dictionary  ${result}[person]
+    Log Dictionary  ${result}[agreement]
+    Should Not Be Empty  ${result}[wage_validation][results][0]
+    Set Test Variable   ${wage_period_end_date}   ${wage_period_end_date}
+    Capture Created Data    company   ${result}[company]
+    Capture Created Data    person   ${result}[person]
+    Capture Created Data    agreement   ${result}[agreement]
+
+I have a company, a contract and an agreement in place starting month ${month}
+    ${start_date}=  test_helpers.Get Date    months=${month}   day=1
+    ${initial_wage_period_end_date}=  test_helpers.Get Date    months=2   day=31
+    ${wage_period_end_date}=  test_helpers.Get Date    months=${month}   day=31
     ${c}=   test_helpers.Create Base Setup  client=${client}  prefix=atst  start_date=${start_date}  
     ...    end_date=${EMPTY}   wage_validation_end_date=${initial_wage_period_end_date}
     Set Test Variable    ${result}   ${c}[1]
@@ -137,14 +168,48 @@ I transfer the previous wage and performance info
     ${result}=  Register Transferred Wages  client=${client}  setup=${result}  basic_wage=2500  start_date=${start_date}  end_date=${end_date}
     Should Be Equal As Integers  ${result.status}  201  msg="Failed updating performances and wages"
 
-I add a performance with code ${code}
-    ${start_date}=  test_helpers.Get Date    months=-4   day=1
-    ${end_date}=  test_helpers.Get Date  months=-4  day=7
-    ${r}=  Add Performance For Agreement   factory=${factory}
-    ...    agreement_id=${result}[agreement][agreement_id]  hours=8
-    ...    code=${code}  start_date=${start_date}  end_date=${end_date}
-    Log Dictionary  ${r}
+I add a performance with code ${code} in month ${month}
+    IF  ${month} < 0
+        ${start_date}=  test_helpers.Get Date    months=${month}   day=1
+        ${end_date}=  test_helpers.Get Date  months=${month}  day=7
+        ${r}=  Add Performance For Agreement   factory=${factory}
+        ...    agreement_id=${result}[agreement][agreement_id]
+        ...    hours=8
+        ...    code=${code}
+        ...    start_date=${start_date}
+        ...    end_date=${end_date}
+        Log Dictionary  ${r}
+    ELSE
+        ${start_date}=  test_helpers.Get Date    month=${month}   day=1
+        ${end_date}=  test_helpers.Get Date  month=${month}  day=7
+        ${r}=  Add Performance For Agreement   factory=${factory}
+        ...    agreement_id=${result}[agreement][agreement_id]
+        ...    hours=8
+        ...    code=${code}
+        ...    start_date=${start_date}
+        ...    end_date=${end_date}
+        Log Dictionary  ${r}
+    END
     Capture Created Data    performance   ${r}
+    Should Not Be Empty  ${r}
+
+I add PWR in the previous month
+    ${start_date}=  test_helpers.Get Date    months=-1   day=15
+    ${end_date}=  test_helpers.Get Date  months=-1  day=15
+    ${start_pwr_date}=  test_helpers.Get Date    months=-1   day=5
+    ${end_pwr_date}=  test_helpers.Get Date  months=-1  day=21
+    ${r}=  test_helpers.Add Progressive Work Resumption
+    ...    factory=${factory}
+    ...    agreement_id=${result}[agreement][agreement_id]
+    ...    person_ess_ref=${result}[person][person_ess_reference]
+    ...    start_ill_date=${start_date}
+    ...    end_ill_date=${end_date}
+    ...    start_pwr_date=${start_pwr_date}
+    ...    end_pwr_date=${end_pwr_date}
+    ...    add_initial_period=${True}
+    ...    start_agreement_date=${result}[agreement][start_date]
+    Log Dictionary  ${r}
+    Capture Created Data    progressive_work_resumption   ${r}
     Should Not Be Empty  ${r}
 
 I add a performance with code ${code} and period is March
@@ -230,19 +295,21 @@ The Social risk declaration should contain both WECH002 and WECH005 with the ris
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
     Capture Created Data    ASR_Result   ${event}
-    Log Dictionary  ${event}
+    Log List  ${event}
     ${WECH002}=  json_helpers.Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
     Should Not Be Empty  ${WECH002}
     Should Contain  ${WECH002}[subRisks][0]   ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH002 event
     ${WECH005}=  json_helpers.Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH005
     Should Not Be Empty  ${WECH005}
     Should Contain  ${WECH005}[subRisks][0]   ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH005 event
+    ${declaration_id}=  Get Declaration Id By Scenario  declarations=${event}  scenario=WECH005
+    Set Test Variable  ${declaration_id}  ${declaration_id}
 
 The Social risk declaration should not contain any risk
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
     Capture Created Data    ASR_Result   ${event}
-    Log Dictionary  ${event}
+    Log List  ${event}
     ${WECH002}=  json_helpers.Find Object By Key Value  obj=${event}  target_key=scenario   target_value=WECH002
     ${length}=  Get Length  ${WECH002}
     Should Be True  ${length}==0   msg="The ASR still contains the WECH002"
@@ -275,3 +342,7 @@ I add the Full-time credit leave to the agreement
     ...    agreement_id=${result}[agreement][agreement_id]  working_schedule=${schedule}
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}[working_times]
+
+The details of the delcarations should contain the correct information
+    ${r}=  Wech Details  client=${client}  scenario=WECH005  asr_id=${declaration_id}
+    Log Dictionary  ${r}[declarationDetail]

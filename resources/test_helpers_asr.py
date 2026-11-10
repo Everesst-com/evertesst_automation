@@ -182,7 +182,20 @@ async def get_declaration_result(
         company_ess_reference=company_ess_ref,
         scenario_subrisks=scenario_subrisks,
     )
-    return declarations.body
+    if declarations.body.get("content", None) is None:
+        return declarations.body
+    return declarations.body.get("content", [])
+
+def get_declaration_id_by_scenario(declarations: List[Dict], scenario: str) -> str:
+    """Return the declaration ID for the requested scenario."""
+    for declaration in declarations:
+        declaration_detail = declaration.get("declarationDetail")
+        if declaration_detail and declaration_detail.get("scenario") == scenario:
+            declaration_id = declaration.get("declarationId")
+            if declaration_id:
+                return declaration_id
+            raise ValueError(f"Declaration for scenario {scenario} has no declarationId")
+    raise ValueError(f"No declaration found for scenario {scenario}")
 
 async def update_agreement_activation_allowance(
     factory: BuilderFactory,
@@ -387,3 +400,10 @@ async def register_transferred_wages(
                 endpoint_path="transferred_wages_and_performances"
     )
     return response
+
+async def wech_details(client, scenario:str, asr_id:str) -> Dict:
+    """
+    Helper to get the details of a specific ASR scenario
+    """
+    response = await SocialRiskDeclarationService.v1.wech.by_scenario.by_id.get(client, scenario=scenario, id=asr_id)
+    return response.body

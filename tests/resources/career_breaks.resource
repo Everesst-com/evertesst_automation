@@ -117,6 +117,23 @@ I add the Full-time credit leave to the agreement
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}[working_times]
 
+I add PWR in the previous month to the agreement
+    ${start_ill_date}=  Get Date  months=-1  day=5
+    ${end_ill_date}=  Get Date  months=-1  day=5
+    ${start_pwr_date}=  Get Date  months=-1  day=5
+    ${end_pwr_date}=  Get Date  months=-1  day=21
+    ${r}=  Add Progressive Work Resumption
+    ...    factory=${factory}
+    ...    agreement_id=${result}[agreement][agreement_id]
+    ...    person_ess_ref=${result}[person][person_ess_reference]
+    ...    start_ill_date=${start_ill_date}
+    ...    end_ill_date=${end_ill_date}
+    ...    start_pwr_date=${start_pwr_date}
+    ...    end_pwr_date=${end_pwr_date}
+    Should Not Be Empty   ${r}
+    Log Dictionary   ${r}
+    Should Not Be Empty  ${r}[working_times]
+
 The wage calculation should have an ${excluded_performance_code} entry
     [Arguments]  ${start_date}    ${end_date}
 
