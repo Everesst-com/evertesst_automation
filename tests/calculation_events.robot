@@ -146,11 +146,14 @@ I have created a company, an employee and an agreement with company car
     Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
 
 I have created a company, an employee and an agreement and sales representative flag set to true
-    ${wage_period_end_date}=  Get Date   month=1   day=31
+    ${start_date}=  Get Date  day=1  month=1  year=2025
+    ${wage_period_end_date}=  Get Date   month=1   day=31  year=2025
     ${c}=  Create Base Setup
     ...    client=${client}
     ...    prefix=evt
     ...    sales_representative=True
+    ...    start_date=${start_date}
+    ...    wage_validation_end_date=${wage_period_end_date}
     Set Test Variable    ${result}   ${c}[1]
     Set Test Variable    ${factory}   ${c}[0]
     Log Dictionary  ${result}[company]
