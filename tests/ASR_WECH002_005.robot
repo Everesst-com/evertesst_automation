@@ -22,7 +22,7 @@ Verify that the WECH002 and WECH005 are triggered correctly for a force majeure
     And The wage calculation should have an UNEMPLOYMENT_FORCE_MAJEURE entry
     Then I finalize the wages for the employee
     And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_004
-    And The details of the delcarations should contain the correct information
+    And The details of the declarations should contain the correct information
 
 Verify that the WECH002 and WECH005 are triggered correctly for economic unemployment
     [Tags]   C_5771   ASR   WECH002   WECH005   WhiteCollar  EconomicUnemployment
@@ -32,7 +32,7 @@ Verify that the WECH002 and WECH005 are triggered correctly for economic unemplo
     And The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for WhiteCollar
     Then I finalize the wages for the employee
     And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_011
-    And The details of the delcarations should contain the correct information
+    And The details of the declarations should contain the correct information
     
 Verify that the WECH002 and WECH005 are triggered correctly for economic unemployment with a blue-collar employee
     [Tags]  C_5772   ASR   WECH002   WECH005   BlueCollar  EconomicUnemployment   Regression
@@ -42,7 +42,7 @@ Verify that the WECH002 and WECH005 are triggered correctly for economic unemplo
     And The wage calculation should have an UNEMPLOYMENT_ECONOMIC entry for BlueCollar
     Then I finalize the wages for the employee
     And The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_001
-    And The details of the delcarations should contain the correct information
+    And The details of the declarations should contain the correct information
 
 Verify that the WECH002 is not triggered when a previous WECH002 exists
     [Tags]  ASR  PYP-1142  C_12197
@@ -72,7 +72,7 @@ Verify that the WECH005 is triggered when there is a PWR in the previous month
     And I add a performance with code UNEMPLOYMENT_FORCE_MAJEURE in month -1
     And I finalize the wages for the employee
     Then The Social risk declaration should contain both WECH002 and WECH005 with the risk SUB_RISK_004
-    And The details of the delcarations should contain the correct information
+    And The details of the declarations should contain the correct information
 
 *** Keywords ***
 I have a company, a contract and an agreement in place
@@ -343,6 +343,6 @@ I add the Full-time credit leave to the agreement
     Log Dictionary  ${r}
     Should Not Be Empty  ${r}[working_times]
 
-The details of the delcarations should contain the correct information
+The details of the declarations should contain the correct information
     ${r}=  Wech Details  client=${client}  scenario=WECH005  asr_id=${declaration_id}
     Log Dictionary  ${r}[declarationDetail]
