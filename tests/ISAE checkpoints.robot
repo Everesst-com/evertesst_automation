@@ -34,6 +34,10 @@ Verify that when there are no validation errors for a structural agreement all t
     And The wage calculation contains the correct commute
     And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
+    And The pulsar SettlementForPersonCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar FinalizationResultCreatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar FiscalReliefCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar EmployerSocialSecurityCalculationPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
 
 Verify that when there is a validation error for a structural agreement no Wagecalculation events are generated
     [Tags]  C_15674  ISAE  E2E  PublicEvents  Pulsar  Regression
@@ -65,6 +69,10 @@ Verify that when there is no validation error for a Managing director agreement 
     Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And The pulsar RemunerationSlipCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
     And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar SettlementForPersonCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar FinalizationResultCreatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar FiscalReliefCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar EmployerSocialSecurityCalculationPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
 
 Verify that when there is an validation error for a Managing director agreement no Wagecalculation events are generated
     [Tags]  C_15675  E2E  ISAE  PublicEvents  Pulsar  Regression
@@ -97,6 +105,10 @@ Verify that when there is no validation error for a person with a flexi contract
     And The wage calculation contains the correct commute
     And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
+    And The pulsar SettlementForPersonCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar FinalizationResultCreatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar FiscalReliefCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar EmployerSocialSecurityCalculationPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
 
 Verify that when there is a validation error for a person with a flexi contract no Wagecalculation events are generated
     [Tags]  C_15677  Flexi  E2E  ISAE  PublicEvents  Pulsar  Regression
@@ -129,6 +141,10 @@ Verify that when there is no validation error for a person with an IBO contract 
     And The wage calculation contains the correct commute
     And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
+    And The pulsar SettlementForPersonCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar FinalizationResultCreatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar FiscalReliefCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar EmployerSocialSecurityCalculationPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
 
 Verify that when there is a validation error for a person with an IBO contract no Wagecalculation events are generated
     [Tags]  C_15679  IBO  E2E  ISAE  PublicEvents  Pulsar  Regression
