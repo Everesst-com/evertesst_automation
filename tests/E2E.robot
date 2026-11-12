@@ -71,7 +71,7 @@ Verify that all the public events are generated for a basic white collar employe
 
 Verify that the different public events are generated for a basic white collar employee with debts after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization for a white collar employee with debts
-    [Tags]  C_8456   WhiteCollar   debts  PublicEvents  Regression  Pulsar
+    [Tags]  C_8456   WhiteCollar   debt  PublicEvents  Regression  Pulsar
     Given I create a company, an employee and a white collar contract for that employee
     And I create a debt for the person with mannerOfCalculationWithScales and juridicalProcedure activeWageDelegation
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
