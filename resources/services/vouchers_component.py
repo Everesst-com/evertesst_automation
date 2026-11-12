@@ -93,7 +93,7 @@ class service:
                         )
 
                     @staticmethod
-                    async def post_make_meal_voucher_bundles__one_bundle_per_provider_with_all_available_meal_voucher_orders_(client, data=None) -> dict:
+                    async def post(client, data=None) -> dict:
                         """
                         POST /v1/vouchers/meal/bundles
                         Summary: Make meal voucher bundles (one bundle per provider with all available meal voucher orders)
@@ -107,7 +107,7 @@ class service:
                     class send:
                         class by_provider:
                             @staticmethod
-                            async def post_send_all_unsent_meal_vouchers_bundles_for_a_certain_provider(client, provider, data=None) -> dict:
+                            async def post(client, provider, data=None) -> dict:
                                 """
                                 POST /v1/vouchers/meal/bundles/send/{provider}
                                 Summary: Send all unsent meal vouchers bundles for a certain provider
