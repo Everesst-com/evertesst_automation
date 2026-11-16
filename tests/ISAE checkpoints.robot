@@ -2,12 +2,14 @@
 Documentation  Theses cases are build for the ISAE checkpoints
 Resource       tests/resources/pulsar.resource
 Resource       resources/wages.resource
+Resource       resources/sftp.resource
 
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library        resources/test_helpers_todos.py
 Library        libraries/financial-allocation-service.py
+Library        resources/test_helpers_vouchers.py
 
 
 *** Variables ***
@@ -38,6 +40,8 @@ Verify that when there are no validation errors for a structural agreement all t
     And The pulsar FinalizationResultCreatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And The pulsar FiscalReliefCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And The pulsar EmployerSocialSecurityCalculationPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And I send all meeal vouchers
+    And I check something has arrived in the FTP folder of meal-vouchers-edenred
 
 Verify that when there is a validation error for a structural agreement no Wagecalculation events are generated
     [Tags]  C_15674  ISAE  E2E  PublicEvents  Pulsar  Regression
@@ -286,3 +290,6 @@ I add stock options to the contract for the amount of ${value}
     ...    taxWithholdingAtSource=55
     ...    valuatedPercentage=9
     Should Be Equal As Integers  ${r.status}   204
+
+I send all meeal vouchers
+    ${r}=  Send All Meal Vouchers  client=${client}
