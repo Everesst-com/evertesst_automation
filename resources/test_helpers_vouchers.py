@@ -24,3 +24,11 @@ async def send_all_meal_vouchers(client):
     response = await service.v1.vouchers.meal.bundles.send.by_provider.post(client, 'SODEXO',{})
     if response.status != 200:
         raise ExecutionException(f"Can not send meal voucher for provider SODEXO. Status: {response.status}, Body: {response.body}")
+
+async def bundle_meal_vouchers(client):
+    """
+    Helper to bundle all meal vouchers
+    """
+    response = await service.v1.vouchers.meal.bundles.post(client)
+    if response.status != 200:
+        raise ExecutionException(f"Can not bundle all meal vouchers. Status: {response.status}, Body: {response.body}")

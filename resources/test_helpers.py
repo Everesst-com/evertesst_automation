@@ -459,10 +459,7 @@ async def add_progressive_work_resumption(
             {
                 "dayNumber": i,
                 "employmentHours": 8,
-                **({"medicalAbsenceOfProgressiveWorkResumption": {
-                    "type": "PROGRESSIVE_PRIVATE_ILLNESS",
-                    "hours": 8
-                }} if i in [1, 3, 5] else {})
+                **({"medicalAbsenceOfProgressiveWorkResumptionHours": 8} if i in [1, 3, 5] else {})
             } if i < 6 else {"dayNumber": i}
             for i in range(1, 8)
         ],
