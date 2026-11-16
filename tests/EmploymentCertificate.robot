@@ -23,7 +23,7 @@ Finalize a structural agreement with an end date until the end of the period
     And The pulsar EmploymentCertificateCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
     And The EmploymentCertificateCreatedPublicEvent payload should contain the fields personId, companyId, agreementId, personEssReference, agreementEssReference, companyEssReference
     And The EmploymentCertificateCreatedPublicEvent payload should not contain the field essReference
-    And The EmploymentCertificateCreatedPublicEvent payload field creationDateTime should be in ISO-8601 notation
+    And The EmploymentCertificateCreatedPublicEvent payload field creationTimestamp should be in ISO-8601 notation
 
 
 *** Keywords ***

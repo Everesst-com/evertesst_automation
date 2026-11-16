@@ -162,7 +162,7 @@ The ${event} payload should not contain the fields ${fields}
 
 The ${event} payload field ${field} should be in ISO-8601 notation
     The ${event} payload should contain the field ${field}
-    ${value}=  Set Variable  ${events}[0][payload][${field}]
+    ${value}=  Find Object By Key  ${events}[0][payload]  ${field}
     ${is_iso}=  Run Keyword And Return Status
     ...  Should Be True  'T' in $value and datetime.datetime.fromisoformat($value).tzinfo is not None
     Should Be True  ${is_iso}  msg=Field '${field}' value '${value}' is not an ISO-8601 datetime with timezone in the ${event} payload
