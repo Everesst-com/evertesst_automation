@@ -8,21 +8,23 @@
 	- [x] management director
 	- [X] white collar flexi
 	- [ ] blue collar flexi
-	- [ ] wage
+    - [x] IVT
+    - [x] Flexi
+	- [x] wage
 		- [x] basic
 		- [x] scale PC200
-	- [ ] imposed wage elements
+	- [x] imposed wage elements
 		- [x] periodic renumeration
 		- [x] meal vouchers
-	- [ ] calendar
+	- [x] calendar
 		- [x] illness
 	- [x] working times
 	- [x] company car
 	- [x] involuntary part time
 	- [x] progressive work resumption
 	- [x] career break
-	- [ ] bicycle allowances
-	- [ ] commutes
+	- [x] bicycle allowances
+	- [x] commutes
 	- [ ] fictitious seniority
 	- [ ] european vacation
 	- [ ] termination reasons
@@ -38,7 +40,7 @@
 - ASR
 	- [ ] ZIMA
 		- [X] ZIMA001 - Illness/Private Accident/Professional Illness/Professional Accident
-		- [ ] ZIMA002 - Illness + Progressive Work Resumption (permission + work schedule)
+		- [x] ZIMA002 - Illness + Progressive Work Resumption (permission + work schedule)
 	- [ ] WECH
 		- [ ] WECH002/005 - Calendar 0471/0371
 			- [x] Automatic
@@ -51,7 +53,7 @@
 			- [ ] Modifying
 			- [ ] Cancelling
 		- [ ] WECH008 - Activation Allowance
-			- [ ] Automatic
+			- [x] Automatic
 			- [ ] Manual
 			- [ ] Modifying
 			- [ ] Cancelling
