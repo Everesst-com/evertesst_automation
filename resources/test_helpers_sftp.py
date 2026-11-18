@@ -1,5 +1,7 @@
 import asyncio
 import time
+from datetime import datetime
+
 import httpx
 from resources.config.loader import ConfigLoader
 
@@ -79,7 +81,8 @@ class SftpGoClient:
         folder: str,
         expected: list[str] | None = None,
         timeout: float = 60,
-        interval: float = 5
+        interval: float = 5,
+        filename_contains: str | None = None,
     ) -> list[str]:
         """Poll until all expected files exist (or any file, if expected is None).
         Connection/auth errors fail immediately; only 'files not there yet' retries."""
@@ -87,11 +90,22 @@ class SftpGoClient:
         names: list[str] = []
         while True:
             names = [e["name"] for e in await self.list_folder(folder)]
-            if (not expected and names) or (expected and set(expected) <= set(names)):
-                return names
+            matching_names = [
+                name for name in names
+                if filename_contains is None or filename_contains in name
+            ]
+            if (not expected and matching_names) or (
+                expected and set(expected) <= set(matching_names)
+            ):
+                return matching_names
             if time.monotonic() >= deadline:
+                missing_description = expected or (
+                    f"a filename containing '{filename_contains}'"
+                    if filename_contains
+                    else "any files"
+                )
                 raise AssertionError(
-                    f"Folder '{folder}' did not contain {expected or 'any files'} "
+                    f"Folder '{folder}' did not contain {missing_description} "
                     f"within {timeout}s. Found: {names}"
                 )
             await asyncio.sleep(interval)
@@ -112,13 +126,19 @@ async def check_sftp_folder_contains_files(
     env:str,
     expected_files=None,
     timeout=60,
-    interval=5
+    interval=5,
+    filter_current_date=False,
 ):
     """
     Helper for checking the sftp folder contains files
     """
     folder = _folder_for(application, env)
+    filename_contains = datetime.now().strftime("%Y%m%d") if filter_current_date else None
     async with SftpGoClient.from_config(env) as client:
         return await client.wait_for_files(
-            folder, expected_files, float(timeout), float(interval)
+            folder,
+            expected_files,
+            float(timeout),
+            float(interval),
+            filename_contains=filename_contains,
         )
