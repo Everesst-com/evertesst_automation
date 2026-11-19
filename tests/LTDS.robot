@@ -97,6 +97,7 @@ I can get the details of the wage declaration
 The data in the event is correct
     Should Not Be Empty   ${event_result}[enterprise]  msg=The required part: enterprise is empty
     Should Be Equal       ${event_result}[enterprise][enterpriseNumber]   ${company_details}[company_number]
+    Should Be Equal       ${event_result}[id]  ${wage_result}[id]
     Should Not Be Empty   ${event_result}[fiscalFeatures]  msg=The required part: fiscalFeatures is empty
     The fiscalFeatures in the event contains the required fields
     Should Not Be Empty   ${event_result}[identifyingSocialFeatures]  msg=The required part: identifyingSocialFeatures is empty
@@ -104,8 +105,8 @@ The data in the event is correct
     Should Not Be Empty   ${event_result}[naturalPerson]  msg=The required part: naturalPerson is empty
     Should Be Equal       ${event_result}[naturalPerson][ssin]  ${person_details}[ssin]
     Should Not Be Empty   ${event_result}[relation]  msg=The required part: relation is empty
-    #Should Not Be Empty   ${event_result}[calculation]  msg=The required part: calculation is empty
-    Should Not Be Empty   ${event_result}[operationalSocialFeatures]  msg=The required part: operationalSocialFeatures is empty
+    The mealvoucher data is present and correct
+    The ecovoucher data is present and correct
 
 The fiscalFeatures in the event contains the required fields
     Log List  ${event_result}[fiscalFeatures]
@@ -138,3 +139,16 @@ The identifyingSocialFeatures in the event contains the required fields
     Should Not Be Empty   ${event_result}[identifyingSocialFeatures][0][endDate]
     Should Not Be Empty   ${event_result}[identifyingSocialFeatures][0][employerClass]
     Should Not Be Empty   ${event_result}[identifyingSocialFeatures][0][workerCode]
+    Should Not Be Empty   ${event_result}[identifyingSocialFeatures][0][operationalSocialFeatures]
+
+The mealvoucher data is present and correct
+    Log List  ${event_result}[identifyingSocialFeatures][0][operationalSocialFeatures][0][financialElements]
+    ${meal_voucher}=  Find Object By Key Value   ${event_result}[identifyingSocialFeatures][0][operationalSocialFeatures][0][financialElements]   target_key=code   target_value=0070001
+    Should Not Be Empty  ${meal_voucher}  msg="The finicial element for meal voucher is not found"
+    Log Dictionary  ${meal_voucher}
+
+The ecovoucher data is present and correct
+    Log List  ${event_result}[identifyingSocialFeatures][0][operationalSocialFeatures][0][financialElements]
+    ${meal_voucher}=  Find Object By Key Value   ${event_result}[identifyingSocialFeatures][0][operationalSocialFeatures][0][financialElements]   target_key=code   target_value=0070002
+    Should Not Be Empty  ${meal_voucher}  msg="The finicial element for eco voucher is not found"
+    Log Dictionary  ${meal_voucher}

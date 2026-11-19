@@ -8,6 +8,7 @@ def find_object_by_key_value(obj, target_key, target_value) -> dict:
     Recursively search for the first object (dict) that contains
     the target_key with the specified target_value.
     """
+    logger.debug(f"Trying to find key:{target_key} and value: {target_value} in {obj}")
     if not isinstance(obj, (dict, list)):
         return {}
 
@@ -16,6 +17,7 @@ def find_object_by_key_value(obj, target_key, target_value) -> dict:
             return obj
 
         for key, value in obj.items():
+            logger.debug(f"checking: value: {value} and key: {key}")
             result = find_object_by_key_value(value, target_key, target_value)
             if result:
                 return result
