@@ -134,6 +134,7 @@ Verify that the financial allocation is happening for a structural agreement wit
     When I add a cost allocation for the contract and 2 cost centres
     And I add stock options to the contract for the amount of 1000
     And I add a reimbursement to the contract for the amount of 500
+    And I add bicycle allowance for 15 km
     And I complete the wages calculation for the employee
     Then The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
@@ -154,6 +155,7 @@ Verify that the financial allocation for a structural agreement is correct when 
     And The event should contain the correct allocation
     When I add stock options to the contract for the amount of 500
     And I add a reimbursement to the contract for the amount of 1000
+    And I add bicycle allowance for 20 km
     And I finalize the wage calculation again
     And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
@@ -202,6 +204,7 @@ Verify that the financial allocation is happening for a Flexi agreement with Rei
     And The event should contain the correct allocation
     When I add stock options to the contract for the amount of 500
     And I add a reimbursement to the contract for the amount of 1000
+    And I add bicycle allowance for 15 km
     And I finalize the wage calculation again
     And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company
     And The event should contain the correct allocation
@@ -344,6 +347,11 @@ I add a cost allocation for the contract and 2 cost centres
     ${r}=   Set Cost Allocation  client=${client}  setup=${result}   allocation=${cost_centre}
     Set Test Variable    ${allocation_result}   ${cost_centre}
     Should Be Equal As Integers  ${r.status}   204
+
+I add bicycle allowance for ${distance} km
+    ${start_date}=  Get Date  month=1  day=1
+    ${result}=  Add Bicycle Allowances  client=${client}  setup=${result}  start_date=${start_date}  distance=${distance}
+    Should Be Equal As Integers  ${result.status}  204
 
 The pulsar ${event} events should contain data for the company
     [Arguments]  ${timeout_milliseconds}=800
