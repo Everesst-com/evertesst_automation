@@ -129,7 +129,7 @@ I finalize the wages of the next month for the employee
 The Social risk declaration should contain the ZIMA001 with the risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
-    Log Dictionary  ${event}
+    Log List  ${event}
     Capture Created Data    ASR_Result   ${event}
     ${ZIMA001}=  Find In Dictionary  dictionary=${event}   searchString=ZIMA001
     ${length}=  Get Length  ${ZIMA001}
@@ -141,7 +141,7 @@ The Social risk declaration should contain the ZIMA001 with the risk ${sub_risk}
 The Social risk declaration should contain the ZIMA006 with the risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
-    Log Dictionary  ${event}
+    Log List  ${event}
     Capture Created Data    ASR_Result   ${event}
     ${ZIMA006}=  Find In Dictionary  dictionary=${event}   searchString=ZIMA006
     ${length}=  Get Length  ${ZIMA006}
