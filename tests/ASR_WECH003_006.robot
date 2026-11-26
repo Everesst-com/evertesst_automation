@@ -164,7 +164,7 @@ I finalize the wages for the employee
 The Social risk declaration should contain both WECH003 and WECH006 with the sub risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
-    Log Dictionary  ${event}
+    Log List  ${event}
     Capture Created Data    ASR_Result   ${event}
     ${WECH003}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH003
     Should Not Be Empty  ${WECH003}
