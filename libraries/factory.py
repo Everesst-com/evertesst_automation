@@ -635,7 +635,8 @@ class BuilderFactory:
         joint_committee: Optional[str] = None,
         nsso_worker_code: Optional[str] = None,
         nsso_employer_class_code: Optional[str] = None,
-        wage_type: Optional[str] = None
+        wage_type: Optional[str] = None,
+        retired: bool = False,
     ) -> Dict:
         """Create a complete setup with company, person, agreement, and optionally a company car.
         
@@ -667,6 +668,7 @@ class BuilderFactory:
             nsso_worker_code: Optional[str] - NSSO worker code to use for agreement creation (default: None)
             nsso_employer_class_code: Optional[str] - NSSO employer class code to use for agreement creation (default: None)
             wage_type: Optional[str] - Wage type to use for agreement creation (default: None)
+            retired: indicates if a the agreement is for a retired person
         """
         _skip_if_exists = skip_if_exists if skip_if_exists is not None else self.skip_if_exists
 
@@ -716,6 +718,7 @@ class BuilderFactory:
             agreement_kwargs["nsso_employer_class_code"] = nsso_employer_class_code
         if wage_type is not None:
             agreement_kwargs["wage_type"] = wage_type
+        agreement_kwargs["retired"] = retired
         agreement = self.create_agreement(
             person_id=person_result["person_id"],
             company_id=company_result["company_id"],
@@ -862,12 +865,16 @@ class BuilderFactory:
         builder = AgreementV2(
             client=self.client,
             agreement_id=agreement_data["agreement_id"],
+            start_date=agreement_data["start_date"],
+            generate_end_date=False,
             person_id=agreement_data["person_id"],
             company_id=agreement_data["company_id"],
             service_group_id=agreement_data["service_group_id"],
+            finalization_group=agreement_data.get('finalization_group', None),
             agreement_type=agreement_data["agreement_type"],
-            is_flexi=agreement_data["is_flexi"],
-            is_student=agreement_data["is_student"],
+            nature_of_work=agreement_data.get("nature_of_work", None),
+            is_flexi=agreement_data.get("is_flexi", False),
+            is_student=agreement_data.get("is_student", False),
             agreement_ess_reference=agreement_ess_reference,
             imposed_wage_elements=imposed_wage_elements,
             overwrite_imposed=overwrite,

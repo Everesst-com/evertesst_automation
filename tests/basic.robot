@@ -232,7 +232,8 @@ I have created a company, an employee and an agreement for a student employee
     ...    end_date=${end_date}   
     ...    wage_validation_end_date=${end_date}
     ...    company_start_date=${company_start_date}    
-    ...    company_end_date=${EMPTY}  is_student=True
+    ...    company_end_date=${EMPTY}
+    ...    is_student=True
     Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]

@@ -561,8 +561,9 @@ async def add_wage_elements(
     """this will add an wage element"""
     return await factory.update_agreement_imposed_gross_wage_elements(
         agreement_ess_reference=agreement_ess_ref,
-        wage_elements=[{
+        imposed_wage_elements=[{
             "code": wage_element_code, 
+            "period": {"startDate": "", "endDate": ""},
             "baseAmount": base_amount,
             "imposedResult": result,
             "unitAmount": unitAmount,
