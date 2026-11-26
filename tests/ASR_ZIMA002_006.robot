@@ -86,7 +86,7 @@ I add the progressive work resumption to the agreement
 The Social risk declaration should contain the ZIMA002 and the ZIMA006 with the risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
-    Log Dictionary  ${event}
+    Log List  ${event}
     Capture Created Data    ASR_Result   ${event}
     ${ZIMA002}=  json_helpers.Find Object By Key Value  obj=${event}  target_key=scenario   target_value=ZIMA002
     Should Not Be Empty  ${ZIMA002}   msg='ZIMA002 not found'

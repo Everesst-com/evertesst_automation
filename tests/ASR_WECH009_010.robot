@@ -149,7 +149,7 @@ The wage calculation should have the correct wage code for the vacation days
 The Social risk declaration should contain both WECH009 and WECH010 with the sub risk ${sub_risk}
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
     Should Not Be Empty  ${event}
-    Log Dictionary  ${event}
+    Log List  ${event}
     Capture Created Data    ASR_Result   ${event}
     ${WECH009}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH009
     Should Contain  ${WECH009}[subRisks][0]  ${sub_risk}  msg=Sub risk ${sub_risk} not found in WECH009 event
@@ -158,7 +158,7 @@ The Social risk declaration should contain both WECH009 and WECH010 with the sub
 
 The Social risk declaration should not contain the risk
     ${event}=  Get Declaration Result  client=${client}   person_ssin=${result}[person][ssin]  company_ess_ref=${result}[company][company_ess_reference]
-    Log Dictionary  ${event}
+    Log List  ${event}
     Capture Created Data    ASR_Result   ${event}
     ${WECH009}=  json_helpers.Find Object By Key Value  obj=${event}   target_key=scenario   target_value=WECH009
     ${length}=  Get Length  ${WECH009}
