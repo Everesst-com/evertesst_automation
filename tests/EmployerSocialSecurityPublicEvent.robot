@@ -206,7 +206,7 @@ The social security event ${event_type} should contain data for the company
     ...    pulsar_client=${pulsar_client}
     ...    env=${ENV}
     ...    event=${event_type}
-    ...    ess_reference=${wage_result}[finalizationId]
+    ...    ess_reference=${result}[company][company_id]
     ${length}=  Get Length  ${r}
     Should Be True  ${length}>0  msg= No Pulsar message found found for companyId: ${result}[company][company_id]
     Log List  ${r}

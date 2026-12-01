@@ -435,7 +435,8 @@ After `invoke ReportToTestRail`:
 - Run name: `Automated Test Run_{YYYYMMDD}`
 - Each test result includes:
   - Status: PASS (1), FAIL (5), or other (4 = retest)
-  - Comment: Created entities block + test failure message + keyword error details
+  - Comment: Test message and keyword error details
+  - Entity sidecar JSON attached as a file when present; UI screenshots are also attached when available
 
 ---
 

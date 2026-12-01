@@ -190,7 +190,8 @@ This ensures the Pulsar client always has the latest topic registry.
 | Get test cases | GET | `/index.php?/api/v2/get_cases/{project_id}&suite_id={suite_id}` |
 | Create test case | POST | `/index.php?/api/v2/add_case/{section_id}` |
 | Create test run | POST | `/index.php?/api/v2/add_run/{project_id}` |
-| Add results | POST | `/index.php?/api/v2/add_results_for_cases/{run_id}` |
+| Add one result | POST | `/index.php?/api/v2/add_result_for_case/{run_id}/{case_id}` |
+| Attach a file to a result | POST | `/index.php?/api/v2/add_attachment_to_result/{result_id}` |
 
 ### 3.3 Run Configuration
 

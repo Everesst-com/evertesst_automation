@@ -2,17 +2,14 @@ import os
 import re
 import yaml
 
-
 def get_version_from_filename(filename: str) -> int:
     """Extract version number from filename like 'some-event-v2.yaml'."""
     match = re.search(r'-v(\d+)\.yaml$', filename)
     return int(match.group(1)) if match else 0
 
-
 def get_base_name(filename: str) -> str:
     """Strip the version suffix to get the base name, e.g. 'some-event-v2.yaml' -> 'some-event'."""
     return re.sub(r'-v\d+\.yaml$', '', filename)
-
 
 def get_highest_version_files(folder: str) -> list[str]:
     """For each base name group, return the path of the highest versioned file."""
@@ -36,20 +33,52 @@ def strip_event_version(event_name: str) -> str:
     """
     return re.sub(r'V\d+$', '', event_name)
 
-
 def pick_topic_address(channels: dict) -> str:
     """Pick the best channel address: prefer versioned ones (ending in -vN), else take the first."""
     versioned = {k: v for k, v in channels.items() if re.search(r'-v\d+$', v.get('address', ''))}
     source = versioned if versioned else channels
     return next(iter(source.values()), {}).get('address', '')
 
+def get_major_from_event_version(event_version) -> int | None:
+    """Extract the major number from an event-version like '3.0.0' -> 3.
+    Returns None if the value is empty or does not start with a number.
+    """
+    match = re.match(r'\s*v?(\d+)', str(event_version))
+    return int(match.group(1)) if match else None
+
+def check_event_version(message: dict, message_key: str, filepath: str) -> None:
+    """Warn if headers.properties.event-version.const does not match the major
+    version in the filename (e.g. 'some-event-v3.yaml' expects major 3)
+    Prints a warning for a mismatch or when the version cannot be found; never raises.
+    Files without a '-vN' suffix in their name are not checked.
+    """
+    filename = os.path.basename(filepath)
+    expected_major = get_version_from_filename(filename)
+    if expected_major == 0:
+        return
+
+    try:
+        event_version = message['headers']['properties']['event-version']['const']
+    except (KeyError, TypeError):
+        event_version = None
+
+    if event_version is None:
+        print(f"Warning: event-version not found (or has no 'const') for message "
+            f"'{message_key}' in {filename}")
+        return
+    print(f"Found event-version '{event_version}' for message '{message_key}' in {filename}")
+    found_major = get_major_from_event_version(event_version)
+    if found_major != expected_major:
+        print(f"Warning: event-version mismatch for message '{message_key}' in {filename}: "
+            f"expected major {expected_major}, found '{event_version}'")
 
 def extract_events_from_file(filepath: str) -> list[tuple[str, str]]:
     """Extract (event_name, topic_address) pairs from a single YAML file.
-
     Supports two formats:
     - Format A: event name stored as a const under headers.properties.event-name.const
     - Format B: event name is the message key itself under components.messages
+    For Format A messages, also checks that the event-version major matches the
+    version in the filename and prints a warning if not (the event is still returned).
     """
     with open(filepath, 'r', encoding='utf-8') as f:
         data = yaml.safe_load(f)
@@ -66,6 +95,7 @@ def extract_events_from_file(filepath: str) -> list[tuple[str, str]]:
         # Format A: event-name explicitly set as a const in headers
         try:
             event_name = message['headers']['properties']['event-name']['const']
+            check_event_version(message, message_key, filepath)
             if event_name and topic_address:
                 results.append((event_name, topic_address))
             continue
@@ -78,11 +108,9 @@ def extract_events_from_file(filepath: str) -> list[tuple[str, str]]:
 
     return results
 
-
 def find_repo_root(start_dir: str) -> str:
     """Walk up from start_dir until a directory containing 'resources/api/pulsar'
     is found, and return that directory (the repo root).
-
     Falls back to start_dir if no such ancestor is found.
     """
     current = os.path.abspath(start_dir)
@@ -96,7 +124,6 @@ def find_repo_root(start_dir: str) -> str:
             return os.path.abspath(start_dir)
         current = parent
 
-
 def render_supported_events_block(supported_events: dict[str, str], indent: str) -> str:
     """Render the supported_events dict as Python source, matching the given
     indentation (e.g. '    ' if it's a class attribute), with no trailing newline.
@@ -108,11 +135,9 @@ def render_supported_events_block(supported_events: dict[str, str], indent: str)
     lines.append(f"{indent}}}")
     return "\n".join(lines)
 
-
 def write_supported_events(supported_events: dict[str, str], output_path: str) -> None:
     """Replace only the supported_events = {...} block inside output_path,
     leaving the rest of the file's content untouched.
-
     Raises FileNotFoundError if output_path doesn't exist yet, and ValueError
     if an existing supported_events block can't be found in it.
     """
@@ -138,7 +163,6 @@ def write_supported_events(supported_events: dict[str, str], output_path: str) -
     with open(output_path, 'w', encoding='utf-8') as f:
         f.write(new_content)
 
-
 def main():
     """Main function to process YAML files and write supported events to pulsar_events.py."""
     folder = os.path.dirname(os.path.abspath(__file__))
@@ -159,7 +183,6 @@ def main():
 
     write_supported_events(supported_events, output_path)
     print(f"Wrote {len(supported_events)} events to {output_path}")
-
 
 if __name__ == "__main__":
     main()

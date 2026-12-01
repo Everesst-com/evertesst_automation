@@ -744,47 +744,23 @@ class service:
                 #     "ssin": 93051822361
                 # }
 
-            class by_declaration_id:
-                class by_scenario:
-                    class create_modifying_declaration:
-                        @staticmethod
-                        async def post(client, declaration_id, scenario, data=None) -> dict:
-                            """
-                            POST /v1/declarations/{declarationId}/{scenario}/create-modifying-declaration
-                            Path params: declarationId (required), scenario (required)
-                            """
-                            path_params = {
-                                'declarationId': declaration_id,
-                                'scenario': scenario,
-                            }
-                            url = (service.BASE_PATH + '/v1/declarations/{declarationId}/{scenario}/create-modifying-declaration').format(**path_params)
-                            query_params = None
-                            return await client.request(
-                                'POST', url, json=data, params=query_params,
-                            )
-                            # Example request body:
-                            # {
-                            #     "declarationStartDate": "2024-01-01"
-                            # }
-
-                    class validate:
-                        @staticmethod
-                        async def patch(client, declaration_id, scenario, data=None) -> dict:
-                            """
-                            PATCH /v1/declarations/{declarationId}/{scenario}/validate
-                            Path params: declarationId (required), scenario (required)
-                            """
-                            path_params = {
-                                'declarationId': declaration_id,
-                                'scenario': scenario,
-                            }
-                            url = (service.BASE_PATH + '/v1/declarations/{declarationId}/{scenario}/validate').format(**path_params)
-                            query_params = None
-                            return await client.request(
-                                'PATCH', url, json=data, params=query_params,
-                            )
-
             class by_id:
+                class rebuild:
+                    @staticmethod
+                    async def post(client, id, data=None) -> dict:
+                        """
+                        POST /v1/declarations/{id}/rebuild
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v1/declarations/{id}/rebuild').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'POST', url, json=data, params=query_params,
+                        )
+
                 class refuse:
                     @staticmethod
                     async def patch(client, id, data=None) -> dict:
@@ -836,6 +812,46 @@ class service:
                         return await client.request(
                             'GET', url, json=data, params=query_params,
                         )
+
+            class by_declaration_id:
+                class by_scenario:
+                    class create_modifying_declaration:
+                        @staticmethod
+                        async def post(client, declaration_id, scenario, data=None) -> dict:
+                            """
+                            POST /v1/declarations/{declarationId}/{scenario}/create-modifying-declaration
+                            Path params: declarationId (required), scenario (required)
+                            """
+                            path_params = {
+                                'declarationId': declaration_id,
+                                'scenario': scenario,
+                            }
+                            url = (service.BASE_PATH + '/v1/declarations/{declarationId}/{scenario}/create-modifying-declaration').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'POST', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "declarationStartDate": "2024-01-01"
+                            # }
+
+                    class validate:
+                        @staticmethod
+                        async def patch(client, declaration_id, scenario, data=None) -> dict:
+                            """
+                            PATCH /v1/declarations/{declarationId}/{scenario}/validate
+                            Path params: declarationId (required), scenario (required)
+                            """
+                            path_params = {
+                                'declarationId': declaration_id,
+                                'scenario': scenario,
+                            }
+                            url = (service.BASE_PATH + '/v1/declarations/{declarationId}/{scenario}/validate').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PATCH', url, json=data, params=query_params,
+                            )
 
             class follow_up:
                 @staticmethod
@@ -971,6 +987,26 @@ class service:
                     return await client.request(
                         'GET', url, json=data, params=query_params,
                     )
+
+        class zima006:
+            @staticmethod
+            async def patch(client, data=None) -> dict:
+                """
+                PATCH /v1/zima006
+                """
+                url = service.BASE_PATH + '/v1/zima006'
+                query_params = None
+                return await client.request(
+                    'PATCH', url, json=data, params=query_params,
+                )
+                # Example request body:
+                # {
+                #     "id": "string",
+                #     "declarationBaseData": {
+                #         "officialLanguage": "string",
+                #         "trusteeship": true
+                #     }
+                # }
 
         class zima002:
             @staticmethod

@@ -358,6 +358,18 @@ cffi = {version = ">=2.0.0", markers = "platform_python_implementation != \"PyPy
 ssh = ["bcrypt (>=3.1.5)"]
 
 [[package]]
+name = "docutils"
+version = "0.23"
+description = "Docutils -- Python Documentation Utilities"
+optional = false
+python-versions = ">=3.9"
+groups = ["main"]
+files = [
+    {file = "docutils-0.23-py3-none-any.whl", hash = "sha256:25d013af9bf23bc1c7b2b093dff4208166c53a94786c9e447808335ef1185fea"},
+    {file = "docutils-0.23.tar.gz", hash = "sha256:746f5060322511280a1e50eb76846ed6bf2342984b2ac04dc42caa1a8d78799e"},
+]
+
+[[package]]
 name = "et-xmlfile"
 version = "2.0.0"
 description = "An implementation of lxml.xmlfile for the standard library"
@@ -1779,6 +1791,26 @@ bb = ["robotframework-browser-batteries (>=19.7.2)"]
 robocop = ["robotframework-robocop (>=6.10.0)"]
 
 [[package]]
+name = "robotframework-datadriver"
+version = "1.11.2"
+description = "A library for Data-Driven Testing."
+optional = false
+python-versions = ">=3.8.0"
+groups = ["main"]
+files = [
+    {file = "robotframework_datadriver-1.11.2-py3-none-any.whl", hash = "sha256:bb59c81834e58b2e7fa6bafc8180b2d659d2a09d13ecb7c6232da281e23804aa"},
+    {file = "robotframework_datadriver-1.11.2.tar.gz", hash = "sha256:c75a3b8856e141331e65a22a6bed1a8263221ee6dad821d526f932918576fffd"},
+]
+
+[package.dependencies]
+docutils = "*"
+Pygments = "*"
+robotframework = ">=4.0.2,<8.0"
+
+[package.extras]
+xls = ["openpyxl", "pandas", "xlrd (>=1.2.0)"]
+
+[[package]]
 name = "robotframework-jsonlibrary"
 version = "0.5"
 description = "robotframework-jsonlibrary is a Robot Framework test library for manipulating JSON Object. You can manipulate your JSON object using JSONPath"
@@ -2186,4 +2218,4 @@ dev = ["pytest", "setuptools"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13,<4.0"
-content-hash = "4211ab2de737fcb71c215bdf83f9223cdd34b3e3f72b1f0c9c81482f105de592"
+content-hash = "cbccbdc055fb8ad865bb40c2e7f52fed7ccadce76ae6a500be90465e41ddb45e"

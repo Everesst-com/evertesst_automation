@@ -1,119 +1,144 @@
 import asyncio
-import logging
-import stat
 import time
+from datetime import datetime
 
-import paramiko
-
+import httpx
 from resources.config.loader import ConfigLoader
 
-logger = logging.getLogger(__name__)
+class SftpGoError(Exception):
+    """Raised for connection, authentication or API errors."""
 
-
-def _wait_for_files(
-    host: str,
-    port: int,
-    username: str,
-    password: str,
-    directory: str,
-    timeout: float,
-    poll_interval: float,
-) -> list[str]:
-    ssh_client = paramiko.SSHClient()
-    ssh_client.load_system_host_keys()
-    ssh_client.set_missing_host_key_policy(paramiko.RejectPolicy())
-
-    try:
-        ssh_client.connect(
-            hostname=host,
-            port=port,
-            username=username,
-            password=password,
-            timeout=10,
-            banner_timeout=10,
-            auth_timeout=10,
+class SftpGoClient:
+    def __init__(
+        self,
+        base_url: str,
+        username: str,
+        password: str,
+        timeout: float = 10.0,
+        verify=True
+    ):
+        self._username = username
+        self._password = password
+        self._token: str | None = None
+        self._client = httpx.AsyncClient(
+            base_url=base_url.rstrip("/"), timeout=timeout, verify=verify
         )
-        sftp_client = ssh_client.open_sftp()
-        try:
-            deadline = time.monotonic() + timeout
-            while True:
-                files = [
-                    entry.filename
-                    for entry in sftp_client.listdir_attr(directory)
-                    if entry.st_mode is not None and stat.S_ISREG(entry.st_mode)
-                ]
-                if files:
-                    return files
 
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    raise AssertionError(
-                        f"No files arrived in SFTP directory '{directory}' "
-                        f"within {timeout:g} seconds"
-                    )
-                time.sleep(min(poll_interval, remaining))
-        finally:
-            sftp_client.close()
-    finally:
-        ssh_client.close()
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        await self.aclose()
+
+    async def aclose(self):
+        """
+        helper for closing
+        """
+        await self._client.aclose()
+
+    @classmethod
+    def from_config(cls, env: str) -> "SftpGoClient":
+        """
+        Load the correct config
+        """
+        sftp = ConfigLoader().load(env)["sftp"]          # placeholder keys
+        return cls(f"https://{sftp['host']}", sftp["username"], sftp["password"])
+
+    async def _send(self, method: str, url: str, **kwargs) -> httpx.Response:
+        try:
+            return await self._client.request(method, url, **kwargs)
+        except httpx.RequestError as e:
+            raise SftpGoError(f"Cannot reach {self._client.base_url}{url}: {e!r}") from e
+
+    async def _authenticate(self) -> None:
+        r = await self._send("GET", "/api/v2/user/token",
+            auth=(self._username, self._password))
+        if r.status_code != 200:
+            raise SftpGoError(f"Authentication failed ({r.status_code}): {r.text}")
+        self._token = r.json()["access_token"]
+
+    async def _authed(self, method: str, url: str, **kwargs) -> httpx.Response:
+        if self._token is None:
+            await self._authenticate()
+        headers = lambda: {"Authorization": f"Bearer {self._token}"}
+        r = await self._send(method, url, headers=headers(), **kwargs)
+        if r.status_code == 401:  # token expired: re-authenticate once
+            await self._authenticate()
+            r = await self._send(method, url, headers=headers(), **kwargs)
+        if r.is_error:
+            raise SftpGoError(f"{method} {url} failed ({r.status_code}): {r.text}")
+        return r
+
+    async def list_folder(self, folder: str) -> list[dict]:
+        """
+        List folder
+        """
+        r = await self._authed("GET", "/api/v2/user/dirs", params={"path": folder})
+        return r.json() or []
+
+    async def wait_for_files(
+        self,
+        folder: str,
+        expected: list[str] | None = None,
+        timeout: float = 60,
+        interval: float = 5,
+        filename_contains: str | None = None,
+    ) -> list[str]:
+        """Poll until all expected files exist (or any file, if expected is None).
+        Connection/auth errors fail immediately; only 'files not there yet' retries."""
+        deadline = time.monotonic() + timeout
+        names: list[str] = []
+        while True:
+            names = [e["name"] for e in await self.list_folder(folder)]
+            matching_names = [
+                name for name in names
+                if filename_contains is None or filename_contains in name
+            ]
+            if (not expected and matching_names) or (
+                expected and set(expected) <= set(matching_names)
+            ):
+                return matching_names
+            if time.monotonic() >= deadline:
+                missing_description = expected or (
+                    f"a filename containing '{filename_contains}'"
+                    if filename_contains
+                    else "any files"
+                )
+                raise AssertionError(
+                    f"Folder '{folder}' did not contain {missing_description} "
+                    f"within {timeout}s. Found: {names}"
+                )
+            await asyncio.sleep(interval)
+
+def _folder_for(application: str, env: str) -> str:
+    folders = ConfigLoader().load(env)["sftp"]["directories"]  # placeholder
+    try:
+        return folders[application]
+    except KeyError:
+        raise ValueError(
+            f"No SFTP folder configured for application '{application}' "
+            f"in env '{env}'. Known: {sorted(folders)}"
+        ) from None
 
 
 async def check_sftp_folder_contains_files(
-    application_part: str,
-    env: str,
-    timeout: float = 60,
-    poll_interval: float = 2,
-) -> list[str]:
-    """Wait until the configured SFTP directory for an application has a file."""
-    if timeout <= 0:
-        raise ValueError("timeout must be greater than zero")
-    if poll_interval <= 0:
-        raise ValueError("poll_interval must be greater than zero")
-
-    config = ConfigLoader().load(env)
-    sftp_config = config.get("sftp", {})
-    directories = sftp_config.get("directories", {})
-    normalized_part = application_part.strip().casefold()
-    directory = next(
-        (
-            path
-            for part, path in directories.items()
-            if part.casefold() == normalized_part
-        ),
-        None,
-    )
-    if directory is None:
-        available_parts = ", ".join(sorted(directories)) or "(none configured)"
-        raise ValueError(
-            f"No SFTP directory configured for application part "
-            f"'{application_part}'. Configured parts: {available_parts}"
+    application:str,
+    env:str,
+    expected_files=None,
+    timeout=60,
+    interval=5,
+    filter_current_date=False,
+):
+    """
+    Helper for checking the sftp folder contains files
+    """
+    folder = _folder_for(application, env)
+    filename_contains = datetime.now().strftime("%Y%m%d") if filter_current_date else None
+    async with SftpGoClient.from_config(env) as client:
+        return await client.wait_for_files(
+            folder,
+            expected_files,
+            float(timeout),
+            float(interval),
+            filename_contains=filename_contains,
         )
-
-    required_settings = ("host", "username", "password")
-    missing_settings = [
-        setting
-        for setting in required_settings
-        if not sftp_config.get(setting)
-    ]
-    if missing_settings:
-        raise ValueError(
-            "Missing SFTP configuration: " + ", ".join(missing_settings)
-        )
-
-    files = await asyncio.to_thread(
-        _wait_for_files,
-        sftp_config["host"],
-        int(sftp_config.get("port", 22)),
-        sftp_config["username"],
-        sftp_config["password"],
-        directory,
-        timeout,
-        poll_interval,
-    )
-    logger.info(
-        "Found %d file(s) in SFTP directory '%s' for '%s'",
-        len(files),
-        directory,
-        application_part,
-    )
-    return files

@@ -26,7 +26,8 @@ Verify that all the public events are generated for a basic white collar employe
     [Documentation]  This test will check if we have all the events after a wage finalization
     [Tags]  C_6003  WhiteCollar   PublicEvents  Regression  Pulsar
     Given I create a company, an employee and a white collar contract for that employee
-    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
+    And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The CompanyOnboardingApprovedPublicEvent payload should contain the field companyId
     And The pulsar ContractValidatedPublicEvent events should contain data for the company
     And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company
     And The pulsar WageCalculationCalculatedPublicEvent events should contain data for the company
@@ -70,7 +71,7 @@ Verify that all the public events are generated for a basic white collar employe
 
 Verify that the different public events are generated for a basic white collar employee with debts after wage finalization
     [Documentation]  This test will check if we have all the events after a wage finalization for a white collar employee with debts
-    [Tags]  C_8456   WhiteCollar   debts  PublicEvents  Regression  Pulsar
+    [Tags]  C_8456   WhiteCollar   debt  PublicEvents  Regression  Pulsar
     Given I create a company, an employee and a white collar contract for that employee
     And I create a debt for the person with mannerOfCalculationWithScales and juridicalProcedure activeWageDelegation
     And The pulsar CompanyOnboardingApprovedPublicEvent events should contain data for the company
@@ -336,6 +337,6 @@ The pulsar ${event} event should contain data for the employee
 
 The Wage event should contain the calculationTimestamp
     Log Dictionary  ${event_data}
-    Should Not Be Empty  ${event_data}[calculationTimestamp]
+    Should Not Be Empty  ${event_data}[wageCalculationTimestamp]
     Should Not Be Empty  ${event_data}[agreementType]
     Should Be Equal  ${event_data}[companyEssReference]  ${result}[company][company_ess_reference]  msg="The message is not for the correct company"

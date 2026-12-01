@@ -1,5 +1,1156 @@
 class service:
     BASE_PATH = '/employer-employee-service'
+    class v4:
+        class structural_employee_agreements:
+            class by_id:
+                class working_times:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/working-times
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/working-times').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "workingTimes": [
+                        #         {
+                        #             "period": null,
+                        #             "referenceDate": "2020-01-06",
+                        #             "fullTimeWeeklyWorkingHours": 40.0,
+                        #             "referenceFullTimeWeeklyWorkingHours": 40.0,
+                        #             "days": [
+                        #                 {
+                        #                     "dayNumber": 1,
+                        #                     "employmentHours": 8.0,
+                        #                     "careerBreaks": [
+                        #                         {
+                        #                             "type": "PART_TIME_PARENTAL_LEAVE",
+                        #                             "hours": 8.0
+                        #                         }
+                        #                     ],
+                        #                     "workSuspensions": [
+                        #                         {
+                        #                             "type": "WORK_SUSPENSION_MATERNITY",
+                        #                             "hours": 8.0
+                        #                         }
+                        #                     ],
+                        #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
+                        #                 }
+                        #             ]
+                        #         }
+                        #     ]
+                        # }
+
+                class transferred_wages_and_performances:
+                    class synchronize:
+                        @staticmethod
+                        async def put(client, id, data=None) -> dict:
+                            """
+                            PUT /v4/structural-employee-agreements/{id}/transferred-wages-and-performances/synchronize
+                            Path params: id (required)
+                            """
+                            path_params = {
+                                'id': id,
+                            }
+                            url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/transferred-wages-and-performances/synchronize').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "calculatedWageElementsByPeriod": [
+                            #         {
+                            #             "period": {
+                            #                 "startDate": "2021-01-01",
+                            #                 "endDate": "2025-01-01"
+                            #             },
+                            #             "calculatedWageElements": [
+                            #                 {
+                            #                     "code": "0100",
+                            #                     "amount": 2100,
+                            #                     "units": 20,
+                            #                     "amountBasedOnEmploymentFraction": 9700
+                            #                 }
+                            #             ]
+                            #         }
+                            #     ],
+                            #     "basicWagePartsByPeriod": [
+                            #         {
+                            #             "period": null,
+                            #             "basicWagePart": {
+                            #                 "fullTimeBasicWage": 160.0,
+                            #                 "wageType": "MONTHLY_WAGE"
+                            #             }
+                            #         }
+                            #     ],
+                            #     "calculatedPerformancesByDay": {},
+                            #     "baremicTaxableWagesByPeriods": [
+                            #         {
+                            #             "period": null,
+                            #             "baremicTaxableWages": {
+                            #                 "baremicTaxedWage": 190.0,
+                            #                 "annualBaremicTaxedWage": 180.0,
+                            #                 "otherTransport": 170.0,
+                            #                 "publicTransport": 160.0,
+                            #                 "companyCar": 150.0
+                            #             }
+                            #         }
+                            #     ],
+                            #     "workBonusesByPeriod": [
+                            #         {
+                            #             "period": null,
+                            #             "workBonus": 0.0
+                            #         }
+                            #     ]
+                            # }
+
+                    @staticmethod
+                    async def post(client, id, data=None) -> dict:
+                        """
+                        POST /v4/structural-employee-agreements/{id}/transferred-wages-and-performances
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/transferred-wages-and-performances').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'POST', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "calculatedWageElementsByPeriod": [
+                        #         {
+                        #             "period": {
+                        #                 "startDate": "2021-01-01",
+                        #                 "endDate": "2025-01-01"
+                        #             },
+                        #             "calculatedWageElements": [
+                        #                 {
+                        #                     "code": "0100",
+                        #                     "amount": 2100,
+                        #                     "units": 20,
+                        #                     "amountBasedOnEmploymentFraction": 9700
+                        #                 }
+                        #             ]
+                        #         }
+                        #     ],
+                        #     "basicWagePartsByPeriod": [
+                        #         {
+                        #             "period": null,
+                        #             "basicWagePart": {
+                        #                 "fullTimeBasicWage": 160.0,
+                        #                 "wageType": "MONTHLY_WAGE"
+                        #             }
+                        #         }
+                        #     ],
+                        #     "calculatedPerformancesByDay": {},
+                        #     "baremicTaxableWagesByPeriods": [
+                        #         {
+                        #             "period": null,
+                        #             "baremicTaxableWages": {
+                        #                 "baremicTaxedWage": 190.0,
+                        #                 "annualBaremicTaxedWage": 180.0,
+                        #                 "otherTransport": 170.0,
+                        #                 "publicTransport": 160.0,
+                        #                 "companyCar": 150.0
+                        #             }
+                        #         }
+                        #     ],
+                        #     "workBonusesByPeriod": [
+                        #         {
+                        #             "period": null,
+                        #             "workBonus": 0.0
+                        #         }
+                        #     ]
+                        # }
+
+                class target_group_deductions:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/target-group-deductions
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/target-group-deductions').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "noRecentSustainableWorkExperienceFlanders": {
+                        #         "startDate": "2020-01-01"
+                        #     },
+                        #     "elderlyUnemployedWallonia": {
+                        #         "startDate": "2020-01-01"
+                        #     }
+                        # }
+
+                class structural_employment_period:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/structural-employment-period
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/structural-employment-period').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "structuralEmploymentPeriod": null
+                        # }
+
+                class skip_guaranteed_wage_conditions:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/skip-guaranteed-wage-conditions
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/skip-guaranteed-wage-conditions').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "skipGuaranteedWageConditions": false
+                        # }
+
+                class seniority_date:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/seniority-date
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/seniority-date').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "seniorityDate": "2021-12-31"
+                        # }
+
+                class reimbursements:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/reimbursements
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/reimbursements').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # [
+                        #     {
+                        #         "period": {
+                        #             "startDate": "2021-01-01",
+                        #             "endDate": "2025-01-01"
+                        #         },
+                        #         "reimbursements": [
+                        #             {
+                        #                 "amount": 100.0,
+                        #                 "definition": "PENALTIES_REIMBURSEMENT"
+                        #             }
+                        #         ]
+                        #     }
+                        # ]
+
+                class payment_information:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/payment-information
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/payment-information').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "paymentType": "BANK_TRANSFER",
+                        #     "companyBankAccount": {
+                        #         "iban": "BE56258083902788",
+                        #         "bic": "KREDBEBB"
+                        #     },
+                        #     "personBankAccount": null
+                        # }
+
+                class pay_frequency:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/pay-frequency
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/pay-frequency').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # "MONTH"
+
+                class paid_expenses:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/paid-expenses
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/paid-expenses').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # [
+                        #     {
+                        #         "period": {
+                        #             "startDate": "2021-01-01",
+                        #             "endDate": "2025-01-01"
+                        #         },
+                        #         "paidExpenses": [
+                        #             {
+                        #                 "amount": 100.0,
+                        #                 "definition": "EXPENSES_WITH_RECEIPTS_PAID_OUT"
+                        #             }
+                        #         ]
+                        #     }
+                        # ]
+
+                class non_recurrent_result_related_bonuses:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/non-recurrent-result-related-bonuses
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/non-recurrent-result-related-bonuses').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # [
+                        #     {
+                        #         "period": {
+                        #             "startDate": "2021-01-01",
+                        #             "endDate": "2025-01-01"
+                        #         },
+                        #         "nonRecurrentResultRelatedBonuses": [
+                        #             {
+                        #                 "amount": 100.0,
+                        #                 "definition": "NON_RECURRENT_RESULT_RELATED_BONUS_SAME_PAYOUT_YEAR",
+                        #                 "referenceYear": 2025
+                        #             }
+                        #         ]
+                        #     }
+                        # ]
+
+                class mobility_budgets:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/mobility-budgets
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/mobility-budgets').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # [
+                        #     {
+                        #         "year": 2026,
+                        #         "amount": 1500.0
+                        #     }
+                        # ]
+
+                class imposed_wage_advances:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/imposed-wage-advances
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/imposed-wage-advances').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "imposedWageAdvances": [
+                        #         {
+                        #             "period": null,
+                        #             "amount": 500.99
+                        #         }
+                        #     ]
+                        # }
+
+                class imposed_gross_wage_elements:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/imposed-gross-wage-elements
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/imposed-gross-wage-elements').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "imposedGrossWageElements": [
+                        #         {
+                        #             "code": "0100",
+                        #             "period": null,
+                        #             "baseAmount": 3500,
+                        #             "imposedResult": null,
+                        #             "unitAmount": null,
+                        #             "units": null
+                        #         }
+                        #     ]
+                        # }
+
+                class force_majeure_legal_vacation_transfer:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/force-majeure-legal-vacation-transfer
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/force-majeure-legal-vacation-transfer').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "calendarYear": 2024,
+                        #     "numberOfHours": 8
+                        # }
+
+                class flexible_reward_plan:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/flexible-reward-plan
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/flexible-reward-plan').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "endOfYearWageBonusesTradeOff": [
+                        #         {
+                        #             "period": null,
+                        #             "amount": 100.0
+                        #         }
+                        #     ],
+                        #     "sectoralWageBonusesTradeOff": [
+                        #         null
+                        #     ]
+                        # }
+
+                class fiscal_exemptions_scientific_research:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/fiscal-exemptions-scientific-research
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/fiscal-exemptions-scientific-research').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "fiscalExemptionsScientificResearch": [
+                        #         {
+                        #             "period": null,
+                        #             "exemptionDecimalFraction": 0.5001,
+                        #             "type": "YOUNG_INNOVATIVE_COMPANIES"
+                        #         }
+                        #     ]
+                        # }
+
+                class financial_products:
+                    class stock_options:
+                        @staticmethod
+                        async def put(client, id, data=None) -> dict:
+                            """
+                            PUT /v4/structural-employee-agreements/{id}/financial-products/stock-options
+                            Path params: id (required)
+                            """
+                            path_params = {
+                                'id': id,
+                            }
+                            url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/financial-products/stock-options').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "stockOptionsByPeriod": [
+                            #         {
+                            #             "period": {
+                            #                 "startDate": "2021-01-01",
+                            #                 "endDate": "2025-01-01"
+                            #             },
+                            #             "stockOptions": [
+                            #                 {
+                            #                     "value": 55.0,
+                            #                     "taxWithholdingAtSource": 55.0,
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
+                            #                 }
+                            #             ]
+                            #         }
+                            #     ]
+                            # }
+
+                class financial_allocation_rules:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/financial-allocation-rules
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/financial-allocation-rules').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "financialAllocationRules": [
+                        #         {
+                        #             "allocations": {},
+                        #             "period": null
+                        #         }
+                        #     ]
+                        # }
+
+                class finalization_group:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/finalization-group
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/finalization-group').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # 9999
+
+                class fictitious_seniority_dates:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/fictitious-seniority-dates
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/fictitious-seniority-dates').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "fictitiousSeniorityDates": [
+                        #         {
+                        #             "period": null,
+                        #             "date": "2020-03-03"
+                        #         }
+                        #     ]
+                        # }
+
+                class establishment_units:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/establishment-units
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/establishment-units').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "establishmentUnits": [
+                        #         {
+                        #             "period": null,
+                        #             "establishmentUnitNumber": 2123456789,
+                        #             "region": "FLANDERS"
+                        #         }
+                        #     ]
+                        # }
+
+                class employment_information:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/employment-information
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/employment-information').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "natureOfWork": "WHITE_COLLAR",
+                        #     "nssoWorkerCode": 495,
+                        #     "nssoEmployerClassCode": "010",
+                        #     "jointCommittee": 200,
+                        #     "retired": false,
+                        #     "nssoRiskClasses": [
+                        #         {
+                        #             "period": {
+                        #                 "startDate": "2021-01-01",
+                        #                 "endDate": "2025-01-01"
+                        #             },
+                        #             "code": 401
+                        #         }
+                        #     ],
+                        #     "reasonRefusedOccasionalEmploymentPeriodByDimona": "LATE_DIMONA_DECLARATION",
+                        #     "salesRepresentative": true,
+                        #     "apprentice": false
+                        # }
+
+                class company_cars:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/company-cars
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/company-cars').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "assignCompanyCars": {}
+                        # }
+
+                class commutes:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/commutes
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/commutes').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "commutes": [
+                        #         {
+                        #             "distance": 55.0,
+                        #             "payoutRate": 100.0,
+                        #             "frequency": "WORKING_DAYS",
+                        #             "period": null,
+                        #             "rateType": "MONTH",
+                        #             "calculationMethod": "MONTHLY_AMOUNT",
+                        #             "transportType": "PRIVATE"
+                        #         }
+                        #     ]
+                        # }
+
+                    class synchronize:
+                        @staticmethod
+                        async def put(client, id, data=None) -> dict:
+                            """
+                            PUT /v4/structural-employee-agreements/{id}/commutes/synchronize
+                            Path params: id (required)
+                            """
+                            path_params = {
+                                'id': id,
+                            }
+                            url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/commutes/synchronize').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "impactedPeriod": {
+                            #         "startDate": "2021-01-01",
+                            #         "endDate": "2025-01-01"
+                            #     },
+                            #     "commutes": [
+                            #         {
+                            #             "distance": 55.0,
+                            #             "payoutRate": 100.0,
+                            #             "frequency": "WORKING_DAYS",
+                            #             "period": null,
+                            #             "rateType": "MONTH",
+                            #             "calculationMethod": "MONTHLY_AMOUNT",
+                            #             "transportType": "PRIVATE"
+                            #         }
+                            #     ]
+                            # }
+
+                class cancel:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/cancel
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/cancel').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+
+                class calendar:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/calendar
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/calendar').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {}
+
+                class bicycle_allowances:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/bicycle-allowances
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/bicycle-allowances').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "bicycleAllowances": [
+                        #         {
+                        #             "distance": 55.0,
+                        #             "period": null
+                        #         }
+                        #     ]
+                        # }
+
+                class basic_wages:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/basic-wages
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/basic-wages').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "basicWages": [
+                        #         {
+                        #             "period": null,
+                        #             "fullTimeBasicWage": 15.0,
+                        #             "wageAboveWageScale": 20.0,
+                        #             "wageAboveWageScalePhasingOut": 30.0,
+                        #             "wageType": "MONTHLY_WAGE",
+                        #             "wageCategoryName": "A"
+                        #         }
+                        #     ]
+                        # }
+
+                class activation_allowance:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/activation-allowance
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/activation-allowance').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "allowance": {
+                        #         "startDate": "2025-01-01",
+                        #         "type": "ACTIVA_BRUSSELS",
+                        #         "delayedStartDate": "2025-05-01"
+                        #     }
+                        # }
+
+                class accounting_divisions:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v4/structural-employee-agreements/{id}/accounting-divisions
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/accounting-divisions').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "accountingDivisions": [
+                        #         {
+                        #             "accountingOrganization": "ACC_DIV_1",
+                        #             "accountingProfile": "02",
+                        #             "costCenters": [
+                        #                 {
+                        #                     "value": "COST_CENTER_1",
+                        #                     "decimalFraction": 1.0
+                        #                 }
+                        #             ],
+                        #             "period": null
+                        #         }
+                        #     ]
+                        # }
+
+                class transferred_social_risk_worker_records:
+                    @staticmethod
+                    async def post(client, id, data=None) -> dict:
+                        """
+                        POST /v4/structural-employee-agreements/{id}/transferred-social-risk-worker-records
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/transferred-social-risk-worker-records').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'POST', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "transferSocialRiskWorkerRecords": [
+                        #         {
+                        #             "period": {
+                        #                 "startDate": "2021-01-01",
+                        #                 "endDate": "2025-01-01"
+                        #             },
+                        #             "nssoEmployerClassCode": 495,
+                        #             "nssoWorkerCode": "010",
+                        #             "transferSocialRiskOccupationRecord": {
+                        #                 "period": null,
+                        #                 "jointCommittee": "888.77.66",
+                        #                 "workingDaysSystem": 5.0,
+                        #                 "employmentFraction": {
+                        #                     "numerator": 35.0,
+                        #                     "denominator": 40.0
+                        #                 },
+                        #                 "contractType": "FULL_TIME",
+                        #                 "reorganisationMeasure": 1,
+                        #                 "employmentPromotion": 2,
+                        #                 "workerStatus": "T",
+                        #                 "retired": true,
+                        #                 "apprenticeship": true,
+                        #                 "remunerationMethod": "TASK",
+                        #                 "positionCode": 3,
+                        #                 "flyingStaffClass": "PILOT",
+                        #                 "teacherPaymentMethod": "TENTH",
+                        #                 "establishmentUnitNumber": 2123456789,
+                        #                 "contractEmploymentFraction": null
+                        #             }
+                        #         }
+                        #     ]
+                        # }
+
+                class transferred_social_risk_declarations:
+                    @staticmethod
+                    async def post(client, id, data=None) -> dict:
+                        """
+                        POST /v4/structural-employee-agreements/{id}/transferred-social-risk-declarations
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v4/structural-employee-agreements/{id}/transferred-social-risk-declarations').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'POST', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "lastWech002RiskStartDate": "2021-01-01",
+                        #     "lastWech009RiskStartDate": "2021-01-01"
+                        # }
+
+            @staticmethod
+            async def post(client, data=None) -> dict:
+                """
+                POST /v4/structural-employee-agreements
+                """
+                url = service.BASE_PATH + '/v4/structural-employee-agreements'
+                query_params = None
+                return await client.request(
+                    'POST', url, json=data, params=query_params,
+                )
+                # Example request body:
+                # {
+                #     "personId": "7c36226b-4535-425c-a188-0313314fee70",
+                #     "serviceGroupId": "066106dc-4bc3-41cf-b1c9-723bfffc0e80",
+                #     "structuralEmployeeAgreementEssReference": "STRUCTURAL_EMPLOYEE_AGREEMENT_1",
+                #     "essAgreement": "AGREEMENT_1",
+                #     "structuralEmploymentPeriod": null,
+                #     "payFrequency": "MONTH",
+                #     "establishmentUnits": [
+                #         {
+                #             "period": {
+                #                 "startDate": "2021-01-01",
+                #                 "endDate": "2025-01-01"
+                #             },
+                #             "establishmentUnitNumber": 2123456789,
+                #             "region": "FLANDERS"
+                #         }
+                #     ],
+                #     "paymentInformation": {
+                #         "paymentType": "BANK_TRANSFER",
+                #         "companyBankAccount": {
+                #             "iban": "BE56258083902788",
+                #             "bic": "KREDBEBB"
+                #         },
+                #         "personBankAccount": null
+                #     },
+                #     "finalizationGroup": 9999,
+                #     "seniorityDate": "2020-01-01",
+                #     "skipGuaranteedWageConditions": true,
+                #     "workingTimes": [
+                #         {
+                #             "period": null,
+                #             "referenceDate": "2020-01-06",
+                #             "fullTimeWeeklyWorkingHours": 40.0,
+                #             "referenceFullTimeWeeklyWorkingHours": 40.0,
+                #             "days": [
+                #                 {
+                #                     "dayNumber": 1,
+                #                     "employmentHours": 8.0,
+                #                     "careerBreaks": [
+                #                         {
+                #                             "type": "PART_TIME_PARENTAL_LEAVE",
+                #                             "hours": 8.0
+                #                         }
+                #                     ],
+                #                     "workSuspensions": [
+                #                         {
+                #                             "type": "WORK_SUSPENSION_MATERNITY",
+                #                             "hours": 8.0
+                #                         }
+                #                     ],
+                #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
+                #                 }
+                #             ]
+                #         }
+                #     ],
+                #     "employmentInformation": {
+                #         "natureOfWork": "WHITE_COLLAR",
+                #         "nssoWorkerCode": 495,
+                #         "nssoEmployerClassCode": "010",
+                #         "jointCommittee": 200,
+                #         "retired": false,
+                #         "nssoRiskClasses": [
+                #             {
+                #                 "period": null,
+                #                 "code": 401
+                #             }
+                #         ],
+                #         "reasonRefusedOccasionalEmploymentPeriodByDimona": "LATE_DIMONA_DECLARATION",
+                #         "salesRepresentative": true,
+                #         "apprentice": false
+                #     },
+                #     "forceMajeureLegalVacationTransferByCalendarYear": {}
+                # }
+
     class v3:
         class structural_employee_agreements:
             class by_id:
@@ -28,7 +1179,8 @@ class service:
                         #         {
                         #             "period": null,
                         #             "referenceDate": "2020-01-06",
-                        #             "denominator": 40.0,
+                        #             "fullTimeWeeklyWorkingHours": 40.0,
+                        #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                         #             "days": [
                         #                 {
                         #                     "dayNumber": 1,
@@ -1077,8 +2229,8 @@ class service:
                 )
                 # Example request body:
                 # {
-                #     "personId": "PERSON_1",
-                #     "serviceGroupId": "SERVICE_GROUP_1",
+                #     "personId": "7c36226b-4535-425c-a188-0313314fee70",
+                #     "serviceGroupId": "066106dc-4bc3-41cf-b1c9-723bfffc0e80",
                 #     "structuralEmployeeAgreementEssReference": "STRUCTURAL_EMPLOYEE_AGREEMENT_1",
                 #     "essAgreement": "AGREEMENT_1",
                 #     "structuralEmploymentPeriod": null,
@@ -1108,7 +2260,8 @@ class service:
                 #         {
                 #             "period": null,
                 #             "referenceDate": "2020-01-06",
-                #             "denominator": 40.0,
+                #             "fullTimeWeeklyWorkingHours": 40.0,
+                #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                 #             "days": [
                 #                 {
                 #                     "dayNumber": 1,
@@ -1149,6 +2302,1351 @@ class service:
                 #     "forceMajeureLegalVacationTransferByCalendarYear": {}
                 # }
 
+        class occasional_employee_agreements:
+            class by_id:
+                class working_times:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/working-times
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/working-times').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "workingTimes": [
+                        #         {
+                        #             "period": null,
+                        #             "referenceDate": "2020-01-06",
+                        #             "fullTimeWeeklyWorkingHours": 40.0,
+                        #             "referenceFullTimeWeeklyWorkingHours": 40.0,
+                        #             "days": [
+                        #                 {
+                        #                     "dayNumber": 1,
+                        #                     "employmentHours": 8.0,
+                        #                     "careerBreaks": [
+                        #                         {
+                        #                             "type": "PART_TIME_PARENTAL_LEAVE",
+                        #                             "hours": 8.0
+                        #                         }
+                        #                     ],
+                        #                     "workSuspensions": [
+                        #                         {
+                        #                             "type": "WORK_SUSPENSION_MATERNITY",
+                        #                             "hours": 8.0
+                        #                         }
+                        #                     ],
+                        #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
+                        #                 }
+                        #             ]
+                        #         }
+                        #     ]
+                        # }
+
+                class skip_guaranteed_wage_conditions:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/skip-guaranteed-wage-conditions
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/skip-guaranteed-wage-conditions').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "skipGuaranteedWageConditions": false
+                        # }
+
+                class seniority_date:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/seniority-date
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/seniority-date').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "seniorityDate": "2021-12-31"
+                        # }
+
+                class reimbursements:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/reimbursements
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/reimbursements').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # [
+                        #     {
+                        #         "period": {
+                        #             "startDate": "2021-01-01",
+                        #             "endDate": "2025-01-01"
+                        #         },
+                        #         "reimbursements": [
+                        #             {
+                        #                 "amount": 100.0,
+                        #                 "definition": "PENALTIES_REIMBURSEMENT"
+                        #             }
+                        #         ]
+                        #     }
+                        # ]
+
+                class payment_information:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/payment-information
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/payment-information').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "paymentType": "BANK_TRANSFER",
+                        #     "companyBankAccount": {
+                        #         "iban": "BE56258083902788",
+                        #         "bic": "KREDBEBB"
+                        #     },
+                        #     "personBankAccount": null
+                        # }
+
+                class pay_frequency:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/pay-frequency
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/pay-frequency').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # "MONTH"
+
+                class paid_expenses:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/paid-expenses
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/paid-expenses').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # [
+                        #     {
+                        #         "period": {
+                        #             "startDate": "2021-01-01",
+                        #             "endDate": "2025-01-01"
+                        #         },
+                        #         "paidExpenses": [
+                        #             {
+                        #                 "amount": 100.0,
+                        #                 "definition": "EXPENSES_WITH_RECEIPTS_PAID_OUT"
+                        #             }
+                        #         ]
+                        #     }
+                        # ]
+
+                class non_recurrent_result_related_bonuses:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/non-recurrent-result-related-bonuses
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/non-recurrent-result-related-bonuses').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # [
+                        #     {
+                        #         "period": {
+                        #             "startDate": "2021-01-01",
+                        #             "endDate": "2025-01-01"
+                        #         },
+                        #         "nonRecurrentResultRelatedBonuses": [
+                        #             {
+                        #                 "amount": 100.0,
+                        #                 "definition": "NON_RECURRENT_RESULT_RELATED_BONUS_SAME_PAYOUT_YEAR",
+                        #                 "referenceYear": 2025
+                        #             }
+                        #         ]
+                        #     }
+                        # ]
+
+                class imposed_wage_advances:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/imposed-wage-advances
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/imposed-wage-advances').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "imposedWageAdvances": [
+                        #         {
+                        #             "period": null,
+                        #             "amount": 500.99
+                        #         }
+                        #     ]
+                        # }
+
+                class imposed_gross_wage_elements:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/imposed-gross-wage-elements
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/imposed-gross-wage-elements').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "imposedGrossWageElements": [
+                        #         {
+                        #             "code": "0100",
+                        #             "period": null,
+                        #             "baseAmount": 3500,
+                        #             "imposedResult": null,
+                        #             "unitAmount": null,
+                        #             "units": null
+                        #         }
+                        #     ]
+                        # }
+
+                class fiscal_exemptions_scientific_research:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/fiscal-exemptions-scientific-research
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/fiscal-exemptions-scientific-research').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "fiscalExemptionsScientificResearch": [
+                        #         {
+                        #             "period": null,
+                        #             "exemptionDecimalFraction": 0.5001,
+                        #             "type": "YOUNG_INNOVATIVE_COMPANIES"
+                        #         }
+                        #     ]
+                        # }
+
+                class financial_products:
+                    class stock_options:
+                        @staticmethod
+                        async def put(client, id, data=None) -> dict:
+                            """
+                            PUT /v3/occasional-employee-agreements/{id}/financial-products/stock-options
+                            Path params: id (required)
+                            """
+                            path_params = {
+                                'id': id,
+                            }
+                            url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/financial-products/stock-options').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "stockOptionsByPeriod": [
+                            #         {
+                            #             "period": {
+                            #                 "startDate": "2021-01-01",
+                            #                 "endDate": "2025-01-01"
+                            #             },
+                            #             "stockOptions": [
+                            #                 {
+                            #                     "value": 55.0,
+                            #                     "taxWithholdingAtSource": 55.0,
+                            #                     "valuatedPercentage": 99.01,
+                            #                     "definition": "STOCK_OPTION_OUTSIDE_STOCK_OPTION_LAW"
+                            #                 }
+                            #             ]
+                            #         }
+                            #     ]
+                            # }
+
+                class financial_allocation_rules:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/financial-allocation-rules
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/financial-allocation-rules').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "financialAllocationRules": [
+                        #         {
+                        #             "allocations": {},
+                        #             "period": null
+                        #         }
+                        #     ]
+                        # }
+
+                class finalization_group:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/finalization-group
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/finalization-group').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # 9999
+
+                class fictitious_seniority_dates:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/fictitious-seniority-dates
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/fictitious-seniority-dates').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "fictitiousSeniorityDates": [
+                        #         {
+                        #             "period": null,
+                        #             "date": "2020-03-03"
+                        #         }
+                        #     ]
+                        # }
+
+                class establishment_units:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/establishment-units
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/establishment-units').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "establishmentUnits": [
+                        #         {
+                        #             "period": null,
+                        #             "establishmentUnitNumber": 2123456789,
+                        #             "region": "FLANDERS"
+                        #         }
+                        #     ]
+                        # }
+
+                class employment_periods:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/employment-periods
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/employment-periods').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "employmentPeriods": [
+                        #         {
+                        #             "contractualStartDate": "2020-03-03",
+                        #             "contractualEndDate": "2020-03-03"
+                        #         }
+                        #     ]
+                        # }
+
+                class employment_information:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/employment-information
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/employment-information').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "natureOfWork": "WHITE_COLLAR",
+                        #     "nssoWorkerCode": 495,
+                        #     "nssoEmployerClassCode": "010",
+                        #     "jointCommittee": 200,
+                        #     "retired": false,
+                        #     "nssoRiskClasses": [
+                        #         {
+                        #             "period": {
+                        #                 "startDate": "2021-01-01",
+                        #                 "endDate": "2025-01-01"
+                        #             },
+                        #             "code": 401
+                        #         }
+                        #     ]
+                        # }
+
+                class company_cars:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/company-cars
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/company-cars').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "assignCompanyCars": {}
+                        # }
+
+                class commutes:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/commutes
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/commutes').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "commutes": [
+                        #         {
+                        #             "distance": 55.0,
+                        #             "payoutRate": 100.0,
+                        #             "frequency": "WORKING_DAYS",
+                        #             "period": null,
+                        #             "rateType": "MONTH",
+                        #             "calculationMethod": "MONTHLY_AMOUNT",
+                        #             "transportType": "PRIVATE"
+                        #         }
+                        #     ]
+                        # }
+
+                    class synchronize:
+                        @staticmethod
+                        async def put(client, id, data=None) -> dict:
+                            """
+                            PUT /v3/occasional-employee-agreements/{id}/commutes/synchronize
+                            Path params: id (required)
+                            """
+                            path_params = {
+                                'id': id,
+                            }
+                            url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/commutes/synchronize').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "impactedPeriod": {
+                            #         "startDate": "2021-01-01",
+                            #         "endDate": "2025-01-01"
+                            #     },
+                            #     "commutes": [
+                            #         {
+                            #             "distance": 55.0,
+                            #             "payoutRate": 100.0,
+                            #             "frequency": "WORKING_DAYS",
+                            #             "period": null,
+                            #             "rateType": "MONTH",
+                            #             "calculationMethod": "MONTHLY_AMOUNT",
+                            #             "transportType": "PRIVATE"
+                            #         }
+                            #     ]
+                            # }
+
+                class calendar:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/calendar
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/calendar').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {}
+
+                class bicycle_allowances:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/bicycle-allowances
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/bicycle-allowances').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "bicycleAllowances": [
+                        #         {
+                        #             "distance": 55.0,
+                        #             "period": null
+                        #         }
+                        #     ]
+                        # }
+
+                class basic_wages:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/basic-wages
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/basic-wages').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "basicWages": [
+                        #         {
+                        #             "period": null,
+                        #             "fullTimeBasicWage": 15.0,
+                        #             "wageAboveWageScale": 20.0,
+                        #             "wageAboveWageScalePhasingOut": 30.0,
+                        #             "wageType": "MONTHLY_WAGE",
+                        #             "wageCategoryName": "A"
+                        #         }
+                        #     ]
+                        # }
+
+                class accounting_divisions:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/occasional-employee-agreements/{id}/accounting-divisions
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/occasional-employee-agreements/{id}/accounting-divisions').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "accountingDivisions": [
+                        #         {
+                        #             "accountingOrganization": "ACC_DIV_1",
+                        #             "accountingProfile": "02",
+                        #             "costCenters": [
+                        #                 {
+                        #                     "value": "COST_CENTER_1",
+                        #                     "decimalFraction": 1.0
+                        #                 }
+                        #             ],
+                        #             "period": null
+                        #         }
+                        #     ]
+                        # }
+
+            @staticmethod
+            async def post(client, data=None) -> dict:
+                """
+                POST /v3/occasional-employee-agreements
+                """
+                url = service.BASE_PATH + '/v3/occasional-employee-agreements'
+                query_params = None
+                return await client.request(
+                    'POST', url, json=data, params=query_params,
+                )
+                # Example request body:
+                # {
+                #     "personId": "7c36226b-4535-425c-a188-0313314fee70",
+                #     "serviceGroupId": "066106dc-4bc3-41cf-b1c9-723bfffc0e80",
+                #     "occasionalEmployeeAgreementEssReference": "OCCASIONAL_EMPLOYEE_AGREEMENT_1",
+                #     "essAgreement": "AGREEMENT_1",
+                #     "employmentPeriods": [
+                #         {
+                #             "contractualStartDate": "2020-03-03",
+                #             "contractualEndDate": "2020-03-03"
+                #         }
+                #     ],
+                #     "payFrequency": "MONTH",
+                #     "establishmentUnits": [
+                #         {
+                #             "period": {
+                #                 "startDate": "2021-01-01",
+                #                 "endDate": "2025-01-01"
+                #             },
+                #             "establishmentUnitNumber": 2123456789,
+                #             "region": "FLANDERS"
+                #         }
+                #     ],
+                #     "paymentInformation": {
+                #         "paymentType": "BANK_TRANSFER",
+                #         "companyBankAccount": {
+                #             "iban": "BE56258083902788",
+                #             "bic": "KREDBEBB"
+                #         },
+                #         "personBankAccount": null
+                #     },
+                #     "finalizationGroup": 9999,
+                #     "seniorityDate": "2020-01-01",
+                #     "skipGuaranteedWageConditions": true,
+                #     "workingTimes": [
+                #         {
+                #             "period": null,
+                #             "referenceDate": "2020-01-06",
+                #             "fullTimeWeeklyWorkingHours": 40.0,
+                #             "referenceFullTimeWeeklyWorkingHours": 40.0,
+                #             "days": [
+                #                 {
+                #                     "dayNumber": 1,
+                #                     "employmentHours": 8.0,
+                #                     "careerBreaks": [
+                #                         {
+                #                             "type": "PART_TIME_PARENTAL_LEAVE",
+                #                             "hours": 8.0
+                #                         }
+                #                     ],
+                #                     "workSuspensions": [
+                #                         {
+                #                             "type": "WORK_SUSPENSION_MATERNITY",
+                #                             "hours": 8.0
+                #                         }
+                #                     ],
+                #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
+                #                 }
+                #             ]
+                #         }
+                #     ],
+                #     "employmentInformation": {
+                #         "natureOfWork": "WHITE_COLLAR",
+                #         "nssoWorkerCode": 495,
+                #         "nssoEmployerClassCode": "010",
+                #         "jointCommittee": 200,
+                #         "retired": false,
+                #         "nssoRiskClasses": [
+                #             {
+                #                 "period": null,
+                #                 "code": 401
+                #             }
+                #         ]
+                #     }
+                # }
+
+        class individual_vocational_training_agreements:
+            class by_id:
+                class working_times:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/working-times
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/working-times').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "workingTimes": [
+                        #         {
+                        #             "period": null,
+                        #             "referenceDate": "2020-01-06",
+                        #             "fullTimeWeeklyWorkingHours": 40.0,
+                        #             "referenceFullTimeWeeklyWorkingHours": 40.0,
+                        #             "days": [
+                        #                 {
+                        #                     "dayNumber": 1,
+                        #                     "employmentHours": 8.0,
+                        #                     "careerBreaks": [
+                        #                         {
+                        #                             "type": "PART_TIME_PARENTAL_LEAVE",
+                        #                             "hours": 8.0
+                        #                         }
+                        #                     ],
+                        #                     "workSuspensions": [
+                        #                         {
+                        #                             "type": "WORK_SUSPENSION_MATERNITY",
+                        #                             "hours": 8.0
+                        #                         }
+                        #                     ],
+                        #                     "medicalAbsenceOfProgressiveWorkResumptionHours": 8.0
+                        #                 }
+                        #             ]
+                        #         }
+                        #     ]
+                        # }
+
+                class reimbursements:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/reimbursements
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/reimbursements').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # [
+                        #     {
+                        #         "period": {
+                        #             "startDate": "2021-01-01",
+                        #             "endDate": "2025-01-01"
+                        #         },
+                        #         "reimbursements": [
+                        #             {
+                        #                 "amount": 100.0,
+                        #                 "definition": "PENALTIES_REIMBURSEMENT"
+                        #             }
+                        #         ]
+                        #     }
+                        # ]
+
+                class payment_information:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/payment-information
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/payment-information').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "paymentType": "BANK_TRANSFER",
+                        #     "companyBankAccount": {
+                        #         "iban": "BE56258083902788",
+                        #         "bic": "KREDBEBB"
+                        #     },
+                        #     "personBankAccount": null
+                        # }
+
+                class paid_expenses:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/paid-expenses
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/paid-expenses').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # [
+                        #     {
+                        #         "period": {
+                        #             "startDate": "2021-01-01",
+                        #             "endDate": "2025-01-01"
+                        #         },
+                        #         "paidExpenses": [
+                        #             {
+                        #                 "amount": 100.0,
+                        #                 "definition": "EXPENSES_WITH_RECEIPTS_PAID_OUT"
+                        #             }
+                        #         ]
+                        #     }
+                        # ]
+
+                class individual_vocational_training_defined_employment_period:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/individual-vocational-training-defined-employment-period
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/individual-vocational-training-defined-employment-period').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "individualVocationalTrainingDefinedEmploymentPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01",
+                        #         "termination": null
+                        #     }
+                        # }
+
+                class imposed_wage_advances:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/imposed-wage-advances
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/imposed-wage-advances').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "imposedWageAdvances": [
+                        #         {
+                        #             "period": null,
+                        #             "amount": 500.99
+                        #         }
+                        #     ]
+                        # }
+
+                class imposed_gross_wage_elements:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/imposed-gross-wage-elements
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/imposed-gross-wage-elements').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "imposedGrossWageElements": [
+                        #         {
+                        #             "code": "0100",
+                        #             "period": null,
+                        #             "baseAmount": 3500,
+                        #             "imposedResult": null,
+                        #             "unitAmount": null,
+                        #             "units": null
+                        #         }
+                        #     ]
+                        # }
+
+                class financial_allocation_rules:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/financial-allocation-rules
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/financial-allocation-rules').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "financialAllocationRules": [
+                        #         {
+                        #             "allocations": {},
+                        #             "period": null
+                        #         }
+                        #     ]
+                        # }
+
+                class finalization_group:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/finalization-group
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/finalization-group').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # 9999
+
+                class establishment_units:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/establishment-units
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/establishment-units').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "establishmentUnits": [
+                        #         {
+                        #             "period": null,
+                        #             "establishmentUnitNumber": 2123456789,
+                        #             "region": "FLANDERS"
+                        #         }
+                        #     ]
+                        # }
+
+                class commutes:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/commutes
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/commutes').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "impactedPeriod": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "commutes": [
+                        #         {
+                        #             "distance": 55.0,
+                        #             "payoutRate": 100.0,
+                        #             "frequency": "WORKING_DAYS",
+                        #             "period": null,
+                        #             "rateType": "MONTH",
+                        #             "calculationMethod": "MONTHLY_AMOUNT",
+                        #             "transportType": "PRIVATE"
+                        #         }
+                        #     ]
+                        # }
+
+                    class synchronize:
+                        @staticmethod
+                        async def put(client, id, data=None) -> dict:
+                            """
+                            PUT /v3/individual-vocational-training-agreements/{id}/commutes/synchronize
+                            Path params: id (required)
+                            """
+                            path_params = {
+                                'id': id,
+                            }
+                            url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/commutes/synchronize').format(**path_params)
+                            query_params = None
+                            return await client.request(
+                                'PUT', url, json=data, params=query_params,
+                            )
+                            # Example request body:
+                            # {
+                            #     "impactedPeriod": {
+                            #         "startDate": "2021-01-01",
+                            #         "endDate": "2025-01-01"
+                            #     },
+                            #     "commutes": [
+                            #         {
+                            #             "distance": 55.0,
+                            #             "payoutRate": 100.0,
+                            #             "frequency": "WORKING_DAYS",
+                            #             "period": null,
+                            #             "rateType": "MONTH",
+                            #             "calculationMethod": "MONTHLY_AMOUNT",
+                            #             "transportType": "PRIVATE"
+                            #         }
+                            #     ]
+                            # }
+
+                class cancel:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/cancel
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/cancel').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+
+                class calendar:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/calendar
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/calendar').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {}
+
+                class bicycle_allowances:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/bicycle-allowances
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/bicycle-allowances').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "bicycleAllowances": [
+                        #         {
+                        #             "distance": 55.0,
+                        #             "period": null
+                        #         }
+                        #     ]
+                        # }
+
+                class accounting_divisions:
+                    @staticmethod
+                    async def put(client, id, data=None) -> dict:
+                        """
+                        PUT /v3/individual-vocational-training-agreements/{id}/accounting-divisions
+                        Path params: id (required)
+                        """
+                        path_params = {
+                            'id': id,
+                        }
+                        url = (service.BASE_PATH + '/v3/individual-vocational-training-agreements/{id}/accounting-divisions').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'PUT', url, json=data, params=query_params,
+                        )
+                        # Example request body:
+                        # {
+                        #     "period": {
+                        #         "startDate": "2021-01-01",
+                        #         "endDate": "2025-01-01"
+                        #     },
+                        #     "accountingDivisions": [
+                        #         {
+                        #             "accountingOrganization": "ACC_DIV_1",
+                        #             "accountingProfile": "02",
+                        #             "costCenters": [
+                        #                 {
+                        #                     "value": "COST_CENTER_1",
+                        #                     "decimalFraction": 1.0
+                        #                 }
+                        #             ],
+                        #             "period": null
+                        #         }
+                        #     ]
+                        # }
+
+            @staticmethod
+            async def post(client, data=None) -> dict:
+                """
+                POST /v3/individual-vocational-training-agreements
+                """
+                url = service.BASE_PATH + '/v3/individual-vocational-training-agreements'
+                query_params = None
+                return await client.request(
+                    'POST', url, json=data, params=query_params,
+                )
+                # Example request body:
+                # {
+                #     "personId": "7c36226b-4535-425c-a188-0313314fee70",
+                #     "serviceGroupId": "066106dc-4bc3-41cf-b1c9-723bfffc0e80",
+                #     "individualVocationalTrainingAgreementEssReference": "INDIVIDUAL_VOCATIONAL_TRAINING_AGREEMENT_1",
+                #     "essAgreement": "INDIVIDUAL_VOCATIONAL_TRAINING_AGREEMENT_1",
+                #     "jointCommittee": 200,
+                #     "individualVocationalTrainingDefinedEmploymentPeriod": {
+                #         "startDate": "2021-01-01",
+                #         "endDate": "2025-01-01",
+                #         "termination": null
+                #     },
+                #     "paymentInformation": {
+                #         "paymentType": "BANK_TRANSFER",
+                #         "companyBankAccount": {
+                #             "iban": "BE56258083902788",
+                #             "bic": "KREDBEBB"
+                #         },
+                #         "personBankAccount": null
+                #     },
+                #     "finalizationGroup": 9999,
+                #     "establishmentUnits": [
+                #         {
+                #             "period": {
+                #                 "startDate": "2021-01-01",
+                #                 "endDate": "2025-01-01"
+                #             },
+                #             "establishmentUnitNumber": 2123456789,
+                #             "region": "FLANDERS"
+                #         }
+                #     ],
+                #     "workingTimes": [
+                #         {
+                #             "period": null,
+                #             "referenceDate": "2020-01-06",
+                #             "fullTimeWeeklyWorkingHours": 40.0,
+                #             "referenceFullTimeWeeklyWorkingHours": 40.0,
+                #             "days": [
+                #                 {
+                #                     "dayNumber": 1,
+                #                     "employmentHours": 8.0
+                #                 }
+                #             ]
+                #         }
+                #     ]
+                # }
+
     class v2:
         class structural_employee_agreements:
             class by_id:
@@ -1177,7 +3675,8 @@ class service:
                         #         {
                         #             "period": null,
                         #             "referenceDate": "2020-01-06",
-                        #             "denominator": 40.0,
+                        #             "fullTimeWeeklyWorkingHours": 40.0,
+                        #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                         #             "days": [
                         #                 {
                         #                     "dayNumber": 1,
@@ -2226,8 +4725,8 @@ class service:
                 )
                 # Example request body:
                 # {
-                #     "personId": "PERSON_1",
-                #     "serviceGroupId": "SERVICE_GROUP_1",
+                #     "personId": "7c36226b-4535-425c-a188-0313314fee70",
+                #     "serviceGroupId": "066106dc-4bc3-41cf-b1c9-723bfffc0e80",
                 #     "structuralEmployeeAgreementEssReference": "STRUCTURAL_EMPLOYEE_AGREEMENT_1",
                 #     "essAgreement": "AGREEMENT_1",
                 #     "structuralEmploymentPeriod": null,
@@ -2257,7 +4756,8 @@ class service:
                 #         {
                 #             "period": null,
                 #             "referenceDate": "2020-01-06",
-                #             "denominator": 40.0,
+                #             "fullTimeWeeklyWorkingHours": 40.0,
+                #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                 #             "days": [
                 #                 {
                 #                     "dayNumber": 1,
@@ -2870,7 +5370,8 @@ class service:
                         #         {
                         #             "period": null,
                         #             "referenceDate": "2020-01-06",
-                        #             "denominator": 40.0,
+                        #             "fullTimeWeeklyWorkingHours": 40.0,
+                        #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                         #             "days": [
                         #                 {
                         #                     "dayNumber": 1,
@@ -3587,6 +6088,8 @@ class service:
                 )
                 # Example request body:
                 # {
+                #     "personId": "7c36226b-4535-425c-a188-0313314fee70",
+                #     "serviceGroupId": "066106dc-4bc3-41cf-b1c9-723bfffc0e80",
                 #     "occasionalEmployeeAgreementEssReference": "OCCASIONAL_EMPLOYEE_AGREEMENT_1",
                 #     "essAgreement": "AGREEMENT_1",
                 #     "employmentPeriods": [
@@ -3621,7 +6124,8 @@ class service:
                 #         {
                 #             "period": null,
                 #             "referenceDate": "2020-01-06",
-                #             "denominator": 40.0,
+                #             "fullTimeWeeklyWorkingHours": 40.0,
+                #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                 #             "days": [
                 #                 {
                 #                     "dayNumber": 1,
@@ -3655,9 +6159,7 @@ class service:
                 #                 "code": 401
                 #             }
                 #         ]
-                #     },
-                #     "personId": "7c36226b-4535-425c-a188-0313314fee70",
-                #     "serviceGroupId": "066106dc-4bc3-41cf-b1c9-723bfffc0e80"
+                #     }
                 # }
 
         class managing_director_agreements:
@@ -4163,7 +6665,8 @@ class service:
                         #         {
                         #             "period": null,
                         #             "referenceDate": "2020-01-06",
-                        #             "denominator": 40.0,
+                        #             "fullTimeWeeklyWorkingHours": 40.0,
+                        #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                         #             "days": [
                         #                 {
                         #                     "dayNumber": 1,
@@ -4616,6 +7119,8 @@ class service:
                 )
                 # Example request body:
                 # {
+                #     "personId": "7c36226b-4535-425c-a188-0313314fee70",
+                #     "serviceGroupId": "066106dc-4bc3-41cf-b1c9-723bfffc0e80",
                 #     "individualVocationalTrainingAgreementEssReference": "INDIVIDUAL_VOCATIONAL_TRAINING_AGREEMENT_1",
                 #     "essAgreement": "INDIVIDUAL_VOCATIONAL_TRAINING_AGREEMENT_1",
                 #     "jointCommittee": 200,
@@ -4647,7 +7152,8 @@ class service:
                 #         {
                 #             "period": null,
                 #             "referenceDate": "2020-01-06",
-                #             "denominator": 40.0,
+                #             "fullTimeWeeklyWorkingHours": 40.0,
+                #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                 #             "days": [
                 #                 {
                 #                     "dayNumber": 1,
@@ -4655,9 +7161,7 @@ class service:
                 #                 }
                 #             ]
                 #         }
-                #     ],
-                #     "personId": "7c36226b-4535-425c-a188-0313314fee70",
-                #     "serviceGroupId": "066106dc-4bc3-41cf-b1c9-723bfffc0e80"
+                #     ]
                 # }
 
         class debt_files:
@@ -5125,11 +7629,11 @@ class service:
                                 #     "orderGiftVouchersService": null,
                                 #     "orderConsumptionVouchersService": {
                                 #         "provider": "string",
-                                #         "orderAutomatically": true,
                                 #         "period": {
                                 #             "startDate": "string",
                                 #             "endDate": "string"
-                                #         }
+                                #         },
+                                #         "orderAutomatically": true
                                 #     },
                                 #     "orderSportAndCultureVouchersService": null
                                 # }
@@ -5831,7 +8335,8 @@ class service:
                         #         {
                         #             "period": null,
                         #             "referenceDate": "2020-01-06",
-                        #             "denominator": 40.0,
+                        #             "fullTimeWeeklyWorkingHours": 40.0,
+                        #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                         #             "days": [
                         #                 {
                         #                     "dayNumber": 1,
@@ -6880,8 +9385,8 @@ class service:
                 )
                 # Example request body:
                 # {
-                #     "personId": "PERSON_1",
-                #     "serviceGroupId": "SERVICE_GROUP_1",
+                #     "personId": "7c36226b-4535-425c-a188-0313314fee70",
+                #     "serviceGroupId": "066106dc-4bc3-41cf-b1c9-723bfffc0e80",
                 #     "structuralEmployeeAgreementEssReference": "STRUCTURAL_EMPLOYEE_AGREEMENT_1",
                 #     "essAgreement": "AGREEMENT_1",
                 #     "structuralEmploymentPeriod": null,
@@ -6911,7 +9416,8 @@ class service:
                 #         {
                 #             "period": null,
                 #             "referenceDate": "2020-01-06",
-                #             "denominator": 40.0,
+                #             "fullTimeWeeklyWorkingHours": 40.0,
+                #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                 #             "days": [
                 #                 {
                 #                     "dayNumber": 1,
@@ -7517,7 +10023,8 @@ class service:
                         #         {
                         #             "period": null,
                         #             "referenceDate": "2020-01-06",
-                        #             "denominator": 40.0,
+                        #             "fullTimeWeeklyWorkingHours": 40.0,
+                        #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                         #             "days": [
                         #                 {
                         #                     "dayNumber": 1,
@@ -8234,6 +10741,8 @@ class service:
                 )
                 # Example request body:
                 # {
+                #     "personId": "7c36226b-4535-425c-a188-0313314fee70",
+                #     "serviceGroupId": "066106dc-4bc3-41cf-b1c9-723bfffc0e80",
                 #     "occasionalEmployeeAgreementEssReference": "OCCASIONAL_EMPLOYEE_AGREEMENT_1",
                 #     "essAgreement": "AGREEMENT_1",
                 #     "employmentPeriods": [
@@ -8268,7 +10777,8 @@ class service:
                 #         {
                 #             "period": null,
                 #             "referenceDate": "2020-01-06",
-                #             "denominator": 40.0,
+                #             "fullTimeWeeklyWorkingHours": 40.0,
+                #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                 #             "days": [
                 #                 {
                 #                     "dayNumber": 1,
@@ -8302,9 +10812,7 @@ class service:
                 #                 "code": 401
                 #             }
                 #         ]
-                #     },
-                #     "personEssReference": "PERSON_1",
-                #     "serviceGroupEssReference": "SERVICE_GROUP_1"
+                #     }
                 # }
 
             class identifiers:
@@ -8846,7 +11354,8 @@ class service:
                         #         {
                         #             "period": null,
                         #             "referenceDate": "2020-01-06",
-                        #             "denominator": 40.0,
+                        #             "fullTimeWeeklyWorkingHours": 40.0,
+                        #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                         #             "days": [
                         #                 {
                         #                     "dayNumber": 1,
@@ -9299,6 +11808,8 @@ class service:
                 )
                 # Example request body:
                 # {
+                #     "personId": "7c36226b-4535-425c-a188-0313314fee70",
+                #     "serviceGroupId": "066106dc-4bc3-41cf-b1c9-723bfffc0e80",
                 #     "individualVocationalTrainingAgreementEssReference": "INDIVIDUAL_VOCATIONAL_TRAINING_AGREEMENT_1",
                 #     "essAgreement": "INDIVIDUAL_VOCATIONAL_TRAINING_AGREEMENT_1",
                 #     "jointCommittee": 200,
@@ -9330,7 +11841,8 @@ class service:
                 #         {
                 #             "period": null,
                 #             "referenceDate": "2020-01-06",
-                #             "denominator": 40.0,
+                #             "fullTimeWeeklyWorkingHours": 40.0,
+                #             "referenceFullTimeWeeklyWorkingHours": 40.0,
                 #             "days": [
                 #                 {
                 #                     "dayNumber": 1,
@@ -9338,9 +11850,7 @@ class service:
                 #                 }
                 #             ]
                 #         }
-                #     ],
-                #     "personEssReference": "PERSON_1",
-                #     "serviceGroupEssReference": "SERVICE_GROUP_1"
+                #     ]
                 # }
 
             class identifiers:
@@ -9844,11 +12354,11 @@ class service:
                                 #     "orderGiftVouchersService": null,
                                 #     "orderConsumptionVouchersService": {
                                 #         "provider": "string",
-                                #         "orderAutomatically": true,
                                 #         "period": {
                                 #             "startDate": "string",
                                 #             "endDate": "string"
-                                #         }
+                                #         },
+                                #         "orderAutomatically": true
                                 #     },
                                 #     "orderSportAndCultureVouchersService": null
                                 # }
@@ -10176,6 +12686,24 @@ class service:
                 #         "string"
                 #     ]
                 # }
+
+            class identifiers:
+                @staticmethod
+                async def get(client, page_number=None, page_size=None, data=None) -> dict:
+                    """
+                    GET /v1/company-onboardings/identifiers
+                    Query params: page_number (optional), page_size (optional)
+                    """
+                    url = service.BASE_PATH + '/v1/company-onboardings/identifiers'
+                    query_params = {
+                        'page_number': page_number,
+                        'page_size': page_size,
+                    }
+                    # Remove optional query params with None
+                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
 
         class companies:
             class by_ess_reference:
@@ -10870,6 +13398,25 @@ class service:
                     Query params: page_number (optional), page_size (optional)
                     """
                     url = service.BASE_PATH + '/v1/company-cars/identifiers'
+                    query_params = {
+                        'page_number': page_number,
+                        'page_size': page_size,
+                    }
+                    # Remove optional query params with None
+                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
+                    return await client.request(
+                        'GET', url, json=data, params=query_params,
+                    )
+
+        class person_onboardings:
+            class identifiers:
+                @staticmethod
+                async def get(client, page_number=None, page_size=None, data=None) -> dict:
+                    """
+                    GET /v1/person-onboardings/identifiers
+                    Query params: page_number (optional), page_size (optional)
+                    """
+                    url = service.BASE_PATH + '/v1/person-onboardings/identifiers'
                     query_params = {
                         'page_number': page_number,
                         'page_size': page_size,

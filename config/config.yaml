@@ -12,7 +12,7 @@ common:
   testrail_api: "${TESTRAIL_API_TOKEN}"
   sftp:
     host: "sftpgo.svevrsclsd001.everesst.kubeport.cegeka.com"
-    port: 22
+    port: 443
     username: "everesst-{{env}}"
     password: "everesst"
     directories:

@@ -27,19 +27,12 @@ class service:
         class public_events:
             class publish:
                 @staticmethod
-                async def post(client, topic, data=None) -> dict:
+                async def post(client, data=None) -> dict:
                     """
                     POST /test-support/public-events/publish
-                    Query params: topic (required)
                     """
                     url = service.BASE_PATH + '/test-support/public-events/publish'
-                    query_params = {
-                        'topic': topic,
-                    }
-                    # Remove optional query params with None
-                    query_params = {k: v for k, v in query_params.items() if v is not None} or None
-                    if topic is None:
-                        raise ValueError('Query parameter "topic" is required')
+                    query_params = None
                     return await client.request(
                         'POST', url, json=data, params=query_params,
                     )
@@ -164,6 +157,24 @@ class service:
                     'POST', url, json=data, params=query_params,
                 )
 
+        class dmno:
+            class by_dmno_reference:
+                class force_publish:
+                    @staticmethod
+                    async def post(client, dmno_reference, data=None) -> dict:
+                        """
+                        POST /migration/dmno/{dmnoReference}/force-publish
+                        Path params: dmnoReference (required)
+                        """
+                        path_params = {
+                            'dmnoReference': dmno_reference,
+                        }
+                        url = (service.BASE_PATH + '/migration/dmno/{dmnoReference}/force-publish').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'POST', url, json=data, params=query_params,
+                        )
+
         class bulk_rollback:
             @staticmethod
             async def post(client, data=None) -> dict:
@@ -187,6 +198,24 @@ class service:
                 return await client.request(
                     'POST', url, json=data, params=query_params,
                 )
+
+        class beware:
+            class by_beware_reference:
+                class force_publish:
+                    @staticmethod
+                    async def post(client, beware_reference, data=None) -> dict:
+                        """
+                        POST /migration/beware/{bewareReference}/force-publish
+                        Path params: bewareReference (required)
+                        """
+                        path_params = {
+                            'bewareReference': beware_reference,
+                        }
+                        url = (service.BASE_PATH + '/migration/beware/{bewareReference}/force-publish').format(**path_params)
+                        query_params = None
+                        return await client.request(
+                            'POST', url, json=data, params=query_params,
+                        )
 
         class pre_invoices:
             @staticmethod

@@ -2,23 +2,28 @@
 Documentation  Theses cases are build for the ISAE checkpoints
 Resource       tests/resources/pulsar.resource
 Resource       resources/wages.resource
+Resource       resources/sftp.resource
 
 Test Setup  Pulsar cleanup
 Test Teardown  Close Pulsar Client  ${pulsar_client}
 
 Library        resources/test_helpers_todos.py
 Library        libraries/financial-allocation-service.py
+Library        resources/test_helpers_vouchers.py
 
 
 *** Variables ***
 ${setup}
 ${agreement_reference}
 ${allocation_result}
+${before_test}
 
 *** Test Cases ***
 Verify that when there are no validation errors for a structural agreement all the required events are genereted
     [Tags]  C_15672  ISAE  E2E  PublicEvents  Pulsar  Regression
     Given I create a company and an agreement for a structural employee
+    And I check something has arrived in the FTP folder of meal-vouchers-edenred  ${True}
+    And I store the amount of files
     And I add bicycle allowance for 15 km
     And I add a cost allocation for the contract with 2 cost centres
     And The pulsar StructuralEmployeeAgreementValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
@@ -34,6 +39,13 @@ Verify that when there are no validation errors for a structural agreement all t
     And The wage calculation contains the correct commute
     And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
+    And The pulsar SettlementForPersonCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar FinalizationResultCreatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar FiscalReliefCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar EmployerSocialSecurityCalculationPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And I send all meeal vouchers
+    And I check something has arrived in the FTP folder of meal-vouchers-edenred  filter_current_date=${True}
+    And The amount of files is different
 
 Verify that when there is a validation error for a structural agreement no Wagecalculation events are generated
     [Tags]  C_15674  ISAE  E2E  PublicEvents  Pulsar  Regression
@@ -52,6 +64,8 @@ Verify that when there is a validation error for a structural agreement no Wagec
 Verify that when there is no validation error for a Managing director agreement all the required events are generated
     [Tags]  C_15673  E2E  ISAE  PublicEvents  Pulsar  Regression
     Given I create a company, an employee and an Managing Director contract for that employee
+    And I check something has arrived in the FTP folder of meal-vouchers-edenred  ${True}
+    And I store the amount of files
     And I add stock options to the contract for the amount of 1000
     And I add a cost allocation for the contract with 2 cost centres
     And The pulsar ManagingDirectorAgreementValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
@@ -65,6 +79,13 @@ Verify that when there is no validation error for a Managing director agreement 
     Then The pulsar WageCalculationFinalizedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And The pulsar RemunerationSlipCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
     And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar SettlementForPersonCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar FinalizationResultCreatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar FiscalReliefCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar EmployerSocialSecurityCalculationPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And I send all meeal vouchers
+    And I check something has arrived in the FTP folder of meal-vouchers-edenred  filter_current_date=${True}
+    And The amount of files is different
 
 Verify that when there is an validation error for a Managing director agreement no Wagecalculation events are generated
     [Tags]  C_15675  E2E  ISAE  PublicEvents  Pulsar  Regression
@@ -82,6 +103,8 @@ Verify that when there is an validation error for a Managing director agreement 
 Verify that when there is no validation error for a person with a flexi contract all the required events are generated
     [Tags]  C_15676  Flexi  E2E  ISAE  PublicEvents  Pulsar  Regression
     Given I create a company, an employee with a flexi agreement
+    And I check something has arrived in the FTP folder of meal-vouchers-edenred  ${True}
+    And I store the amount of files
     And I add bicycle allowance for 15 km
     And I add a cost allocation for the contract with 2 cost centres
     And The pulsar OccasionalEmployeeAgreementValidatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
@@ -97,6 +120,13 @@ Verify that when there is no validation error for a person with a flexi contract
     And The wage calculation contains the correct commute
     And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
+    And The pulsar SettlementForPersonCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar FinalizationResultCreatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar FiscalReliefCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar EmployerSocialSecurityCalculationPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And I send all meeal vouchers
+    And I check something has arrived in the FTP folder of meal-vouchers-edenred  filter_current_date=${True}
+    And The amount of files is different
 
 Verify that when there is a validation error for a person with a flexi contract no Wagecalculation events are generated
     [Tags]  C_15677  Flexi  E2E  ISAE  PublicEvents  Pulsar  Regression
@@ -129,6 +159,10 @@ Verify that when there is no validation error for a person with an IBO contract 
     And The wage calculation contains the correct commute
     And The pulsar FinalizedWageCalculationAllocationDeltaCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
     And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][ssin]
+    And The pulsar SettlementForPersonCreatedPublicEvent events should contain data for the person with reference ${result}[person][person_ess_reference]
+    And The pulsar FinalizationResultCreatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar FiscalReliefCalculatedPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
+    And The pulsar EmployerSocialSecurityCalculationPublicEvent events should contain data for the company with reference ${result}[company][company_ess_reference]
 
 Verify that when there is a validation error for a person with an IBO contract no Wagecalculation events are generated
     [Tags]  C_15679  IBO  E2E  ISAE  PublicEvents  Pulsar  Regression
@@ -270,3 +304,12 @@ I add stock options to the contract for the amount of ${value}
     ...    taxWithholdingAtSource=55
     ...    valuatedPercentage=9
     Should Be Equal As Integers  ${r.status}   204
+
+I send all meeal vouchers
+    ${r}=  Send All Meal Vouchers  client=${client}
+
+I store the amount of files
+    Set Test Variable  ${before_test}  ${amount_of_files}
+
+The amount of files is different
+    Should Not Be Equal  ${before_test}  ${amount_of_files}

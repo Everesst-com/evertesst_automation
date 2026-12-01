@@ -81,15 +81,16 @@ class service:
 
         class public_events:
             @staticmethod
-            async def get(client, max_amount_of_results=None, topic_name=None, data=None) -> dict:
+            async def get(client, max_amount_of_results=None, topic_name=None, payload_contains=None, data=None) -> dict:
                 """
                 GET /test-support/public-events
-                Query params: maxAmountOfResults (optional), topicName (optional)
+                Query params: maxAmountOfResults (optional), topicName (optional), payloadContains (optional)
                 """
                 url = service.BASE_PATH + '/test-support/public-events'
                 query_params = {
                     'maxAmountOfResults': max_amount_of_results,
                     'topicName': topic_name,
+                    'payloadContains': payload_contains,
                 }
                 # Remove optional query params with None
                 query_params = {k: v for k, v in query_params.items() if v is not None} or None

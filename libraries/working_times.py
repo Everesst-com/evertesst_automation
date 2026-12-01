@@ -1,9 +1,10 @@
 import logging
+import json
 from typing import Dict, Optional, List
 import copy
 from libraries.execution_exception import ExecutionException
-from resources.services.employer_employee_service import service as EmployerEmployeeService
 from libraries.utils import calculate_global_period
+from resources.services.employer_employee_service import service as EmployerEmployeeService
 
 logger = logging.getLogger(__name__)
 class WorkingTimesBuilder:
@@ -139,7 +140,7 @@ class WorkingTimesBuilder:
         }
 
         body = self._merge_overrides(body, "working_times")
-        logger.info(f'for Agreement ID: {self.agreement_id}')
+        logger.info(f'Adding Working Times for Agreement ID: {self.agreement_id} with body: {json.dumps(body)}')
         response = await self.service.v2.structural_employee_agreements.by_id.working_times.put(
             self.client, self.agreement_id, body
         )

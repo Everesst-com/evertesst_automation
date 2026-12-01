@@ -26,6 +26,7 @@ class PerformanceCode():
         "UNEMPLOYMENT_FORCE_MAJEURE": 471,
         "UNEMPLOYMENT_ECONOMIC_REASONS": 371,
         "YOUTH_OR_SENIOR_VACATION": 462,
+        "ILLNESS_UNPAID_TEMPORARY_UNEMPLOYMENT": 3532
     }
     def __init__(self):
         pass

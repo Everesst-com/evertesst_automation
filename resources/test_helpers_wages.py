@@ -241,11 +241,11 @@ async def validate_wage_results(
     )
     return initial_validation
 
-async def trigger_individual_account(client, calendar_year:str|None = None) -> Dict:
+async def trigger_individual_account(client, calendar_year:str) -> Dict:
     """Trigger individual account for a calendar year."""
     if calendar_year is None:
         calendar_year = get_now().year
-    response = await WageDocumentComponentService.individual_account.post(client, calendar_year=calendar_year)
+    response = await WageDocumentComponentService.individual_account.post(client, calendar_year=calendar_year, data={ })
     assert response.status == 200, f"Failed to trigger individual account for calendar year {calendar_year}: {response.body}"
     await asyncio.sleep(5)
     return response

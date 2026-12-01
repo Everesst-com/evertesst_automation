@@ -123,14 +123,50 @@ The pulsar ${event} event should contain data with reference ${reference}
     ${length}=  Get Length  ${events}
     Should Be True  ${length}>0  msg="No event ${event} found for reference: ${reference}"
     Log List  ${events}
-    Set Suite Variable  ${events}  ${events}
     IF  """${event}""" == "WageCalculationCalculatedPublicEvent"
         ${filtered_events}=  Filter Last Wage Calculation  events=${events}   wage_period_end_date=${wage_period_end_date}
         Log List  ${filtered_events}
         Capture Created Data    ${event}_${reference}   ${filtered_events}
+        Set Suite Variable  ${events}  ${filtered_events}
     ELSE
         Capture Created Data    ${event}_${reference}   ${events}
+        Set Suite Variable  ${events}  ${events}
     END
+
+The ${event} payload should contain the field ${field}
+    Should Not Be Empty  ${events}  msg=No events fetched yet, fetch the ${event} first
+    Should Be Equal  ${events}[0][event]  ${event}  msg=Last fetched event is ${events}[0][event], not ${event}
+    ${key_found}=  Is Key Found  ${events}[0][payload]  ${field}
+    Should Be True  ${key_found}  msg='The field ${field} is not found in the ${event} payload: ${events}[0][payload]'
+    #Dictionary Should Contain Key  ${events}[0][payload]  ${field}
+    #...  msg=Field '${field}' not found in the ${event} payload
+    
+The ${event} payload should contain the fields ${fields}
+    [Documentation]  The fields are a comma-separated list, e.g. "startDate, endDate, amount".
+    @{field_list}=  Evaluate  [f.strip() for f in $fields.split(',')]
+    FOR  ${field}  IN  @{field_list}
+        The ${event} payload should contain the field ${field}
+    END
+
+The ${event} payload should not contain the field ${field}
+    Should Not Be Empty  ${events}  msg=No events fetched yet, fetch the ${event} first
+    Should Be Equal  ${events}[0][event]  ${event}  msg=Last fetched event is ${events}[0][event], not ${event}
+    Dictionary Should Not Contain Key  ${events}[0][payload]  ${field}
+    ...  msg=Field '${field}' should not be present in the ${event} payload
+
+The ${event} payload should not contain the fields ${fields}
+    [Documentation]  The fields are a comma-separated list, e.g. "startDate, endDate, amount".
+    @{field_list}=  Evaluate  [f.strip() for f in $fields.split(',')]
+    FOR  ${field}  IN  @{field_list}
+        The ${event} payload should not contain the field ${field}
+    END
+
+The ${event} payload field ${field} should be in ISO-8601 notation
+    The ${event} payload should contain the field ${field}
+    ${value}=  Find Object By Key  ${events}[0][payload]  ${field}
+    ${is_iso}=  Run Keyword And Return Status
+    ...  Should Be True  'T' in $value and datetime.datetime.fromisoformat($value).tzinfo is not None
+    Should Be True  ${is_iso}  msg=Field '${field}' value '${value}' is not an ISO-8601 datetime with timezone in the ${event} payload
 
 The pulsar ${event} event should not contain data with reference ${reference}
     [Arguments]  ${timeout_milliseconds}=700 

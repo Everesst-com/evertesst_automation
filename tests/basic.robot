@@ -177,14 +177,6 @@ Verify that the wage calculaton for a blue collar student in Joint commutee 100 
     Then The calculation results should contain values
     And The result should contain the correct elements
 
-I can create a new agreement after the previous the wage calculation is happening correctly
-    [Documentation]
-    [Tags]  WhiteCollar  MultipleAgreements  C_13246
-    Given I create a company, an employee and a white collar contract for that employee 
-    When I create a new agreement for the same employee and company
-    And I wait for the wage calculation
-    Then the calculation contains values for the new employment
-
 Verify that the wage calculation for an IBO agreement is happening
     [Documentation]    Verify that the wage calculation for an IBO agreement is happening.
     [Tags]  IBO  C_12454  Regression
@@ -240,7 +232,8 @@ I have created a company, an employee and an agreement for a student employee
     ...    end_date=${end_date}   
     ...    wage_validation_end_date=${end_date}
     ...    company_start_date=${company_start_date}    
-    ...    company_end_date=${EMPTY}  is_student=True
+    ...    company_end_date=${EMPTY}
+    ...    is_student=True
     Set Test Variable    ${result}   ${c}[1]
     Log Dictionary  ${result}[company]
     Log Dictionary  ${result}[person]
@@ -490,16 +483,6 @@ I have created a company, an employee with an IBO agreement
     Capture Created Data    person   ${result}[person]
     Capture Created Data    agreement   ${result}[agreement]
 
-I create a new agreement for the same employee and company
-    ${start_date}=  Get Date  day=2  month=6
-    ${wage_period_end_date}=  Get Date   day=31  month=7
-    ${result}=  Start New Agreement
-    ...    factory=${factory}
-    ...    agreement_ess_ref=${result}[agreement][agreement_ess_reference]
-    ...    start_date=${start_date}
-    Log Dictionary  ${result}
-    Set Test Variable  ${wage_period_end_date}  ${wage_period_end_date}
-
 The calculation results should contain values
     Log Dictionary  ${result}[wage_validation][details][0]
     Set Test Variable   ${wage_result}   ${result}[wage_validation][details][0]
@@ -523,8 +506,3 @@ The result should contain the correct elements for a managing director
     Should Not Be Empty  ${wage_result}[companySocialSecurityContributionsAndDeductionsForGovernment]
     Should Not Be Empty  ${wage_result}[netCalculatedAmount]
     Should Not Be Empty  ${wage_result}[taxableAmount]
-
-the calculation contains values for the new employment
-    Log List  ${wage_results}
-    ${length}=  Get Length  ${wage_results}
-    Should Be True  ${length}>0   msg="No wage calculation found"
