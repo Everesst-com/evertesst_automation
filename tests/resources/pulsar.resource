@@ -127,10 +127,11 @@ The pulsar ${event} event should contain data with reference ${reference}
         ${filtered_events}=  Filter Last Wage Calculation  events=${events}   wage_period_end_date=${wage_period_end_date}
         Log List  ${filtered_events}
         Capture Created Data    ${event}_${reference}   ${filtered_events}
+        Set Suite Variable  ${events}  ${filtered_events}
     ELSE
         Capture Created Data    ${event}_${reference}   ${events}
+        Set Suite Variable  ${events}  ${events}
     END
-    Set Suite Variable  ${events}  ${events}
 
 The ${event} payload should contain the field ${field}
     Should Not Be Empty  ${events}  msg=No events fetched yet, fetch the ${event} first

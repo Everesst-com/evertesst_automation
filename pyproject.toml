@@ -26,6 +26,7 @@ dependencies = [
     "robotframework-screencaplibrary (>=1.6.0,<2.0.0)",
     "robotframework-pabot (>=5.2.2,<6.0.0)",
     "paramiko (>=3.5.0,<5.0.0)",
+    "robotframework-datadriver (>=1.11.2,<2.0.0)",
 ]
 
 
