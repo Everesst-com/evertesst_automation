@@ -30,7 +30,7 @@ Verify that the Onboarding process with a Person is working correctly and is gen
     And The pulsar ImposedGrossWageElementsValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     Then I finalize the wages for the employee
     And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][person_ess_reference]
-    And The pulsar VacationBalanceCalculatedForEmployeePublicEvent event should contain data with reference ${result}[person][person_ess_reference]
+    And The pulsar VacationBalanceCalculatedForPersonPublicEvent event should contain data with reference ${result}[person][person_ess_reference]
     And The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
 
 Verify that onboarding with a person also works for a person with a flexi contract
@@ -46,7 +46,7 @@ Verify that onboarding with a person also works for a person with a flexi contra
     And The pulsar BasicWagesValidatedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
     Then I finalize the wages for the employee
     And The pulsar PayslipCreatedPublicEvent event should contain data with reference ${result}[person][person_ess_reference]
-    And The pulsar VacationBalanceCalculatedForEmployeePublicEvent event should contain data with reference ${result}[person][person_ess_reference]
+    And The pulsar VacationBalanceCalculatedForPersonPublicEvent event should contain data with reference ${result}[person][person_ess_reference]
     And The pulsar WageCalculationFinalizedPublicEvent event should contain data with reference ${result}[company][company_ess_reference]
 
 *** Keywords ***
