@@ -21,3 +21,7 @@ changelog:
     - title: Automation
       labels:
       - automation
+    
+    - title: Other Changes
+      labels:
+        - "*"
