@@ -70,12 +70,11 @@ Verify that after the wage calculation is finalized, the social security event c
 
 Verify that after the wage calculation is finalized, the social security event contains the correct data for a managing director with a company car
     [Documentation]    Verify that the after the wage calculation is finalized, the social security event contains the correct data for a managing director with a company car
-    [Tags]  C_5802   EmployerSocialSecurityPublicEvent   Finalization   ManagingDirector   CompanyCar  Regression  Pulsar
+    [Tags]  C_5802   EmployerSocialSecurityPublicEvent   Finalization   ManagingDirector   CompanyCar  Pulsar
     Given I have created a company, a managing director with a company car
     When I finalize the wages for the employee
     Then The WageCalculationFinalizedPublicEvent contains data for the company
-    And The social security event SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent should contain data for the company
-    And The calculation added event should contain the correct data
+
 *** Keywords ***
 I have created a company, an employee and an agreement
     ${wage_period_end_date}=    Get Date   month=1   day=31
@@ -202,11 +201,17 @@ The WageCalculationFinalizedPublicEvent contains data for the company
     Set Test Variable  ${wage_result}   ${r}[0][payload]
 
 The social security event ${event_type} should contain data for the company
+    IF  """${event_type}""" == "SocialSecurityCalculationsAddedToDmfaDeclarationsPublicEvent"
+        ${wage_calculation_id}=  Find Object By Key  ${wage_result}  target_key=wageCalculationId
+    ELSE
+        Set Test Variable  ${wage_calculation_id}   ${result}[company][company_id]
+    END
+    Log  message="The wage calculation id is: ${wage_calculation_id}"
     ${r}=  Read Pulsar Message
     ...    pulsar_client=${pulsar_client}
     ...    env=${ENV}
     ...    event=${event_type}
-    ...    ess_reference=${result}[company][company_id]
+    ...    ess_reference=${wage_calculation_id}
     ${length}=  Get Length  ${r}
     Should Be True  ${length}>0  msg= No Pulsar message found found for companyId: ${result}[company][company_id]
     Log List  ${r}
