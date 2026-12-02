@@ -110,7 +110,7 @@ class service:
                 )
                 # Example request body:
                 # {
-                #     "employeeId": "string",
+                #     "personId": "string",
                 #     "requestDate": "string",
                 #     "certificatePeriods": [
                 #         {
@@ -213,20 +213,20 @@ class service:
 
         class vacation_year_balance:
             @staticmethod
-            async def get(client, employee_id, vacation_year, data=None) -> dict:
+            async def get(client, person_id, vacation_year, data=None) -> dict:
                 """
                 GET /test-support/vacation-year-balance
-                Query params: employeeId (required), vacationYear (required)
+                Query params: personId (required), vacationYear (required)
                 """
                 url = service.BASE_PATH + '/test-support/vacation-year-balance'
                 query_params = {
-                    'employeeId': employee_id,
+                    'personId': person_id,
                     'vacationYear': vacation_year,
                 }
                 # Remove optional query params with None
                 query_params = {k: v for k, v in query_params.items() if v is not None} or None
-                if employee_id is None:
-                    raise ValueError('Query parameter "employeeId" is required')
+                if person_id is None:
+                    raise ValueError('Query parameter "personId" is required')
                 if vacation_year is None:
                     raise ValueError('Query parameter "vacationYear" is required')
                 return await client.request(

@@ -22,7 +22,7 @@ ${before_test}
 Verify that when there are no validation errors for a structural agreement all the required events are genereted
     [Tags]  C_15672  ISAE  E2E  PublicEvents  Pulsar  Regression
     Given I create a company and an agreement for a structural employee
-    And I check something has arrived in the FTP folder of meal-vouchers-edenred  ${True}
+    And I check something has arrived in the FTP folder of meal-vouchers-edenred  ${False}
     And I store the amount of files
     And I add bicycle allowance for 15 km
     And I add a cost allocation for the contract with 2 cost centres
@@ -64,7 +64,7 @@ Verify that when there is a validation error for a structural agreement no Wagec
 Verify that when there is no validation error for a Managing director agreement all the required events are generated
     [Tags]  C_15673  E2E  ISAE  PublicEvents  Pulsar  Regression
     Given I create a company, an employee and an Managing Director contract for that employee
-    And I check something has arrived in the FTP folder of meal-vouchers-edenred  ${True}
+    And I check something has arrived in the FTP folder of meal-vouchers-edenred  ${False}
     And I store the amount of files
     And I add stock options to the contract for the amount of 1000
     And I add a cost allocation for the contract with 2 cost centres
@@ -103,7 +103,7 @@ Verify that when there is an validation error for a Managing director agreement 
 Verify that when there is no validation error for a person with a flexi contract all the required events are generated
     [Tags]  C_15676  Flexi  E2E  ISAE  PublicEvents  Pulsar  Regression
     Given I create a company, an employee with a flexi agreement
-    And I check something has arrived in the FTP folder of meal-vouchers-edenred  ${True}
+    And I check something has arrived in the FTP folder of meal-vouchers-edenred  ${False}
     And I store the amount of files
     And I add bicycle allowance for 15 km
     And I add a cost allocation for the contract with 2 cost centres

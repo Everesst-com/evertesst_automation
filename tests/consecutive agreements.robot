@@ -32,7 +32,7 @@ I can create a new agreement after the previous the wage calculation is happenin
 I can create a new agreement after the previous the wage calculation is happening correctly for a person with 2 sales representative agreements
     [Documentation]  This test case is to verify that the wage calculation is happening correctly for a person with 2 sales representative agreements
     [Tags]  WhiteCollar  MultipleAgreements  C_16597  salesRepresentative  Pulsar
-    Given I create a company, an employee and a agreement for a sales representive with Joint committee 200
+    Given I create a company, an employee and a agreement for a sales representative with Joint committee 200
     When I create a new agreement for the same employee and company but will be sales rep with joint committee 200
     And I wait for the wage calculation
     Then the calculation contains values for the new employment
@@ -101,7 +101,7 @@ I create a company, an employee and a blue collar contract for that employee for
     Should Not Be Empty  ${result}[agreement][agreement_id]
     Should Not Be Empty   ${result}[wage_validation][results]  msg=The wage validation results should not be empty
 
-I create a company, an employee and a agreement for a sales representive with Joint committee ${joint_committee}
+I create a company, an employee and a agreement for a sales representative with Joint committee ${joint_committee}
     ${start_date}=  Get Date  day=1  month=1
     ${end_date}=  Get Date  day=31  month=7
     ${wage_validation_end_date}=  Get Date  day=31  month=1

@@ -59,9 +59,20 @@ def get_workdays(start_date: str, end_date: str) -> int:
 
 def get_workdays_including_last_day(start_date: str, end_date: str) -> int:
     """
-    Calculate the number of business days between two 
+    Calculate the number of business days between two dates, including
+    the last day and excluding the specified annual holidays.
     """
-    days = pd.bdate_range(start_date, end_date)
+    weekmask = "Mon Tue Wed Thu Fri"
+    holiday_month_days = ((1, 1), (12, 25), (5, 1), (11, 11), (7, 21), (11, 1))
+    start_year = pd.Timestamp(start_date).year
+    end_year = pd.Timestamp(end_date).year
+    holidays = [
+        f"{year:04d}-{month:02d}-{day:02d}"
+        for year in range(min(start_year, end_year), max(start_year, end_year) + 1)
+        for month, day in holiday_month_days
+    ]
+    business_day = pd.offsets.CustomBusinessDay(weekmask=weekmask, holidays=holidays)
+    days = pd.date_range(start_date, end_date, freq=business_day)
     return len(days)
 
 def get_weekdays(start_date: str, end_date: str, day: str) -> int:
