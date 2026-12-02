@@ -356,16 +356,17 @@ class service:
                         #     ],
                         #     "dayLimitInService": 0,
                         #     "dayLimitOutOfService": 0,
-                        #     "baseAmountAlgorithm": "BASIC_WAGE",
+                        #     "baseAmountAlgorithm": "ANNUAL_WAGE_PERCENTAGE",
                         #     "baseAmountMultiplier": 0.0,
+                        #     "annualWagePercentage": 0.0,
                         #     "referencePeriodData": {
                         #         "frequency": "YEARLY",
                         #         "baseAmount": 0.0,
                         #         "referencePeriods": [
                         #             {
-                        #                 "calculationMonth": 0,
                         #                 "referencePeriodStartMonthOffset": 0,
-                        #                 "referencePeriodLength": 0
+                        #                 "referencePeriodLength": 0,
+                        #                 "calculationMonth": 0
                         #             }
                         #         ]
                         #     },
@@ -379,6 +380,9 @@ class service:
                         #         "ADDITIONAL_HOURS_PARTTIME_WORK"
                         #     ],
                         #     "applicableWageElementDefinitionsBasedOnHourlyAmount": [
+                        #         "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
+                        #     ],
+                        #     "applicableWageElementDefinitionsBasedOnResult": [
                         #         "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                         #     ],
                         #     "workTimeAssimilationLimits": [
@@ -440,16 +444,17 @@ class service:
                             #     ],
                             #     "dayLimitInService": 0,
                             #     "dayLimitOutOfService": 0,
-                            #     "baseAmountAlgorithm": "BASIC_WAGE",
+                            #     "baseAmountAlgorithm": "ANNUAL_WAGE_PERCENTAGE",
                             #     "baseAmountMultiplier": 0.0,
+                            #     "annualWagePercentage": 0.0,
                             #     "referencePeriodData": {
                             #         "frequency": "YEARLY",
                             #         "baseAmount": 0.0,
                             #         "referencePeriods": [
                             #             {
-                            #                 "calculationMonth": 0,
                             #                 "referencePeriodStartMonthOffset": 0,
-                            #                 "referencePeriodLength": 0
+                            #                 "referencePeriodLength": 0,
+                            #                 "calculationMonth": 0
                             #             }
                             #         ]
                             #     },
@@ -463,6 +468,9 @@ class service:
                             #         "ADDITIONAL_HOURS_PARTTIME_WORK"
                             #     ],
                             #     "applicableWageElementDefinitionsBasedOnHourlyAmount": [
+                            #         "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
+                            #     ],
+                            #     "applicableWageElementDefinitionsBasedOnResult": [
                             #         "ADDITIONAL_SUPPLEMENT_CHILD_ALLOWANCE"
                             #     ],
                             #     "workTimeAssimilationLimits": [
@@ -734,7 +742,9 @@ class service:
                         #     ],
                         #     "dayLimitInService": 0,
                         #     "dayLimitOutOfService": 0,
+                        #     "baseAmountAlgorithm": "ANNUAL_WAGE_PERCENTAGE",
                         #     "baseAmountPercentage": 0.0,
+                        #     "annualWagePercentage": 0.0,
                         #     "baseAmountReferenceDate": {
                         #         "month": 0,
                         #         "day": 0
@@ -769,6 +779,9 @@ class service:
                         #             "dayType": "WORK_DAY",
                         #             "alsoAppliesOnContiguousPeriodsCrossingReferencePeriods": true
                         #         }
+                        #     ],
+                        #     "excludedNssoWorkerCodes": [
+                        #         "string"
                         #     ]
                         # }
 
@@ -818,7 +831,9 @@ class service:
                             #     ],
                             #     "dayLimitInService": 0,
                             #     "dayLimitOutOfService": 0,
+                            #     "baseAmountAlgorithm": "ANNUAL_WAGE_PERCENTAGE",
                             #     "baseAmountPercentage": 0.0,
+                            #     "annualWagePercentage": 0.0,
                             #     "baseAmountReferenceDate": {
                             #         "month": 0,
                             #         "day": 0
@@ -853,6 +868,9 @@ class service:
                             #             "dayType": "WORK_DAY",
                             #             "alsoAppliesOnContiguousPeriodsCrossingReferencePeriods": true
                             #         }
+                            #     ],
+                            #     "excludedNssoWorkerCodes": [
+                            #         "string"
                             #     ]
                             # }
 
@@ -918,6 +936,9 @@ class service:
                         #     ],
                         #     "notAssimilatedWorkTimeElements": [
                         #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                        #     ],
+                        #     "excludedNssoWorkerCodes": [
+                        #         "string"
                         #     ]
                         # }
 
@@ -967,6 +988,9 @@ class service:
                             #     ],
                             #     "notAssimilatedWorkTimeElements": [
                             #         "ADDITIONAL_HOURS_PARTTIME_WORK"
+                            #     ],
+                            #     "excludedNssoWorkerCodes": [
+                            #         "string"
                             #     ]
                             # }
 

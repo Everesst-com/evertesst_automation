@@ -1101,10 +1101,10 @@ class service:
 
             class occupation_details:
                 @staticmethod
-                async def get(client, declaration_employee_id, employer_class, worker_code, joint_committee, contract_type, establishment_unit, working_days_system, mean_working_hours, ref_mean_working_hours, reorganisation_measure, ess_reference, start_date, end_date, retired, data=None) -> dict:
+                async def get(client, declaration_employee_id, employer_class, worker_code, joint_committee, contract_type, establishment_unit, working_days_system, mean_working_hours, ref_mean_working_hours, reorganisation_measure, ess_reference, start_date, end_date, retired, apprenticeship, data=None) -> dict:
                     """
                     GET /dmfa-declarations-in-progress/worker-record-details/occupation-details
-                    Query params: declarationEmployeeId (required), employerClass (required), workerCode (required), jointCommittee (required), contractType (required), establishmentUnit (required), workingDaysSystem (required), meanWorkingHours (required), refMeanWorkingHours (required), reorganisationMeasure (required), essReference (required), startDate (required), endDate (required), retired (required)
+                    Query params: declarationEmployeeId (required), employerClass (required), workerCode (required), jointCommittee (required), contractType (required), establishmentUnit (required), workingDaysSystem (required), meanWorkingHours (required), refMeanWorkingHours (required), reorganisationMeasure (required), essReference (required), startDate (required), endDate (required), retired (required), apprenticeship (required)
                     """
                     url = service.BASE_PATH + '/dmfa-declarations-in-progress/worker-record-details/occupation-details'
                     query_params = {
@@ -1122,6 +1122,7 @@ class service:
                         'startDate': start_date,
                         'endDate': end_date,
                         'retired': retired,
+                        'apprenticeship': apprenticeship,
                     }
                     # Remove optional query params with None
                     query_params = {k: v for k, v in query_params.items() if v is not None} or None
@@ -1153,6 +1154,8 @@ class service:
                         raise ValueError('Query parameter "endDate" is required')
                     if retired is None:
                         raise ValueError('Query parameter "retired" is required')
+                    if apprenticeship is None:
+                        raise ValueError('Query parameter "apprenticeship" is required')
                     return await client.request(
                         'GET', url, json=data, params=query_params,
                     )

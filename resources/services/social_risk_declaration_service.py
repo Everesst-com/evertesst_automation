@@ -53,6 +53,7 @@ class service:
                 #                 {
                 #                     "occupationId": "string",
                 #                     "employmentId": "string",
+                #                     "apprenticeship": true,
                 #                     "contractType": "string",
                 #                     "employmentFraction": {
                 #                         "numerator": 0.0,
